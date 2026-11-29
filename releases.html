@@ -9915,6 +9915,42 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261101.180046.0-sha.d1bb1cf2" rel="noopener">release v20261101.180046.0-sha.d1bb1cf2</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/d1bb1cf235d5d603e41b675c97a67b0af50fa980" rel="noopener">d1bb1cf2</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3520" rel="noopener">#3520</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3519" rel="noopener">#3519</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4089" rel="noopener">#4089</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3521" rel="noopener">#3521</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3524" rel="noopener">#3524</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/849" rel="noopener">#849</a>𝗔 <a href="https://swamp-club.com/lab/4207" rel="noopener">lab#4207</a></div>
 </article>
+<article class="item" id="release-swamp-club-swamp-v20261129-000422-0-sha-82eec142">
+<h2><span class="tier B">B</span>saving and uploading a large output holds far less memory: streamed saves hashed as written, a streaming result JSON, a byte-gathered stream reader, and a commit bounded by bytes (swamp-club#5180) (#4029)</h2>
+<p class="lede">`perf` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-11-29T00:09:36Z">2026-11-29T00:09:36Z</time></span><span>datastore</span><span>perf</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>perf(datastore): saving and uploading a large output holds far less memory: streamed saves hashed as written, a streaming result JSON, a byte-gathered stream reader, and a commit bounded by bytes (swamp-club#5180) (#4029)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>A team member saving a 200 MiB <code>command/shell</code> output through <code>swamp serve</code> peaked at about <strong>3.3 GB RSS</strong>.</p>
+<p><strong>Where the memory went:</strong></p>
+<ul>
+<li>the full stdout held as millions of line strings while streaming;</li>
+<li>the result built whole as a JSON string, then as bytes;</li>
+<li>the log built whole;</li>
+<li>each record copied again for its checksum, then read back from disk to hash it;</li>
+<li>the commit loading every chunk twice and framing them into one 400 MB request.</li>
+</ul>
+<p>This PR removes those whole copies. The bytes stored and uploaded are unchanged.</p>
+<p><strong>Commit upload, bounded by bytes:</strong></p>
+<ul>
+<li>One inline budget (64 MiB, four chunks, matching serve&#39;s four-at-once storing) applies to a commit sent alone and to a whole batch, after <code>hasChunks</code>.</li>
+<li>Chunks past it are put ahead up to four at a time. Each is loaded once and released, and in-flight puts are always awaited.</li>
+<li>A lost chunk&#39;s resend (<code>chunk_missing</code>) uses the same path.</li>
+<li>A failed chunk put counts once toward <code>CARRIED_SEND_ATTEMPTS</code>.</li>
+</ul>
+<p><strong>Streamed saves:</strong></p>
+<ul>
+<li><code>writeStream</code> writes a temp file, hashes and counts as it writes, then renames.</li>
+<li>Finalize uses that checksum and size instead of reading the file back.</li>
+<li>Any error rolls the version back, deferred or not.</li>
+<li>Checksums of whole buffers are hashed i</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261129.000422.0-sha.82eec142" rel="noopener">release v20261129.000422.0-sha.82eec142</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/82eec142cde35c84891e05f3e90c4ea78235ff8f" rel="noopener">82eec142</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4029" rel="noopener">#4029</a>𝗔 <a href="https://swamp-club.com/lab/5180" rel="noopener">lab#5180</a></div>
+</article>
 <article class="item" id="release-swamp-club-swamp-v20261127-015149-0-sha-754e74b2">
 <h2><span class="tier B">B</span>a v3 base load answers paths it knows absent without a probe, and measures its per-file work (swamp-club#5136) (#4010)</h2>
 <p class="lede">`perf` change · swamp-club/swamp</p>
@@ -10724,43 +10760,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261110.191731.0-sha.19a81b5b" rel="noopener">release v20261110.191731.0-sha.19a81b5b</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/19a81b5b64973fa95fdb1d673df8c20f039f0546" rel="noopener">19a81b5b</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3720" rel="noopener">#3720</a>𝗔 <a href="https://swamp-club.com/lab/4600" rel="noopener">lab#4600</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261129-000422-0-sha-82eec142">
-<h2><span class="tier C">C</span>swamp 20261129.000422.0-sha.82eec142</h2>
-<p class="lede">Change (untyped) · swamp-club/swamp</p>
-<div class="meta"><span><time datetime="2026-11-29T00:09:36Z">2026-11-29T00:09:36Z</time></span></div>
-<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
-<ul>
-<li>perf(datastore): saving and uploading a large output holds far less memory: streamed saves hashed as written, a streaming result JSON, a byte-gathered stream reader, and a commit bounded by bytes (swamp-club#5180) (#4029)</li>
-</ul>
-<h4 class="body-h">Summary</h4>
-<p>A team member saving a 200 MiB <code>command/shell</code> output through <code>swamp serve</code> peaked at about <strong>3.3 GB RSS</strong>.</p>
-<p><strong>Where the memory went:</strong></p>
-<ul>
-<li>the full stdout held as millions of line strings while streaming;</li>
-<li>the result built whole as a JSON string, then as bytes;</li>
-<li>the log built whole;</li>
-<li>each record copied again for its checksum, then read back from disk to hash it;</li>
-<li>the commit loading every chunk twice and framing them into one 400 MB request.</li>
-</ul>
-<p>This PR removes those whole copies. The bytes stored and uploaded are unchanged.</p>
-<p><strong>Commit upload, bounded by bytes:</strong></p>
-<ul>
-<li>One inline budget (64 MiB, four chunks, matching serve&#39;s four-at-once storing) applies to a commit sent alone and to a whole batch, after <code>hasChunks</code>.</li>
-<li>Chunks past it are put ahead up to four at a time. Each is loaded once and released, and in-flight puts are always awaited.</li>
-<li>A lost chunk&#39;s resend (<code>chunk_missing</code>) uses the same path.</li>
-<li>A failed chunk put counts once toward <code>CARRIED_SEND_ATTEMPTS</code>.</li>
-</ul>
-<p><strong>Streamed saves:</strong></p>
-<ul>
-<li><code>writeStream</code> writes a temp file, hashes and counts as it writes, then renames.</li>
-<li>Finalize uses that checksum and size instead of reading the file back.</li>
-<li>Any error rolls the version back, deferred or not.</li>
-<li>Checksums of whole buffers are hashed i</li>
-</ul></div>
-
-<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261129.000422.0-sha.82eec142" rel="noopener">release v20261129.000422.0-sha.82eec142</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/82eec142" rel="noopener">82eec142</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4029" rel="noopener">#4029</a>𝗔 <a href="https://swamp-club.com/lab/5180" rel="noopener">lab#5180</a></div>
-</article>
-<article class="item" id="release-swamp-club-swamp-v20261128-085411-0-sha-6ccc52dc">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261128-085411-0-sha-6ccc52dc">
 <h2><span class="tier C">C</span>measured team failover by snapshotInterval, and when 10m is worth its cost (swamp-club#5187) (#4028)</h2>
 <p class="lede">`docs` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-11-28T08:58:35Z">2026-11-28T08:58:35Z</time></span><span>datastore</span><span>docs</span></div>
@@ -11351,12 +11351,12 @@ footer .ver{color:var(--acc)}
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
 <p>470 items across 1 source(s) in this window:
-2 critical, 417 notable, 28 routine,
-23 minor.</p>
-<ul><li><strong>fix</strong> — 305</li><li><strong>feat</strong> — 114</li><li><strong>perf</strong> — 24</li><li><strong>docs</strong> — 12</li><li><strong>test</strong> — 8</li><li><strong>refactor</strong> — 3</li></ul></section>
+2 critical, 417 notable, 29 routine,
+22 minor.</p>
+<ul><li><strong>fix</strong> — 305</li><li><strong>feat</strong> — 114</li><li><strong>perf</strong> — 25</li><li><strong>docs</strong> — 12</li><li><strong>test</strong> — 8</li><li><strong>refactor</strong> — 3</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-11-29T01:02:56.355Z">2026-11-29T01:02:56.355Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-11-29T02:03:36.117Z">2026-11-29T02:03:36.117Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

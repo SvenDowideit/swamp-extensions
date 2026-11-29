@@ -77,6 +77,86 @@ footer .ver{color:var(--acc)}
 <p class="lede">Documentation changed in the This month window, newest first. The activity leaderboard is on the
 <a href="leaderboard.html">Leaderboard</a> page.</p>
 <article class="item doc-item">
+<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastore-litestream.md" rel="noopener">design/enablers/datastore-litestream.md</a></h2>
+<div class="meta"><span>swamp-club/swamp</span><span>3 changes</span><span>updated <time datetime="2026-11-29T08:55:17Z">2026-11-29T08:55:17Z</time></span><span><span class="dim">no published page</span></span></div>
+<ul class="doc-changes"><li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-11-29T08:55:17Z">2026-11-29T08:55:17Z</time></span>
+<span class="doc-title">a follower restores from the lineage instead of keeping commits past its head&#39;s acknowledged mark, and a restore that drops commits removes their catalog rows and files, so a stepped-down node never follows from or serves its own unconfirmed commits (swamp-club#5145) (#4032)</span>
+<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261129.085056.0-sha.7f7697ba" rel="noopener">release v20261129.085056.0-sha.7f7697ba</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/7f7697ba0f6cd5364a25e13f59b9f34c0442e629" rel="noopener">7f7697ba</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4032" rel="noopener">#4032</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4387" rel="noopener">#4387</a>𝗔 <a href="https://swamp-club.com/lab/5145" rel="noopener">lab#5145</a></span>
+</li>
+<li class="doc-change">
+<span class="tier C">C</span>
+<span class="doc-date"><time datetime="2026-11-28T08:53:56Z">2026-11-28T08:53:56Z</time></span>
+<span class="doc-title">measured team failover by snapshotInterval, and when 10m is worth its cost (swamp-club#5187) (#4028)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/6ccc52dc684e6257bb57fc982e0b6043eba1a87c" rel="noopener">6ccc52dc</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4028" rel="noopener">#4028</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-11-24T16:14:44Z">2026-11-24T16:14:44Z</time></span>
+<span class="doc-title">a team leader that cannot commit steps down, and a standby replaces a leader stalled with its socket open (swamp-club#5024, swamp-club#5040) (#3943)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/51b4f65e5d317586f9fde9a78bffab7008e966d5" rel="noopener">51b4f65e</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3943" rel="noopener">#3943</a>𝗔 <a href="https://swamp-club.com/lab/5024" rel="noopener">lab#5024</a></span>
+</li></ul>
+</article>
+<article class="item doc-item">
+<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastores.md" rel="noopener">design/enablers/datastores.md</a></h2>
+<div class="meta"><span>swamp-club/swamp</span><span>9 changes</span><span>updated <time datetime="2026-11-29T08:55:17Z">2026-11-29T08:55:17Z</time></span><span><a href="https://swamp-club.com/manual/reference/datastore-configuration" rel="noopener">published manual</a></span></div>
+<ul class="doc-changes"><li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-11-29T08:55:17Z">2026-11-29T08:55:17Z</time></span>
+<span class="doc-title">a follower restores from the lineage instead of keeping commits past its head&#39;s acknowledged mark, and a restore that drops commits removes their catalog rows and files, so a stepped-down node never follows from or serves its own unconfirmed commits (swamp-club#5145) (#4032)</span>
+<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261129.085056.0-sha.7f7697ba" rel="noopener">release v20261129.085056.0-sha.7f7697ba</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/7f7697ba0f6cd5364a25e13f59b9f34c0442e629" rel="noopener">7f7697ba</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4032" rel="noopener">#4032</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4387" rel="noopener">#4387</a>𝗔 <a href="https://swamp-club.com/lab/5145" rel="noopener">lab#5145</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-11-27T20:59:24Z">2026-11-27T20:59:24Z</time></span>
+<span class="doc-title">repairing one diverged partition after a leader step-down rolls back and reapplies only that partition, in seconds, not a whole read-model rebuild (swamp-club#5127) (#4019)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/5909e7e96975fd801068b845cf2e4da9296fe7bc" rel="noopener">5909e7e9</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4019" rel="noopener">#4019</a>𝗔 <a href="https://swamp-club.com/lab/5127" rel="noopener">lab#5127</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-11-25T02:23:22Z">2026-11-25T02:23:22Z</time></span>
+<span class="doc-title">one member&#39;s parallel workflow fan-out is no longer throttled by serve&#39;s rate limits, while per-member memory stays bounded (swamp-club#5062) (#3961)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/b67e11cbfb61a4eff622a1b3db5e99cf139357bf" rel="noopener">b67e11cb</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3961" rel="noopener">#3961</a>𝗔 <a href="https://swamp-club.com/lab/5062" rel="noopener">lab#5062</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-11-24T16:14:44Z">2026-11-24T16:14:44Z</time></span>
+<span class="doc-title">a team leader that cannot commit steps down, and a standby replaces a leader stalled with its socket open (swamp-club#5024, swamp-club#5040) (#3943)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/51b4f65e5d317586f9fde9a78bffab7008e966d5" rel="noopener">51b4f65e</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3943" rel="noopener">#3943</a>𝗔 <a href="https://swamp-club.com/lab/5024" rel="noopener">lab#5024</a></span>
+</li>
+<li class="doc-change">
+<span class="tier B">B</span>
+<span class="doc-date"><time datetime="2026-11-23T15:59:54Z">2026-11-23T15:59:54Z</time></span>
+<span class="doc-title">an interrupted writer&#39;s recovery warms the files it replays, and the boot steps before it are traced (swamp-club#4899) (#3918)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/346aa08bb4c5dbc0c0c7092cc5317f10339c05cf" rel="noopener">346aa08b</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3918" rel="noopener">#3918</a>𝗔 <a href="https://swamp-club.com/lab/4899" rel="noopener">lab#4899</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-11-18T01:46:09Z">2026-11-18T01:46:09Z</time></span>
+<span class="doc-title">serve&#39;s writer lease takes a 15 s TTL, so a dead leader&#39;s lease lapses after 25 s instead of 40 s (swamp-club#4824) (#3842)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/557247fc0b1b68a1f17693df1bb5f5b9987941c1" rel="noopener">557247fc</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3842" rel="noopener">#3842</a>𝗔 <a href="https://swamp-club.com/lab/4824" rel="noopener">lab#4824</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-11-17T20:20:32Z">2026-11-17T20:20:32Z</time></span>
+<span class="doc-title">test Workers no longer hang Deno&#39;s npm resolver, per-process state moves into a ProcessRuntime so tests play other processes in-process, and the recurring flaky tests pass under load (swamp-club#4793) (#3834)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/740b26001387957a6bb4574502e5782c38eb4dc8" rel="noopener">740b2600</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3834" rel="noopener">#3834</a>𝗔 <a href="https://swamp-club.com/lab/4793" rel="noopener">lab#4793</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-11-16T20:58:20Z">2026-11-16T20:58:20Z</time></span>
+<span class="doc-title">a member&#39;s copy follows serve&#39;s compaction by installing serve&#39;s base per partition, so copies stay bounded without a local rebuild (swamp-club#4784) (#3825)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/dce51ecffd2e23f235cbe42f1aa2661e8010a30a" rel="noopener">dce51ecf</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3825" rel="noopener">#3825</a>𝗔 <a href="https://swamp-club.com/lab/4784" rel="noopener">lab#4784</a></span>
+</li>
+<li class="doc-change">
+<span class="tier B">B</span>
+<span class="doc-date"><time datetime="2026-11-10T09:05:08Z">2026-11-10T09:05:08Z</time></span>
+<span class="doc-title">team-mode steps send their lock while their start commits, checkpoints pace from their own run&#39;s flushes, and a run&#39;s final record rides its reports&#39; batch (swamp-club#4574) (#3709)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/543719bf25fca7180a88a460d84ae641322ee053" rel="noopener">543719bf</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3709" rel="noopener">#3709</a>𝗔 <a href="https://swamp-club.com/lab/4574" rel="noopener">lab#4574</a></span>
+</li></ul>
+</article>
+<article class="item doc-item">
 <h2><a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/terminal-output/SKILL.md" rel="noopener">.claude/skills/terminal-output/SKILL.md</a></h2>
 <div class="meta"><span>swamp-club/swamp</span><span>2 changes</span><span>updated <time datetime="2026-11-29T01:52:54Z">2026-11-29T01:52:54Z</time></span><span><span class="dim">no published page</span></span></div>
 <ul class="doc-changes"><li class="doc-change">
@@ -154,28 +234,6 @@ footer .ver{color:var(--acc)}
 <span class="doc-date"><time datetime="2026-11-10T07:22:48Z">2026-11-10T07:22:48Z</time></span>
 <span class="doc-title">restart without failed requests: admission gate, listener closes once runs drain, opt-in --reuse-port overlap, clients and workers ride out a restart (swamp-club#4566) (#3706)</span>
 <span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/b1f3b765bab2f295d12bf593f5ab754193b104d7" rel="noopener">b1f3b765</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3706" rel="noopener">#3706</a>𝗔 <a href="https://swamp-club.com/lab/4566" rel="noopener">lab#4566</a></span>
-</li></ul>
-</article>
-<article class="item doc-item">
-<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastore-litestream.md" rel="noopener">design/enablers/datastore-litestream.md</a></h2>
-<div class="meta"><span>swamp-club/swamp</span><span>3 changes</span><span>updated <time datetime="2026-11-28T08:58:35Z">2026-11-28T08:58:35Z</time></span><span><span class="dim">no published page</span></span></div>
-<ul class="doc-changes"><li class="doc-change">
-<span class="tier C">C</span>
-<span class="doc-date"><time datetime="2026-11-28T08:58:35Z">2026-11-28T08:58:35Z</time></span>
-<span class="doc-title">measured team failover by snapshotInterval, and when 10m is worth its cost (swamp-club#5187) (#4028)</span>
-<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261128.085411.0-sha.6ccc52dc" rel="noopener">release v20261128.085411.0-sha.6ccc52dc</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/6ccc52dc684e6257bb57fc982e0b6043eba1a87c" rel="noopener">6ccc52dc</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4028" rel="noopener">#4028</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5179" rel="noopener">#5179</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5175" rel="noopener">#5175</a></span>
-</li>
-<li class="doc-change">
-<span class="tier C">C</span>
-<span class="doc-date"><time datetime="2026-11-28T08:53:56Z">2026-11-28T08:53:56Z</time></span>
-<span class="doc-title">measured team failover by snapshotInterval, and when 10m is worth its cost (swamp-club#5187) (#4028)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/6ccc52dc684e6257bb57fc982e0b6043eba1a87c" rel="noopener">6ccc52dc</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4028" rel="noopener">#4028</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-11-24T16:14:44Z">2026-11-24T16:14:44Z</time></span>
-<span class="doc-title">a team leader that cannot commit steps down, and a standby replaces a leader stalled with its socket open (swamp-club#5024, swamp-club#5040) (#3943)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/51b4f65e5d317586f9fde9a78bffab7008e966d5" rel="noopener">51b4f65e</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3943" rel="noopener">#3943</a>𝗔 <a href="https://swamp-club.com/lab/5024" rel="noopener">lab#5024</a></span>
 </li></ul>
 </article>
 <article class="item doc-item">
@@ -372,64 +430,6 @@ footer .ver{color:var(--acc)}
 <span class="doc-date"><time datetime="2026-11-16T17:56:52Z">2026-11-16T17:56:52Z</time></span>
 <span class="doc-title">serve&#39;s own access writes no longer read as peer changes, a peer&#39;s access change refreshes only access rows, and a catalog rebuild never blocks the event loop (swamp-club#4767) (#3816)</span>
 <span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1eae28c46035e4f1a2a5753c9b638c9a0cc63638" rel="noopener">1eae28c4</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3816" rel="noopener">#3816</a>𝗔 <a href="https://swamp-club.com/lab/4767" rel="noopener">lab#4767</a></span>
-</li></ul>
-</article>
-<article class="item doc-item">
-<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastores.md" rel="noopener">design/enablers/datastores.md</a></h2>
-<div class="meta"><span>swamp-club/swamp</span><span>9 changes</span><span>updated <time datetime="2026-11-27T21:04:34Z">2026-11-27T21:04:34Z</time></span><span><a href="https://swamp-club.com/manual/reference/datastore-configuration" rel="noopener">published manual</a></span></div>
-<ul class="doc-changes"><li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-11-27T21:04:34Z">2026-11-27T21:04:34Z</time></span>
-<span class="doc-title">repairing one diverged partition after a leader step-down rolls back and reapplies only that partition, in seconds, not a whole read-model rebuild (swamp-club#5127) (#4019)</span>
-<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261127.205941.0-sha.5909e7e9" rel="noopener">release v20261127.205941.0-sha.5909e7e9</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/5909e7e96975fd801068b845cf2e4da9296fe7bc" rel="noopener">5909e7e9</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4019" rel="noopener">#4019</a>𝗔 <a href="https://swamp-club.com/lab/5127" rel="noopener">lab#5127</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-11-27T20:59:24Z">2026-11-27T20:59:24Z</time></span>
-<span class="doc-title">repairing one diverged partition after a leader step-down rolls back and reapplies only that partition, in seconds, not a whole read-model rebuild (swamp-club#5127) (#4019)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/5909e7e96975fd801068b845cf2e4da9296fe7bc" rel="noopener">5909e7e9</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4019" rel="noopener">#4019</a>𝗔 <a href="https://swamp-club.com/lab/5127" rel="noopener">lab#5127</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-11-25T02:23:22Z">2026-11-25T02:23:22Z</time></span>
-<span class="doc-title">one member&#39;s parallel workflow fan-out is no longer throttled by serve&#39;s rate limits, while per-member memory stays bounded (swamp-club#5062) (#3961)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/b67e11cbfb61a4eff622a1b3db5e99cf139357bf" rel="noopener">b67e11cb</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3961" rel="noopener">#3961</a>𝗔 <a href="https://swamp-club.com/lab/5062" rel="noopener">lab#5062</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-11-24T16:14:44Z">2026-11-24T16:14:44Z</time></span>
-<span class="doc-title">a team leader that cannot commit steps down, and a standby replaces a leader stalled with its socket open (swamp-club#5024, swamp-club#5040) (#3943)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/51b4f65e5d317586f9fde9a78bffab7008e966d5" rel="noopener">51b4f65e</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3943" rel="noopener">#3943</a>𝗔 <a href="https://swamp-club.com/lab/5024" rel="noopener">lab#5024</a></span>
-</li>
-<li class="doc-change">
-<span class="tier B">B</span>
-<span class="doc-date"><time datetime="2026-11-23T15:59:54Z">2026-11-23T15:59:54Z</time></span>
-<span class="doc-title">an interrupted writer&#39;s recovery warms the files it replays, and the boot steps before it are traced (swamp-club#4899) (#3918)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/346aa08bb4c5dbc0c0c7092cc5317f10339c05cf" rel="noopener">346aa08b</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3918" rel="noopener">#3918</a>𝗔 <a href="https://swamp-club.com/lab/4899" rel="noopener">lab#4899</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-11-18T01:46:09Z">2026-11-18T01:46:09Z</time></span>
-<span class="doc-title">serve&#39;s writer lease takes a 15 s TTL, so a dead leader&#39;s lease lapses after 25 s instead of 40 s (swamp-club#4824) (#3842)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/557247fc0b1b68a1f17693df1bb5f5b9987941c1" rel="noopener">557247fc</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3842" rel="noopener">#3842</a>𝗔 <a href="https://swamp-club.com/lab/4824" rel="noopener">lab#4824</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-11-17T20:20:32Z">2026-11-17T20:20:32Z</time></span>
-<span class="doc-title">test Workers no longer hang Deno&#39;s npm resolver, per-process state moves into a ProcessRuntime so tests play other processes in-process, and the recurring flaky tests pass under load (swamp-club#4793) (#3834)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/740b26001387957a6bb4574502e5782c38eb4dc8" rel="noopener">740b2600</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3834" rel="noopener">#3834</a>𝗔 <a href="https://swamp-club.com/lab/4793" rel="noopener">lab#4793</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-11-16T20:58:20Z">2026-11-16T20:58:20Z</time></span>
-<span class="doc-title">a member&#39;s copy follows serve&#39;s compaction by installing serve&#39;s base per partition, so copies stay bounded without a local rebuild (swamp-club#4784) (#3825)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/dce51ecffd2e23f235cbe42f1aa2661e8010a30a" rel="noopener">dce51ecf</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3825" rel="noopener">#3825</a>𝗔 <a href="https://swamp-club.com/lab/4784" rel="noopener">lab#4784</a></span>
-</li>
-<li class="doc-change">
-<span class="tier B">B</span>
-<span class="doc-date"><time datetime="2026-11-10T09:05:08Z">2026-11-10T09:05:08Z</time></span>
-<span class="doc-title">team-mode steps send their lock while their start commits, checkpoints pace from their own run&#39;s flushes, and a run&#39;s final record rides its reports&#39; batch (swamp-club#4574) (#3709)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/543719bf25fca7180a88a460d84ae641322ee053" rel="noopener">543719bf</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3709" rel="noopener">#3709</a>𝗔 <a href="https://swamp-club.com/lab/4574" rel="noopener">lab#4574</a></span>
 </li></ul>
 </article>
 <article class="item doc-item">
@@ -2170,7 +2170,7 @@ footer .ver{color:var(--acc)}
 </article>
 </main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-11-29T12:05:20.516Z">2026-11-29T12:05:20.516Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-11-29T13:09:13.324Z">2026-11-29T13:09:13.324Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

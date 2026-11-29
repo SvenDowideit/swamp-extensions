@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4852"><span class="tier S">S</span>Add @swamp/cve/java4shell scanner for CVE-2026-114938 (Java4</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-4239"><span class="tier S">S</span>swamp issue: file bugs, features and security reports agains</a><a href="#issue-5203"><span class="tier A">A</span>cfgmgmt docker_container: a multi-word command is passed to </a><a href="#issue-5188"><span class="tier A">A</span>docker_container: add extraArgs/runArgs passthrough for arbi</a><a href="#issue-4451"><span class="tier A">A</span>Container run inspection and isolation metadata for audited </a><a href="#issue-5201"><span class="tier A">A</span>A transient GCS 503 while confirming a missing chunk during </a><a href="#issue-5189"><span class="tier A">A</span>push records a layer/config blob digest in pushResult.digest</a><a href="#issue-4215"><span class="tier A">A</span>verify-build upgrade gate silently skips models whose versio</a><a href="#issue-5192"><span class="tier A">A</span>Commits from a big workflow&#39;s parallel steps are slow throug</a><a href="#issue-5199"><span class="tier A">A</span>A shell command with stdout past 16 MiB fails when its stdou</a><a href="#issue-5145"><span class="tier A">A</span>A serve follower that stepped down with unconfirmed commits </a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4852"><span class="tier S">S</span>Add @swamp/cve/java4shell scanner for CVE-2026-114938 (Java4</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-4239"><span class="tier S">S</span>swamp issue: file bugs, features and security reports agains</a><a href="#issue-5204"><span class="tier A">A</span>A member&#39;s commit-feed subscription that fails on an unexpec</a><a href="#issue-5202"><span class="tier A">A</span>Serve federation: release slice 1 without the experimental g</a><a href="#issue-5203"><span class="tier A">A</span>cfgmgmt docker_container: a multi-word command is passed to </a><a href="#issue-5188"><span class="tier A">A</span>docker_container: add extraArgs/runArgs passthrough for arbi</a><a href="#issue-4451"><span class="tier A">A</span>Container run inspection and isolation metadata for audited </a><a href="#issue-5201"><span class="tier A">A</span>A transient GCS 503 while confirming a missing chunk during </a><a href="#issue-5189"><span class="tier A">A</span>push records a layer/config blob digest in pushResult.digest</a><a href="#issue-4215"><span class="tier A">A</span>verify-build upgrade gate silently skips models whose versio</a><a href="#issue-5192"><span class="tier A">A</span>Commits from a big workflow&#39;s parallel steps are slow throug</a></aside><div>
 
 <article class="item" id="issue-4852">
 <h2><span class="tier S">S</span>Add @swamp/cve/java4shell scanner for CVE-2026-114938 (Java4Shell)</h2>
@@ -92,6 +92,22 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4239" rel="noopener">lab#4239</a></div>
+</article>
+<article class="item" id="issue-5204">
+<h2><span class="tier A">A</span>A member&#39;s commit-feed subscription that fails on an unexpected error ends without an error frame, so the watch goes silent until the socket drops</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-11-29T16:58:36.289Z">2026-11-29T16:58:36.289Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5204" rel="noopener">lab#5204</a></div>
+</article>
+<article class="item" id="issue-5202">
+<h2><span class="tier A">A</span>Serve federation: release slice 1 without the experimental gate, with a serve.yaml version 2 migration path and swamp serve hub join</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-11-29T16:08:26.149Z">2026-11-29T16:08:26.149Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5202" rel="noopener">lab#5202</a></div>
 </article>
 <article class="item" id="issue-5203">
 <h2><span class="tier A">A</span>cfgmgmt docker_container: a multi-word command is passed to docker create as one argument</h2>
@@ -149,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5192" rel="noopener">lab#5192</a></div>
 </article>
-<article class="item" id="issue-5199">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5199">
 <h2><span class="tier A">A</span>A shell command with stdout past 16 MiB fails when its stdout spool can&#39;t be created or written; it should keep the output in memory as before</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-11-29T09:48:15.131Z">2026-11-29T09:48:15.131Z</time></span></div>
@@ -165,7 +181,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5145" rel="noopener">lab#5145</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5191">
+<article class="item" id="issue-5191">
 <h2><span class="tier A">A</span>A large shell output still peaks the member at ~1.3 GB: spool stdout to disk so it is never held as one whole string</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-11-29T08:46:02.661Z">2026-11-29T08:46:02.661Z</time></span></div>
@@ -5853,21 +5869,29 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4207" rel="noopener">lab#4207</a></div>
 </article>
-<article class="item" id="issue-5202">
-<h2><span class="tier B">B</span>Serve federation: release slice 1 without the experimental gate, with a serve.yaml version 2 migration path and swamp serve hub join</h2>
+<article class="item" id="issue-5206">
+<h2><span class="tier B">B</span>A new leader&#39;s lead steps wait up to 10 s for its first replication sync, which cannot finish while the first full image uploads</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-11-29T16:01:39.862Z">2026-11-29T16:01:39.862Z</time></span></div>
+<div class="meta"><span><time datetime="2026-11-29T17:11:22.453Z">2026-11-29T17:11:22.453Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5202" rel="noopener">lab#5202</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5206" rel="noopener">lab#5206</a></div>
 </article>
-<article class="item" id="issue-5204">
-<h2><span class="tier B">B</span>A member&#39;s commit-feed subscription that fails on an unexpected error ends without an error frame, so the watch goes silent until the socket drops</h2>
+<article class="item" id="issue-5150">
+<h2><span class="tier B">B</span>Serve federation slice 1, unit 4.2: the @swamp/serve-hub dashboard app (swamp-extensions)</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-11-29T15:58:14.270Z">2026-11-29T15:58:14.270Z</time></span></div>
+<div class="meta"><span><time datetime="2026-11-29T16:59:50.422Z">2026-11-29T16:59:50.422Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5204" rel="noopener">lab#5204</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5150" rel="noopener">lab#5150</a></div>
+</article>
+<article class="item" id="issue-5197">
+<h2><span class="tier B">B</span>extension-source relative paths resolve against git-repo root (and worktree git-common-dir), contradicting the &quot;relative to the swamp repository&quot; docs</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-11-29T16:58:25.208Z">2026-11-29T16:58:25.208Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5197" rel="noopener">lab#5197</a></div>
 </article>
 <article class="item" id="issue-5196">
 <h2><span class="tier B">B</span>v3 team takeover still over 60 s at 585 MB: install the restored copy by rename, start the restore at feed silence, cut start-up, and close the fenced-frames race (part 2 of #5179)</h2>
@@ -5885,14 +5909,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5179" rel="noopener">lab#5179</a></div>
 </article>
-<article class="item" id="issue-5197">
-<h2><span class="tier B">B</span>extension-source relative paths resolve against git-repo root (and worktree git-common-dir), contradicting the &quot;relative to the swamp repository&quot; docs</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-11-29T15:54:10.524Z">2026-11-29T15:54:10.524Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5197" rel="noopener">lab#5197</a></div>
-</article>
 <article class="item" id="issue-5190">
 <h2><span class="tier B">B</span>Store a shell command&#39;s stdout once: the log references the result&#39;s stdout instead of copying it, and every reader resolves the reference</h2>
 <p class="lede">Issue in_progress</p>
@@ -5908,14 +5924,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5193" rel="noopener">lab#5193</a></div>
-</article>
-<article class="item" id="issue-5150">
-<h2><span class="tier B">B</span>Serve federation slice 1, unit 4.2: the @swamp/serve-hub dashboard app (swamp-extensions)</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-11-27T00:10:15.098Z">2026-11-27T00:10:15.098Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5150" rel="noopener">lab#5150</a></div>
 </article>
 <article class="item" id="issue-5094">
 <h2><span class="tier B">B</span>v3 writes on team members cost far more CPU per write than v2, so small members queue process startup behind them</h2>
@@ -6021,7 +6029,15 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4374" rel="noopener">lab#4374</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5200">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5205">
+<h2><span class="tier C">C</span>Docs: serve federation and the serve.yaml version 2 upgrade (reference, how-to, explanation, tutorial)</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-11-29T16:58:52.916Z">2026-11-29T16:58:52.916Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5205" rel="noopener">lab#5205</a></div>
+</article>
+<article class="item" id="issue-5200">
 <h2><span class="tier C">C</span>v3 team follower: a false feed silence costs a full lineage restore, with no bound on how often while the leader&#39;s lease is live</h2>
 <p class="lede">Open issue</p>
 <div class="meta"><span><time datetime="2026-11-29T10:09:55.766Z">2026-11-29T10:09:55.766Z</time></span></div>
@@ -7398,13 +7414,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4233" rel="noopener">lab#4233</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>916 items across 1 source(s) in this window:
-3 critical, 720 notable, 21 routine,
-172 minor.</p>
-<ul><li><strong>issues</strong> — 916</li></ul></section>
+<p>918 items across 1 source(s) in this window:
+3 critical, 722 notable, 20 routine,
+173 minor.</p>
+<ul><li><strong>issues</strong> — 918</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-11-29T16:06:22.009Z">2026-11-29T16:06:22.009Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-11-29T17:18:44.398Z">2026-11-29T17:18:44.398Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

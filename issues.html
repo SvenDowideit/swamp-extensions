@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4852"><span class="tier S">S</span>Add @swamp/cve/java4shell scanner for CVE-2026-114938 (Java4</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-4239"><span class="tier S">S</span>swamp issue: file bugs, features and security reports agains</a><a href="#issue-5205"><span class="tier A">A</span>Docs: serve federation and the serve.yaml version 2 upgrade </a><a href="#issue-5215"><span class="tier A">A</span>swamp serve hub: unjoined hint says to set join-token-file w</a><a href="#issue-5208"><span class="tier A">A</span>A takeover&#39;s lead steps take 13–33 s at 585 MB under writes:</a><a href="#issue-5211"><span class="tier A">A</span>A rejoining v3 team follower answers valid tokens with 401 n</a><a href="#issue-5150"><span class="tier A">A</span>Serve federation slice 1, unit 4.2: the @swamp/serve-hub das</a><a href="#issue-5210"><span class="tier A">A</span>The registry refuses apps that ask for federation:read (Unkn</a><a href="#issue-5209"><span class="tier A">A</span>data get shows a referenced log&#39;s stored size, not its full </a><a href="#issue-5190"><span class="tier A">A</span>Store a shell command&#39;s stdout once: the log references the </a><a href="#issue-5179"><span class="tier A">A</span>Team mode: a frozen leader takes 77–80 s to replace (target </a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4852"><span class="tier S">S</span>Add @swamp/cve/java4shell scanner for CVE-2026-114938 (Java4</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-4239"><span class="tier S">S</span>swamp issue: file bugs, features and security reports agains</a><a href="#issue-5194"><span class="tier A">A</span>Check the remaining --server replies against schemas</a><a href="#issue-5217"><span class="tier A">A</span>Docs: swamp serve hub&#39;s join hints and joinTokenFileSet afte</a><a href="#issue-5200"><span class="tier A">A</span>v3 team follower: a false feed silence costs a full lineage </a><a href="#issue-5205"><span class="tier A">A</span>Docs: serve federation and the serve.yaml version 2 upgrade </a><a href="#issue-5215"><span class="tier A">A</span>swamp serve hub: unjoined hint says to set join-token-file w</a><a href="#issue-5208"><span class="tier A">A</span>A takeover&#39;s lead steps take 13–33 s at 585 MB under writes:</a><a href="#issue-5211"><span class="tier A">A</span>A rejoining v3 team follower answers valid tokens with 401 n</a><a href="#issue-5150"><span class="tier A">A</span>Serve federation slice 1, unit 4.2: the @swamp/serve-hub das</a><a href="#issue-5210"><span class="tier A">A</span>The registry refuses apps that ask for federation:read (Unkn</a></aside><div>
 
 <article class="item" id="issue-4852">
 <h2><span class="tier S">S</span>Add @swamp/cve/java4shell scanner for CVE-2026-114938 (Java4Shell)</h2>
@@ -92,6 +92,30 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4239" rel="noopener">lab#4239</a></div>
+</article>
+<article class="item" id="issue-5194">
+<h2><span class="tier A">A</span>Check the remaining --server replies against schemas</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-11-30T01:40:32.641Z">2026-11-30T01:40:32.641Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5194" rel="noopener">lab#5194</a></div>
+</article>
+<article class="item" id="issue-5217">
+<h2><span class="tier A">A</span>Docs: swamp serve hub&#39;s join hints and joinTokenFileSet after swamp-club#5215</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-11-30T01:28:18.227Z">2026-11-30T01:28:18.227Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5217" rel="noopener">lab#5217</a></div>
+</article>
+<article class="item" id="issue-5200">
+<h2><span class="tier A">A</span>v3 team follower: a false feed silence costs a full lineage restore, with no bound on how often while the leader&#39;s lease is live</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-11-30T01:17:39.282Z">2026-11-30T01:17:39.282Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5200" rel="noopener">lab#5200</a></div>
 </article>
 <article class="item" id="issue-5205">
 <h2><span class="tier A">A</span>Docs: serve federation and the serve.yaml version 2 upgrade (reference, how-to, explanation, tutorial)</h2>
@@ -141,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5210" rel="noopener">lab#5210</a></div>
 </article>
-<article class="item" id="issue-5209">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5209">
 <h2><span class="tier A">A</span>data get shows a referenced log&#39;s stored size, not its full size; data gc doesn&#39;t report results kept because a log references them</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-11-29T23:23:56.411Z">2026-11-29T23:23:56.411Z</time></span></div>
@@ -165,7 +189,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5179" rel="noopener">lab#5179</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5196">
+<article class="item" id="issue-5196">
 <h2><span class="tier A">A</span>v3 team takeover still over 60 s at 585 MB: install the restored copy by rename, start the restore at feed silence, cut start-up, and close the fenced-frames race (part 2 of #5179)</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-11-29T21:36:29.877Z">2026-11-29T21:36:29.877Z</time></span></div>
@@ -5973,45 +5997,29 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4207" rel="noopener">lab#4207</a></div>
 </article>
-<article class="item" id="issue-5200">
-<h2><span class="tier B">B</span>v3 team follower: a false feed silence costs a full lineage restore, with no bound on how often while the leader&#39;s lease is live</h2>
+<article class="item" id="issue-5213">
+<h2><span class="tier B">B</span>A CLI write on a bucket-backed v3 store makes ~60–100 storage requests (~3 s on GCS); cut the per-command requests</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-11-30T00:59:03.398Z">2026-11-30T00:59:03.398Z</time></span></div>
+<div class="meta"><span><time datetime="2026-11-30T02:07:32.298Z">2026-11-30T02:07:32.298Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5200" rel="noopener">lab#5200</a></div>
-</article>
-<article class="item" id="issue-5194">
-<h2><span class="tier B">B</span>Check the remaining --server replies against schemas</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-11-30T00:58:31.577Z">2026-11-30T00:58:31.577Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5194" rel="noopener">lab#5194</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5213" rel="noopener">lab#5213</a></div>
 </article>
 <article class="item" id="issue-5212">
 <h2><span class="tier B">B</span>A new leader&#39;s Litestream first full image starves the lead and its /sync; serve&#39;s background publish warning wrongly says changes may be lost</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-11-30T00:48:49.694Z">2026-11-30T00:48:49.694Z</time></span></div>
+<div class="meta"><span><time datetime="2026-11-30T01:50:52.643Z">2026-11-30T01:50:52.643Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5212" rel="noopener">lab#5212</a></div>
 </article>
-<article class="item" id="issue-5217">
-<h2><span class="tier B">B</span>Docs: swamp serve hub&#39;s join hints and joinTokenFileSet after swamp-club#5215</h2>
+<article class="item" id="issue-5219">
+<h2><span class="tier B">B</span>A returning member re-fetches chunks a batch already reported missing, and lock acquire hydrates a whole partition&#39;s owed files</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-11-30T00:43:55.762Z">2026-11-30T00:43:55.762Z</time></span></div>
+<div class="meta"><span><time datetime="2026-11-30T01:49:28.671Z">2026-11-30T01:49:28.671Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5217" rel="noopener">lab#5217</a></div>
-</article>
-<article class="item" id="issue-5213">
-<h2><span class="tier B">B</span>A CLI write on a bucket-backed v3 store makes ~60–100 storage requests (~3 s on GCS); cut the per-command requests</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-11-29T23:48:48.518Z">2026-11-29T23:48:48.518Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5213" rel="noopener">lab#5213</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5219" rel="noopener">lab#5219</a></div>
 </article>
 <article class="item" id="issue-4963">
 <h2><span class="tier B">B</span>data query --select reads only the content paths the expression needs</h2>
@@ -6133,7 +6141,23 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4374" rel="noopener">lab#4374</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5198">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5220">
+<h2><span class="tier C">C</span>swamp-eval efficiency: measured setup gaps and small fixes left from swamp-club#4890&#39;s review</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-11-30T01:45:06.275Z">2026-11-30T01:45:06.275Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5220" rel="noopener">lab#5220</a></div>
+</article>
+<article class="item" id="issue-5218">
+<h2><span class="tier C">C</span>behavior run --json: an opt-in way to print only the produced data, so agents do not pay for the method-summary report on every read</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-11-30T01:29:15.628Z">2026-11-30T01:29:15.628Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5218" rel="noopener">lab#5218</a></div>
+</article>
+<article class="item" id="issue-5198">
 <h2><span class="tier C">C</span>Publish a machine-readable swamp release index (latest version, artifact URLs, sha256)</h2>
 <p class="lede">Open issue</p>
 <div class="meta"><span><time datetime="2026-11-29T03:57:26.271Z">2026-11-29T03:57:26.271Z</time></span></div>
@@ -7486,13 +7510,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4233" rel="noopener">lab#4233</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>927 items across 1 source(s) in this window:
-3 critical, 735 notable, 20 routine,
-169 minor.</p>
-<ul><li><strong>issues</strong> — 927</li></ul></section>
+<p>930 items across 1 source(s) in this window:
+3 critical, 738 notable, 18 routine,
+171 minor.</p>
+<ul><li><strong>issues</strong> — 930</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-11-30T01:03:10.388Z">2026-11-30T01:03:10.388Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-11-30T02:14:33.408Z">2026-11-30T02:14:33.408Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

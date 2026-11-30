@@ -11533,7 +11533,54 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261110.191731.0-sha.19a81b5b" rel="noopener">release v20261110.191731.0-sha.19a81b5b</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/19a81b5b64973fa95fdb1d673df8c20f039f0546" rel="noopener">19a81b5b</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3720" rel="noopener">#3720</a>𝗔 <a href="https://swamp-club.com/lab/4600" rel="noopener">lab#4600</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261128-085411-0-sha-6ccc52dc">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261130-205119-0-sha-aaf0fa58">
+<h2><span class="tier C">C</span>swamp 20261130.205119.0-sha.aaf0fa58</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-11-30T20:56:35Z">2026-11-30T20:56:35Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(serve): serve member refusals carry invalid_name, invalid_duration and the hub&#39;s other codes with and without --server (swamp-club#5244) (#4063)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Fixes swamp-club#5244. <code>swamp serve member</code> refused a bad duration or member name without the documented code, and the gap was wider than reported. Every refusal now carries the hub&#39;s code (<code>invalid_name</code>, <code>hub_name</code>, <code>invalid_duration</code>, <code>not_found</code>, <code>token_not_unused</code>), with and without <code>--server</code>.</p>
+<ul>
+<li><strong>Local mode:</strong> all six <code>serve member</code> commands rebuilt the libswamp error as <code>UserError(message)</code>, dropping the code. Locally, even <code>member get nope</code> lost <code>not_found</code> and a bad-character name lost <code>invalid_name</code>. They now pass <code>event.error.code</code>, as the <code>serve hub</code> commands already do.</li>
+<li><strong><code>--duration</code>:</strong> <code>token create</code> checks the duration before it sends anything, and refused <code>0s</code>, <code>abc</code> and <code>31d</code> with no code. Both the format and range refusals now carry <code>invalid_duration</code>, with or without <code>--server</code>. The shared <code>parseDuration</code> is unchanged.</li>
+<li><strong><code>--server</code>:</strong> the <code>federation.*</code> request schemas in <code>src/serve/connection.ts</code> bounded <code>name</code> to 1–64 characters and <code>durationMs</code> to a positive integer. A 65-character or empty name failed parsing as <code>invalid_request</code> before the hub&#39;s own check. The schemas now check only types; the hub&#39;s <code>MemberName</code> and <code>JoinToken</code> checks answer <code>invalid_name</code> and <code>invalid_duration</code>. This also fixes <code>member get</code>, <code>member remove</code> and <code>token revoke</code>.</li>
+<li><strong>Audit:</strong> with the</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261130.205119.0-sha.aaf0fa58" rel="noopener">release v20261130.205119.0-sha.aaf0fa58</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/aaf0fa58" rel="noopener">aaf0fa58</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4063" rel="noopener">#4063</a>𝗔 <a href="https://swamp-club.com/lab/5244" rel="noopener">lab#5244</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261130-203853-0-sha-09071f0a">
+<h2><span class="tier C">C</span>swamp 20261130.203853.0-sha.09071f0a</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-11-30T20:43:12Z">2026-11-30T20:43:12Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(serve): swamp serve host daemon installs and manages the serve host as a system service (swamp-club#5238) (#4062)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Closes swamp-club#5238. <code>swamp serve host</code> could only be run by hand. <code>swamp serve host daemon enable|disable|status</code> now installs and manages it as a systemd unit (<code>swamp-serve-host</code>) or launchd job (<code>club.swamp.serve-host</code>), beside any <code>swamp serve daemon</code>.</p>
+<ul>
+<li><strong>enable</strong> refuses what a start would refuse before it touches an installed service, and creates a missing <code>host.yaml</code>. A <code>--user</code> service keeps this shell&#39;s <code>PATH</code>; <code>--club-api-key-file</code> is checked and passed on. A failure after the earlier service was stopped says so.</li>
+<li><strong>System-wide hosts run as root</strong>, so enable refuses one unless root alone can change the binary, the data, config and state dirs, the root repo and every registered workspace, following links as the kernel does.</li>
+<li><strong>Stopping:</strong> 180 s under systemd, the 60 s launchd allows on macOS (enable says so).</li>
+<li><code>update.restart-daemons</code> restarts the host too.</li>
+</ul>
+<p><strong>Changes to plain <code>serve daemon</code></strong> (shared scheduler):</p>
+<ul>
+<li>On Linux, <code>disable</code> and <code>enable</code> now fail when systemd refuses or cannot be reached, where <code>disable</code> used to report success. <code>status</code> fails there only when a unit is installed.</li>
+<li>On macOS, <code>status</code> no longer calls a crash-looping job running, and shows its last exit code.</li>
+</ul>
+<p><strong>Limits:</strong></p>
+<ul>
+<li>A system-wide host whose root is in auth mode <code>none</code> on loopback is warned about, not refused: any local user can</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261130.203853.0-sha.09071f0a" rel="noopener">release v20261130.203853.0-sha.09071f0a</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/09071f0a" rel="noopener">09071f0a</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4062" rel="noopener">#4062</a>𝗔 <a href="https://swamp-club.com/lab/5238" rel="noopener">lab#5238</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261128-085411-0-sha-6ccc52dc">
 <h2><span class="tier C">C</span>measured team failover by snapshotInterval, and when 10m is worth its cost (swamp-club#5187) (#4028)</h2>
 <p class="lede">`docs` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-11-28T08:58:35Z">2026-11-28T08:58:35Z</time></span><span>datastore</span><span>docs</span></div>
@@ -12123,13 +12170,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261101.202412.0-sha.0500dc35" rel="noopener">release v20261101.202412.0-sha.0500dc35</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/0500dc35534060a870a5998e5dddbcd015dfc2e1" rel="noopener">0500dc35</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3528" rel="noopener">#3528</a>𝗔 <a href="https://swamp-club.com/lab/4250" rel="noopener">lab#4250</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>502 items across 1 source(s) in this window:
+<p>504 items across 1 source(s) in this window:
 2 critical, 443 notable, 35 routine,
-22 minor.</p>
+24 minor.</p>
 <ul><li><strong>fix</strong> — 326</li><li><strong>feat</strong> — 119</li><li><strong>perf</strong> — 31</li><li><strong>docs</strong> — 12</li><li><strong>test</strong> — 8</li><li><strong>refactor</strong> — 3</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-11-30T20:04:34.838Z">2026-11-30T20:04:34.838Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-11-30T21:02:55.459Z">2026-11-30T21:02:55.459Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

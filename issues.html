@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4852"><span class="tier S">S</span>Add @swamp/cve/java4shell scanner for CVE-2026-114938 (Java4</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-4239"><span class="tier S">S</span>swamp issue: file bugs, features and security reports agains</a><a href="#issue-5219"><span class="tier A">A</span>A returning member re-fetches chunks a batch already reporte</a><a href="#issue-5224"><span class="tier A">A</span>The serve dashboard and its apps render blank over plain HTT</a><a href="#issue-5223"><span class="tier A">A</span>A follower held after a replay stays held until the next com</a><a href="#issue-5213"><span class="tier A">A</span>A CLI write on a bucket-backed v3 store makes ~60–100 storag</a><a href="#issue-5194"><span class="tier A">A</span>Check the remaining --server replies against schemas</a><a href="#issue-5217"><span class="tier A">A</span>Docs: swamp serve hub&#39;s join hints and joinTokenFileSet afte</a><a href="#issue-5200"><span class="tier A">A</span>v3 team follower: a false feed silence costs a full lineage </a><a href="#issue-5205"><span class="tier A">A</span>Docs: serve federation and the serve.yaml version 2 upgrade </a><a href="#issue-5215"><span class="tier A">A</span>swamp serve hub: unjoined hint says to set join-token-file w</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4852"><span class="tier S">S</span>Add @swamp/cve/java4shell scanner for CVE-2026-114938 (Java4</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-4239"><span class="tier S">S</span>swamp issue: file bugs, features and security reports agains</a><a href="#issue-5212"><span class="tier A">A</span>A new leader&#39;s Litestream first full image starves the lead </a><a href="#issue-5219"><span class="tier A">A</span>A returning member re-fetches chunks a batch already reporte</a><a href="#issue-5224"><span class="tier A">A</span>The serve dashboard and its apps render blank over plain HTT</a><a href="#issue-5223"><span class="tier A">A</span>A follower held after a replay stays held until the next com</a><a href="#issue-5213"><span class="tier A">A</span>A CLI write on a bucket-backed v3 store makes ~60–100 storag</a><a href="#issue-5194"><span class="tier A">A</span>Check the remaining --server replies against schemas</a><a href="#issue-5217"><span class="tier A">A</span>Docs: swamp serve hub&#39;s join hints and joinTokenFileSet afte</a><a href="#issue-5200"><span class="tier A">A</span>v3 team follower: a false feed silence costs a full lineage </a><a href="#issue-5205"><span class="tier A">A</span>Docs: serve federation and the serve.yaml version 2 upgrade </a></aside><div>
 
 <article class="item" id="issue-4852">
 <h2><span class="tier S">S</span>Add @swamp/cve/java4shell scanner for CVE-2026-114938 (Java4Shell)</h2>
@@ -92,6 +92,14 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4239" rel="noopener">lab#4239</a></div>
+</article>
+<article class="item" id="issue-5212">
+<h2><span class="tier A">A</span>A new leader&#39;s Litestream first full image starves the lead and its /sync; serve&#39;s background publish warning wrongly says changes may be lost</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-11-30T10:58:35.308Z">2026-11-30T10:58:35.308Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5212" rel="noopener">lab#5212</a></div>
 </article>
 <article class="item" id="issue-5219">
 <h2><span class="tier A">A</span>A returning member re-fetches chunks a batch already reported missing, and lock acquire hydrates a whole partition&#39;s owed files</h2>
@@ -157,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5205" rel="noopener">lab#5205</a></div>
 </article>
-<article class="item" id="issue-5215">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5215">
 <h2><span class="tier A">A</span>swamp serve hub: unjoined hint says to set join-token-file when it is already set</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-11-30T00:40:07.442Z">2026-11-30T00:40:07.442Z</time></span></div>
@@ -165,7 +173,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5215" rel="noopener">lab#5215</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5208">
+<article class="item" id="issue-5208">
 <h2><span class="tier A">A</span>A takeover&#39;s lead steps take 13–33 s at 585 MB under writes: grant-config reconcile and policy loads run starved by the first full-image upload</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-11-30T00:38:07.777Z">2026-11-30T00:38:07.777Z</time></span></div>
@@ -6029,13 +6037,29 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4207" rel="noopener">lab#4207</a></div>
 </article>
-<article class="item" id="issue-5212">
-<h2><span class="tier B">B</span>A new leader&#39;s Litestream first full image starves the lead and its /sync; serve&#39;s background publish warning wrongly says changes may be lost</h2>
+<article class="item" id="issue-5225">
+<h2><span class="tier B">B</span>swamp skill: agents extending an existing behavior hunt for the export const extension docs and guess a path that does not exist</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-11-30T09:52:30.652Z">2026-11-30T09:52:30.652Z</time></span></div>
+<div class="meta"><span><time datetime="2026-11-30T11:01:13.993Z">2026-11-30T11:01:13.993Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5212" rel="noopener">lab#5212</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5225" rel="noopener">lab#5225</a></div>
+</article>
+<article class="item" id="issue-5220">
+<h2><span class="tier B">B</span>swamp-eval efficiency: measured setup gaps and small fixes left from swamp-club#4890&#39;s review</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-11-30T11:01:13.642Z">2026-11-30T11:01:13.642Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5220" rel="noopener">lab#5220</a></div>
+</article>
+<article class="item" id="issue-5221">
+<h2><span class="tier B">B</span>Building a v3 read model fetches data bodies one at a time on bucket-backed serves, and re-looks-up missing ones; standby joins and rebuilds take minutes</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-11-30T11:01:09.693Z">2026-11-30T11:01:09.693Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5221" rel="noopener">lab#5221</a></div>
 </article>
 <article class="item" id="issue-5222">
 <h2><span class="tier B">B</span>Serve&#39;s hourly compaction falls behind under steady writes, so returning members replay tens of thousands of commits</h2>
@@ -6044,38 +6068,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
-</article>
-<article class="item" id="issue-5221">
-<h2><span class="tier B">B</span>Building a v3 read model fetches data bodies one at a time on bucket-backed serves, and re-looks-up missing ones; standby joins and rebuilds take minutes</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-11-30T02:57:15.112Z">2026-11-30T02:57:15.112Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5221" rel="noopener">lab#5221</a></div>
-</article>
-<article class="item" id="issue-5225">
-<h2><span class="tier B">B</span>swamp skill: agents extending an existing behavior hunt for the export const extension docs and guess a path that does not exist</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-11-30T02:48:37.474Z">2026-11-30T02:48:37.474Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5225" rel="noopener">lab#5225</a></div>
-</article>
-<article class="item" id="issue-5220">
-<h2><span class="tier B">B</span>swamp-eval efficiency: measured setup gaps and small fixes left from swamp-club#4890&#39;s review</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-11-30T02:48:37.237Z">2026-11-30T02:48:37.237Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5220" rel="noopener">lab#5220</a></div>
-</article>
-<article class="item" id="issue-5218">
-<h2><span class="tier B">B</span>behavior run --json: an opt-in way to print only the produced data, so agents do not pay for the method-summary report on every read</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-11-30T02:48:36.991Z">2026-11-30T02:48:36.991Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5218" rel="noopener">lab#5218</a></div>
 </article>
 <article class="item" id="issue-4963">
 <h2><span class="tier B">B</span>data query --select reads only the content paths the expression needs</h2>
@@ -6197,7 +6189,39 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4374" rel="noopener">lab#4374</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5230">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5227">
+<h2><span class="tier C">C</span>workflow run --json: an opt-in compact digest, like behavior run --compact</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-11-30T11:01:02.586Z">2026-11-30T11:01:02.586Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5227" rel="noopener">lab#5227</a></div>
+</article>
+<article class="item" id="issue-5226">
+<h2><span class="tier C">C</span>Docs: document behavior run --compact (the --json digest) in the manual</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-11-30T11:01:00.884Z">2026-11-30T11:01:00.884Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5226" rel="noopener">lab#5226</a></div>
+</article>
+<article class="item" id="issue-5231">
+<h2><span class="tier C">C</span>A member&#39;s commands ride out a v3 team failover, and /ready answers 503 for a node that can&#39;t serve writes</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-11-30T11:00:31.885Z">2026-11-30T11:00:31.885Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5231" rel="noopener">lab#5231</a></div>
+</article>
+<article class="item" id="issue-5218">
+<h2><span class="tier C">C</span>behavior run --json: an opt-in way to print only the produced data, so agents do not pay for the method-summary report on every read</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-11-30T10:55:38.384Z">2026-11-30T10:55:38.384Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5218" rel="noopener">lab#5218</a></div>
+</article>
+<article class="item" id="issue-5230">
 <h2><span class="tier C">C</span>Scheduled flaky-test detection is failing</h2>
 <p class="lede">Open issue</p>
 <div class="meta"><span><time datetime="2026-11-30T08:18:20.475Z">2026-11-30T08:18:20.475Z</time></span></div>
@@ -6212,22 +6236,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5229" rel="noopener">lab#5229</a></div>
-</article>
-<article class="item" id="issue-5227">
-<h2><span class="tier C">C</span>workflow run --json: an opt-in compact digest, like behavior run --compact</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-11-30T02:48:50.644Z">2026-11-30T02:48:50.644Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5227" rel="noopener">lab#5227</a></div>
-</article>
-<article class="item" id="issue-5226">
-<h2><span class="tier C">C</span>Docs: document behavior run --compact (the --json digest) in the manual</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-11-30T02:48:49.208Z">2026-11-30T02:48:49.208Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5226" rel="noopener">lab#5226</a></div>
 </article>
 <article class="item" id="issue-5198">
 <h2><span class="tier C">C</span>Publish a machine-readable swamp release index (latest version, artifact URLs, sha256)</h2>
@@ -7582,13 +7590,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4233" rel="noopener">lab#4233</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>939 items across 1 source(s) in this window:
-3 critical, 742 notable, 21 routine,
-173 minor.</p>
-<ul><li><strong>issues</strong> — 939</li></ul></section>
+<p>940 items across 1 source(s) in this window:
+3 critical, 743 notable, 19 routine,
+175 minor.</p>
+<ul><li><strong>issues</strong> — 940</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-11-30T10:28:14.161Z">2026-11-30T10:28:14.161Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-11-30T11:05:59.872Z">2026-11-30T11:05:59.872Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

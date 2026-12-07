@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5490"><span class="tier A">A</span>Integer inputs: a fractional CLI value is silently truncated</a><a href="#issue-5460"><span class="tier A">A</span>v3 base install and serve&#39;s base read cost ~120-150 ms per p</a><a href="#issue-5487"><span class="tier A">A</span>datastore migrate-index prints an extension&#39;s refusal as [FT</a><a href="#issue-5441"><span class="tier A">A</span>Docs: per-workflow run retention and swamp run gc --workflow</a><a href="#issue-5302"><span class="tier A">A</span>Docs: lock_held_by_parent_run in the manual&#39;s error codes an</a><a href="#issue-5312"><span class="tier A">A</span>Docs: document SWAMP_WORKER_QUERY_TIMEOUT_MS in the remote e</a><a href="#issue-5335"><span class="tier A">A</span>Docs: sharing auto-resolved extensions and the extension loc</a><a href="#issue-5418"><span class="tier A">A</span>swamp-club: the manual&#39;s auth login flag table lists --serve</a><a href="#issue-5419"><span class="tier A">A</span>swamp-club: the manual names swamp auth login&#39;s site flag --</a><a href="#issue-5420"><span class="tier A">A</span>Docs: serve --min-workers and GET /ready/workers (swamp-club</a><a href="#issue-5428"><span class="tier A">A</span>Docs: describe the ML-DSA-65 proof signature and the whoami </a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5369"><span class="tier A">A</span>Serve: a worker split across two definitions by serves that </a><a href="#issue-5477"><span class="tier A">A</span>Flaky test: v3_datastore_test compactHistoryNow pins exact b</a><a href="#issue-5489"><span class="tier A">A</span>Scheduled flaky-test detection is failing</a><a href="#issue-5463"><span class="tier A">A</span>Stagecraft work-item lookup mints a shadow definition (or &#39;B</a><a href="#issue-5480"><span class="tier A">A</span>swamp-club: a setting turns off the extension scoring watche</a><a href="#issue-5486"><span class="tier A">A</span>Bucket migration S2 (extensions): S3 and GCS implement readR</a><a href="#issue-5466"><span class="tier A">A</span>swamp-club: POST /api/v1/extensions/confirm with nothing upl</a><a href="#issue-5457"><span class="tier A">A</span>Accept an artifact built from a later commit that contains t</a><a href="#issue-5490"><span class="tier A">A</span>Integer inputs: a fractional CLI value is silently truncated</a><a href="#issue-5460"><span class="tier A">A</span>v3 base install and serve&#39;s base read cost ~120-150 ms per p</a><a href="#issue-5487"><span class="tier A">A</span>datastore migrate-index prints an extension&#39;s refusal as [FT</a></aside><div>
 
 <article class="item" id="issue-4845">
 <h2><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-stream builds rated check-vendor instead of vulnerable</h2>
@@ -76,6 +76,70 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-5369">
+<h2><span class="tier A">A</span>Serve: a worker split across two definitions by serves that enroll it before syncing is listed twice, and its orphaned record is never pruned</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-07T20:58:13.814Z">2026-12-07T20:58:13.814Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5369" rel="noopener">lab#5369</a></div>
+</article>
+<article class="item" id="issue-5477">
+<h2><span class="tier A">A</span>Flaky test: v3_datastore_test compactHistoryNow pins exact batch totals [250, 500, 600], which load can shift</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-07T20:29:46.305Z">2026-12-07T20:29:46.305Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5477" rel="noopener">lab#5477</a></div>
+</article>
+<article class="item" id="issue-5489">
+<h2><span class="tier A">A</span>Scheduled flaky-test detection is failing</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-07T20:29:46.029Z">2026-12-07T20:29:46.029Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5489" rel="noopener">lab#5489</a></div>
+</article>
+<article class="item" id="issue-5463">
+<h2><span class="tier A">A</span>Stagecraft work-item lookup mints a shadow definition (or &#39;Behavior not found&#39;) when the local auto-definition index is missing; no exact-ID reconnect exists</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-07T20:17:37.998Z">2026-12-07T20:17:37.998Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5463" rel="noopener">lab#5463</a></div>
+</article>
+<article class="item" id="issue-5480">
+<h2><span class="tier A">A</span>swamp-club: a setting turns off the extension scoring watcher in a replica (on by default)</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-07T20:17:37.364Z">2026-12-07T20:17:37.364Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5480" rel="noopener">lab#5480</a></div>
+</article>
+<article class="item" id="issue-5486">
+<h2><span class="tier A">A</span>Bucket migration S2 (extensions): S3 and GCS implement readRemoteIndex, localSyncState and isInternalPath</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-07T20:09:08.534Z">2026-12-07T20:09:08.534Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5486" rel="noopener">lab#5486</a></div>
+</article>
+<article class="item" id="issue-5466">
+<h2><span class="tier A">A</span>swamp-club: POST /api/v1/extensions/confirm with nothing uploaded answers 500 (smithy decorateServiceException is not a function) instead of 422</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-07T20:04:12.144Z">2026-12-07T20:04:12.144Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5466" rel="noopener">lab#5466</a></div>
+</article>
+<article class="item" id="issue-5457">
+<h2><span class="tier A">A</span>Accept an artifact built from a later commit that contains the merge</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-07T20:01:03.842Z">2026-12-07T20:01:03.842Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5457" rel="noopener">lab#5457</a></div>
 </article>
 <article class="item" id="issue-5490">
 <h2><span class="tier A">A</span>Integer inputs: a fractional CLI value is silently truncated instead of refused</h2>
@@ -101,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5487" rel="noopener">lab#5487</a></div>
 </article>
-<article class="item" id="issue-5441">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5441">
 <h2><span class="tier A">A</span>Docs: per-workflow run retention and swamp run gc --workflow</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-07T19:07:29.337Z">2026-12-07T19:07:29.337Z</time></span></div>
@@ -165,7 +229,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5428" rel="noopener">lab#5428</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5436">
+<article class="item" id="issue-5436">
 <h2><span class="tier A">A</span>Docs: extension quality prints push-blocking checks before the rubric</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-07T19:07:26.618Z">2026-12-07T19:07:26.618Z</time></span></div>
@@ -188,14 +252,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5473" rel="noopener">lab#5473</a></div>
-</article>
-<article class="item" id="issue-5457">
-<h2><span class="tier A">A</span>Accept an artifact built from a later commit that contains the merge</h2>
-<p class="lede">Shipped feature</p>
-<div class="meta"><span><time datetime="2026-12-07T18:35:06.667Z">2026-12-07T18:35:06.667Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5457" rel="noopener">lab#5457</a></div>
 </article>
 <article class="item" id="issue-5467">
 <h2><span class="tier A">A</span>feat(start): search box and results view for cross-workspace behavior search on the start page</h2>
@@ -1365,42 +1421,50 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-5486">
-<h2><span class="tier B">B</span>Bucket migration S2 (extensions): S3 and GCS implement readRemoteIndex, localSyncState and isInternalPath</h2>
+<article class="item" id="issue-5495">
+<h2><span class="tier B">B</span>Swamp apps: copy to the clipboard through the dashboard</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-07T19:59:41.651Z">2026-12-07T19:59:41.651Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-07T21:00:23.338Z">2026-12-07T21:00:23.338Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5486" rel="noopener">lab#5486</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5495" rel="noopener">lab#5495</a></div>
 </article>
-<article class="item" id="issue-5466">
-<h2><span class="tier B">B</span>swamp-club: POST /api/v1/extensions/confirm with nothing uploaded answers 500 (smithy decorateServiceException is not a function) instead of 422</h2>
+<article class="item" id="issue-5492">
+<h2><span class="tier B">B</span>feat(workflow): workflow search takes the behavior query language, with tag:, workspace: and uses: filters, in the current repo, serve and MCP</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-07T19:58:38.117Z">2026-12-07T19:58:38.117Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-07T20:59:40.203Z">2026-12-07T20:59:40.203Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5466" rel="noopener">lab#5466</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5492" rel="noopener">lab#5492</a></div>
 </article>
-<article class="item" id="issue-5489">
-<h2><span class="tier B">B</span>Scheduled flaky-test detection is failing</h2>
+<article class="item" id="issue-5491">
+<h2><span class="tier B">B</span>Bucket migration S2b: core reader builds a verified v2 tree from the local cache plus a read-only delta</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-07T19:58:14.154Z">2026-12-07T19:58:14.154Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-07T20:58:11.928Z">2026-12-07T20:58:11.928Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5489" rel="noopener">lab#5489</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5491" rel="noopener">lab#5491</a></div>
 </article>
-<article class="item" id="issue-5480">
-<h2><span class="tier B">B</span>swamp-club: a setting turns off the extension scoring watcher in a replica (on by default)</h2>
+<article class="item" id="issue-5494">
+<h2><span class="tier B">B</span>swamp-club: S3 clients send checksums only when required, so extension uploads keep working after the move to GCS</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-07T19:56:21.596Z">2026-12-07T19:56:21.596Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-07T20:55:36.217Z">2026-12-07T20:55:36.217Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5480" rel="noopener">lab#5480</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5494" rel="noopener">lab#5494</a></div>
+</article>
+<article class="item" id="issue-5493">
+<h2><span class="tier B">B</span>extension scoring measures documentation without deno doc, so neither the CLI nor the registry needs a deno binary to score</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-07T20:43:49.932Z">2026-12-07T20:43:49.932Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5493" rel="noopener">lab#5493</a></div>
 </article>
 <article class="item" id="issue-5482">
 <h2><span class="tier B">B</span>feat(workflow): search workflows across registered workspaces from the CLI, with a uses: filter</h2>
 <p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-07T19:53:57.496Z">2026-12-07T19:53:57.496Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-07T20:04:41.583Z">2026-12-07T20:04:41.583Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5482" rel="noopener">lab#5482</a></div>
@@ -1413,14 +1477,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5488" rel="noopener">lab#5488</a></div>
 </article>
-<article class="item" id="issue-5463">
-<h2><span class="tier B">B</span>Stagecraft work-item lookup mints a shadow definition (or &#39;Behavior not found&#39;) when the local auto-definition index is missing; no exact-ID reconnect exists</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-07T19:24:36.771Z">2026-12-07T19:24:36.771Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5463" rel="noopener">lab#5463</a></div>
-</article>
 <article class="item" id="issue-5479">
 <h2><span class="tier B">B</span>Open enabled apps directly from the Manage apps list</h2>
 <p class="lede">Issue in_progress</p>
@@ -1428,14 +1484,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5479" rel="noopener">lab#5479</a></div>
-</article>
-<article class="item" id="issue-5369">
-<h2><span class="tier B">B</span>Serve: a worker split across two definitions by serves that enroll it before syncing is listed twice, and its orphaned record is never pruned</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-07T18:05:16.631Z">2026-12-07T18:05:16.631Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5369" rel="noopener">lab#5369</a></div>
 </article>
 <article class="item" id="issue-5363">
 <h2><span class="tier B">B</span>swamp serve never binds :9090 after upgrade — stuck at &#39;Hydrating local cache from remote datastore&#39; with 2.1 GB RSS</h2>
@@ -1485,13 +1533,45 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5234" rel="noopener">lab#5234</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5491">
-<h2><span class="tier C">C</span>Bucket migration S2b: core reader builds a verified v2 tree from the local cache plus a read-only delta</h2>
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5501">
+<h2><span class="tier C">C</span>fix(behavior): behavior search takes a query of several arguments, as workflow search does</h2>
 <p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-07T20:00:10.774Z">2026-12-07T20:00:10.774Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-07T20:51:33.644Z">2026-12-07T20:51:33.644Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5491" rel="noopener">lab#5491</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5501" rel="noopener">lab#5501</a></div>
+</article>
+<article class="item" id="issue-5500">
+<h2><span class="tier C">C</span>Docs: workflow search query language (terms, quotes, tag:, workspace:, uses:)</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-07T20:18:52.168Z">2026-12-07T20:18:52.168Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5500" rel="noopener">lab#5500</a></div>
+</article>
+<article class="item" id="issue-5498">
+<h2><span class="tier C">C</span>swamp-club manual: scorecard pages describe documentation scoring without deno doc or --isolated</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-07T20:18:01.155Z">2026-12-07T20:18:01.155Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5498" rel="noopener">lab#5498</a></div>
+</article>
+<article class="item" id="issue-5497">
+<h2><span class="tier C">C</span>registry service: score documentation with the scoring package&#39;s measure and drop the deno binary</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-07T20:17:59.977Z">2026-12-07T20:17:59.977Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5497" rel="noopener">lab#5497</a></div>
+</article>
+<article class="item" id="issue-5496">
+<h2><span class="tier C">C</span>swamp-club: adopt extension-scoring rubric v7 (documentation without deno doc) and rescore latest versions</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-07T20:17:58.972Z">2026-12-07T20:17:58.972Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5496" rel="noopener">lab#5496</a></div>
 </article>
 <article class="item" id="issue-5484">
 <h2><span class="tier C">C</span>feat(start): the start page&#39;s Search tab finds workflows as well as behaviors</h2>
@@ -1516,14 +1596,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5478" rel="noopener">lab#5478</a></div>
-</article>
-<article class="item" id="issue-5477">
-<h2><span class="tier C">C</span>Flaky test: v3_datastore_test compactHistoryNow pins exact batch totals [250, 500, 600], which load can shift</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-07T17:53:24.949Z">2026-12-07T17:53:24.949Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5477" rel="noopener">lab#5477</a></div>
 </article>
 <article class="item" id="issue-5475">
 <h2><span class="tier C">C</span>v2 catalog keeps rows for versions a pull deleted, so a data item recreated under the same id reads as missing on a peer serve</h2>
@@ -1822,13 +1894,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>219 items across 1 source(s) in this window:
-1 critical, 161 notable, 15 routine,
-42 minor.</p>
-<ul><li><strong>issues</strong> — 219</li></ul></section>
+<p>228 items across 1 source(s) in this window:
+1 critical, 168 notable, 14 routine,
+45 minor.</p>
+<ul><li><strong>issues</strong> — 228</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-07T20:02:40.628Z">2026-12-07T20:02:40.628Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-07T21:05:22.229Z">2026-12-07T21:05:22.229Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

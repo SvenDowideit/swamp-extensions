@@ -67,8 +67,257 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html" class="active">Releases</a><a href="issues.html">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261207-204813-0-sha-bea99c30"><span class="tier A">A</span>model.search refuses a query over 1024 characters, as /mcp d</a><a href="#release-swamp-club-swamp-v20261207-203000-0-sha-d84e2b5e"><span class="tier A">A</span>a member&#39;s copy follows serve&#39;s compaction even when serve r</a><a href="#release-swamp-club-swamp-v20261207-201717-0-sha-d2cf5661"><span class="tier A">A</span>a checkout without a behavior&#39;s binding finds it in the data</a><a href="#release-swamp-club-swamp-v20261207-195955-0-sha-1042b507"><span class="tier A">A</span>a fractional CLI value for an integer input is refused inste</a><a href="#release-swamp-club-swamp-v20261207-194042-0-sha-83a943e4"><span class="tier A">A</span>a partition&#39;s base read and install use an owner index, and </a><a href="#release-swamp-club-swamp-v20261207-191539-0-sha-066f3243"><span class="tier A">A</span>expression text built from literal() or a CEL string never e</a><a href="#release-swamp-club-swamp-v20261207-185327-0-sha-acf28990"><span class="tier A">A</span>read-only sync service members and conformance for migrating</a><a href="#release-swamp-club-swamp-v20261207-183041-0-sha-4af52b3c"><span class="tier A">A</span>a Search behaviors tab searches registered workspaces from t</a><a href="#release-swamp-club-swamp-v20261207-174428-0-sha-0f062668"><span class="tier A">A</span>apps read the repository files app.yaml declares (files:read</a><a href="#release-swamp-club-swamp-v20261207-173550-0-sha-9db47d33"><span class="tier A">A</span>a file an entry point imports and include: also lists is sca</a><a href="#release-swamp-club-swamp-v20261207-163537-0-sha-d3c9e81f"><span class="tier A">A</span>/mcp behavior_run_get drops a failed run&#39;s stack and names a</a><a href="#release-swamp-club-swamp-v20261207-162943-0-sha-44244b74"><span class="tier A">A</span>start.behaviors.search searches registered workspaces from t</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261208-000217-0-sha-241e5d8a"><span class="tier A">A</span>context.runModel calls any installed behavior without a mani</a><a href="#release-swamp-club-swamp-v20261207-234938-0-sha-9ae5c7be"><span class="tier A">A</span>enforce pattern, length, numeric bounds and const on workflo</a><a href="#release-swamp-club-swamp-v20261207-233353-0-sha-eea08d42"><span class="tier A">A</span>a peer&#39;s catalog drops the rows a pull deleted, so a data it</a><a href="#release-swamp-club-swamp-v20261207-232722-0-sha-0a446d14"><span class="tier A">A</span>a behavior run whose first lookup misses catches up and look</a><a href="#release-swamp-club-swamp-v20261207-231516-0-sha-8805e9dc"><span class="tier A">A</span>scoring measures documentation from the archive&#39;s own source</a><a href="#release-swamp-club-swamp-v20261207-224720-0-sha-803c3ec9"><span class="tier A">A</span>workflow search takes the behavior query language, with tag:</a><a href="#release-swamp-club-swamp-v20261207-223058-0-sha-3e7a156c"><span class="tier A">A</span>extension push refuses a workflow that fails the workflow sc</a><a href="#release-swamp-club-swamp-v20261207-222513-0-sha-d4db4be4"><span class="tier A">A</span>providers read a namespace&#39;s control plane and report index </a><a href="#release-swamp-club-swamp-v20261207-212645-0-sha-a59cf8da"><span class="tier A">A</span>Manage apps links each app the viewer can open, in a new tab</a><a href="#release-swamp-club-swamp-v20261207-211252-0-sha-ffb822a7"><span class="tier A">A</span>apps copy text to the clipboard through the dashboard (clipb</a><a href="#release-swamp-club-swamp-v20261207-210044-0-sha-96fe3e7c"><span class="tier A">A</span>a worker split across two definitions by serves that enroll </a><a href="#release-swamp-club-swamp-v20261207-204813-0-sha-bea99c30"><span class="tier A">A</span>model.search refuses a query over 1024 characters, as /mcp d</a></aside><div>
 
+<article class="item" id="release-swamp-club-swamp-v20261208-000217-0-sha-241e5d8a">
+<h2><span class="tier A">A</span>context.runModel calls any installed behavior without a manifest dependency (swamp-club#5504) (#4216)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T00:07:41Z">2026-12-08T00:07:41Z</time></span><span>models</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(models): context.runModel calls any installed behavior without a manifest dependency (swamp-club#5504) (#4216)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p><code>context.runModel()</code> refused a call from an extension behavior into another collective&#39;s extension unless the caller&#39;s <code>manifest.yaml</code> listed it under <code>dependencies</code>. That blocked real composition:</p>
+<ul>
+<li>a third-party extension could not call a model from ours, since only its author can edit its manifest;</li>
+<li>a method one extension adds to another&#39;s type (<code>export const extension</code>) was judged by the <strong>base</strong> extension&#39;s manifest, not its own.</li>
+</ul>
+<p>The check was not a security boundary: extension code runs in-process with <code>--allow-run</code>, so a refused extension could shell out to <code>swamp</code>. This removes it. Nested calls stay bounded by the caller&#39;s vault scope, serve step grants (<code>--steps-require-explicit-grant</code>), cycle detection and the depth/breadth limits. Manifest <code>dependencies</code> now only make a pull install what an extension needs; a call to a collective type that is not installed is refused with a hint to install and declare it.</p>
+<ul>
+<li><code>ModelInvocationService</code>: drop <code>#checkAuthorization</code>, the manifest loader and the <code>pulledExtensionsRoot</code> dep (and the unused <code>StepExecutionContext.pulledExtensionsRoot</code>)</li>
+<li>install hint on the two not-found paths for <code>@collective</code> types</li>
+<li>design docs (<code>behaviors.md</code> Runtime authorization, <code>extensions.md</code>) and the bundled skill&#39;s <code>runModel</code> reference updated</li>
+<li><code>integration/extension_owner_resolution_test.ts</code> keep</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.000217.0-sha.241e5d8a" rel="noopener">release v20261208.000217.0-sha.241e5d8a</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/241e5d8a00873abd761d4acd795e74cbe1dd4c1c" rel="noopener">241e5d8a</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4216" rel="noopener">#4216</a>𝗔 <a href="https://swamp-club.com/lab/5504" rel="noopener">lab#5504</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261207-234938-0-sha-9ae5c7be">
+<h2><span class="tier A">A</span>enforce pattern, length, numeric bounds and const on workflow and behavior inputs (swamp-club#5488) (#4212)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-07T23:54:39Z">2026-12-07T23:54:39Z</time></span><span>inputs</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(inputs): enforce pattern, length, numeric bounds and const on workflow and behavior inputs (swamp-club#5488) (#4212)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Workflow and behavior inputs accepted JSON Schema <code>pattern</code>, <code>minLength</code>, <code>maxLength</code>, the numeric bounds and <code>const</code>, but nothing enforced them, and <code>workflow validate</code> said nothing. Fixes swamp-club#5488.</p>
+<ul>
+<li><strong>Enforcement:</strong> <code>InputValidationService</code> now checks <code>minLength</code>/<code>maxLength</code> (counted in code points), <code>pattern</code>, <code>minimum</code>/<code>maximum</code>/<code>exclusiveMinimum</code>/<code>exclusiveMaximum</code> (including the draft-4 boolean form) and <code>const</code>.</li>
+<li>This covers <code>workflow run</code>, <code>workflow evaluate</code>, resume overrides and <code>behavior run</code>.</li>
+<li>A pattern runs unanchored with the <code>u</code> flag, and falls back to no flags if it fails to compile with <code>u</code>.</li>
+<li>A failed length check skips the pattern, so an overlong value never reaches the author&#39;s regex.</li>
+<li>Number inputs refuse <code>NaN</code> and the infinities.</li>
+<li>Error messages never include the refused value.</li>
+<li><strong>Nested workflow steps:</strong> the values a step forwards are now checked against the child&#39;s schema. Before, only undeclared keys were checked.</li>
+<li><strong>Workflow steps that run a behavior:</strong> the step now checks the behavior&#39;s input schema before the method runs, covering only the inputs that method reads.</li>
+<li><strong>What the handoff checks skip or refuse:</strong></li>
+<li>Each value inside an input is judged on its own.</li>
+<li>An expression the author wrote, and a registered vault secret, are left for later resolution. A string that</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261207.234938.0-sha.9ae5c7be" rel="noopener">release v20261207.234938.0-sha.9ae5c7be</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/9ae5c7be079a4cf66f98f83edda1bb2ab739290e" rel="noopener">9ae5c7be</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4212" rel="noopener">#4212</a>𝗔 <a href="https://swamp-club.com/lab/5488" rel="noopener">lab#5488</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261207-233353-0-sha-eea08d42">
+<h2><span class="tier A">A</span>a peer&#39;s catalog drops the rows a pull deleted, so a data item written again under the same behavior reads as its new version (swamp-club#5475) (#4214)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-07T23:38:20Z">2026-12-07T23:38:20Z</time></span><span>data</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(data): a peer&#39;s catalog drops the rows a pull deleted, so a data item written again under the same behavior reads as its new version (swamp-club#5475) (#4214)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>On a v2 datastore shared by several serves, the catalog rebuild after a pull only added and updated rows. Rows for versions the pull deleted stayed, so queries returned rows with no file behind them. A data item written again under the same model id stayed hidden behind the stale highest version on every peer serve. That happens to a behavior rewriting data that <code>swamp data delete</code> removed, and to a re-registered integration.</p>
+<ul>
+<li><strong>Removal on rebuild.</strong> A full backfill (async and sync) and serve&#39;s type refresh (<code>refreshTypes</code>) now remove vanished rows. A vanished row is a published row of the repository&#39;s namespace that the walk did not produce and whose <code>metadata.yaml</code> is NotFound. A row above a walked name&#39;s latest marker is removed on any cache. Any such row is removed when the local cache is complete. A lazy cache keeps rows it cannot see, as swamp-club#1581 requires.</li>
+<li><strong>Safe removal.</strong> <code>CatalogStore.removeVanishedRows</code> re-checks each row inside its write transaction:</li>
+<li>it must still be published, so an in-flight deferred write&#39;s pending row stays;</li>
+<li>it must still carry the id selected, so a save that reused the version number stays;</li>
+<li>it must still have no metadata.</li>
+</ul>
+<p>  It then recomputes the touched names&#39; latest flags, and leaves the generation, the populated flag and re</p></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261207.233353.0-sha.eea08d42" rel="noopener">release v20261207.233353.0-sha.eea08d42</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/eea08d42d0b3e5f39e99ddddc4de3e7a7e159809" rel="noopener">eea08d42</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4214" rel="noopener">#4214</a>𝗔 <a href="https://swamp-club.com/lab/5475" rel="noopener">lab#5475</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261207-232722-0-sha-0a446d14">
+<h2><span class="tier A">A</span>a behavior run whose first lookup misses catches up and looks again before its lock (swamp-club#5478) (#4215)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-07T23:32:13Z">2026-12-07T23:32:13Z</time></span><span>cli</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(cli): a behavior run whose first lookup misses catches up and looks again before its lock (swamp-club#5478) (#4215)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Fixes swamp-club#5478. Before it takes a behavior&#39;s lock, <code>swamp behavior run</code> looks the behavior up. On a miss, it is meant to catch up a deferred v3 copy and look again. But <code>model_method_run.ts</code> tested the miss with <code>preResult === undefined</code>, and <code>findDefinitionByIdOrName</code> returns <code>null</code>. So the catch-up and the second lookup never ran.</p>
+<p><strong>Effect on v3 today, reproduced with the compiled binary.</strong> The setup was a local team: a token-auth serve owning a claimed filesystem datastore with managed config, plus two member checkouts. Member B&#39;s copy was current, then member A created <code>p3</code> and <code>p4</code>. On B:</p>
+<ul>
+<li><code>behavior run p3 execute</code> failed with <strong>&quot;Behavior not found: p3&quot;</strong>.</li>
+<li><code>behavior run @command/shell execute p4</code> <strong>created a second <code>p4</code> locally under a new id</strong>. It <strong>ran the method with no behavior lock, so its side effect happened</strong>. Only then did serve refuse the commit: &quot;Op 0&#39;s key auto-definitions/command/shell/p4.yaml belongs to another aggregate&quot;.</li>
+</ul>
+<p>Without the lock there is no catch-up (<code>behavior run</code> holds the datastore with <code>catchUpAtLock</code>), so no later path covered for it.</p>
+<p><strong>Fix:</strong> <code>if (!preResult)</code>, matching the <code>!preResult</code> checks below it.</p>
+<p>The other callers of <code>findDefinitionByIdOrName</code> were checked. <code>datastore_lock.ts</code> and <code>model_lease.ts</code> test <code>null</code> and <code>undefined</code>, and the rest test truthiness.</p>
+<p>With the fix</p></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261207.232722.0-sha.0a446d14" rel="noopener">release v20261207.232722.0-sha.0a446d14</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/0a446d143feb95337530bb4b6dbbbcc424d63b5d" rel="noopener">0a446d14</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4215" rel="noopener">#4215</a>𝗔 <a href="https://swamp-club.com/lab/5478" rel="noopener">lab#5478</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261207-231516-0-sha-8805e9dc">
+<h2><span class="tier A">A</span>scoring measures documentation from the archive&#39;s own source, so it starts no deno process and downloads nothing (swamp-club#5493) (#4213)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-07T23:19:04Z">2026-12-07T23:19:04Z</time></span><span>extensions</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(extensions): scoring measures documentation from the archive&#39;s own source, so it starts no deno process and downloads nothing (swamp-club#5493) (#4213)</li>
+</ul>
+<p><strong>Operator notice:</strong> extension scores move to rubric v7. <code>swamp extension quality</code> now measures documentation by parsing the archive&#39;s own TypeScript instead of running <code>deno doc</code>, so it starts no <code>deno</code> process for scoring and downloads no dependencies. The Swamp Club registry keeps showing v6 scores until it adopts the new <code>@swamp-club/extension-scoring</code> version (swamp-club#5496). <code>swamp extension quality --isolated</code> is still accepted but no longer does anything.</p>
+<h4 class="body-h">Summary</h4>
+<ul>
+<li><strong><code>@swamp-club/extension-scoring</code></strong>: a new <code>./documentation</code> measure parses each entrypoint with the package&#39;s existing Babel parser. It finds the module doc (the first JSDoc with an <code>@module</code> tag) and counts exported declarations and documented ones (each overload counts). It follows re-exports only between files inside the archive, never into <code>npm:</code>, <code>jsr:</code>, URL or bare imports, with caps on source size, module count and re-export depth. <code>computeAnalysisFactors</code> takes the measurement. The <code>deno doc</code> arguments, hosts and config constants, the slow-type helpers, the <code>DocOutput</code> types and <code>./doc-failure</code> are removed. <code>RUBRIC_VERSION</code> is 7, and <code>vectors/documentation.json</code> pins the rules (each case matches <code>deno doc</code> 2.9.8 or notes why not).</li>
+<li><strong>The documentation measure&#39;s work is capped per measurement</strong>; past the cap the mea</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261207.231516.0-sha.8805e9dc" rel="noopener">release v20261207.231516.0-sha.8805e9dc</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/8805e9dcd9ef7a3ea40f7d7662d19c8a7e46adca" rel="noopener">8805e9dc</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4213" rel="noopener">#4213</a>𝗔 <a href="https://swamp-club.com/lab/5493" rel="noopener">lab#5493</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261207-224720-0-sha-803c3ec9">
+<h2><span class="tier A">A</span>workflow search takes the behavior query language, with tag:, workspace: and uses: filters, in the current repo, serve and MCP (swamp-club#5492) (#4211)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-07T22:52:37Z">2026-12-07T22:52:37Z</time></span><span>workflow</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(workflow): workflow search takes the behavior query language, with tag:, workspace: and uses: filters, in the current repo, serve and MCP (swamp-club#5492) (#4211)</li>
+</ul>
+<p><code>swamp workflow search</code>, serve&#39;s <code>workflow.search</code> and the <code>/mcp</code> <code>workflow_search</code> tool now take the behavior query language instead of matching the whole query as one lowercase substring. This is the query language and current-repo matcher that cross-workspace workflow search (swamp-club#5482) builds on.</p>
+<h4 class="body-h">What changes for users</h4>
+<ul>
+<li><strong>Every word must match</strong>, in any order, against a workflow&#39;s id, name, description or a tag value. <code>deploy prod</code> is two terms, not the literal text. Quotes keep a phrase together.</li>
+<li><strong>Filters:</strong> <code>tag:k=v</code>, <code>tag:k</code>, <code>workspace:name</code> (only in a repo registered under that name), and <code>uses:x</code> for workflows whose steps name a definition, nested workflow, or a type or a type below it, one level deep. <code>type:</code> is free text in a workflow query.</li>
+<li><strong>A reference written as an expression</strong> is not recorded; the result sets <code>dynamicReferences: true</code> and the CLI says it &quot;uses references decided at run time&quot;.</li>
+<li><strong>Results gain</strong> <code>tags</code>, <code>references</code> (<code>definitions</code>, normalized <code>types</code>, <code>workflows</code>), <code>dynamicReferences</code> and <code>workspace</code> (the registered name, never the folder), in the CLI JSON, serve&#39;s reply schema and <code>@swamp/client</code>. Log output shows <code>tags:</code> and <code>uses:</code> lines.</li>
+<li><strong>The CLI query may span several arguments:</strong> `swamp workflow search deploy &quot;web tier&quot; tag:tier=&quot;</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261207.224720.0-sha.803c3ec9" rel="noopener">release v20261207.224720.0-sha.803c3ec9</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/803c3ec9ae12a8a1b941f171037257ece4bac196" rel="noopener">803c3ec9</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4211" rel="noopener">#4211</a>𝗔 <a href="https://swamp-club.com/lab/5492" rel="noopener">lab#5492</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261207-223058-0-sha-3e7a156c">
+<h2><span class="tier A">A</span>extension push refuses a workflow that fails the workflow schema, naming the file and the failing key (swamp-club#5343) (#4210)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-07T22:35:18Z">2026-12-07T22:35:18Z</time></span><span>extensions</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(extensions): extension push refuses a workflow that fails the workflow schema, naming the file and the failing key (swamp-club#5343) (#4210)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p><code>swamp extension push</code> (and <code>--dry-run</code>) packaged workflows without checking them against the workflow schema, so an author could publish a workflow no swamp would load. A new <code>workflow-schema</code> local gate in <code>extensionPushPrepare</code> loads every packaged workflow through <code>Workflow.fromData</code>. A workflow that does not parse or fails the schema is refused, and the error names the file and the failing key:</p>
+<p>```</p>
+<p>Error: Extension workflows fail the workflow schema; fix them and try again:</p>
+<p>extensions/workflows/broken.yaml: bogusKey: Unknown key &#39;bogusKey&#39; on workflow &#39;@stack72/broken-wf&#39;. Valid workflow keys: ...</p>
+<p>```</p>
+<ul>
+<li><code>extension quality</code> (collect mode) records the failure under <code>workflow-schema</code> and leaves the file out of the archive.</li>
+<li>Symlinked and safety-rejected files are never read; the safety gate reports those.</li>
+<li>The check uses the pushing binary&#39;s schema only. Checking against older binaries is out of scope by decision.</li>
+<li><strong>Behavior change:</strong> a manifest-listed workflow file that is empty or has no <code>jobs</code> key is now refused at push. Runtime quietly skips such a file, so it could never load.</li>
+</ul>
+<p><strong>Serve needs no change.</strong> <code>ExtensionWorkflowRepository</code> already logs one warning per broken extension workflow, naming the file and the reason (swamp-club#4341). It is covered by the warn-once tests in `extension</p></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261207.223058.0-sha.3e7a156c" rel="noopener">release v20261207.223058.0-sha.3e7a156c</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/3e7a156ca3d6e35e0d519a81e1bec7110e216d34" rel="noopener">3e7a156c</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4210" rel="noopener">#4210</a>𝗔 <a href="https://swamp-club.com/lab/5343" rel="noopener">lab#5343</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261207-222513-0-sha-d4db4be4">
+<h2><span class="tier A">A</span>providers read a namespace&#39;s control plane and report index versions, and the bucket reader migrates namespaced sources (swamp-club#5503) (#4209)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-07T22:29:36Z">2026-12-07T22:29:36Z</time></span><span>datastore</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(datastore): providers read a namespace&#39;s control plane and report index versions, and the bucket reader migrates namespaced sources (swamp-club#5503) (#4209)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Slice S2c of the bucket migration, swamp side: the provider contract gains a <strong>namespace-aware, read-only control-plane read</strong> and <strong>the index objects&#39; versions</strong>. The #5491 migration reader uses them to <strong>migrate namespaced sources</strong>, which it refused before. The S3 and GCS implementations follow in their own swamp-extensions PR, once swamp-testing publishes this.</p>
+<h4 class="body-h">Contract (all optional, additive)</h4>
+<ul>
+<li><strong><code>readControlPlane?(options: ControlPlaneSnapshotOptions)</code></strong> returns <code>{ own, rootCandidates }</code>:</li>
+<li><strong><code>own</code>:</strong> the namespace&#39;s own keys (solo: the root plane), each with its bytes and the version from the read that returned them.</li>
+<li><strong><code>rootCandidates</code>:</strong> the root <code>_control/</code> keys the provider&#39;s own root-to-namespace move would carry to this namespace. Datastore-wide keys are excluded, and they&#39;re listed only while the move&#39;s guard holds.</li>
+<li><strong>Candidates are read (bytes and version) but never judged or merged.</strong> Whether they have moved lives only in a cache&#39;s sidecar.</li>
+<li><strong><code>skipPrefixes</code></strong> keeps keys the caller never wants from being read.</li>
+<li><strong>It never binds the service and writes nothing.</strong> (The name <code>ControlPlaneReadOptions</code> was taken by the control-plane store&#39;s <code>get</code> options.)</li>
+<li><strong><code>LocalSyncState.controlPlaneKeysMigrated?</code>:</strong> whether this cache moved the asked namespace&#39;s</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261207.222513.0-sha.d4db4be4" rel="noopener">release v20261207.222513.0-sha.d4db4be4</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/d4db4be433769d5814f9ce3943f8fe198e8ded6f" rel="noopener">d4db4be4</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4209" rel="noopener">#4209</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5491" rel="noopener">#5491</a>𝗔 <a href="https://swamp-club.com/lab/5503" rel="noopener">lab#5503</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261207-212645-0-sha-a59cf8da">
+<h2><span class="tier A">A</span>Manage apps links each app the viewer can open, in a new tab (swamp-club#5479) (#4208)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-07T21:32:14Z">2026-12-07T21:32:14Z</time></span><span>dashboard</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(dashboard): Manage apps links each app the viewer can open, in a new tab (swamp-club#5479) (#4208)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Fixes swamp-club#5479. On the dashboard&#39;s Manage apps page, the title of each app the viewer can open is now a link to the same page Open apps uses (<code>appPagePath</code>). It opens in a new tab, so the list keeps its place and no scroll handling is needed.</p>
+<ul>
+<li>Which apps get a link comes from <code>launchableNames(reply)</code>, a small pure function over <code>launchableApps(apps, openable)</code>. That is the same check Open apps and the sidebar use: enabled, built, runnable on this server, and for a reviewer who cannot manage, named in <code>openable</code>. Pending, changed, unbuilt or server-refused apps keep a plain title.</li>
+<li><code>rel=&quot;noopener&quot;</code> without <code>noreferrer</code> is deliberate. The apps page builds its Dashboard link from <code>document.referrer</code>, so it still returns to Manage apps.</li>
+<li>An enabled, built dev-server app gets a link too, as it is listed in Open apps, even though dev apps have no Enable or Disable buttons.</li>
+<li>Enable, Disable, the warnings and the approval checks are unchanged. No serve or protocol change.</li>
+</ul>
+<h4 class="body-h">Test Plan</h4>
+<ul>
+<li>Unit tests in <code>ManageApps_test.tsx</code>:</li>
+<li>The linked title has the right href, <code>target=&quot;_blank&quot;</code>, <code>rel=&quot;noopener&quot;</code> and no <code>noreferrer</code>.</li>
+<li>A non-launchable row has no link.</li>
+<li>A reviewer who cannot manage gets the link without Enable or Disable.</li>
+<li><code>launchableNames</code> excludes pending, changed, unbuilt and server-refused apps, and follows a reviewer&#39;s</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261207.212645.0-sha.a59cf8da" rel="noopener">release v20261207.212645.0-sha.a59cf8da</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/a59cf8dab7fcb5cc56f17494a643eda60f44301f" rel="noopener">a59cf8da</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4208" rel="noopener">#4208</a>𝗔 <a href="https://swamp-club.com/lab/5479" rel="noopener">lab#5479</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261207-211252-0-sha-ffb822a7">
+<h2><span class="tier A">A</span>apps copy text to the clipboard through the dashboard (clipboard:write) (swamp-club#5495) (#4207)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-07T21:20:01Z">2026-12-07T21:20:01Z</time></span><span>apps</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(apps): apps copy text to the clipboard through the dashboard (clipboard:write) (swamp-club#5495) (#4207)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>A swamp app can now copy text to the clipboard. The app&#39;s frame has an opaque origin and no <code>allow</code> attribute, so it can&#39;t use the Clipboard API itself. The dashboard copies for it instead, as it already records audio for apps granted <code>microphone</code>.</p>
+<p>```yaml</p>
+<p>platform: &quot;1.9&quot;</p>
+<p>capabilities: [clipboard:write]</p>
+<p>```</p>
+<p>```tsx</p>
+<p>const { copy, status } = useCopyText();</p>
+<p>&lt;Button onClick={() =&gt; copy(reference)}&gt;{status === &quot;copied&quot; ? &quot;Copied&quot; : &quot;Copy reference&quot;}&lt;/Button&gt;</p>
+<p>```</p>
+<ul>
+<li><strong>Capability.</strong> <code>clipboard:write</code> (app platform 1.9) is approved like any other capability and is part of the capability key, so adding it sends an approved app back for review. Approval adds: &quot;It can put text it chooses on the clipboard when someone clicks or types in it; what it copies may differ from what it shows.&quot;</li>
+<li><strong>Only after a person&#39;s action.</strong> A click or key press in a frame also activates the dashboard document. The broker reads its own <code>navigator.userActivation.isActive</code> and requires the app&#39;s frame to be the focused element, so a click elsewhere on the dashboard doesn&#39;t count. Both are read when the request arrives. There is no gesture token, because the app writes its own messages. A copy on load, on a timer or long after a click is refused as <code>no_action</code>. Chromium writes without activation, so this check is the gate.</li>
+<li><strong>Limits.</strong> Plain text only, at most 1,048,</li>
+</ul></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/app/guide.md" rel="noopener">.claude/skills/swamp/references/app/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/app/references/sdk.md" rel="noopener">.claude/skills/swamp/references/app/references/sdk.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/app/references/troubleshooting.md" rel="noopener">.claude/skills/swamp/references/app/references/troubleshooting.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/apps.md" rel="noopener">design/surfaces/apps.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261207.211252.0-sha.ffb822a7" rel="noopener">release v20261207.211252.0-sha.ffb822a7</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ffb822a7114aeb2c7076f13172ba57a5005551f7" rel="noopener">ffb822a7</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4207" rel="noopener">#4207</a>𝗔 <a href="https://swamp-club.com/lab/5495" rel="noopener">lab#5495</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261207-210044-0-sha-96fe3e7c">
+<h2><span class="tier A">A</span>a worker split across two definitions by serves that enroll it before syncing is listed once, and its orphaned record is pruned (swamp-club#5369) (#4205)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-07T21:10:37Z">2026-12-07T21:10:37Z</time></span><span>worker</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(worker): a worker split across two definitions by serves that enroll it before syncing is listed once, and its orphaned record is pruned (swamp-club#5369) (#4205)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Two serves on one shared v2 datastore that enroll the same worker name before either pulls the other&#39;s definition each create a definition with a random id. The definition file that wins the push holds the name, and the departed instance&#39;s record stays under the other id, never written again. <code>swamp worker list</code> showed it as a second, idle entry, and worker prune reclaimed it only once it said <code>disconnected</code>, so it stayed forever.</p>
+<ul>
+<li><strong><code>worker list</code></strong> leaves out a record whose id is not the id of the definition holding its name. The <code>worker list</code> command and serve&#39;s worker list handler pass the definition lookup; a failed lookup lists the record, as before.</li>
+<li><strong><code>worker prune</code> and serve&#39;s worker GC</strong> reclaim such a peer&#39;s orphan once it has gone unseen for the grace period (the later of <code>lastSeenAt</code> and <code>disconnectedAt</code>), whatever its status, but only while the named definition holds a record of the name, so a live, idle worker is never left without one. The classification is carried from eligibility into the delete step, and a record that is no longer a peer&#39;s orphan is skipped. Every other record keeps today&#39;s rules.</li>
+<li><strong>Design note</strong> in <code>design/enablers/remote-execution.md</code> (worker prune section).</li>
+</ul>
+<p>Worker definition ids stay random. Deriving them from the name was tried and dr</p></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/remote-execution.md" rel="noopener">design/enablers/remote-execution.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261207.210044.0-sha.96fe3e7c" rel="noopener">release v20261207.210044.0-sha.96fe3e7c</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/96fe3e7c774d74b76e6ea0afbda304ca227ad482" rel="noopener">96fe3e7c</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4205" rel="noopener">#4205</a>𝗔 <a href="https://swamp-club.com/lab/5369" rel="noopener">lab#5369</a></div>
+</article>
 <article class="item" id="release-swamp-club-swamp-v20261207-204813-0-sha-bea99c30">
 <h2><span class="tier A">A</span>model.search refuses a query over 1024 characters, as /mcp does (swamp-club#5499) (#4204)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
@@ -92,7 +341,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261207.204813.0-sha.bea99c30" rel="noopener">release v20261207.204813.0-sha.bea99c30</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/bea99c3016d5300c2f9b4aa9947b1584a0d6899a" rel="noopener">bea99c30</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4204" rel="noopener">#4204</a></div>
 </article>
-<article class="item" id="release-swamp-club-swamp-v20261207-203000-0-sha-d84e2b5e">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261207-203000-0-sha-d84e2b5e">
 <h2><span class="tier A">A</span>a member&#39;s copy follows serve&#39;s compaction even when serve refuses every batch read (swamp-club#5489, swamp-club#5477) (#4202)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-07T20:35:02Z">2026-12-07T20:35:02Z</time></span><span>datastore</span><span>fix</span></div>
@@ -341,7 +590,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261207.162943.0-sha.44244b74" rel="noopener">release v20261207.162943.0-sha.44244b74</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/44244b74691412c076cecea8c5dbf4437adb446c" rel="noopener">44244b74</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4190" rel="noopener">#4190</a>𝗔 <a href="https://swamp-club.com/lab/5426" rel="noopener">lab#5426</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261207-162050-0-sha-97d5b771">
+<article class="item" id="release-swamp-club-swamp-v20261207-162050-0-sha-97d5b771">
 <h2><span class="tier A">A</span>behavior validate fails a definition missing a required global argument, and create warns about one (swamp-club#5445) (#4189)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-07T16:25:51Z">2026-12-07T16:25:51Z</time></span><span>behavior</span><span>fix</span></div>
@@ -2989,7 +3238,89 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/contributing/startup-benchmarks.md" rel="noopener">contributing/startup-benchmarks.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261201.225246.0-sha.958c8108" rel="noopener">release v20261201.225246.0-sha.958c8108</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/958c81080154e72c02a74f2e9ee0269020596d2f" rel="noopener">958c8108</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4094" rel="noopener">#4094</a>𝗔 <a href="https://swamp-club.com/lab/5254" rel="noopener">lab#5254</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261207-190920-0-sha-9508a9c2">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261208-015147-0-sha-4325e083">
+<h2><span class="tier C">C</span>swamp 20261208.015147.0-sha.4325e083</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T01:56:10Z">2026-12-08T01:56:10Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(workflow): workflow search --all-workspaces and --workspace search registered workspaces&#39; workflows (swamp-club#5482) (#4219)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p><code>swamp workflow search</code> can now search every registered workspace (<code>--all-workspaces</code>) or named ones (<code>--workspace</code>, repeatable), using the query language from swamp-club#5492: terms, quoted phrases, <code>tag:</code>, <code>workspace:</code> and <code>uses:</code>. Phase 1 of <code>design/enablers/cross-workspace-workflow-search.md</code> is complete.</p>
+<ul>
+<li><strong>Output</strong> mirrors <code>behavior search --all-workspaces</code>:</li>
+<li>results grouped by workspace, with an <code>(untrusted)</code> marker;</li>
+<li>skipped workspaces with their reasons;</li>
+<li>a count of workflow files that could not be read.</li>
+<li><strong>JSON</strong> carries each result&#39;s workspace, folder, trust, job and step counts, and the definitions, types and workflows it references.</li>
+<li><strong>No run action:</strong> the picker can&#39;t run a result; a workflow runs from its own repo.</li>
+<li><code>--repo-dir</code> and <code>--server</code> are refused with either flag.</li>
+<li><strong>Escaping:</strong> every value from another workspace that log or picker output prints, references included, has control characters escaped.</li>
+</ul>
+<h4 class="body-h">Reading another workspace</h4>
+<ul>
+<li><strong>Shared walk:</strong> <code>scanWorkspace</code> can walk <code>workflows/</code> beside <code>models/</code> in one pass, under shared file, entry and byte limits. It lists <code>workflows/</code> the way <code>YamlWorkflowRepository</code> does: top-level regular <code>workflow-*.yaml</code> files, with links and folders passed over. A behavior-only scan, the behavior index&#39;s included, is unchanged.</li>
+<li><strong>Parser:</strong> `p</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.015147.0-sha.4325e083" rel="noopener">release v20261208.015147.0-sha.4325e083</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/4325e083" rel="noopener">4325e083</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4219" rel="noopener">#4219</a>𝗔 <a href="https://swamp-club.com/lab/5482" rel="noopener">lab#5482</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261208-014404-0-sha-b748e524">
+<h2><span class="tier C">C</span>swamp 20261208.014404.0-sha.b748e524</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T01:48:30Z">2026-12-08T01:48:30Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(start): swamp start suggests tasks that need no account, and says what Swamp builds from a goal (swamp-club#5229) (#4218)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Fixes swamp-club#5229. The <code>swamp start</code> task screen made Swamp look like an infrastructure-only tool: every example card and placeholder idea assumed a cloud account, a cluster or ops tooling.</p>
+<ul>
+<li><strong>Example cards:</strong> three cards that need no account now lead: check a website for broken links, read release notes from the public GitHub API (no token), and check a folder of Markdown files. The pods and AWS cards stay, and still move to the top when a kubeconfig or AWS config is present. The cards now live in <code>helpers.ts</code> as <code>START_EXAMPLES</code> so tests can reach them.</li>
+<li><strong>Placeholder ideas:</strong> half of the 20 <code>FIRST_TASK_IDEAS</code> now need no account (link and sitemap checks, JSON/CSV/Markdown validation, public APIs, RSS). File and site ideas name a target the user gives, because a new workspace holds only Swamp&#39;s files.</li>
+<li><strong>Task screen:</strong> the first-task screen states the loop: describe a goal; your agent turns it into a reusable behavior, runs it and shows you the output, and you can run it again.</li>
+<li><strong>Design doc:</strong> <code>design/surfaces/start.md</code> now describes how the examples are ordered, including that <code>gcloudAdc</code> has no example yet.</li>
+</ul>
+<p>The GitHub Actions card was dropped from the cards because it needs a token. The issue didn&#39;t ask for this, but it keeps the card count at five. The idea stays in the placeholder list, and the manual</p></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.014404.0-sha.b748e524" rel="noopener">release v20261208.014404.0-sha.b748e524</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/b748e524" rel="noopener">b748e524</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4218" rel="noopener">#4218</a>𝗔 <a href="https://swamp-club.com/lab/5229" rel="noopener">lab#5229</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261208-010358-0-sha-2cf90cd4">
+<h2><span class="tier C">C</span>swamp 20261208.010358.0-sha.2cf90cd4</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T01:08:32Z">2026-12-08T01:08:32Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(datastore): a cross-machine freeze for migrating a v2 bucket datastore, and a push-time format re-read for every v2 write (swamp-club#5506) (#4217)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>S1 of the bucket migration (swamp-club#5506). This PR adds a freeze that stops every v2 writer, on every machine, while a v2 S3 or GCS datastore is migrated to v3. The freeze module is not wired into the CLI yet.</p>
+<p><strong>The freeze: <code>holdBucketFreeze</code></strong> (<code>src/infrastructure/datastore_v3/migration/bucket_freeze.ts</code>)</p>
+<p>Before taking any lock, it refuses:</p>
+<ul>
+<li>an extension older than the v3 minimum, or one without the v3 hooks;</li>
+<li>another swamp process on this machine;</li>
+<li>a fresh v2 serve heartbeat, judged by serve&#39;s own rule plus a five-minute clock-skew margin. A store that can&#39;t be read also refuses.</li>
+</ul>
+<p>It then:</p>
+<p>1. takes the v2 global lock (the root lock, then the namespace lock) with a 15-minute TTL;</p>
+<p>2. refuses held per-model locks, which are judged held until their TTL plus the margin has passed, and always held when their TTL is malformed;</p>
+<p>3. refuses a prior marker that is migrating, moved, format 3 or more, or invalid;</p>
+<p>4. writes a migration marker (<code>minReaderFormat: 1000</code>, carrying the lock&#39;s nonce) that every guard-bearing v2 client refuses.</p>
+<p>While the freeze is held:</p>
+<ul>
+<li><code>assertHeld(step)</code> re-checks each lock&#39;s nonce (an undefined nonce never matches), the marker and serve heartbeats;</li>
+<li>a check every TTL/6 aborts <code>signal</code>.</li>
+</ul>
+<p>On release:</p>
+<ul>
+<li>the prior marker is restored, or the moved marker is written; a</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.010358.0-sha.2cf90cd4" rel="noopener">release v20261208.010358.0-sha.2cf90cd4</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/2cf90cd4" rel="noopener">2cf90cd4</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4217" rel="noopener">#4217</a>𝗔 <a href="https://swamp-club.com/lab/5506" rel="noopener">lab#5506</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261207-190920-0-sha-9508a9c2">
 <h2><span class="tier C">C</span>cross-workspace workflow search design, with a uses: filter and the start page&#39;s combined Search tab (swamp-club#5485) (#4196)</h2>
 <p class="lede">`docs` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-07T19:14:24Z">2026-12-07T19:14:24Z</time></span><span>design</span><span>docs</span></div>
@@ -3087,13 +3418,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261202.215009.0-sha.1af75aef" rel="noopener">release v20261202.215009.0-sha.1af75aef</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5341" rel="noopener">#5341</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5342" rel="noopener">#5342</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>129 items across 1 source(s) in this window:
-0 critical, 121 notable, 4 routine,
-4 minor.</p>
-<ul><li><strong>fix</strong> — 73</li><li><strong>feat</strong> — 48</li><li><strong>perf</strong> — 3</li><li><strong>docs</strong> — 3</li><li><strong>refactor</strong> — 1</li><li><strong>test</strong> — 1</li></ul></section>
+<p>143 items across 1 source(s) in this window:
+0 critical, 132 notable, 4 routine,
+7 minor.</p>
+<ul><li><strong>fix</strong> — 78</li><li><strong>feat</strong> — 54</li><li><strong>perf</strong> — 3</li><li><strong>changes</strong> — 3</li><li><strong>docs</strong> — 3</li><li><strong>refactor</strong> — 1</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-08T01:03:46.889Z">2026-12-08T01:03:46.889Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-08T02:29:18.694Z">2026-12-08T02:29:18.694Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

@@ -67,8 +67,311 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html" class="active">Releases</a><a href="issues.html">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261208-032127-0-sha-c37de5f1"><span class="tier A">A</span>publish a migrated v3 datastore to a sibling bucket prefix, </a><a href="#release-swamp-club-swamp-v20261208-025949-0-sha-fb90caaa"><span class="tier A">A</span>rotate a worker token without admin on access:* (swamp-club#</a><a href="#release-swamp-club-swamp-v20261208-022303-0-sha-b219c111"><span class="tier A">A</span>the late-write check for a frozen v2 bucket, a fetch-free re</a><a href="#release-swamp-club-swamp-v20261208-015147-0-sha-4325e083"><span class="tier A">A</span>workflow search --all-workspaces and --workspace search regi</a><a href="#release-swamp-club-swamp-v20261208-014404-0-sha-b748e524"><span class="tier A">A</span>swamp start suggests tasks that need no account, and says wh</a><a href="#release-swamp-club-swamp-v20261208-010358-0-sha-2cf90cd4"><span class="tier A">A</span>a cross-machine freeze for migrating a v2 bucket datastore, </a><a href="#release-swamp-club-swamp-v20261208-000217-0-sha-241e5d8a"><span class="tier A">A</span>context.runModel calls any installed behavior without a mani</a><a href="#release-swamp-club-swamp-v20261207-234938-0-sha-9ae5c7be"><span class="tier A">A</span>enforce pattern, length, numeric bounds and const on workflo</a><a href="#release-swamp-club-swamp-v20261207-233353-0-sha-eea08d42"><span class="tier A">A</span>a peer&#39;s catalog drops the rows a pull deleted, so a data it</a><a href="#release-swamp-club-swamp-v20261207-232722-0-sha-0a446d14"><span class="tier A">A</span>a behavior run whose first lookup misses catches up and look</a><a href="#release-swamp-club-swamp-v20261207-231516-0-sha-8805e9dc"><span class="tier A">A</span>scoring measures documentation from the archive&#39;s own source</a><a href="#release-swamp-club-swamp-v20261207-224720-0-sha-803c3ec9"><span class="tier A">A</span>workflow search takes the behavior query language, with tag:</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261208-195928-0-sha-dbba1bc6"><span class="tier A">A</span>migrate-v3 switches a bucket datastore to v3, finishes and r</a><a href="#release-swamp-club-swamp-v20261208-194735-0-sha-98e52812"><span class="tier A">A</span>piped or redirected search output prints a plain list instea</a><a href="#release-swamp-club-swamp-v20261208-193046-0-sha-5a758fc9"><span class="tier A">A</span>a U+FEFF that starts a later read reaches onLine and the std</a><a href="#release-swamp-club-swamp-v20261208-191704-0-sha-4c4b2cac"><span class="tier A">A</span>cross-workspace picker rows lead with the name, and the resu</a><a href="#release-swamp-club-swamp-v20261208-191103-0-sha-23628978"><span class="tier A">A</span>push run, job and step equalities, and history-mode name and</a><a href="#release-swamp-club-swamp-v20261208-190029-0-sha-a9027dd7"><span class="tier A">A</span>workflow approvals finds suspended runs first and reads only</a><a href="#release-swamp-club-swamp-v20261208-184731-0-sha-409aed93"><span class="tier A">A</span>the run index cache keeps the empty snapshot of a workflow t</a><a href="#release-swamp-club-swamp-v20261208-181308-0-sha-d8c76f96"><span class="tier A">A</span>the interactive picker counts only real matches and shows fu</a><a href="#release-swamp-club-swamp-v20261208-180024-0-sha-dc5a13bc"><span class="tier A">A</span>the migration nonce passes the run&#39;s own moved marker, and t</a><a href="#release-swamp-club-swamp-v20261208-173146-0-sha-9483cfb8"><span class="tier A">A</span>migrate-v3 rehearses a bucket datastore and reverts a frozen</a><a href="#release-swamp-club-swamp-v20261208-162516-0-sha-ad7e8770"><span class="tier A">A</span>v3_datastore_test&#39;s stopped-compaction test asserts a time-c</a><a href="#release-swamp-club-swamp-v20261208-032127-0-sha-c37de5f1"><span class="tier A">A</span>publish a migrated v3 datastore to a sibling bucket prefix, </a></aside><div>
 
+<article class="item" id="release-swamp-club-swamp-v20261208-195928-0-sha-dbba1bc6">
+<h2><span class="tier A">A</span>migrate-v3 switches a bucket datastore to v3, finishes and reverts it, keeping v2 locked against old binaries (swamp-club#5512) (#4237)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T20:04:07Z">2026-12-08T20:04:07Z</time></span><span>datastore</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(datastore): migrate-v3 switches a bucket datastore to v3, finishes and reverts it, keeping v2 locked against old binaries (swamp-club#5512) (#4237)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>This is slice B of the bucket migration&#39;s S5 (swamp-club#5512).</p>
+<ul>
+<li>It builds on S1 (the freeze), S2 (the freeze point), S3 (#4225 and #4226, the read and build under the freeze) and S4 (#4221, the seed).</li>
+<li>Slice A (the late-write check and the moved/migrating messages) merged as #4220, with swamp-extensions#788.</li>
+</ul>
+<p><strong>New <code>migrate-v3</code> commands for a bucket datastore:</strong></p>
+<ul>
+<li><strong><code>cutover --to-prefix &lt;p&gt; [--to-bucket &lt;b&gt;]</code></strong> builds, re-checks scope, seeds and switches under one freeze.</li>
+<li>The v3 config is v2&#39;s own (type and credentials chain) with the bucket and prefix replaced.</li>
+<li>A v2 with no prefix needs <code>--to-bucket</code>.</li>
+<li>It refuses while <code>SWAMP_DATASTORE</code> or another override is active, or when <code>.swamp.yaml</code> doesn&#39;t itself name the frozen datastore. It switches <code>.swamp.yaml</code> in whichever form the file uses.</li>
+<li><strong><code>finish</code></strong> checks v2 for late writes and completes the migration.</li>
+<li><strong>Exits non-zero when it switched back instead.</strong></li>
+<li><strong><code>revert</code></strong> goes through S3&#39;s identity and process checks, then back from any seeded or switched state.</li>
+<li><strong><code>--discard-v3-commits</code></strong> is required when v3 holds commits of its own, or they can&#39;t be counted.</li>
+</ul>
+<p><strong>The switch</strong> (<code>migration/bucket_switch.ts</code>). Each step records its intent in the run before the change:</p>
+<p>1. <code>assertHeld</code>, then the late-write check. A failed re-re</p></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.195928.0-sha.dbba1bc6" rel="noopener">release v20261208.195928.0-sha.dbba1bc6</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/dbba1bc67bc546dd32f12bc6f956b236661502e0" rel="noopener">dbba1bc6</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4237" rel="noopener">#4237</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4225" rel="noopener">#4225</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4226" rel="noopener">#4226</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4221" rel="noopener">#4221</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4220" rel="noopener">#4220</a>𝗔 <a href="https://swamp-club.com/lab/5512" rel="noopener">lab#5512</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261208-194735-0-sha-98e52812">
+<h2><span class="tier A">A</span>piped or redirected search output prints a plain list instead of opening an invisible picker (swamp-club#5535) (#4235)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T19:52:17Z">2026-12-08T19:52:17Z</time></span><span>search</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(search): piped or redirected search output prints a plain list instead of opening an invisible picker (swamp-club#5535) (#4235)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>From an interactive shell, piping or redirecting a search (<code>swamp behavior search aws --all-workspaces | head</code>, <code>&gt; out.txt</code>) opened the Ink picker on a stdout nobody could see and waited for keys; a redirect filled the file with picker frames. Every search command chose between picker and JSON from stdin alone.</p>
+<ul>
+<li><code>interactiveOutputMode</code> is replaced by <code>searchOutputMode</code> / <code>resolveSearchOutputMode</code> in <code>src/cli/context.ts</code>. The mode rule is unchanged (JSON with <code>--json</code>, <code>SWAMP_CLI_OUTPUT_JSON</code>, or no terminal on stdin); the picker now opens only when stdout is a terminal too. Every search action, local and <code>--server</code>, goes through it, so no command can reach the stdin-only check again.</li>
+<li>When the picker does not apply, local searches pass <code>interactive: false</code> and print the plain list <code>--server</code> already prints. Datastore type search gains that list path.</li>
+<li>Cross-workspace behavior and workflow search get a plain renderer: one line per result in workspace order, in the picker&#39;s column order from swamp-club#5534 (name, type or job/step counts, then the workspace in full with <code>(untrusted)</code> after an untrusted one, then tags), a count, and the same skip, unreadable-file and (for workflows) &quot;Not searched&quot; footers as the picker. A <code>workspace:</code> filter that names no registered workspace says so instead of reporting an empt</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.194735.0-sha.98e52812" rel="noopener">release v20261208.194735.0-sha.98e52812</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/98e52812a838dfdaa7c35a106bdfd9cc8d39edb4" rel="noopener">98e52812</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4235" rel="noopener">#4235</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5536" rel="noopener">#5536</a>𝗔 <a href="https://swamp-club.com/lab/5535" rel="noopener">lab#5535</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261208-193046-0-sha-5a758fc9">
+<h2><span class="tier A">A</span>a U+FEFF that starts a later read reaches onLine and the stdout spool, and the streamLines property oracle decodes the whole output at once (swamp-club#5559) (#4236)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T19:35:45Z">2026-12-08T19:35:45Z</time></span><span>process</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(process): a U+FEFF that starts a later read reaches onLine and the stdout spool, and the streamLines property oracle decodes the whole output at once (swamp-club#5559) (#4236)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Deno&#39;s streaming <code>TextDecoder</code> (<code>decode(bytes, { stream: true })</code>) drops a UTF-8 BOM (<code>EF BB BF</code>) that begins a later chunk. The Encoding spec strips a BOM only at the start of the stream, and a one-shot decode of the same bytes keeps it. swamp-club#5559 reported this as a flaky <code>streamLines</code> property-test oracle, but the same decode pattern was wrong in product code too:</p>
+<ul>
+<li><strong>Property oracle</strong> (<code>referenceLines</code>): failed <code>verify-build</code> on rare seeds — the reported issue.</li>
+<li><strong><code>streamOutput</code> onLine path</strong>: lines handed to <code>onLine</code> lost a U+FEFF that started a read, while the returned text (a one-shot decode) kept it.</li>
+<li><strong>Stdout spool</strong>: <code>StdoutSpoolWriter</code> undercounted <code>units</code> when a BOM started a spool write, so <code>SpooledStdout.textSlices</code> — and stored shell output, which <code>shell_model</code> cuts by <code>units</code> — lost its last character. <code>textSlices</code> also dropped a BOM landing on a 64 KiB read boundary of the spool file.</li>
+</ul>
+<h4 class="body-h">Changes</h4>
+<ul>
+<li>New <code>Utf8StreamDecoder</code> (<code>src/infrastructure/process/utf8_stream_decoder.ts</code>): decodes with <code>ignoreBOM: true</code> and strips U+FEFF only from the first non-empty output, matching one unflushed decode of all the bytes (including a leading BOM split across reads).</li>
+<li><code>streamOutput</code>, <code>StdoutSpoolWriter</code> and <code>SpooledStdout.textSlices</code> use it.</li>
+<li>`referenc</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.193046.0-sha.5a758fc9" rel="noopener">release v20261208.193046.0-sha.5a758fc9</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/5a758fc97ffa02c2c2c84323331b013000786486" rel="noopener">5a758fc9</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4236" rel="noopener">#4236</a>𝗔 <a href="https://swamp-club.com/lab/5559" rel="noopener">lab#5559</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261208-191704-0-sha-4c4b2cac">
+<h2><span class="tier A">A</span>cross-workspace picker rows lead with the name, and the results pane grows with the terminal (swamp-club#5534) (#4232)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T19:21:48Z">2026-12-08T19:21:48Z</time></span><span>search</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(search): cross-workspace picker rows lead with the name, and the results pane grows with the terminal (swamp-club#5534) (#4232)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Fixes swamp-club#5534. In the cross-workspace behavior and workflow pickers, each row started with the workspace name padded to the longest one and a 10-character <code>untrusted</code> marker. The split layout capped the results pane at 50 columns. With a long workspace name, every row read <code>platform-infrastructure-staging-east untrus…</code>, so no name was visible and rows looked identical.</p>
+<ul>
+<li><strong>Rows lead with the name</strong>: name, then the type (behaviors) or job and step counts (workflows), then the workspace cut to 16 characters in the middle (<code>platform…ng-east</code>). The workspace is hidden when every result comes from one workspace. One shared <code>CrossWorkspaceRow</code> (<code>src/presentation/renderers/cross_workspace_row.tsx</code>) now renders rows for both searches.</li>
+<li><strong>Untrusted mark</strong>: a yellow <code>!</code> placed before the escaped name, so no name can push it off or fake it. The help bar shows <code>! untrusted workspace</code> first, and only when some row is untrusted. The preview, the printout after selection, log output and <code>--json</code> keep <code>(untrusted)</code>.</li>
+<li><strong>Results pane</strong>: 45% of the terminal with no 50-column cap. This applies to every split-layout picker and the inbox screen. At 200 columns the list goes from 50 to 88 columns and the preview from 147 to 109.</li>
+<li><strong>Help bar</strong> truncates instead of wrapping, since every layout leaves room for one line of hint</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.191704.0-sha.4c4b2cac" rel="noopener">release v20261208.191704.0-sha.4c4b2cac</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/4c4b2cacfda7ce34f5660c29682cc62cd9c5a717" rel="noopener">4c4b2cac</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4232" rel="noopener">#4232</a>𝗔 <a href="https://swamp-club.com/lab/5534" rel="noopener">lab#5534</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261208-191103-0-sha-23628978">
+<h2><span class="tier A">A</span>push run, job and step equalities, and history-mode name and version, down to SQL so a pinned data.query is an indexed lookup (swamp-club#5547) (#4234)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T19:15:33Z">2026-12-08T19:15:33Z</time></span><span>data</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(data): push run, job and step equalities, and history-mode name and version, down to SQL so a pinned data.query is an indexed lookup (swamp-club#5547) (#4234)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>The dashboard reads a step&#39;s log with a data.query pinned to one item:</p>
+<p><code>workflowRunId</code>, <code>jobName</code>, <code>stepName</code>, <code>name</code> and <code>version</code>. Naming</p>
+<p><code>version</code> opens history mode, which drops the <code>is_latest = 1</code> clause, and</p>
+<p>none of the other fields were pushed down. So the query read the whole</p>
+<p>catalog through <code>catalogStore.iterate()</code> and ran <code>rowToRecord</code> and CEL on</p>
+<p>every row synchronously, blocking serve&#39;s event loop for about 10 s per</p>
+<p>log opened.</p>
+<ul>
+<li><code>DataQueryService.runQuery</code> pushes a literal <code>workflowRunId</code>, <code>jobName</code></li>
+</ul>
+<p>  or <code>stepName</code> equality down to <code>workflow_run_id</code>, <code>job_name</code> or</p>
+<p>  <code>step_name</code>, in latest and history mode. The predicate reads these</p>
+<p>  fields straight from the columns, and the rename overlay replaces only</p>
+<p>  <code>name</code>, so each equality is exact. The existing</p>
+<p>  <code>idx_catalog_workflow_run_id</code> makes the step-log read an indexed lookup.</p>
+<ul>
+<li>In history mode it also pushes <code>name</code> down to <code>data_name</code> and an int</li>
+</ul>
+<p>  <code>version</code> down to <code>version</code>. A latest-only read by name stays in CEL,</p>
+<p>  because it follows rename forwards to rows that carry another</p>
+<p>  <code>data_name</code>.</p>
+<ul>
+<li><code>extractIntegerEquality</code> in <code>query_predicate.ts</code> returns a CEL int</li>
+</ul>
+<p>  literal within the safe range. A double literal stays in CEL.</p>
+<ul>
+<li>The SQL Pushdown table and execution flow in</li>
+</ul>
+<p>  <code>design/enablers/data-query.md</code> list the new cla</p></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.191103.0-sha.23628978" rel="noopener">release v20261208.191103.0-sha.23628978</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/23628978542a69a7d4318448ea8fab6e658b597a" rel="noopener">23628978</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4234" rel="noopener">#4234</a>𝗔 <a href="https://swamp-club.com/lab/5547" rel="noopener">lab#5547</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261208-190029-0-sha-a9027dd7">
+<h2><span class="tier A">A</span>workflow approvals finds suspended runs first and reads only their definitions (swamp-club#5549) (#4233)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T19:04:35Z">2026-12-08T19:04:35Z</time></span><span>serve</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(serve): workflow approvals finds suspended runs first and reads only their definitions (swamp-club#5549) (#4233)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>The dashboard sidebar asks for <code>workflow.approvals</code> on every page. The listing parsed every workflow definition (<code>findAll</code>), then waited on each workflow&#39;s suspended-run read one after another. On ops, with 211 workflows, that took 1–14 s even with nothing to approve.</p>
+<p>The listing now finds runs first and reads definitions second:</p>
+<ul>
+<li>One <code>findGlobalByStatus(&quot;suspended&quot;, undefined, signal)</code> pass over the workflows that have runs. It is capped by the shared search scan permits and cancelled with the request. <code>findGlobalByStatus</code> gains an optional <code>signal</code>; callers that don&#39;t pass it behave as before.</li>
+<li><code>findById</code> reads the definition of each workflow one of those runs belongs to. With nothing suspended, no definition is read.</li>
+<li>Rows stay in the same order: by workflow name, then oldest run first.</li>
+<li>A run whose definition is gone or unreadable is left out, as before. An unreadable one now logs a warning that names <code>swamp doctor</code>.</li>
+<li><code>createWorkflowApprovalsDeps</code> drops the per-workflow <code>findSuspendedRuns</code> parameter. The serve handler and the CLI command are updated.</li>
+<li><code>SuspendedRunCache</code> was considered and rejected. The design doc limits it to the continuation sweep, because it can miss a hand-copied record for up to 10 minutes.</li>
+<li>The parsing cost of definitions elsewhere is tracked in swamp-club#5546.</li>
+</ul>
+<h4 class="body-h">Test Plan</h4>
+<ul>
+<li>**Unit tests*</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.190029.0-sha.a9027dd7" rel="noopener">release v20261208.190029.0-sha.a9027dd7</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/a9027dd79501da1a5dcaa5dfd3f38bb172757c27" rel="noopener">a9027dd7</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4233" rel="noopener">#4233</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/3857" rel="noopener">#3857</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4088" rel="noopener">#4088</a>𝗔 <a href="https://swamp-club.com/lab/5549" rel="noopener">lab#5549</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261208-184731-0-sha-409aed93">
+<h2><span class="tier A">A</span>the run index cache keeps the empty snapshot of a workflow that has never run, so a run summary stops listing every such workflow&#39;s records directory (swamp-club#5550) (#4231)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T18:52:29Z">2026-12-08T18:52:29Z</time></span><span>serve</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(serve): the run index cache keeps the empty snapshot of a workflow that has never run, so a run summary stops listing every such workflow&#39;s records directory (swamp-club#5550) (#4231)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p><code>workflow.run.summary</code> re-read the run index of every workflow that had</p>
+<p>never run, on every request. <code>runIndexSnapshot</code>&#39;s loader reported</p>
+<p><code>fromIndex: false</code> whenever <code>validateIndex</code> found no run records, so</p>
+<p><code>RunIndexCache</code> never kept the empty snapshot. The loader then listed</p>
+<p>the records directory a second time through <code>readSummariesByWorkflowId</code>.</p>
+<p>The stamp was never the problem: <code>statRecord</code> returns null for a missing</p>
+<p>index, so a workflow with no index already had a stamp of</p>
+<p><code>{ index: null, dirMtimeMs }</code>, and overlapping reads already shared one</p>
+<p>load.</p>
+<ul>
+<li>The loader treats a null from <code>validateIndex</code> (null only when the</li>
+</ul>
+<p>  records directory holds no run records, now stated on it) as an exact,</p>
+<p>  empty listing. It returns an empty snapshot with <code>fromIndex: true</code> and</p>
+<p>  skips the redundant second listing.</p>
+<ul>
+<li>The cached entry is dropped once the records directory appears, its</li>
+</ul>
+<p>  mtime moves, or an index file appears. A directory whose mtime is</p>
+<p>  inside the racy window is still not kept.</p>
+<ul>
+<li><code>design/primitives/workflows.md</code> describes the empty case.</li>
+</ul>
+<p>Concurrent identical summaries each scanning every run is tracked</p>
+<p>separately as swamp-club#5555.</p>
+<h4 class="body-h">Test plan</h4>
+<ul>
+<li><code>run_index_cache_test.ts</code>: an empty snapshot under a null-index stamp</li>
+</ul>
+<p>  is reused with no <code>index.load</code> spa</p></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.184731.0-sha.409aed93" rel="noopener">release v20261208.184731.0-sha.409aed93</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/409aed9327ef75ae19e3f1f885d64485cf34ec72" rel="noopener">409aed93</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4231" rel="noopener">#4231</a>𝗔 <a href="https://swamp-club.com/lab/5550" rel="noopener">lab#5550</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261208-181308-0-sha-d8c76f96">
+<h2><span class="tier A">A</span>the interactive picker counts only real matches and shows fuzzy ones as a capped, separate similar tail (swamp-club#5533) (#4227)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T18:17:29Z">2026-12-08T18:17:29Z</time></span><span>search</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(search): the interactive picker counts only real matches and shows fuzzy ones as a capped, separate similar tail (swamp-club#5533) (#4227)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Fixes swamp-club#5533. In a terminal, <code>behavior search</code> and <code>workflow search</code> open a picker. The picker added unmarked fuzzy matches after the real ones and counted all of them in its header, so it disagreed with <code>--json</code>. On a real registry, <code>aws</code> showed <code>325 / 349</code> in the picker while <code>--json</code> returned 6.</p>
+<p><strong>The picker now splits its rows:</strong></p>
+<ul>
+<li><strong>Matches</strong> are the rows <code>matchBehavior</code> or <code>matchWorkflow</code> accept, the same rows <code>--json</code> returns. The header counts only these.</li>
+<li><strong>Similar</strong> rows are typo-tolerant suggestions. At most 20 follow a dim <code>── similar ──</code> divider, best fzf score first, and the header shows them as <code>(+N similar)</code>. They can still be selected, so <code>webprd</code> still finds <code>web-prod</code>.</li>
+<li><code>... N more below</code> adds <code>(M similar)</code> when hidden rows are suggestions.</li>
+</ul>
+<p><strong>The fuzzy pass reads less:</strong></p>
+<ul>
+<li>Behaviors are fuzzy-matched on name and type, workflows on the name alone.</li>
+<li>The workspace name used to make every row of a workspace match its own name, and long workflow descriptions matched almost any three letters.</li>
+<li>UUID ids are dropped too: <code>db</code> subsequence-matches about 60% of random UUIDs.</li>
+<li>The word pass still matches an id or description by substring, as <code>--json</code> does.</li>
+</ul>
+<p><strong>Structure:</strong></p>
+<ul>
+<li>The two-pass split is one shared <code>splitPickerMatches</code> in <code>components/picker_match.ts</code>, used by all four mat</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.181308.0-sha.d8c76f96" rel="noopener">release v20261208.181308.0-sha.d8c76f96</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/d8c76f96c810055aa4e2b468d92a6caf23dc6d4a" rel="noopener">d8c76f96</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4227" rel="noopener">#4227</a>𝗔 <a href="https://swamp-club.com/lab/5533" rel="noopener">lab#5533</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261208-180024-0-sha-dc5a13bc">
+<h2><span class="tier A">A</span>the migration nonce passes the run&#39;s own moved marker, and the nonce conformance asks a fresh service (swamp-club#5508) (#4226)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T18:04:53Z">2026-12-08T18:04:53Z</time></span><span>datastore</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(datastore): the migration nonce passes the run&#39;s own moved marker, and the nonce conformance asks a fresh service (swamp-club#5508) (#4226)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>A follow-up to #4225 for swamp-club#5508. It changes <code>@swamp-club/swamp-testing</code> and two core doc comments only.</p>
+<ul>
+<li><strong>The migration nonce passes the run&#39;s own moved marker too.</strong> After slice B (#5512) switches a datastore, the marker becomes the moved one: <code>{format: 2, minReaderFormat: 1000, movedTo, nonce}</code>, with the run&#39;s nonce at the top level and no <code>migrating</code>.</li>
+<li>The rule merged in #4225 passed only <code>migrating.nonce</code>, so B&#39;s finish (which re-reads the freeze point after the switch) could never succeed.</li>
+<li>The rule is now &quot;this run&#39;s own marker&quot;: format below 3, and either <code>migrating.nonce</code>, or <code>movedTo</code> with a top-level <code>nonce</code>, equals the read&#39;s nonce.</li>
+<li>This applies to the in-memory reference and the doc comments on <code>RemoteIndexOptions.migrationNonce</code> and <code>DatastoreSyncOptions.migrationNonce</code> (core and mirror).</li>
+<li>**The <code>migration-nonce-*</code> conformance cases now ask every read of a freshly reconnected service** (<code>reconnectSecond</code>, else the second service).</li>
+<li>S3 and GCS check the format marker once per service by design: a v2 command is a new process, and the S1 push guard covers long-lived ones. The suite&#39;s warm-up had already passed that check on the second service.</li>
+<li>So the old cases asked a long-lived service to refuse an ordinary fetch the extension rightly lets through, and they let</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.180024.0-sha.dc5a13bc" rel="noopener">release v20261208.180024.0-sha.dc5a13bc</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/dc5a13bc79fa1a8be5d53acb82c086e29552c696" rel="noopener">dc5a13bc</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4226" rel="noopener">#4226</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5512" rel="noopener">#5512</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4225" rel="noopener">#4225</a>𝗔 <a href="https://swamp-club.com/lab/5508" rel="noopener">lab#5508</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261208-173146-0-sha-9483cfb8">
+<h2><span class="tier A">A</span>migrate-v3 rehearses a bucket datastore and reverts a frozen one, with the migration&#39;s own nonce-bound read (swamp-club#5508) (#4225)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T17:39:25Z">2026-12-08T17:39:25Z</time></span><span>datastore</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(datastore): migrate-v3 rehearses a bucket datastore and reverts a frozen one, with the migration&#39;s own nonce-bound read (swamp-club#5508) (#4225)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Wires the v2 bucket reader, the freeze and the migration marker into <code>swamp datastore migrate-v3</code> (swamp-club#5508). A bucket datastore can now be <strong>rehearsed</strong> and a frozen run <strong>reverted</strong>. The cut-over runs up to &quot;built&quot; behind a seam that #5512 slice B wires to the seed and the switch; until then <code>cutover</code> refuses a bucket source.</p>
+<h4 class="body-h">The migration&#39;s own read (<code>migrationNonce</code>)</h4>
+<ul>
+<li><strong><code>DatastoreSyncOptions.migrationNonce</code> and <code>RemoteIndexOptions.migrationNonce</code></strong> (mirrored in <code>@swamp-club/swamp-testing</code>): a migration-in-progress marker (<code>format: 2</code>, <code>minReaderFormat: 1000</code>, <code>migrating.nonce</code>) passes the strict format read only for a read that presents its nonce, and only while the format is below 3.</li>
+<li><strong>The in-memory reference enforces it</strong> on <code>readRemoteIndex</code>, <code>readControlPlane</code> and <code>fetchContent</code>.</li>
+<li><strong>New conformance cases</strong> <code>migration-nonce-remote-index</code>, <code>-control-plane</code> and <code>-fetch</code>, through a new <code>putFormatMarker</code> fixture hook:</li>
+<li>a matching nonce reads;</li>
+<li>an absent or wrong nonce, or a marker without <code>migrating</code>, must refuse with the code <code>datastore_format_unsupported</code>.</li>
+<li><strong>The v2 bucket reader</strong> passes the nonce on every index, control-plane and object read.</li>
+</ul>
+<h4 class="body-h">Runner (<code>migration_runner.ts</code>)</h4>
+<ul>
+<li><strong>A bucket source:</strong> `BucketSource { identity, read: &quot;cache&quot; | &quot;full-read&quot;, cacheRoot</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.173146.0-sha.9483cfb8" rel="noopener">release v20261208.173146.0-sha.9483cfb8</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/9483cfb83449c5a703cd48af6ff3da24ec6fdbfd" rel="noopener">9483cfb8</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4225" rel="noopener">#4225</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5512" rel="noopener">#5512</a>𝗔 <a href="https://swamp-club.com/lab/5508" rel="noopener">lab#5508</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261208-162516-0-sha-ad7e8770">
+<h2><span class="tier A">A</span>v3_datastore_test&#39;s stopped-compaction test asserts a time-cut batch&#39;s bounds, not its size (swamp-club#5525) (#4223)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T16:32:33Z">2026-12-08T16:32:33Z</time></span><span>datastore</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(datastore): v3_datastore_test&#39;s stopped-compaction test asserts a time-cut batch&#39;s bounds, not its size (swamp-club#5525) (#4223)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Fixes swamp-club#5525. <code>v3_datastore_test</code>&#39;s &quot;a compaction stopped between batches keeps what it folded, and the next one goes on&quot; asserted <code>storedCommits 3250 / compactedThrough 250</code> after stopping a compaction at the start of its second batch. That assumes the first batch folds exactly <code>COMPACTION_BATCH</code> (250) commits. A batch is also cut by time (<code>COMPACTION_BATCH_BUDGET_MS</code>), so under load the first batch folds fewer. A verify-build run on an unrelated commit saw 216 and failed.</p>
+<p>This PR changes the test only, not product code. Like the sibling <code>compactHistoryNow</code> test fixed in swamp-club#5477, the test now asserts what a stopped compaction guarantees:</p>
+<ul>
+<li>the first batch folded between 1 and <code>COMPACTION_BATCH</code> commits (every batch folds at least one row);</li>
+<li><code>storedCommits + compactedThrough</code> is still 3500, so nothing was lost or folded twice.</li>
+</ul>
+<p>The point where the test stops the compaction doesn&#39;t depend on timing. The check before each rebuild only runs once <code>totals.batches &gt; 0</code>, so the second check is always the start of the second batch. The follow-up compaction keeps its exact assertions (point 1000, then 2500 / 1000).</p>
+<h4 class="body-h">Test Plan</h4>
+<ul>
+<li>Reproduced the failure by temporarily setting <code>COMPACTION_BATCH_BUDGET_MS</code> to 20 (not committed). The old test fails with <code>compactedThrough 132 / storedCommits 3368</code>.</li>
+<li>Wi</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.162516.0-sha.ad7e8770" rel="noopener">release v20261208.162516.0-sha.ad7e8770</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ad7e8770321f7cdfacacde3c6f9275ebec044bfd" rel="noopener">ad7e8770</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4223" rel="noopener">#4223</a>𝗔 <a href="https://swamp-club.com/lab/5525" rel="noopener">lab#5525</a></div>
+</article>
 <article class="item" id="release-swamp-club-swamp-v20261208-032127-0-sha-c37de5f1">
 <h2><span class="tier A">A</span>publish a migrated v3 datastore to a sibling bucket prefix, resumable by seed id and verified by a member&#39;s restore (swamp-club#5507) (#4221)</h2>
 <p class="lede">`feat` change · swamp-club/swamp</p>
@@ -89,7 +392,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.032127.0-sha.c37de5f1" rel="noopener">release v20261208.032127.0-sha.c37de5f1</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/c37de5f1ad1245fc032aa2bbe995345b1690a6cd" rel="noopener">c37de5f1</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4221" rel="noopener">#4221</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5508" rel="noopener">#5508</a>𝗔 <a href="https://swamp-club.com/lab/5507" rel="noopener">lab#5507</a></div>
 </article>
-<article class="item" id="release-swamp-club-swamp-v20261208-025949-0-sha-fb90caaa">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261208-025949-0-sha-fb90caaa">
 <h2><span class="tier A">A</span>rotate a worker token without admin on access:* (swamp-club#5241) (#4222)</h2>
 <p class="lede">`feat` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-08T03:04:12Z">2026-12-08T03:04:12Z</time></span><span>access</span><span>feat</span></div>
@@ -356,7 +659,7 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/workflows.md" rel="noopener">design/primitives/workflows.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261207.224720.0-sha.803c3ec9" rel="noopener">release v20261207.224720.0-sha.803c3ec9</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/803c3ec9ae12a8a1b941f171037257ece4bac196" rel="noopener">803c3ec9</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4211" rel="noopener">#4211</a>𝗔 <a href="https://swamp-club.com/lab/5492" rel="noopener">lab#5492</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261207-223058-0-sha-3e7a156c">
+<article class="item" id="release-swamp-club-swamp-v20261207-223058-0-sha-3e7a156c">
 <h2><span class="tier A">A</span>extension push refuses a workflow that fails the workflow schema, naming the file and the failing key (swamp-club#5343) (#4210)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-07T22:35:18Z">2026-12-07T22:35:18Z</time></span><span>extensions</span><span>fix</span></div>
@@ -3208,6 +3511,27 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/architecture.md" rel="noopener">design/architecture.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261130.235537.0-sha.f903e04d" rel="noopener">release v20261130.235537.0-sha.f903e04d</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/f903e04df2d47e273836fa40d62ead2638b9dca3" rel="noopener">f903e04d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4069" rel="noopener">#4069</a>𝗔 <a href="https://swamp-club.com/lab/5247" rel="noopener">lab#5247</a></div>
 </article>
+<article class="item" id="release-swamp-club-swamp-v20261208-184052-0-sha-f979229b">
+<h2><span class="tier B">B</span>reuse built workflow definitions while a file&#39;s text is unchanged, so workflow lists and grant checks stop re-parsing every workflow (swamp-club#5546) (#4228)</h2>
+<p class="lede">`perf` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T18:46:04Z">2026-12-08T18:46:04Z</time></span><span>serve</span><span>perf</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>perf(serve): reuse built workflow definitions while a file&#39;s text is unchanged, so workflow lists and grant checks stop re-parsing every workflow (swamp-club#5546) (#4228)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Workflow lists (the Workflows, Executions and Approvals pages) and grant checks no longer re-parse and re-validate every workflow definition on every request. A workflow is rebuilt from its file only when the file&#39;s text has changed. Replies are unchanged, and an edit made outside serve is seen on the next request.</p>
+<ul>
+<li>A process-wide definition cache keeps, per file path, the file&#39;s full text and the workflow&#39;s snapshot: data that already passed the schemas. A read that finds the same text rebuilds a fresh <code>Workflow</code> with <code>Workflow.fromSnapshot</code>, which skips YAML parsing and the nested schema checks. Each caller gets its own aggregate, so nothing a caller does reaches the cache.</li>
+<li>The cache matches on text, not stat, so an edit that keeps the size and mtime is still a miss.</li>
+<li>The repository&#39;s own workflows and extension workflows both read through it. That covers <code>findAll</code>, <code>findById</code>, <code>findByName</code>, the grant owner lookups and <code>workflow.search</code>.</li>
+<li>Broken and empty files are never kept, so their warnings repeat as before. The least recently used entries go first past 16 MiB of kept text, and a file over 1 MiB is never kept.</li>
+<li>Skipping the schemas is only possible from a snapshot. A fitness rule pins who may call <code>fromValidData</code> and <code>Workflow.fromSnapshot</code>.</li>
+<li>The 256-entry YAM</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.184052.0-sha.f979229b" rel="noopener">release v20261208.184052.0-sha.f979229b</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/f979229b7fa4fd41fe30faa623402c590578384e" rel="noopener">f979229b</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4228" rel="noopener">#4228</a>𝗔 <a href="https://swamp-club.com/lab/5546" rel="noopener">lab#5546</a></div>
+</article>
 <article class="item" id="release-swamp-club-swamp-v20261206-100818-0-sha-c2bffb77">
 <h2><span class="tier B">B</span>a fresh team member&#39;s head-base join streams and stages faster, and its base load reads each write window once (swamp-club#5448) (#4180)</h2>
 <p class="lede">`perf` change · swamp-club/swamp</p>
@@ -3395,7 +3719,136 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/contributing/startup-benchmarks.md" rel="noopener">contributing/startup-benchmarks.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261201.225246.0-sha.958c8108" rel="noopener">release v20261201.225246.0-sha.958c8108</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/958c81080154e72c02a74f2e9ee0269020596d2f" rel="noopener">958c8108</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4094" rel="noopener">#4094</a>𝗔 <a href="https://swamp-club.com/lab/5254" rel="noopener">lab#5254</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261207-190920-0-sha-9508a9c2">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261208-205313-0-sha-76b8b507">
+<h2><span class="tier C">C</span>swamp 20261208.205313.0-sha.76b8b507</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T20:57:27Z">2026-12-08T20:57:27Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(expressions): now() and timestamp.format() let workflow expressions read the clock, fresh on every run, replay and scheduled fire (swamp-club#5529) (#4239)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Workflow and behavior-definition CEL had no clock, so a scheduled workflow could not compute a rolling date (an API <code>since</code> argument, say) without a custom behavior or a shell <code>date</code> step (swamp-club#5529).</p>
+<ul>
+<li><strong><code>now()</code></strong> returns a timestamp; used bare it renders as RFC 3339. Offsets use cel-js timestamp arithmetic: <code>now() - duration(&#39;72h&#39;)</code> (a duration has no day unit).</li>
+<li><strong><code>timestamp.format(layout[, tz])</code></strong> formats with a strict strftime subset: <code>%Y %m %d %H %M %S %L %j %a %b %z %F %T %%</code>. An unsupported directive or a lone trailing <code>%</code> fails and names it. The zone defaults to UTC and accepts an IANA name or a fixed offset; <code>%z</code> is the offset at that instant. strftime was chosen over Go layouts and LDML after research: it matches shell <code>date</code>, Ansible, Jinja and Python, and avoids LDML&#39;s <code>YYYY</code>/<code>DD</code> trap.</li>
+<li><strong>Always fresh.</strong> A free <code>now()</code> call is a runtime expression, like <code>vault</code> and <code>env</code>. Workflow evaluation, the definition pass and the evaluated caches keep it raw, so it is read when the step or method runs and again on every <code>--last-evaluated</code> replay. <code>swamp workflow evaluate</code> leaves a <code>forEach</code> over a clock read unexpanded, so the replay reads it too.</li>
+<li><strong>Scheduled fires.</strong> A <code>trigger.inputs</code> expression that reads the clock (and nothing but <code>env</code>) resolves at fire time and is</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.205313.0-sha.76b8b507" rel="noopener">release v20261208.205313.0-sha.76b8b507</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/76b8b507" rel="noopener">76b8b507</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4239" rel="noopener">#4239</a>𝗔 <a href="https://swamp-club.com/lab/5529" rel="noopener">lab#5529</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261208-204602-0-sha-5d47fa9b">
+<h2><span class="tier C">C</span>swamp 20261208.204602.0-sha.5d47fa9b</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T20:51:02Z">2026-12-08T20:51:02Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(workflow): workflow search --all-workspaces leaves the current repo&#39;s extensions alone (swamp-club#5539) (#4242)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p><code>swamp workflow search</code> (and its alias <code>workflow list</code>) with <code>--all-workspaces</code> or <code>--workspace</code> reads registered workspaces as YAML only, but CLI startup still set up the current repo&#39;s extension loaders and checked its pulled extensions. A broken pulled extension in the repo you stand in therefore printed an unrelated warning on every cross-workspace workflow search, and the search paid for loader setup it never used. <code>behavior search</code> with the same flags was already exempt.</p>
+<ul>
+<li><code>isCrossWorkspaceSearch</code> in <code>src/cli/mod.ts</code> now also matches the <code>workflow</code> group with <code>search</code> or <code>list</code> when either cross-workspace flag is given, so <code>commandNeedsLoaderSetup</code> returns false for it.</li>
+<li><code>src/cli/mod_test.ts</code> pins both primitives: workflow search/list with <code>--all-workspaces</code>, <code>--workspace X</code>, <code>--workspace=X</code> and <code>--json</code> skip loader setup; a plain workflow search or list, and <code>workflow get</code>/<code>run</code> with <code>--workspace</code>, still set it up.</li>
+<li><code>design/enablers/cross-workspace-workflow-search.md</code> states the startup contract, matching the behavior search design doc.</li>
+</ul>
+<p>The related point in the issue (implicit JSON mode on a non-TTY stdin still prints startup notices on stderr) is cross-cutting across every interactive command and is split out to swamp-club#5565.</p>
+<h4 class="body-h">Test Plan</h4>
+<ul>
+<li>Unit tests in <code>src/cli/mod_test.ts</code> for <code>commandNeedsLoaderSetup</code> (105</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.204602.0-sha.5d47fa9b" rel="noopener">release v20261208.204602.0-sha.5d47fa9b</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/5d47fa9b" rel="noopener">5d47fa9b</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4242" rel="noopener">#4242</a>𝗔 <a href="https://swamp-club.com/lab/5539" rel="noopener">lab#5539</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261208-204010-0-sha-1728fb36">
+<h2><span class="tier C">C</span>swamp 20261208.204010.0-sha.1728fb36</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T20:44:34Z">2026-12-08T20:44:34Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(serve): workflow-step definition lookups stop relisting a large auto-definition directory, and the sweep runs in the background (swamp-club#5551) (#4243)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>On ops (~64k definitions), <code>swamp.serve.definition_index.validate</code> cost up to ~2,900 s an hour. Most of that came from workflow steps:</p>
+<ul>
+<li>Every step writes to one huge auto-definition type directory.</li>
+<li>So each step&#39;s lookups by name and id relisted ~58k entries.</li>
+<li>Each relist re-carried every file, so the 30 s sweep then statted all of them inside a request.</li>
+</ul>
+<p>This change:</p>
+<ul>
+<li><strong>Background sweep.</strong> The sweep that verifies kept files runs off the request path, one pass at a time. It runs at width 8 and exports a root <code>verify</code> span linked to the check that started it. Serve&#39;s shutdown awaits <code>definitionIndex.close()</code>.</li>
+<li><strong>Deferral for lookups by name or id.</strong> These lookups (<code>findByName</code>, <code>findAllById</code>) may skip relisting a directory when it is:</li>
+<li>large (≥ 1,000 files),</li>
+<li>free of subdirectories,</li>
+<li>outside the primary root,</li>
+<li>and was listed in the last 30 s.</li>
+</ul>
+<p>  Files that changed since are still read again. Owner lookups (<code>begin()</code>, which authorizes reads) are always fresh.</p>
+<ul>
+<li><strong>Misses in a deferred directory.</strong></li>
+<li>A name miss probes only <code>&lt;name&gt;.yaml</code>, and only for filename-safe names.</li>
+<li>An id miss rechecks fresh.</li>
+<li><code>locateAutoDefinitionById</code> asks for a fresh lookup when a non-empty answer has no match in its type directory.</li>
+<li><strong>Serve&#39;s saves feed the index.</strong> <code>noteWritten</code> adds t</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.204010.0-sha.1728fb36" rel="noopener">release v20261208.204010.0-sha.1728fb36</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1728fb36" rel="noopener">1728fb36</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4243" rel="noopener">#4243</a>𝗔 <a href="https://swamp-club.com/lab/5551" rel="noopener">lab#5551</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261208-201304-0-sha-3e0b5fd6">
+<h2><span class="tier C">C</span>swamp 20261208.201304.0-sha.3e0b5fd6</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T20:20:30Z">2026-12-08T20:20:30Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(extensions): while an extension-backed datastore cannot resolve its managed config base, startup still checks the datastore extension pinned in the in-repo lockfile and names a pull that works without a base (swamp-club#5532) (#4240)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>In a repo whose datastore is an extension, both startup checks for pulled</p>
+<p>extensions (missing files, and the version drift check from swamp-club#5528)</p>
+<p>wait for the managed config base to resolve. When the datastore extension on</p>
+<p>disk was truncated or stale and resolution failed, neither check ran, the</p>
+<p>failure was logged at debug level only, and nothing named the extension.</p>
+<p><code>swamp extension install</code> refuses in that state with</p>
+<p><code>managed_config_unresolved</code>, so its usual remedy does not apply.</p>
+<p>```</p>
+<p>[WRN] swamp·cli: &quot;The pulled extension for the @tscratch/store datastore, @tscratch/store, has missing source files (e.g. .swamp/config/pulled-extensions/@tscratch/store/datastores/helper.ts), and the datastore cannot be resolved. Run &#39;swamp extension pull @tscratch/store@2026.01.01.1 --force&#39; to reinstall it; &#39;swamp extension install&#39; cannot run until the datastore resolves.&quot;</p>
+<p>```</p>
+<ul>
+<li><code>checkDatastoreExtensionOnDisk</code> (<code>src/cli/mod.ts</code>) reads only the datastore</li>
+</ul>
+<p>  extension&#39;s entry in the in-repo lockfile, the one readable without a base,</p>
+<p>  and reuses <code>findMissingPulledExtensions</code> and <code>findStalePulledExtensions</code>. A</p>
+<p>  truncated tree or a tree older than its pin warns with the resolution reason</p>
+<p>  (first line only) and `swamp e</p></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.201304.0-sha.3e0b5fd6" rel="noopener">release v20261208.201304.0-sha.3e0b5fd6</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/3e0b5fd6" rel="noopener">3e0b5fd6</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4240" rel="noopener">#4240</a>𝗔 <a href="https://swamp-club.com/lab/5532" rel="noopener">lab#5532</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261208-200620-0-sha-b73f3ffd">
+<h2><span class="tier C">C</span>swamp 20261208.200620.0-sha.b73f3ffd</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T20:12:42Z">2026-12-08T20:12:42Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(text): a U+FEFF that starts a later chunk survives every streaming decode: data writer onLine, audit hook stdin, and all TextDecoderStream sites (swamp-club#5560) (#4238)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Deno&#39;s streaming <code>TextDecoder</code> (<code>decode(bytes, { stream: true })</code>) and <code>TextDecoderStream</code> drop a UTF-8 BOM (<code>EF BB BF</code>) that begins a chunk after output has started. The Encoding spec strips one only at the start of the stream, and a one-shot decode of the same bytes keeps it. swamp-club#5559 fixed this in <code>src/infrastructure/process</code>; this fixes the rest of <code>src/</code>.</p>
+<ul>
+<li><strong><code>DataWriter.writeStream</code></strong>: lines handed to <code>onLine</code> and <code>callbacks.onLine</code> lost a U+FEFF that started a chunk. The stored bytes and checksum were never affected.</li>
+<li><strong><code>swamp audit</code> hook input</strong>: stdin lost a U+FEFF that started a read.</li>
+<li><strong>Ten <code>TextDecoderStream</code> sites</strong>: <code>remote_run.ts</code> NDJSON, <code>commands/app.ts</code> child stdout, the v2 manifest reader, the bundle probe host and prober (stdin, stdout, stderr), the extension subprocess harness, the serve host&#39;s <code>linesOf</code>, <code>workspace_hub.ts</code> stderr and stdout, and the worker&#39;s data-plane reply reader.</li>
+</ul>
+<h4 class="body-h">Changes</h4>
+<ul>
+<li><code>Utf8StreamDecoder</code> moves from <code>src/infrastructure/process/</code> to <code>src/domain/utf8_stream_decoder.ts</code>. It does no I/O, and the move lets the domain <code>DataWriter</code> use it without adding an edge to the pinned domain-to-infrastructure ratchet.</li>
+<li>It gains <code>end()</code>, which flushes, and <code>Utf8DecoderStream</code>, a <code>TransformStream</code> that replaces `TextDecoderStre</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.200620.0-sha.b73f3ffd" rel="noopener">release v20261208.200620.0-sha.b73f3ffd</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/b73f3ffd" rel="noopener">b73f3ffd</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4238" rel="noopener">#4238</a>𝗔 <a href="https://swamp-club.com/lab/5560" rel="noopener">lab#5560</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261207-190920-0-sha-9508a9c2">
 <h2><span class="tier C">C</span>cross-workspace workflow search design, with a uses: filter and the start page&#39;s combined Search tab (swamp-club#5485) (#4196)</h2>
 <p class="lede">`docs` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-07T19:14:24Z">2026-12-07T19:14:24Z</time></span><span>design</span><span>docs</span></div>
@@ -3493,13 +3946,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261202.215009.0-sha.1af75aef" rel="noopener">release v20261202.215009.0-sha.1af75aef</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5341" rel="noopener">#5341</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5342" rel="noopener">#5342</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>146 items across 1 source(s) in this window:
-0 critical, 138 notable, 4 routine,
-4 minor.</p>
-<ul><li><strong>fix</strong> — 78</li><li><strong>feat</strong> — 60</li><li><strong>perf</strong> — 3</li><li><strong>docs</strong> — 3</li><li><strong>refactor</strong> — 1</li><li><strong>test</strong> — 1</li></ul></section>
+<p>163 items across 1 source(s) in this window:
+0 critical, 149 notable, 5 routine,
+9 minor.</p>
+<ul><li><strong>fix</strong> — 87</li><li><strong>feat</strong> — 62</li><li><strong>changes</strong> — 5</li><li><strong>perf</strong> — 4</li><li><strong>docs</strong> — 3</li><li><strong>refactor</strong> — 1</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-08T20:07:27.608Z">2026-12-08T20:07:27.608Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-08T21:06:24.689Z">2026-12-08T21:06:24.689Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

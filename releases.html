@@ -67,8 +67,52 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html" class="active">Releases</a><a href="issues.html">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261208-022303-0-sha-b219c111"><span class="tier A">A</span>the late-write check for a frozen v2 bucket, a fetch-free re</a><a href="#release-swamp-club-swamp-v20261208-015147-0-sha-4325e083"><span class="tier A">A</span>workflow search --all-workspaces and --workspace search regi</a><a href="#release-swamp-club-swamp-v20261208-014404-0-sha-b748e524"><span class="tier A">A</span>swamp start suggests tasks that need no account, and says wh</a><a href="#release-swamp-club-swamp-v20261208-010358-0-sha-2cf90cd4"><span class="tier A">A</span>a cross-machine freeze for migrating a v2 bucket datastore, </a><a href="#release-swamp-club-swamp-v20261208-000217-0-sha-241e5d8a"><span class="tier A">A</span>context.runModel calls any installed behavior without a mani</a><a href="#release-swamp-club-swamp-v20261207-234938-0-sha-9ae5c7be"><span class="tier A">A</span>enforce pattern, length, numeric bounds and const on workflo</a><a href="#release-swamp-club-swamp-v20261207-233353-0-sha-eea08d42"><span class="tier A">A</span>a peer&#39;s catalog drops the rows a pull deleted, so a data it</a><a href="#release-swamp-club-swamp-v20261207-232722-0-sha-0a446d14"><span class="tier A">A</span>a behavior run whose first lookup misses catches up and look</a><a href="#release-swamp-club-swamp-v20261207-231516-0-sha-8805e9dc"><span class="tier A">A</span>scoring measures documentation from the archive&#39;s own source</a><a href="#release-swamp-club-swamp-v20261207-224720-0-sha-803c3ec9"><span class="tier A">A</span>workflow search takes the behavior query language, with tag:</a><a href="#release-swamp-club-swamp-v20261207-223058-0-sha-3e7a156c"><span class="tier A">A</span>extension push refuses a workflow that fails the workflow sc</a><a href="#release-swamp-club-swamp-v20261207-222513-0-sha-d4db4be4"><span class="tier A">A</span>providers read a namespace&#39;s control plane and report index </a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261208-032127-0-sha-c37de5f1"><span class="tier A">A</span>publish a migrated v3 datastore to a sibling bucket prefix, </a><a href="#release-swamp-club-swamp-v20261208-025949-0-sha-fb90caaa"><span class="tier A">A</span>rotate a worker token without admin on access:* (swamp-club#</a><a href="#release-swamp-club-swamp-v20261208-022303-0-sha-b219c111"><span class="tier A">A</span>the late-write check for a frozen v2 bucket, a fetch-free re</a><a href="#release-swamp-club-swamp-v20261208-015147-0-sha-4325e083"><span class="tier A">A</span>workflow search --all-workspaces and --workspace search regi</a><a href="#release-swamp-club-swamp-v20261208-014404-0-sha-b748e524"><span class="tier A">A</span>swamp start suggests tasks that need no account, and says wh</a><a href="#release-swamp-club-swamp-v20261208-010358-0-sha-2cf90cd4"><span class="tier A">A</span>a cross-machine freeze for migrating a v2 bucket datastore, </a><a href="#release-swamp-club-swamp-v20261208-000217-0-sha-241e5d8a"><span class="tier A">A</span>context.runModel calls any installed behavior without a mani</a><a href="#release-swamp-club-swamp-v20261207-234938-0-sha-9ae5c7be"><span class="tier A">A</span>enforce pattern, length, numeric bounds and const on workflo</a><a href="#release-swamp-club-swamp-v20261207-233353-0-sha-eea08d42"><span class="tier A">A</span>a peer&#39;s catalog drops the rows a pull deleted, so a data it</a><a href="#release-swamp-club-swamp-v20261207-232722-0-sha-0a446d14"><span class="tier A">A</span>a behavior run whose first lookup misses catches up and look</a><a href="#release-swamp-club-swamp-v20261207-231516-0-sha-8805e9dc"><span class="tier A">A</span>scoring measures documentation from the archive&#39;s own source</a><a href="#release-swamp-club-swamp-v20261207-224720-0-sha-803c3ec9"><span class="tier A">A</span>workflow search takes the behavior query language, with tag:</a></aside><div>
 
+<article class="item" id="release-swamp-club-swamp-v20261208-032127-0-sha-c37de5f1">
+<h2><span class="tier A">A</span>publish a migrated v3 datastore to a sibling bucket prefix, resumable by seed id and verified by a member&#39;s restore (swamp-club#5507) (#4221)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T03:26:37Z">2026-12-08T03:26:37Z</time></span><span>datastore</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(datastore): publish a migrated v3 datastore to a sibling bucket prefix, resumable by seed id and verified by a member&#39;s restore (swamp-club#5507) (#4221)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Slice S4 of the bucket migration (swamp-club#5507). <code>seedV3BucketDatastore</code>, in <code>src/infrastructure/datastore_v3/migration/v3_bucket_seed.ts</code>, publishes a v3 target that the local pipeline built and verified. It becomes a new v3 datastore at a sibling prefix, and v2 is never touched. S3 (#5508) will call it from <code>migrate-v3</code>; it is not wired into the CLI here.</p>
+<p><strong>It needs no special lineage path.</strong> With no published lineage, the existing writer hold claims a lineage at its lease fence over whatever the copy holds. Litestream replicates the copy, and the first image is confirmed. No lineage, fence or copy-state rule changes.</p>
+<p>Steps, each resumable by the same seed id:</p>
+<p>1. <strong>Mark the target.</strong> The empty target prefix is marked format 3 with the run&#39;s <code>seed</code> id. The marker is re-read afterwards, so a seed that lost the <code>putIfAbsent</code> race refuses rather than building on another seed&#39;s prefix.</p>
+<p>2. <strong>Upload chunks.</strong> Every staged chunk is uploaded before anything is published, skipping chunks <code>has()</code> reports.</p>
+<p>3. <strong>Copy the control plane</strong> for the namespace.</p>
+<p>4. <strong>Install the log.</strong> The built <code>commits.db</code> is copied into a private seed checkout, never the operator&#39;s. A built file whose WAL still holds pages is refused.</p>
+<p>5. <strong>Publish</strong> through <code>holdV3Writer</code> and <code>confirmV3Replicated</code>. The hold close</p></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.032127.0-sha.c37de5f1" rel="noopener">release v20261208.032127.0-sha.c37de5f1</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/c37de5f1ad1245fc032aa2bbe995345b1690a6cd" rel="noopener">c37de5f1</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4221" rel="noopener">#4221</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5508" rel="noopener">#5508</a>𝗔 <a href="https://swamp-club.com/lab/5507" rel="noopener">lab#5507</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261208-025949-0-sha-fb90caaa">
+<h2><span class="tier A">A</span>rotate a worker token without admin on access:* (swamp-club#5241) (#4222)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T03:04:12Z">2026-12-08T03:04:12Z</time></span><span>access</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(access): rotate a worker token without admin on access:* (swamp-club#5241) (#4222)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Rotating a worker enrollment token with <code>swamp worker token rotate --server</code> needed <code>admin</code> on <code>access:*</code>, so a CronJob that only rotates tokens held full admin on the serve (swamp-club#5241).</p>
+<p><code>worker.token.rotate</code> is now decided as <code>admin</code> on a per-token access resource, <code>access:swamp/worker-token-rotate/&lt;name&gt;</code>, following the <code>access:swamp/apps/&lt;name&gt;</code> precedent. No new action or resource kind is needed:</p>
+<p>```</p>
+<p>swamp access grant create --subject &lt;principal&gt; --allow admin --on &#39;access:swamp/worker-token-rotate/web-*&#39;</p>
+<p>```</p>
+<ul>
+<li>An <code>access:*</code> grant matches the new resource, so existing admins keep rotating with no new grant. A deny on the resource refuses even them, for that token only.</li>
+<li>Reveal, revoke, mint and list stay on <code>admin</code> on <code>access:*</code>, as does running the <code>rotate</code> method as a behavior. A ceiling cannot name the <code>access</code> kind, so integration and delegated tokens never pass the grant.</li>
+<li>The rotate reply carries the successor credential, so the grant is the power to enroll a worker under that name. The docs say to scope it to the tokens the job owns.</li>
+<li>Because a rotation-only caller cannot reveal, the rotate help and both recovery hints now say reveal needs <code>access:*</code>. The lost-reply hint offers rotating again, and names its cost: it retires the original token at once.</li>
+<li>Docs: <code>design/enablers/access-control.md</code> (access resources table and rules), `d</li>
+</ul></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/references/remote-execution.md" rel="noopener">.claude/skills/swamp/references/workflow/references/remote-execution.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/access-control.md" rel="noopener">design/enablers/access-control.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/remote-execution.md" rel="noopener">design/enablers/remote-execution.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.025949.0-sha.fb90caaa" rel="noopener">release v20261208.025949.0-sha.fb90caaa</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/fb90caaafb7b54bcc2570c8b3be94dfffee714c0" rel="noopener">fb90caaa</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4222" rel="noopener">#4222</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5516" rel="noopener">#5516</a></div>
+</article>
 <article class="item" id="release-swamp-club-swamp-v20261208-022303-0-sha-b219c111">
 <h2><span class="tier A">A</span>the late-write check for a frozen v2 bucket, a fetch-free re-read of its freeze point, and refusals that name where a migrated datastore moved (swamp-club#5512) (#4220)</h2>
 <p class="lede">`feat` change · swamp-club/swamp</p>
@@ -312,7 +356,7 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/workflows.md" rel="noopener">design/primitives/workflows.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261207.224720.0-sha.803c3ec9" rel="noopener">release v20261207.224720.0-sha.803c3ec9</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/803c3ec9ae12a8a1b941f171037257ece4bac196" rel="noopener">803c3ec9</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4211" rel="noopener">#4211</a>𝗔 <a href="https://swamp-club.com/lab/5492" rel="noopener">lab#5492</a></div>
 </article>
-<article class="item" id="release-swamp-club-swamp-v20261207-223058-0-sha-3e7a156c">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261207-223058-0-sha-3e7a156c">
 <h2><span class="tier A">A</span>extension push refuses a workflow that fails the workflow schema, naming the file and the failing key (swamp-club#5343) (#4210)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-07T22:35:18Z">2026-12-07T22:35:18Z</time></span><span>extensions</span><span>fix</span></div>
@@ -359,7 +403,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261207.222513.0-sha.d4db4be4" rel="noopener">release v20261207.222513.0-sha.d4db4be4</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/d4db4be433769d5814f9ce3943f8fe198e8ded6f" rel="noopener">d4db4be4</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4209" rel="noopener">#4209</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5491" rel="noopener">#5491</a>𝗔 <a href="https://swamp-club.com/lab/5503" rel="noopener">lab#5503</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261207-212645-0-sha-a59cf8da">
+<article class="item" id="release-swamp-club-swamp-v20261207-212645-0-sha-a59cf8da">
 <h2><span class="tier A">A</span>Manage apps links each app the viewer can open, in a new tab (swamp-club#5479) (#4208)</h2>
 <p class="lede">`feat` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-07T21:32:14Z">2026-12-07T21:32:14Z</time></span><span>dashboard</span><span>feat</span></div>
@@ -3449,13 +3493,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261202.215009.0-sha.1af75aef" rel="noopener">release v20261202.215009.0-sha.1af75aef</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5341" rel="noopener">#5341</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5342" rel="noopener">#5342</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>144 items across 1 source(s) in this window:
-0 critical, 136 notable, 4 routine,
+<p>146 items across 1 source(s) in this window:
+0 critical, 138 notable, 4 routine,
 4 minor.</p>
-<ul><li><strong>fix</strong> — 78</li><li><strong>feat</strong> — 58</li><li><strong>perf</strong> — 3</li><li><strong>docs</strong> — 3</li><li><strong>refactor</strong> — 1</li><li><strong>test</strong> — 1</li></ul></section>
+<ul><li><strong>fix</strong> — 78</li><li><strong>feat</strong> — 60</li><li><strong>perf</strong> — 3</li><li><strong>docs</strong> — 3</li><li><strong>refactor</strong> — 1</li><li><strong>test</strong> — 1</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-08T11:07:24.720Z">2026-12-08T11:07:24.720Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-08T12:04:11.130Z">2026-12-08T12:04:11.130Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

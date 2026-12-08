@@ -3238,7 +3238,38 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/contributing/startup-benchmarks.md" rel="noopener">contributing/startup-benchmarks.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261201.225246.0-sha.958c8108" rel="noopener">release v20261201.225246.0-sha.958c8108</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/958c81080154e72c02a74f2e9ee0269020596d2f" rel="noopener">958c8108</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4094" rel="noopener">#4094</a>𝗔 <a href="https://swamp-club.com/lab/5254" rel="noopener">lab#5254</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261208-015147-0-sha-4325e083">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261208-022303-0-sha-b219c111">
+<h2><span class="tier C">C</span>swamp 20261208.022303.0-sha.b219c111</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T02:28:01Z">2026-12-08T02:28:01Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(datastore): the late-write check for a frozen v2 bucket, a fetch-free re-read of its freeze point, and refusals that name where a migrated datastore moved (swamp-club#5512) (#4220)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Slice A of the bucket migration&#39;s S5 (swamp-club#5512). It adds the pieces the switch, finish and revert (slice B) build on.</p>
+<ul>
+<li><strong>The swamp-extensions half</strong> (the same messages, plus the locks&#39; <code>retain</code>) is swamp-extensions#788.</li>
+<li>Nothing here is wired into the CLI yet.</li>
+</ul>
+<p><strong><code>compareFreezePoint(frozen, now)</code></strong> (<code>datastore_v3/migration/freeze_point_compare.ts</code>) is pure. It reports every way the remote now differs from the frozen point, as sorted <code>{kind, key, detail}</code>:</p>
+<ul>
+<li>the namespace read;</li>
+<li>the fingerprint;</li>
+<li>the <strong>whole</strong> <code>indexVersions</code> map: keys added or removed, versions changed, or present on one side only (its key set moves with the layout);</li>
+<li>each entry by relPath: object key, size, sha256, and <strong>the object version</strong>, which is the only signal for an upload whose index commit never ran;</li>
+<li><code>controlPlane</code> and <code>rootControlPlane</code> keys, by content, and by version where both sides read one.</li>
+</ul>
+<p><strong>Only an authoritative frozen point counts.</strong> A rehearsal&#39;s throws.</p>
+<p><strong><code>readFreezePointOnly(service, {namespace, signal})</code></strong> (<code>v2_bucket_reader.ts</code>) builds the <code>V2BucketFreezePoint</code> that <code>readV2BucketTree</code> records, with no data fetched and nothing written.</p>
+<ul>
+<li>It shares the reader&#39;s own snapshot and plane reads.</li>
+<li>It judges root control-plane keys against the cache&#39;s own recor</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.022303.0-sha.b219c111" rel="noopener">release v20261208.022303.0-sha.b219c111</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/b219c111" rel="noopener">b219c111</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4220" rel="noopener">#4220</a>𝗔 <a href="https://swamp-club.com/lab/5512" rel="noopener">lab#5512</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261208-015147-0-sha-4325e083">
 <h2><span class="tier C">C</span>swamp 20261208.015147.0-sha.4325e083</h2>
 <p class="lede">Change (untyped) · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-08T01:56:10Z">2026-12-08T01:56:10Z</time></span></div>
@@ -3418,13 +3449,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261202.215009.0-sha.1af75aef" rel="noopener">release v20261202.215009.0-sha.1af75aef</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5341" rel="noopener">#5341</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5342" rel="noopener">#5342</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>143 items across 1 source(s) in this window:
+<p>144 items across 1 source(s) in this window:
 0 critical, 132 notable, 4 routine,
-7 minor.</p>
-<ul><li><strong>fix</strong> — 78</li><li><strong>feat</strong> — 54</li><li><strong>perf</strong> — 3</li><li><strong>changes</strong> — 3</li><li><strong>docs</strong> — 3</li><li><strong>refactor</strong> — 1</li></ul></section>
+8 minor.</p>
+<ul><li><strong>fix</strong> — 78</li><li><strong>feat</strong> — 54</li><li><strong>changes</strong> — 4</li><li><strong>perf</strong> — 3</li><li><strong>docs</strong> — 3</li><li><strong>refactor</strong> — 1</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-08T02:29:18.694Z">2026-12-08T02:29:18.694Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-08T03:03:17.383Z">2026-12-08T03:03:17.383Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

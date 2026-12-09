@@ -105,7 +105,7 @@ footer .ver{color:var(--acc)}
 </ul>
 <p>launches the resume without awaiting it, so it would inherit the sweep</p>
 <p>span. The sweep&#39;s launches (`continu</p></div>
-
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/troubleshooting/references/tracing.md" rel="noopener">.claude/skills/swamp/references/troubleshooting/references/tracing.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261209.000939.0-sha.91357651" rel="noopener">release v20261209.000939.0-sha.91357651</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/913576512159640f088bb4929ca8803e7b307c94" rel="noopener">91357651</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4252" rel="noopener">#4252</a>𝗔 <a href="https://swamp-club.com/lab/5568" rel="noopener">lab#5568</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261208-232256-0-sha-91357651">
@@ -123,7 +123,7 @@ footer .ver{color:var(--acc)}
 <li><strong>The sweep has a parent.</strong> Each continuation sweep pass (boot and interval) runs in a root <code>swamp.serve.continuation_sweep</code> span carrying <code>boot</code>, <code>workflows</code> (listed), <code>examined</code> and <code>launched</code>. The suspended-run listing nests under it.</li>
 <li><strong>Continued runs keep their own trace.</strong> <code>startDetachedResume</code> launches the resume without awaiting it, so it would inherit the sweep span. The sweep&#39;s launches (`continu</li>
 </ul></div>
-
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/troubleshooting/references/tracing.md" rel="noopener">.claude/skills/swamp/references/troubleshooting/references/tracing.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.232256.0-sha.91357651" rel="noopener">release v20261208.232256.0-sha.91357651</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/913576512159640f088bb4929ca8803e7b307c94" rel="noopener">91357651</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4252" rel="noopener">#4252</a>𝗔 <a href="https://swamp-club.com/lab/5568" rel="noopener">lab#5568</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261208-225812-0-sha-07d2af51">
@@ -244,7 +244,7 @@ footer .ver{color:var(--acc)}
 <li>The reply goes out through <code>sendTraced</code>.</li>
 <li><strong>Reply size.</strong> <code>swamp.serve.response.send</code> records <code>swamp.serve.response.bytes</code>, the uncompressed JSON size. It is taken from the frame <code>send</code> already serialized and is only computed while the span is recording. This applies to every <code>sendTraced</code> caller: approvals, run search and summary, and history get and logs. A reply held for its commit, or dropped because an error already answered the request, records none. <code>send</code> keeps its signature, and</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/troubleshooting/references/tracing.md" rel="noopener">.claude/skills/swamp/references/troubleshooting/references/tracing.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.214621.0-sha.1d122a63" rel="noopener">release v20261208.214621.0-sha.1d122a63</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1d122a63f0562f0506ae5addab718bd3c23ca000" rel="noopener">1d122a63</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4248" rel="noopener">#4248</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5546" rel="noopener">#5546</a>𝗔 <a href="https://swamp-club.com/lab/5553" rel="noopener">lab#5553</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261208-213819-0-sha-e11bde16">
@@ -1157,7 +1157,7 @@ footer .ver{color:var(--acc)}
 <li><strong>Only after a person&#39;s action.</strong> A click or key press in a frame also activates the dashboard document. The broker reads its own <code>navigator.userActivation.isActive</code> and requires the app&#39;s frame to be the focused element, so a click elsewhere on the dashboard doesn&#39;t count. Both are read when the request arrives. There is no gesture token, because the app writes its own messages. A copy on load, on a timer or long after a click is refused as <code>no_action</code>. Chromium writes without activation, so this check is the gate.</li>
 <li><strong>Limits.</strong> Plain text only, at most 1,048,</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/app/guide.md" rel="noopener">.claude/skills/swamp/references/app/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/app/references/sdk.md" rel="noopener">.claude/skills/swamp/references/app/references/sdk.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/app/references/troubleshooting.md" rel="noopener">.claude/skills/swamp/references/app/references/troubleshooting.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/apps.md" rel="noopener">design/surfaces/apps.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261207.211252.0-sha.ffb822a7" rel="noopener">release v20261207.211252.0-sha.ffb822a7</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ffb822a7114aeb2c7076f13172ba57a5005551f7" rel="noopener">ffb822a7</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4207" rel="noopener">#4207</a>𝗔 <a href="https://swamp-club.com/lab/5495" rel="noopener">lab#5495</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261207-210044-0-sha-96fe3e7c">
@@ -4264,7 +4264,7 @@ footer .ver{color:var(--acc)}
 <ul><li><strong>fix</strong> — 98</li><li><strong>feat</strong> — 67</li><li><strong>perf</strong> — 5</li><li><strong>docs</strong> — 3</li><li><strong>refactor</strong> — 1</li><li><strong>changes</strong> — 1</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-09T01:04:07.455Z">2026-12-09T01:04:07.455Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-09T02:04:48.376Z">2026-12-09T02:04:48.376Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

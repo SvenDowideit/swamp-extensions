@@ -67,8 +67,24 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html" class="active">Changes</a><a href="releases.html">Releases</a><a href="issues.html">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#commit-swamp-club-swamp-ee2e4ed57b11e82432989b6be08aceba733d5d73"><span class="tier A">A</span>Windows support for serve, serve host and worker daemons (sw</a><a href="#commit-swamp-club-swamp-extensions-43d0c8d495b7855a0ae7aa0e74a9f9172a0f6bc2"><span class="tier A">A</span>S3 and GCS step pushes send only their own model&#39;s data, and</a><a href="#commit-swamp-club-swamp-0b7f3b56e99dc91d94faf6c5ef03183d10cd1c13"><span class="tier A">A</span>show the serve&#39;s version and when this instance started (swa</a><a href="#commit-swamp-club-swamp-59d67385c34aadc66e2e558e9f98ca05a9cff7a3"><span class="tier A">A</span>uses:&lt;type&gt; finds workflows whose steps call a definition of</a><a href="#commit-swamp-club-swamp-5f133c0df1305d863b3dfde174cab8f4492f2bcb"><span class="tier A">A</span>a slow sign-in no longer shows a false error, and login mint</a><a href="#commit-swamp-club-swamp-93839935eafc659666275e942f85a6ff96fa66e5"><span class="tier A">A</span>approvals and waits find suspended runs through the run inde</a><a href="#commit-swamp-club-swamp-656c6ce3e6728831560d4681328bc2a175ddf63e"><span class="tier A">A</span>each workspace on a serve host can set its own environment v</a><a href="#commit-swamp-club-swamp-extensions-bcc61bac7f57bcede20e5af0bfe2abfec80d10cb"><span class="tier A">A</span>the metrics record is a documented contract with cache token</a><a href="#commit-swamp-club-swamp-6d9e19d28c7fe42ce10bb2205722337704493a8b"><span class="tier A">A</span>carry the control plane when setup moves a repository off a </a><a href="#commit-swamp-club-swamp-dca54806050c0530db4cf52ac55fb914c43bc7f3"><span class="tier A">A</span>workflow rows in the behavior index for cross-workspace work</a><a href="#commit-swamp-club-swamp-8d4d12a44ce568a31e504988e00e294ea3d40c6e"><span class="tier A">A</span>migrate-v3 reports versions v3&#39;s retention will trim, a memb</a><a href="#commit-swamp-club-swamp-16ee5007e65322ab43fd720182d8f2ab3957ecc3"><span class="tier A">A</span>setup carries a filesystem datastore&#39;s _control into a bucke</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#commit-swamp-club-swamp-extensions-eeaa83aa7ab5445e7bc69cf34dcc78269cea53a9"><span class="tier A">A</span>S3 and GCS pushChanged walks under the index lock, so an ove</a><a href="#commit-swamp-club-swamp-796ad267e3744974a6cb39b7b897e2b1ab3c0c31"><span class="tier A">A</span>overlapping broad queries no longer keep the catalog WAL fro</a><a href="#commit-swamp-club-swamp-ee2e4ed57b11e82432989b6be08aceba733d5d73"><span class="tier A">A</span>Windows support for serve, serve host and worker daemons (sw</a><a href="#commit-swamp-club-swamp-extensions-43d0c8d495b7855a0ae7aa0e74a9f9172a0f6bc2"><span class="tier A">A</span>S3 and GCS step pushes send only their own model&#39;s data, and</a><a href="#commit-swamp-club-swamp-0b7f3b56e99dc91d94faf6c5ef03183d10cd1c13"><span class="tier A">A</span>show the serve&#39;s version and when this instance started (swa</a><a href="#commit-swamp-club-swamp-59d67385c34aadc66e2e558e9f98ca05a9cff7a3"><span class="tier A">A</span>uses:&lt;type&gt; finds workflows whose steps call a definition of</a><a href="#commit-swamp-club-swamp-5f133c0df1305d863b3dfde174cab8f4492f2bcb"><span class="tier A">A</span>a slow sign-in no longer shows a false error, and login mint</a><a href="#commit-swamp-club-swamp-93839935eafc659666275e942f85a6ff96fa66e5"><span class="tier A">A</span>approvals and waits find suspended runs through the run inde</a><a href="#commit-swamp-club-swamp-656c6ce3e6728831560d4681328bc2a175ddf63e"><span class="tier A">A</span>each workspace on a serve host can set its own environment v</a><a href="#commit-swamp-club-swamp-extensions-bcc61bac7f57bcede20e5af0bfe2abfec80d10cb"><span class="tier A">A</span>the metrics record is a documented contract with cache token</a><a href="#commit-swamp-club-swamp-6d9e19d28c7fe42ce10bb2205722337704493a8b"><span class="tier A">A</span>carry the control plane when setup moves a repository off a </a><a href="#commit-swamp-club-swamp-dca54806050c0530db4cf52ac55fb914c43bc7f3"><span class="tier A">A</span>workflow rows in the behavior index for cross-workspace work</a></aside><div>
 
+<article class="item" id="commit-swamp-club-swamp-extensions-eeaa83aa7ab5445e7bc69cf34dcc78269cea53a9">
+<h2><span class="tier A">A</span>S3 and GCS pushChanged walks under the index lock, so an overlapping step push cannot change its decisions (swamp-club#5606) (#800)</h2>
+<p class="lede">`fix` change · swamp-club/swamp-extensions</p>
+<div class="meta"><span><time datetime="2026-12-09T20:30:35Z">2026-12-09T20:30:35Z</time></span><span>datastore</span><span>fix</span></div>
+<div class="body"><p>fix(datastore): S3 and GCS pushChanged walks under the index lock, so an overlapping step push cannot change its decisions (swamp-club#5606) (#800)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp-extensions/commit/eeaa83aa7ab5445e7bc69cf34dcc78269cea53a9" rel="noopener">eeaa83aa</a>𝗣 <a href="https://github.com/swamp-club/swamp-extensions/pull/800" rel="noopener">#800</a>𝗔 <a href="https://swamp-club.com/lab/5606" rel="noopener">lab#5606</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-796ad267e3744974a6cb39b7b897e2b1ab3c0c31">
+<h2><span class="tier A">A</span>overlapping broad queries no longer keep the catalog WAL from restarting (swamp-club#5599) (#4269)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-09T20:16:21Z">2026-12-09T20:16:21Z</time></span><span>data</span><span>fix</span></div>
+<div class="body"><p>fix(data): overlapping broad queries no longer keep the catalog WAL from restarting (swamp-club#5599) (#4269)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/796ad267e3744974a6cb39b7b897e2b1ab3c0c31" rel="noopener">796ad267</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4269" rel="noopener">#4269</a>𝗔 <a href="https://swamp-club.com/lab/5599" rel="noopener">lab#5599</a></div>
+</article>
 <article class="item" id="commit-swamp-club-swamp-ee2e4ed57b11e82432989b6be08aceba733d5d73">
 <h2><span class="tier A">A</span>Windows support for serve, serve host and worker daemons (swamp-club#4094) (#4268)</h2>
 <p class="lede">`feat` change · swamp-club/swamp</p>
@@ -149,7 +165,7 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/cross-workspace-behavior-search.md" rel="noopener">design/enablers/cross-workspace-behavior-search.md</a></div>
 <div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/dca54806050c0530db4cf52ac55fb914c43bc7f3" rel="noopener">dca54806</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4256" rel="noopener">#4256</a>𝗔 <a href="https://swamp-club.com/lab/5483" rel="noopener">lab#5483</a></div>
 </article>
-<article class="item" id="commit-swamp-club-swamp-8d4d12a44ce568a31e504988e00e294ea3d40c6e">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="commit-swamp-club-swamp-8d4d12a44ce568a31e504988e00e294ea3d40c6e">
 <h2><span class="tier A">A</span>migrate-v3 reports versions v3&#39;s retention will trim, a member&#39;s repair runs locally, and an untrusted-host refusal says so (swamp-club#5567) (#4259)</h2>
 <p class="lede">`feat` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-09T13:33:24Z">2026-12-09T13:33:24Z</time></span><span>datastore</span><span>feat</span></div>
@@ -165,7 +181,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/16ee5007e65322ab43fd720182d8f2ab3957ecc3" rel="noopener">16ee5007</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4253" rel="noopener">#4253</a>𝗔 <a href="https://swamp-club.com/lab/5574" rel="noopener">lab#5574</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="commit-swamp-club-swamp-fc0d3b8b5d76ca118cd007d7f82bce1793873bc6">
+<article class="item" id="commit-swamp-club-swamp-fc0d3b8b5d76ca118cd007d7f82bce1793873bc6">
 <h2><span class="tier A">A</span>core&#39;s lock wrapper passes an extension lock&#39;s retain through, so a bucket cut-over keeps v2 locked after the switch (swamp-club#5567) (#4258)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-09T13:13:12Z">2026-12-09T13:13:12Z</time></span><span>datastore</span><span>fix</span></div>
@@ -1734,13 +1750,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>208 items across 2 source(s) in this window:
-0 critical, 188 notable, 14 routine,
+<p>210 items across 2 source(s) in this window:
+0 critical, 190 notable, 14 routine,
 6 minor.</p>
-<ul><li><strong>fix</strong> — 109</li><li><strong>feat</strong> — 79</li><li><strong>chore</strong> — 8</li><li><strong>perf</strong> — 5</li><li><strong>docs</strong> — 3</li><li><strong>test</strong> — 2</li></ul></section>
+<ul><li><strong>fix</strong> — 111</li><li><strong>feat</strong> — 79</li><li><strong>chore</strong> — 8</li><li><strong>perf</strong> — 5</li><li><strong>docs</strong> — 3</li><li><strong>test</strong> — 2</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-09T20:05:35.027Z">2026-12-09T20:05:35.027Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-09T21:03:05.076Z">2026-12-09T21:03:05.076Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

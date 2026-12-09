@@ -67,8 +67,56 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html" class="active">Changes</a><a href="releases.html">Releases</a><a href="issues.html">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#commit-swamp-club-swamp-extensions-ee0a860c4cc6c939b1024fe3f4dfbbb52e4f5970"><span class="tier A">A</span>S3 and GCS let a bucket migration read through its own marke</a><a href="#commit-swamp-club-swamp-dbba1bc67bc546dd32f12bc6f956b236661502e0"><span class="tier A">A</span>migrate-v3 switches a bucket datastore to v3, finishes and r</a><a href="#commit-swamp-club-swamp-98e52812a838dfdaa7c35a106bdfd9cc8d39edb4"><span class="tier A">A</span>piped or redirected search output prints a plain list instea</a><a href="#commit-swamp-club-swamp-5a758fc97ffa02c2c2c84323331b013000786486"><span class="tier A">A</span>a U+FEFF that starts a later read reaches onLine and the std</a><a href="#commit-swamp-club-swamp-extensions-3eb810f6c8584b8f39ce25c836cf24a056912694"><span class="tier A">A</span>a terminal stage&#39;s onEnter call runs when a work item enters</a><a href="#commit-swamp-club-swamp-4c4b2cacfda7ce34f5660c29682cc62cd9c5a717"><span class="tier A">A</span>cross-workspace picker rows lead with the name, and the resu</a><a href="#commit-swamp-club-swamp-23628978542a69a7d4318448ea8fab6e658b597a"><span class="tier A">A</span>push run, job and step equalities, and history-mode name and</a><a href="#commit-swamp-club-swamp-a9027dd79501da1a5dcaa5dfd3f38bb172757c27"><span class="tier A">A</span>workflow approvals finds suspended runs first and reads only</a><a href="#commit-swamp-club-swamp-409aed9327ef75ae19e3f1f885d64485cf34ec72"><span class="tier A">A</span>the run index cache keeps the empty snapshot of a workflow t</a><a href="#commit-swamp-club-swamp-a9b38a284e7d43291d87984044e9e3a8393edf65"><span class="tier A">A</span>cross-workspace workflow search reads each workspace&#39;s workf</a><a href="#commit-swamp-club-swamp-6182f20cb8cfd282a996e9e0ca33b9ea523c0571"><span class="tier A">A</span>warn at startup when a pulled extension on disk is a differe</a><a href="#commit-swamp-club-swamp-50a13b53e5b9d2d9e46390af5ca5eda8a72d0d06"><span class="tier A">A</span>data.query answers from the last complete catalog instead of</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#commit-swamp-club-swamp-913576512159640f088bb4929ca8803e7b307c94"><span class="tier A">A</span>no read_summaries span for a workflow with no run records; e</a><a href="#commit-swamp-club-swamp-07d2af518d0d3caba87de7d9773f51af5990a9c2"><span class="tier A">A</span>warn instead of returning silent empty results when the sear</a><a href="#commit-swamp-club-swamp-7f90943ad40de7af7ef740f48c484f63021b7d6f"><span class="tier A">A</span>a piped search still warns once about a stale deno.lock and </a><a href="#commit-swamp-club-swamp-extensions-d6942c8abc2197064f0e59c3e52e318e2b2ae54e"><span class="tier A">A</span>S3 and GCS list the objects a migration&#39;s index read finds u</a><a href="#commit-swamp-club-swamp-extensions-6350c4bb42c705044e8f9c9edd7c63e48a65c5a1"><span class="tier A">A</span>GCS retain waits out an in-flight heartbeat tick, whose clea</a><a href="#commit-swamp-club-swamp-2b05a418e9e69d680a45a770cc3ddda6cd4b6bcc"><span class="tier A">A</span>Ctrl-C in the search picker restores the terminal and exits </a><a href="#commit-swamp-club-swamp-extensions-ee0a860c4cc6c939b1024fe3f4dfbbb52e4f5970"><span class="tier A">A</span>S3 and GCS let a bucket migration read through its own marke</a><a href="#commit-swamp-club-swamp-dbba1bc67bc546dd32f12bc6f956b236661502e0"><span class="tier A">A</span>migrate-v3 switches a bucket datastore to v3, finishes and r</a><a href="#commit-swamp-club-swamp-98e52812a838dfdaa7c35a106bdfd9cc8d39edb4"><span class="tier A">A</span>piped or redirected search output prints a plain list instea</a><a href="#commit-swamp-club-swamp-5a758fc97ffa02c2c2c84323331b013000786486"><span class="tier A">A</span>a U+FEFF that starts a later read reaches onLine and the std</a><a href="#commit-swamp-club-swamp-extensions-3eb810f6c8584b8f39ce25c836cf24a056912694"><span class="tier A">A</span>a terminal stage&#39;s onEnter call runs when a work item enters</a><a href="#commit-swamp-club-swamp-4c4b2cacfda7ce34f5660c29682cc62cd9c5a717"><span class="tier A">A</span>cross-workspace picker rows lead with the name, and the resu</a></aside><div>
 
+<article class="item" id="commit-swamp-club-swamp-913576512159640f088bb4929ca8803e7b307c94">
+<h2><span class="tier A">A</span>no read_summaries span for a workflow with no run records; each continuation sweep pass is a root span (swamp-club#5568) (#4252)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T23:22:39Z">2026-12-08T23:22:39Z</time></span><span>serve</span><span>fix</span></div>
+<div class="body"><p>fix(serve): no read_summaries span for a workflow with no run records; each continuation sweep pass is a root span (swamp-club#5568) (#4252)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/913576512159640f088bb4929ca8803e7b307c94" rel="noopener">91357651</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4252" rel="noopener">#4252</a>𝗔 <a href="https://swamp-club.com/lab/5568" rel="noopener">lab#5568</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-07d2af518d0d3caba87de7d9773f51af5990a9c2">
+<h2><span class="tier A">A</span>warn instead of returning silent empty results when the search scope is mistyped or contradictory (swamp-club#5541) (#4251)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T22:55:14Z">2026-12-08T22:55:14Z</time></span><span>search</span><span>feat</span></div>
+<div class="body"><p>feat(search): warn instead of returning silent empty results when the search scope is mistyped or contradictory (swamp-club#5541) (#4251)</p></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/behavior/guide.md" rel="noopener">.claude/skills/swamp/references/behavior/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/guide.md" rel="noopener">.claude/skills/swamp/references/workflow/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/cross-workspace-behavior-search.md" rel="noopener">design/enablers/cross-workspace-behavior-search.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/cross-workspace-workflow-search.md" rel="noopener">design/enablers/cross-workspace-workflow-search.md</a></div>
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/07d2af518d0d3caba87de7d9773f51af5990a9c2" rel="noopener">07d2af51</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4251" rel="noopener">#4251</a>𝗔 <a href="https://swamp-club.com/lab/5541" rel="noopener">lab#5541</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-7f90943ad40de7af7ef740f48c484f63021b7d6f">
+<h2><span class="tier A">A</span>a piped search still warns once about a stale deno.lock and a failed probe (swamp-club#5575) (#4255)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T22:52:03Z">2026-12-08T22:52:03Z</time></span><span>logging</span><span>fix</span></div>
+<div class="body"><p>fix(logging): a piped search still warns once about a stale deno.lock and a failed probe (swamp-club#5575) (#4255)</p></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/terminal-output/SKILL.md" rel="noopener">.claude/skills/terminal-output/SKILL.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/extensions.md" rel="noopener">design/primitives/extensions.md</a></div>
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/7f90943ad40de7af7ef740f48c484f63021b7d6f" rel="noopener">7f90943a</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4255" rel="noopener">#4255</a>𝗔 <a href="https://swamp-club.com/lab/5575" rel="noopener">lab#5575</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-extensions-d6942c8abc2197064f0e59c3e52e318e2b2ae54e">
+<h2><span class="tier A">A</span>S3 and GCS list the objects a migration&#39;s index read finds unindexed (swamp-club#5566) (#795)</h2>
+<p class="lede">`feat` change · swamp-club/swamp-extensions</p>
+<div class="meta"><span><time datetime="2026-12-08T22:30:20Z">2026-12-08T22:30:20Z</time></span><span>datastore</span><span>feat</span></div>
+<div class="body"><p>feat(datastore): S3 and GCS list the objects a migration&#39;s index read finds unindexed (swamp-club#5566) (#795)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp-extensions/commit/d6942c8abc2197064f0e59c3e52e318e2b2ae54e" rel="noopener">d6942c8a</a>𝗣 <a href="https://github.com/swamp-club/swamp-extensions/pull/795" rel="noopener">#795</a>𝗔 <a href="https://swamp-club.com/lab/5566" rel="noopener">lab#5566</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-extensions-6350c4bb42c705044e8f9c9edd7c63e48a65c5a1">
+<h2><span class="tier A">A</span>GCS retain waits out an in-flight heartbeat tick, whose cleanup then leaves the retained lock (swamp-club#5512) (#794)</h2>
+<p class="lede">`fix` change · swamp-club/swamp-extensions</p>
+<div class="meta"><span><time datetime="2026-12-08T20:55:38Z">2026-12-08T20:55:38Z</time></span><span>datastore</span><span>fix</span></div>
+<div class="body"><p>fix(datastore): GCS retain waits out an in-flight heartbeat tick, whose cleanup then leaves the retained lock (swamp-club#5512) (#794)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp-extensions/commit/6350c4bb42c705044e8f9c9edd7c63e48a65c5a1" rel="noopener">6350c4bb</a>𝗣 <a href="https://github.com/swamp-club/swamp-extensions/pull/794" rel="noopener">#794</a>𝗔 <a href="https://swamp-club.com/lab/5512" rel="noopener">lab#5512</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-2b05a418e9e69d680a45a770cc3ddda6cd4b6bcc">
+<h2><span class="tier A">A</span>Ctrl-C in the search picker restores the terminal and exits 130 (swamp-club#5538) (#4241)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T20:42:46Z">2026-12-08T20:42:46Z</time></span><span>search</span><span>fix</span></div>
+<div class="body"><p>fix(search): Ctrl-C in the search picker restores the terminal and exits 130 (swamp-club#5538) (#4241)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/2b05a418e9e69d680a45a770cc3ddda6cd4b6bcc" rel="noopener">2b05a418</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4241" rel="noopener">#4241</a>𝗔 <a href="https://swamp-club.com/lab/5538" rel="noopener">lab#5538</a></div>
+</article>
 <article class="item" id="commit-swamp-club-swamp-extensions-ee0a860c4cc6c939b1024fe3f4dfbbb52e4f5970">
 <h2><span class="tier A">A</span>S3 and GCS let a bucket migration read through its own marker by its nonce (swamp-club#5508) (#793)</h2>
 <p class="lede">`feat` change · swamp-club/swamp-extensions</p>
@@ -117,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/4c4b2cacfda7ce34f5660c29682cc62cd9c5a717" rel="noopener">4c4b2cac</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4232" rel="noopener">#4232</a>𝗔 <a href="https://swamp-club.com/lab/5534" rel="noopener">lab#5534</a></div>
 </article>
-<article class="item" id="commit-swamp-club-swamp-23628978542a69a7d4318448ea8fab6e658b597a">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="commit-swamp-club-swamp-23628978542a69a7d4318448ea8fab6e658b597a">
 <h2><span class="tier A">A</span>push run, job and step equalities, and history-mode name and version, down to SQL so a pinned data.query is an indexed lookup (swamp-club#5547) (#4234)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-08T19:10:45Z">2026-12-08T19:10:45Z</time></span><span>data</span><span>fix</span></div>
@@ -165,7 +213,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/50a13b53e5b9d2d9e46390af5ca5eda8a72d0d06" rel="noopener">50a13b53</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4224" rel="noopener">#4224</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="commit-swamp-club-swamp-d8c76f96c810055aa4e2b468d92a6caf23dc6d4a">
+<article class="item" id="commit-swamp-club-swamp-d8c76f96c810055aa4e2b468d92a6caf23dc6d4a">
 <h2><span class="tier A">A</span>the interactive picker counts only real matches and shows fuzzy ones as a capped, separate similar tail (swamp-club#5533) (#4227)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-08T18:12:49Z">2026-12-08T18:12:49Z</time></span><span>search</span><span>fix</span></div>
@@ -1389,6 +1437,14 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/c29415169e5f977f2fde0f5013fe42d3584855d4" rel="noopener">c2941516</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4070" rel="noopener">#4070</a>𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
+<article class="item" id="commit-swamp-club-swamp-6b6983612f5aa61ca658899a877872964d98dfba">
+<h2><span class="tier B">B</span>a v3 datastore close emits one swamp.datastore.v3.close span with each phase&#39;s duration as an attribute, not eight child spans (swamp-club#5569) (#4254)</h2>
+<p class="lede">`perf` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-08T22:30:34Z">2026-12-08T22:30:34Z</time></span><span>telemetry</span><span>perf</span></div>
+<div class="body"><p>perf(telemetry): a v3 datastore close emits one swamp.datastore.v3.close span with each phase&#39;s duration as an attribute, not eight child spans (swamp-club#5569) (#4254)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/6b6983612f5aa61ca658899a877872964d98dfba" rel="noopener">6b698361</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4254" rel="noopener">#4254</a>𝗔 <a href="https://swamp-club.com/lab/5569" rel="noopener">lab#5569</a></div>
+</article>
 <article class="item" id="commit-swamp-club-swamp-f979229b7fa4fd41fe30faa623402c590578384e">
 <h2><span class="tier B">B</span>reuse built workflow definitions while a file&#39;s text is unchanged, so workflow lists and grant checks stop re-parsing every workflow (swamp-club#5546) (#4228)</h2>
 <p class="lede">`perf` change · swamp-club/swamp</p>
@@ -1566,13 +1622,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>187 items across 2 source(s) in this window:
-0 critical, 169 notable, 12 routine,
+<p>194 items across 2 source(s) in this window:
+0 critical, 175 notable, 13 routine,
 6 minor.</p>
-<ul><li><strong>fix</strong> — 99</li><li><strong>feat</strong> — 70</li><li><strong>chore</strong> — 7</li><li><strong>perf</strong> — 4</li><li><strong>docs</strong> — 3</li><li><strong>test</strong> — 2</li></ul></section>
+<ul><li><strong>fix</strong> — 103</li><li><strong>feat</strong> — 72</li><li><strong>chore</strong> — 7</li><li><strong>perf</strong> — 5</li><li><strong>docs</strong> — 3</li><li><strong>test</strong> — 2</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-08T23:04:09.219Z">2026-12-08T23:04:09.219Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-09T00:05:14.476Z">2026-12-09T00:05:14.476Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

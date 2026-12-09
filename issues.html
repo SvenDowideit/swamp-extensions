@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5541"><span class="tier A">A</span>feat(search): warn instead of returning silent empty results</a><a href="#issue-5575"><span class="tier A">A</span>A piped search command hides the extension loader&#39;s stale de</a><a href="#issue-5569"><span class="tier A">A</span>telemetry: datastore v3 close emits 8 near-zero-duration chi</a><a href="#issue-5566"><span class="tier A">A</span>Bucket migration S6: report pre-existing v2 damage found dur</a><a href="#issue-5531"><span class="tier A">A</span>Docs: CEL expressions reference needs a clock section (now()</a><a href="#issue-5516"><span class="tier A">A</span>Docs: least-privilege worker token rotation grant (access:sw</a><a href="#issue-5519"><span class="tier A">A</span>v2 object-store datastore: concurrent factory writes leave r</a><a href="#issue-5553"><span class="tier A">A</span>serve: add swamp.serve.request telemetry to workflow.search</a><a href="#issue-5554"><span class="tier A">A</span>Flaky test: datastore_v3_read_model &#39;a page&#39;s catalog action</a><a href="#issue-5556"><span class="tier A">A</span>test: workspace_promote_pull_test times out waiting for exte</a><a href="#issue-5537"><span class="tier A">A</span>fix(workflow): the cross-workspace workflow preview shows li</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5568"><span class="tier A">A</span>serve: swamp.workflow_runs.read_summaries emits ~500k root-o</a><a href="#issue-5541"><span class="tier A">A</span>feat(search): warn instead of returning silent empty results</a><a href="#issue-5575"><span class="tier A">A</span>A piped search command hides the extension loader&#39;s stale de</a><a href="#issue-5569"><span class="tier A">A</span>telemetry: datastore v3 close emits 8 near-zero-duration chi</a><a href="#issue-5566"><span class="tier A">A</span>Bucket migration S6: report pre-existing v2 damage found dur</a><a href="#issue-5531"><span class="tier A">A</span>Docs: CEL expressions reference needs a clock section (now()</a><a href="#issue-5516"><span class="tier A">A</span>Docs: least-privilege worker token rotation grant (access:sw</a><a href="#issue-5519"><span class="tier A">A</span>v2 object-store datastore: concurrent factory writes leave r</a><a href="#issue-5553"><span class="tier A">A</span>serve: add swamp.serve.request telemetry to workflow.search</a><a href="#issue-5554"><span class="tier A">A</span>Flaky test: datastore_v3_read_model &#39;a page&#39;s catalog action</a><a href="#issue-5556"><span class="tier A">A</span>test: workspace_promote_pull_test times out waiting for exte</a></aside><div>
 
 <article class="item" id="issue-4845">
 <h2><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-stream builds rated check-vendor instead of vulnerable</h2>
@@ -76,6 +76,14 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-5568">
+<h2><span class="tier A">A</span>serve: swamp.workflow_runs.read_summaries emits ~500k root-only, zero-record spans a day (55% of ops serve spans)</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-08T23:23:56.187Z">2026-12-08T23:23:56.187Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5568" rel="noopener">lab#5568</a></div>
 </article>
 <article class="item" id="issue-5541">
 <h2><span class="tier A">A</span>feat(search): warn instead of returning silent empty results when the search scope is mistyped or contradictory</h2>
@@ -157,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5556" rel="noopener">lab#5556</a></div>
 </article>
-<article class="item" id="issue-5537">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5537">
 <h2><span class="tier A">A</span>fix(workflow): the cross-workspace workflow preview shows literal \x0a/\x09, and long descriptions overflow the pane</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-08T21:09:29.413Z">2026-12-08T21:09:29.413Z</time></span></div>
@@ -165,7 +173,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5537" rel="noopener">lab#5537</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5565">
+<article class="item" id="issue-5565">
 <h2><span class="tier A">A</span>fix(cli): implicit JSON mode (non-TTY stdin, no --json) still prints startup warnings and the inbox notice on stderr</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-08T21:09:08.525Z">2026-12-08T21:09:08.525Z</time></span></div>
@@ -1861,37 +1869,29 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-5568">
-<h2><span class="tier B">B</span>serve: swamp.workflow_runs.read_summaries emits ~500k root-only, zero-record spans a day (55% of ops serve spans)</h2>
+<article class="item" id="issue-5571">
+<h2><span class="tier B">B</span>serve: worker secret loads read vault secrets one at a time and concurrent reads of the same secret aren&#39;t shared (~30h/week of 1Password reads on ops)</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-08T22:59:47.451Z">2026-12-08T22:59:47.451Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-08T23:43:57.414Z">2026-12-08T23:43:57.414Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5568" rel="noopener">lab#5568</a></div>
-</article>
-<article class="item" id="issue-5574">
-<h2><span class="tier B">B</span>datastore setup from filesystem to S3/GCS silently drops .swamp/_control (token secrets, app approvals, schedules, webhooks)</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-08T22:59:10.437Z">2026-12-08T22:59:10.437Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5574" rel="noopener">lab#5574</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5571" rel="noopener">lab#5571</a></div>
 </article>
 <article class="item" id="issue-5483">
 <h2><span class="tier B">B</span>feat(workflow): workflow rows in the behavior index for cross-workspace workflow search</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-08T22:54:29.419Z">2026-12-08T22:54:29.419Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-08T23:42:41.771Z">2026-12-08T23:42:41.771Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5483" rel="noopener">lab#5483</a></div>
 </article>
-<article class="item" id="issue-5571">
-<h2><span class="tier B">B</span>serve: worker secret loads read vault secrets one at a time and concurrent reads of the same secret aren&#39;t shared (~30h/week of 1Password reads on ops)</h2>
+<article class="item" id="issue-5574">
+<h2><span class="tier B">B</span>datastore setup from filesystem to S3/GCS silently drops .swamp/_control (token secrets, app approvals, schedules, webhooks)</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-08T22:17:32.747Z">2026-12-08T22:17:32.747Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-08T23:25:59.011Z">2026-12-08T23:25:59.011Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5571" rel="noopener">lab#5571</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5574" rel="noopener">lab#5574</a></div>
 </article>
 <article class="item" id="issue-5552">
 <h2><span class="tier B">B</span>Docs: datastore sync publishes recorded data versions under their behavior locks first, and a lock push past its deadline holds its locks</h2>
@@ -2479,12 +2479,12 @@ footer .ver{color:var(--acc)}
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
 <p>301 items across 1 source(s) in this window:
-1 critical, 223 notable, 17 routine,
+1 critical, 224 notable, 16 routine,
 60 minor.</p>
 <ul><li><strong>issues</strong> — 301</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-08T23:04:09.219Z">2026-12-08T23:04:09.219Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-09T00:05:14.476Z">2026-12-09T00:05:14.476Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

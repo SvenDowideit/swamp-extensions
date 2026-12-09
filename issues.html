@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5606"><span class="tier A">A</span>@swamp/s3-datastore and gcs-datastore: pushChanged reads and</a><a href="#issue-5599"><span class="tier A">A</span>data: overlapping broad queries can keep the catalog WAL fro</a><a href="#issue-5608"><span class="tier A">A</span>registry service skeleton: services/registry with only healt</a><a href="#issue-5609"><span class="tier A">A</span>scoring worker skeleton: services/scoring-worker on Bun with</a><a href="#issue-5607"><span class="tier A">A</span>issue-lifecycle and architecture: Go patterns, DDD for Go, a</a><a href="#issue-5602"><span class="tier A">A</span>serve dashboard: show the server&#39;s swamp version and git SHA</a><a href="#issue-5542"><span class="tier A">A</span>feat(workflow): uses:&lt;type&gt; finds workflows whose steps call</a><a href="#issue-5545"><span class="tier A">A</span>serve dashboard is slow under load: approvals and workflow w</a><a href="#issue-4843"><span class="tier A">A</span>swamp serve host: give each hosted workspace its own environ</a><a href="#issue-5526"><span class="tier A">A</span>stagecraft: a documented metrics contract with complete toke</a><a href="#issue-5591"><span class="tier A">A</span>datastore setup between two bucket datastores, or from a buc</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5617"><span class="tier A">A</span>swamp serve host crashes at startup with a large workspace r</a><a href="#issue-5606"><span class="tier A">A</span>@swamp/s3-datastore and gcs-datastore: pushChanged reads and</a><a href="#issue-5599"><span class="tier A">A</span>data: overlapping broad queries can keep the catalog WAL fro</a><a href="#issue-5608"><span class="tier A">A</span>registry service skeleton: services/registry with only healt</a><a href="#issue-5609"><span class="tier A">A</span>scoring worker skeleton: services/scoring-worker on Bun with</a><a href="#issue-5607"><span class="tier A">A</span>issue-lifecycle and architecture: Go patterns, DDD for Go, a</a><a href="#issue-5602"><span class="tier A">A</span>serve dashboard: show the server&#39;s swamp version and git SHA</a><a href="#issue-5542"><span class="tier A">A</span>feat(workflow): uses:&lt;type&gt; finds workflows whose steps call</a><a href="#issue-5545"><span class="tier A">A</span>serve dashboard is slow under load: approvals and workflow w</a><a href="#issue-4843"><span class="tier A">A</span>swamp serve host: give each hosted workspace its own environ</a><a href="#issue-5526"><span class="tier A">A</span>stagecraft: a documented metrics contract with complete toke</a></aside><div>
 
 <article class="item" id="issue-4845">
 <h2><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-stream builds rated check-vendor instead of vulnerable</h2>
@@ -76,6 +76,14 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-5617">
+<h2><span class="tier A">A</span>swamp serve host crashes at startup with a large workspace registry: it never raises its open-file limit, and EMFILE panics the process</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-09T21:29:25.531Z">2026-12-09T21:29:25.531Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5617" rel="noopener">lab#5617</a></div>
 </article>
 <article class="item" id="issue-5606">
 <h2><span class="tier A">A</span>@swamp/s3-datastore and gcs-datastore: pushChanged reads and writes the shared in-memory index without the prepare/commit index lock</h2>
@@ -157,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5526" rel="noopener">lab#5526</a></div>
 </article>
-<article class="item" id="issue-5591">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5591">
 <h2><span class="tier A">A</span>datastore setup between two bucket datastores, or from a bucket back to filesystem, leaves the control plane behind</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-09T15:43:34.611Z">2026-12-09T15:43:34.611Z</time></span></div>
@@ -165,7 +173,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5591" rel="noopener">lab#5591</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5423">
+<article class="item" id="issue-5423">
 <h2><span class="tier A">A</span>Score accrues to a banned operative&#39;s bound device during a ban</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-09T15:28:56.374Z">2026-12-09T15:28:56.374Z</time></span></div>
@@ -2021,10 +2029,34 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
+<article class="item" id="issue-5511">
+<h2><span class="tier B">B</span>Docs: app.yaml type-wide method grants (methods: entry without behavior:, platform 1.10)</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-09T21:44:11.652Z">2026-12-09T21:44:11.652Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5511" rel="noopener">lab#5511</a></div>
+</article>
+<article class="item" id="issue-5618">
+<h2><span class="tier B">B</span>Design: one OAuth approval for a serve host covers every workspace it runs</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-09T21:37:14.445Z">2026-12-09T21:37:14.445Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5618" rel="noopener">lab#5618</a></div>
+</article>
+<article class="item" id="issue-5615">
+<h2><span class="tier B">B</span>Two integration tests fail under verify-build load: serve_large_output and read model path facts property</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-09T21:15:14.510Z">2026-12-09T21:15:14.510Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5615" rel="noopener">lab#5615</a></div>
+</article>
 <article class="item" id="issue-5603">
 <h2><span class="tier B">B</span>serve: back-to-back broad data queries still delay unrelated requests by 100 ms to 1 s, several times more than the same walk in-process</h2>
 <p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-09T20:56:55.689Z">2026-12-09T20:56:55.689Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-09T21:13:59.227Z">2026-12-09T21:13:59.227Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5603" rel="noopener">lab#5603</a></div>
@@ -2037,14 +2069,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5611" rel="noopener">lab#5611</a></div>
 </article>
-<article class="item" id="issue-5617">
-<h2><span class="tier B">B</span>swamp serve host crashes at startup with a large workspace registry: it never raises its open-file limit, and EMFILE panics the process</h2>
-<p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-09T20:45:20.232Z">2026-12-09T20:45:20.232Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5617" rel="noopener">lab#5617</a></div>
-</article>
 <article class="item" id="issue-5605">
 <h2><span class="tier B">B</span>registry service: the Go service lands in swamp-club at services/registry/, importing the shared scoring code (not deployed)</h2>
 <p class="lede">Issue in_progress</p>
@@ -2052,22 +2076,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5605" rel="noopener">lab#5605</a></div>
-</article>
-<article class="item" id="issue-5615">
-<h2><span class="tier B">B</span>Two integration tests fail under verify-build load: serve_large_output and read model path facts property</h2>
-<p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-09T19:50:10.936Z">2026-12-09T19:50:10.936Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5615" rel="noopener">lab#5615</a></div>
-</article>
-<article class="item" id="issue-5511">
-<h2><span class="tier B">B</span>Docs: app.yaml type-wide method grants (methods: entry without behavior:, platform 1.10)</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-09T19:21:03.540Z">2026-12-09T19:21:03.540Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5511" rel="noopener">lab#5511</a></div>
 </article>
 <article class="item" id="issue-5571">
 <h2><span class="tier B">B</span>serve: worker secret loads read vault secrets one at a time and concurrent reads of the same secret aren&#39;t shared (~30h/week of 1Password reads on ops)</h2>
@@ -2125,21 +2133,29 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5619">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5622">
+<h2><span class="tier C">C</span>registry: the namespace tier badge moves from the search API to swamp-club&#39;s web UI</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-09T21:50:02.869Z">2026-12-09T21:50:02.869Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5622" rel="noopener">lab#5622</a></div>
+</article>
+<article class="item" id="issue-5620">
+<h2><span class="tier C">C</span>CI&#39;s deno fmt --ignore overrides deno.json excludes, so Web: Lint &amp; Build fails on services/scoring-worker</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-09T21:46:24.542Z">2026-12-09T21:46:24.542Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5620" rel="noopener">lab#5620</a></div>
+</article>
+<article class="item" id="issue-5619">
 <h2><span class="tier C">C</span>Dashboard under a serve host signs in to a workspace through the root, as the CLI does</h2>
 <p class="lede">Open issue</p>
 <div class="meta"><span><time datetime="2026-12-09T20:36:20.474Z">2026-12-09T20:36:20.474Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5619" rel="noopener">lab#5619</a></div>
-</article>
-<article class="item" id="issue-5618">
-<h2><span class="tier C">C</span>Design: one OAuth approval for a serve host covers every workspace it runs</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-09T20:36:19.349Z">2026-12-09T20:36:19.349Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5618" rel="noopener">lab#5618</a></div>
 </article>
 <article class="item" id="issue-5579">
 <h2><span class="tier C">C</span>Archive scoring child cannot read sources when TMPDIR is behind a symlink (macOS): doc analysis reports Could not read</h2>
@@ -2726,13 +2742,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>332 items across 1 source(s) in this window:
-1 critical, 243 notable, 13 routine,
-75 minor.</p>
-<ul><li><strong>issues</strong> — 332</li></ul></section>
+<p>334 items across 1 source(s) in this window:
+1 critical, 244 notable, 13 routine,
+76 minor.</p>
+<ul><li><strong>issues</strong> — 334</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-09T21:03:05.076Z">2026-12-09T21:03:05.076Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-09T22:02:35.294Z">2026-12-09T22:02:35.294Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

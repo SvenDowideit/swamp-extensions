@@ -67,8 +67,129 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html" class="active">Releases</a><a href="issues.html">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261209-004622-0-sha-0fba44af"><span class="tier A">A</span>app.yaml grants methods on every behavior of a type (methods</a><a href="#release-swamp-club-swamp-v20261209-000939-0-sha-91357651"><span class="tier A">A</span>no read_summaries span for a workflow with no run records; e</a><a href="#release-swamp-club-swamp-v20261208-232256-0-sha-91357651"><span class="tier A">A</span>no read_summaries span for a workflow with no run records; e</a><a href="#release-swamp-club-swamp-v20261208-225812-0-sha-07d2af51"><span class="tier A">A</span>warn instead of returning silent empty results when the sear</a><a href="#release-swamp-club-swamp-v20261208-225219-0-sha-7f90943a"><span class="tier A">A</span>a piped search still warns once about a stale deno.lock and </a><a href="#release-swamp-club-swamp-v20261208-220638-0-sha-7ceb71b7"><span class="tier A">A</span>a lock push past its deadline keeps its locks, and versions </a><a href="#release-swamp-club-swamp-v20261208-215451-0-sha-b1c3741c"><span class="tier A">A</span>a runbook for migrating a v2 bucket team to v3, with a test </a><a href="#release-swamp-club-swamp-v20261208-214621-0-sha-1d122a63"><span class="tier A">A</span>trace workflow.search under swamp.serve.request with its pha</a><a href="#release-swamp-club-swamp-v20261208-213819-0-sha-e11bde16"><span class="tier A">A</span>the promote pull and read-model catalog tests no longer fail</a><a href="#release-swamp-club-swamp-v20261208-212245-0-sha-47148685"><span class="tier A">A</span>migrate-v3 reports v2&#39;s pre-existing damage: backwards lates</a><a href="#release-swamp-club-swamp-v20261208-211351-0-sha-9d97ece2"><span class="tier A">A</span>search commands that fall back to JSON off a terminal hide s</a><a href="#release-swamp-club-swamp-v20261208-210813-0-sha-13af76ef"><span class="tier A">A</span>the cross-workspace pickers show multi-line descriptions wit</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261209-144451-0-sha-ed166c07"><span class="tier A">A</span>push and quality keep file: dependencies in the audit and ch</a><a href="#release-swamp-club-swamp-v20261209-140843-0-sha-ba334429"><span class="tier A">A</span>a data query SQL cannot narrow no longer holds serve&#39;s event</a><a href="#release-swamp-club-swamp-v20261209-133449-0-sha-8d4d12a4"><span class="tier A">A</span>migrate-v3 reports versions v3&#39;s retention will trim, a memb</a><a href="#release-swamp-club-swamp-v20261209-132459-0-sha-16ee5007"><span class="tier A">A</span>setup carries a filesystem datastore&#39;s _control into a bucke</a><a href="#release-swamp-club-swamp-v20261209-131329-0-sha-fc0d3b8b"><span class="tier A">A</span>core&#39;s lock wrapper passes an extension lock&#39;s retain throug</a><a href="#release-swamp-club-swamp-v20261209-004622-0-sha-0fba44af"><span class="tier A">A</span>app.yaml grants methods on every behavior of a type (methods</a><a href="#release-swamp-club-swamp-v20261209-000939-0-sha-91357651"><span class="tier A">A</span>no read_summaries span for a workflow with no run records; e</a><a href="#release-swamp-club-swamp-v20261208-232256-0-sha-91357651"><span class="tier A">A</span>no read_summaries span for a workflow with no run records; e</a><a href="#release-swamp-club-swamp-v20261208-225812-0-sha-07d2af51"><span class="tier A">A</span>warn instead of returning silent empty results when the sear</a><a href="#release-swamp-club-swamp-v20261208-225219-0-sha-7f90943a"><span class="tier A">A</span>a piped search still warns once about a stale deno.lock and </a><a href="#release-swamp-club-swamp-v20261208-220638-0-sha-7ceb71b7"><span class="tier A">A</span>a lock push past its deadline keeps its locks, and versions </a><a href="#release-swamp-club-swamp-v20261208-215451-0-sha-b1c3741c"><span class="tier A">A</span>a runbook for migrating a v2 bucket team to v3, with a test </a></aside><div>
 
+<article class="item" id="release-swamp-club-swamp-v20261209-144451-0-sha-ed166c07">
+<h2><span class="tier A">A</span>push and quality keep file: dependencies in the audit and check package-lock.json when the repo or a node_modules entry is reached through a symlink (swamp-club#5598) (#4261)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-09T14:50:10Z">2026-12-09T14:50:10Z</time></span><span>extensions</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(extensions): push and quality keep file: dependencies in the audit and check package-lock.json when the repo or a node_modules entry is reached through a symlink (swamp-club#5598) (#4261)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Fixes swamp-club#5598 (security). <code>deno info</code> names installed modules by their real path. The graph reader compared those paths with the package.json directory as given, and with <code>node_modules/&lt;name&gt;</code> as written, so a symlink anywhere on the way hid code from the dependency audit and emptied the installed list the lock is checked against:</p>
+<ul>
+<li><strong>A repo reached through a symlink</strong> (macOS <code>/var</code>, any linked checkout). <code>installedPackages</code> came back empty, so any <code>package-lock.json</code>, mismatched or not, passed as matching <code>node_modules</code>. A <code>file:</code> dependency was left out of <code>dependency-audit.json</code> and charged no dependency-trust points.</li>
+<li><strong>A link inside <code>node_modules</code></strong> (npm&#39;s default for <code>file:</code>, <code>npm link</code>, a symlinked <code>node_modules</code>). Same effect, one level down.</li>
+</ul>
+<h4 class="body-h">Changes</h4>
+<p><code>src/infrastructure/runtime/deno_info_module_graph_reader.ts</code></p>
+<ul>
+<li>The package.json directory is resolved once. If it cannot be, the push is refused rather than audited less.</li>
+<li>Each non-registry dependency is audited at the real target of its own <code>node_modules/&lt;name&gt;</code>. Audit keys stay <code>node_modules/&lt;name&gt;/…</code>, and hashes come from the file Deno read. No other link can take a dependency&#39;s files out of the audit.</li>
+<li>For the installed list, a <code>node_modules</code> entry that links outside `node_modul</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261209.144451.0-sha.ed166c07" rel="noopener">release v20261209.144451.0-sha.ed166c07</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ed166c07858cc001e50fd45c9cf08327edf54aa8" rel="noopener">ed166c07</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4261" rel="noopener">#4261</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261209-140843-0-sha-ba334429">
+<h2><span class="tier A">A</span>a data query SQL cannot narrow no longer holds serve&#39;s event loop for the whole catalog walk (swamp-club#5557) (#4260)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-09T14:13:52Z">2026-12-09T14:13:52Z</time></span><span>data</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(data): a data query SQL cannot narrow no longer holds serve&#39;s event loop for the whole catalog walk (swamp-club#5557) (#4260)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>A <code>data.query</code> whose predicate SQL cannot narrow (<code>version &gt;= 0</code>, an OR, a tag filter, an attribute read) walked the whole catalog synchronously on serve&#39;s main thread, so every other request waited behind it. Fixes swamp-club#5557.</p>
+<ul>
+<li><strong>Snapshot reads (<code>catalog_store.ts</code>).</strong> <code>CatalogStore.openReadSnapshot()</code> returns a <code>CatalogReadSnapshot</code>: a read-only connection held in one SQLite transaction, so every page of a walk reads the catalog as it stood when the query began. Connections are pooled (at most 8 open, 2 idle). Past the cap, or for an in-memory catalog, there is no snapshot and the query reads the live store as before. <code>close()</code> and <code>vacuum()</code> close snapshots first; a query whose snapshot closed under it fails with <code>CatalogSnapshotClosedError</code>.</li>
+<li><strong>Yielding matcher (<code>data_query_service.ts</code>).</strong> The match loop is one generator with two drivers. <code>querySync</code> drains it on the live store, unchanged. The async path (<code>query</code>/<code>queryPage</code>: serve, CLI, libswamp) reads a snapshot and yields to the event loop every 20 ms of matching, in the row walk and while hydrating matches. It releases the snapshot once the rows are read and records <code>swamp.data.query.catalog_read</code> on the span. It only yields on a snapshot: between yields the live store could show a replaced row twice (<code>INSERT OR REPLACE</code> moves its rowid) or two lates</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261209.140843.0-sha.ba334429" rel="noopener">release v20261209.140843.0-sha.ba334429</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ba334429e3402da07879257ad0741784bd76dabe" rel="noopener">ba334429</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4260" rel="noopener">#4260</a>𝗔 <a href="https://swamp-club.com/lab/5557" rel="noopener">lab#5557</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261209-133449-0-sha-8d4d12a4">
+<h2><span class="tier A">A</span>migrate-v3 reports versions v3&#39;s retention will trim, a member&#39;s repair runs locally, and an untrusted-host refusal says so (swamp-club#5567) (#4259)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-09T13:40:12Z">2026-12-09T13:40:12Z</time></span><span>datastore</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(datastore): migrate-v3 reports versions v3&#39;s retention will trim, a member&#39;s repair runs locally, and an untrusted-host refusal says so (swamp-club#5567) (#4259)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Follow-ups from #5567&#39;s measured r8 team migration. The run itself was clean: 0 lost and 0 diverged across 3 members, a 36 s freeze, and member joins of 11.5–16.7 s.</p>
+<ul>
+<li><strong>migrate-v3 reports versions over their declared <code>garbageCollection</code> limit.</strong> Rehearse and cutover add a count to the damage report: the total, plus the 20 most-trimmed names, for integer limits only.</li>
+<li>v2 keeps such versions until its own retention runs, but v3&#39;s first retention pass (claim&#39;s, or the serve&#39;s) trims every name to its limit. Now nobody is surprised.</li>
+<li>The migration still moves every version.</li>
+<li><strong>A member&#39;s <code>doctor datastores --repair</code> moves its own pre-v3 records aside locally.</strong></li>
+<li>With <code>serverAddress</code> set, the command used to route to serve, which needs <code>admin</code> on <code>access:*</code> and acts on serve&#39;s checkout.</li>
+<li>Now, without an explicit <code>--server</code>, a <code>--repair</code> whose own open refuses with <code>V3CheckoutHoldsRecordsError</code> runs that set-aside here. That is the only thing it does: the lost-format-marker repair stays out, since it may write serve&#39;s own datastore.</li>
+<li>An explicit <code>--server</code> still routes to serve.</li>
+<li><strong>A WebSocket upgrade that serve refuses as an untrusted host now says so.</strong></li>
+<li>The handshake probe keeps the start of a 403 body. Serve&#39;s <code>Forbidden: untrusted host: …</code> (or origin) refusa</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261209.133449.0-sha.8d4d12a4" rel="noopener">release v20261209.133449.0-sha.8d4d12a4</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/8d4d12a44ce568a31e504988e00e294ea3d40c6e" rel="noopener">8d4d12a4</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4259" rel="noopener">#4259</a>𝗔 <a href="https://swamp-club.com/lab/5567" rel="noopener">lab#5567</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261209-132459-0-sha-16ee5007">
+<h2><span class="tier A">A</span>setup carries a filesystem datastore&#39;s _control into a bucket&#39;s control plane, and v3 setup refuses to leave one behind (swamp-club#5574) (#4253)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-09T13:32:34Z">2026-12-09T13:32:34Z</time></span><span>datastore</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(datastore): setup carries a filesystem datastore&#39;s _control into a bucket&#39;s control plane, and v3 setup refuses to leave one behind (swamp-club#5574) (#4253)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Fixes swamp-club#5574. <code>swamp datastore setup</code> from a filesystem datastore to S3 or GCS silently dropped the serve&#39;s control plane: server-token secrets and their key, pending runs, schedules, suspended-run waits, sessions, the audit log and the rest. The S3 and GCS sync treats <code>_control/</code> as its own and never uploads it, and setup had no copy of its own. The later bucket <code>migrate-v3</code> would then carry the empty plane into v3, so the loss became permanent.</p>
+<p><strong>The rule: <code>_control</code> is carried whole.</strong> A copied plane reads exactly as a crashed serve&#39;s state, which recovery already handles:</p>
+<ul>
+<li>instance ids are fresh per boot and never stored in <code>_control</code>;</li>
+<li>a filesystem serve writes no heartbeat, so every copied owner reads as dead and is taken over;</li>
+<li>heartbeats and reconcile claims expire;</li>
+<li>waits carry no instance.</li>
+</ul>
+<p><strong>Not carried</strong>, defined once in <code>src/domain/datastore/control_plane_carry.ts</code>:</p>
+<ul>
+<li><strong><code>active-runs/</code>:</strong> a dead serve&#39;s records are never cleaned (<code>boot_reconciliation.ts:1195</code>), so an attach would report &quot;interrupted&quot; instead of &quot;running elsewhere&quot;.</li>
+<li><strong>A v3 datastore&#39;s own records:</strong> <code>writer*</code>, <code>lineage/</code>, <code>ns/</code>, <code>leases/</code>, <code>command-lease-ttls/</code>, <code>leader/</code>, <code>quarantine*</code>. No v2 serve writes them; they only sit beside a checkout&#39;s plane when the v3 datastore is <code>.swamp</code> itsel</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261209.132459.0-sha.16ee5007" rel="noopener">release v20261209.132459.0-sha.16ee5007</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/16ee5007e65322ab43fd720182d8f2ab3957ecc3" rel="noopener">16ee5007</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4253" rel="noopener">#4253</a>𝗔 <a href="https://swamp-club.com/lab/5574" rel="noopener">lab#5574</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261209-131329-0-sha-fc0d3b8b">
+<h2><span class="tier A">A</span>core&#39;s lock wrapper passes an extension lock&#39;s retain through, so a bucket cut-over keeps v2 locked after the switch (swamp-club#5567) (#4258)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-09T13:19:08Z">2026-12-09T13:19:08Z</time></span><span>datastore</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(datastore): core&#39;s lock wrapper passes an extension lock&#39;s retain through, so a bucket cut-over keeps v2 locked after the switch (swamp-club#5567) (#4258)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>S7&#39;s r8 run (swamp-club#5567) found that a released bucket cut-over warned &quot;v2&#39;s lock <code>.datastore.lock</code> could not be kept (the datastore extension&#39;s lock cannot be retained)&quot;, although <code>@swamp/gcs-datastore</code> has had <code>retain</code> since <code>2026.12.08.1</code>.</p>
+<p><strong>The cause:</strong></p>
+<ul>
+<li><code>datastoreKindAdapter</code> wraps every extension provider&#39;s <code>createLock</code> in <code>withCoreLockErrors</code>.</li>
+<li>That function builds a new object with only <code>acquire</code>, <code>release</code>, <code>withLock</code>, <code>inspect</code> and <code>forceRelease</code>, so <strong>the optional <code>retain</code> was dropped.</strong></li>
+<li><code>BucketFreeze.release</code> then released instead of retaining, so <strong>every S3/GCS cut-over switched with v2 unlocked.</strong></li>
+<li>The moved marker still stopped guard-bearing clients, and finish&#39;s late-write check was the backstop.</li>
+</ul>
+<p><strong>The fix:</strong> <code>withCoreLockErrors</code> offers <code>retain</code> exactly when the extension&#39;s lock does.</p>
+<h4 class="body-h">Notes</h4>
+<ul>
+<li><strong>Runs from releases before this fix</strong> keep v2 unlocked after the switch: finish them promptly. agent-3&#39;s runbook PR under #5567 says so.</li>
+</ul>
+<h4 class="body-h">Test Plan</h4>
+<ul>
+<li><strong>Unit:</strong> <code>withCoreLockErrors</code> passes <code>retain</code> through, and leaves it absent when the extension lacks it.</li>
+<li><strong>Regression, through the real <code>datastoreKindAdapter.register</code> path:</strong> a freeze over an extension-loaded provider keeps its lock on a moved release (<code>retained: true</code>, with the long TTL in the lock body).</li>
+<li>**</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261209.131329.0-sha.fc0d3b8b" rel="noopener">release v20261209.131329.0-sha.fc0d3b8b</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/fc0d3b8b5d76ca118cd007d7f82bce1793873bc6" rel="noopener">fc0d3b8b</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4258" rel="noopener">#4258</a>𝗔 <a href="https://swamp-club.com/lab/5567" rel="noopener">lab#5567</a></div>
+</article>
 <article class="item" id="release-swamp-club-swamp-v20261209-004622-0-sha-0fba44af">
 <h2><span class="tier A">A</span>app.yaml grants methods on every behavior of a type (methods: entry without behavior:) (swamp-club#5510) (#4257)</h2>
 <p class="lede">`feat` change · swamp-club/swamp</p>
@@ -245,7 +366,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.215451.0-sha.b1c3741c" rel="noopener">release v20261208.215451.0-sha.b1c3741c</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/b1c3741c38fa49da20fe634236cc907351b80007" rel="noopener">b1c3741c</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4249" rel="noopener">#4249</a>𝗔 <a href="https://swamp-club.com/lab/5567" rel="noopener">lab#5567</a></div>
 </article>
-<article class="item" id="release-swamp-club-swamp-v20261208-214621-0-sha-1d122a63">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261208-214621-0-sha-1d122a63">
 <h2><span class="tier A">A</span>trace workflow.search under swamp.serve.request with its phases (swamp-club#5553) (#4248)</h2>
 <p class="lede">`feat` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-08T21:53:52Z">2026-12-08T21:53:52Z</time></span><span>serve</span><span>feat</span></div>
@@ -361,7 +482,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.210813.0-sha.13af76ef" rel="noopener">release v20261208.210813.0-sha.13af76ef</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/13af76efd36ee1679127ff7db767aaff8eee9b51" rel="noopener">13af76ef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4245" rel="noopener">#4245</a>𝗔 <a href="https://swamp-club.com/lab/5537" rel="noopener">lab#5537</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261208-205313-0-sha-76b8b507">
+<article class="item" id="release-swamp-club-swamp-v20261208-205313-0-sha-76b8b507">
 <h2><span class="tier A">A</span>now() and timestamp.format() let workflow expressions read the clock, fresh on every run, replay and scheduled fire (swamp-club#5529) (#4239)</h2>
 <p class="lede">`feat` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-08T20:57:27Z">2026-12-08T20:57:27Z</time></span><span>expressions</span><span>feat</span></div>
@@ -4258,13 +4379,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261202.215009.0-sha.1af75aef" rel="noopener">release v20261202.215009.0-sha.1af75aef</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5341" rel="noopener">#5341</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5342" rel="noopener">#5342</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>176 items across 1 source(s) in this window:
-0 critical, 166 notable, 6 routine,
+<p>181 items across 1 source(s) in this window:
+0 critical, 171 notable, 6 routine,
 4 minor.</p>
-<ul><li><strong>fix</strong> — 98</li><li><strong>feat</strong> — 68</li><li><strong>perf</strong> — 5</li><li><strong>docs</strong> — 3</li><li><strong>refactor</strong> — 1</li><li><strong>test</strong> — 1</li></ul></section>
+<ul><li><strong>fix</strong> — 102</li><li><strong>feat</strong> — 69</li><li><strong>perf</strong> — 5</li><li><strong>docs</strong> — 3</li><li><strong>refactor</strong> — 1</li><li><strong>test</strong> — 1</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-09T14:04:21.600Z">2026-12-09T14:04:21.600Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-09T15:05:31.652Z">2026-12-09T15:05:31.652Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

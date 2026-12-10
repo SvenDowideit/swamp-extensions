@@ -67,8 +67,32 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html" class="active">Releases</a><a href="issues.html">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261210-174500-0-sha-8e8421a5"><span class="tier A">A</span>v3 on any datastore, through a replica bridge over the exten</a><a href="#release-swamp-club-swamp-v20261210-164159-0-sha-8447f5c1"><span class="tier A">A</span>check and can-i report the admin fallback, and grants serve </a><a href="#release-swamp-club-swamp-v20261210-163553-0-sha-50f528ab"><span class="tier A">A</span>the serve large output and read model path facts tests no lo</a><a href="#release-swamp-club-swamp-v20261210-162434-0-sha-1220ac95"><span class="tier A">A</span>catalog walks page by rowid and pendingRows reads its partia</a><a href="#release-swamp-club-swamp-v20261210-160427-0-sha-f0175317"><span class="tier A">A</span>a dashboard sign-in lasts while it is used, up to 30 days, a</a><a href="#release-swamp-club-swamp-v20261210-144127-0-sha-41847cb6"><span class="tier A">A</span>a third-party datastore can see and prove what hosting v3 ne</a><a href="#release-swamp-club-swamp-v20261210-143513-0-sha-36d508e2"><span class="tier A">A</span>worker token reveal and list read only the repo&#39;s own namesp</a><a href="#release-swamp-club-swamp-v20261210-135232-0-sha-0b57e959"><span class="tier A">A</span>the auto-definition check&#39;s index lookup is traced like othe</a><a href="#release-swamp-club-swamp-v20261210-103632-0-sha-30ea1ebc"><span class="tier A">A</span>a broad query&#39;s walk yields until queued requests have run (</a><a href="#release-swamp-club-swamp-v20261210-101159-0-sha-1967c170"><span class="tier A">A</span>a script&#39;s sync --push after a crashed run publishes what it</a><a href="#release-swamp-club-swamp-v20261210-094025-0-sha-286c071a"><span class="tier A">A</span>steps look their definitions up in a run-scoped index instea</a><a href="#release-swamp-club-swamp-v20261209-233043-0-sha-79cd7da3"><span class="tier A">A</span>worker prune lists only the repo&#39;s own namespace, so a pulle</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261210-182144-0-sha-86419771"><span class="tier A">A</span>a team follower forwards device-flow polls to the leader, re</a><a href="#release-swamp-club-swamp-v20261210-174500-0-sha-8e8421a5"><span class="tier A">A</span>v3 on any datastore, through a replica bridge over the exten</a><a href="#release-swamp-club-swamp-v20261210-164159-0-sha-8447f5c1"><span class="tier A">A</span>check and can-i report the admin fallback, and grants serve </a><a href="#release-swamp-club-swamp-v20261210-163553-0-sha-50f528ab"><span class="tier A">A</span>the serve large output and read model path facts tests no lo</a><a href="#release-swamp-club-swamp-v20261210-162434-0-sha-1220ac95"><span class="tier A">A</span>catalog walks page by rowid and pendingRows reads its partia</a><a href="#release-swamp-club-swamp-v20261210-160427-0-sha-f0175317"><span class="tier A">A</span>a dashboard sign-in lasts while it is used, up to 30 days, a</a><a href="#release-swamp-club-swamp-v20261210-144127-0-sha-41847cb6"><span class="tier A">A</span>a third-party datastore can see and prove what hosting v3 ne</a><a href="#release-swamp-club-swamp-v20261210-143513-0-sha-36d508e2"><span class="tier A">A</span>worker token reveal and list read only the repo&#39;s own namesp</a><a href="#release-swamp-club-swamp-v20261210-135232-0-sha-0b57e959"><span class="tier A">A</span>the auto-definition check&#39;s index lookup is traced like othe</a><a href="#release-swamp-club-swamp-v20261210-103632-0-sha-30ea1ebc"><span class="tier A">A</span>a broad query&#39;s walk yields until queued requests have run (</a><a href="#release-swamp-club-swamp-v20261210-101159-0-sha-1967c170"><span class="tier A">A</span>a script&#39;s sync --push after a crashed run publishes what it</a><a href="#release-swamp-club-swamp-v20261210-094025-0-sha-286c071a"><span class="tier A">A</span>steps look their definitions up in a run-scoped index instea</a></aside><div>
 
+<article class="item" id="release-swamp-club-swamp-v20261210-182144-0-sha-86419771">
+<h2><span class="tier A">A</span>a team follower forwards device-flow polls to the leader, refuses the sign-in exchange and data-plane writes as serve_not_leader, and clients retry it (swamp-club#5671) (#4285)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-10T18:26:09Z">2026-12-10T18:26:09Z</time></span><span>serve</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(serve): a team follower forwards device-flow polls to the leader, refuses the sign-in exchange and data-plane writes as serve_not_leader, and clients retry it (swamp-club#5671) (#4285)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Fixes swamp-club#5671. Behind a load balancer, a team follower that answered a device-flow token poll returned 500. It had already polled the provider (spending the device code) and written the token secret before failing on the commit log, which only the leader writes. A sweep of every serve HTTP route that writes found these gaps, all fixed here:</p>
+<ul>
+<li><strong><code>/auth/device/token</code> and <code>/auth/dashboard/device/token</code>:</strong> a follower forwards them to the leader at route entry, before reading the body or polling the provider. With no leader to reach, it answers a retryable <code>serve_not_leader</code>.</li>
+<li>For the dashboard route, the follower checks the browser&#39;s origin where the request arrived and refuses a foreign origin itself (403).</li>
+<li>If the origin passes, it tells the leader in <code>x-swamp-dashboard-origin</code>. The follower strips that header from caller input, and the leader honours it only with a team peer token.</li>
+<li><strong><code>/auth/exchange</code>:</strong> this redeems its code at the node&#39;s own root, so it isn&#39;t forwarded. A follower refuses it with <code>serve_not_leader</code> before the code is spent.</li>
+<li><strong>Worker data plane:</strong> a follower that knows no leader refuses writes instead of falling through to a local write that fails. Reads stay local.</li>
+</ul>
+<p><strong>Clients recover by themselves:</strong></p>
+<ul>
+<li>The device poll tre</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261210.182144.0-sha.86419771" rel="noopener">release v20261210.182144.0-sha.86419771</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/864197712d5846d56f05f34d4691f7789ae7adab" rel="noopener">86419771</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4285" rel="noopener">#4285</a></div>
+</article>
 <article class="item" id="release-swamp-club-swamp-v20261210-174500-0-sha-8e8421a5">
 <h2><span class="tier A">A</span>v3 on any datastore, through a replica bridge over the extension&#39;s storage (swamp-club#5658) (#4284)</h2>
 <p class="lede">`feat` change · swamp-club/swamp</p>
@@ -311,7 +335,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261210.094025.0-sha.286c071a" rel="noopener">release v20261210.094025.0-sha.286c071a</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/286c071aa8338a1eb943beec240becf94361bcc0" rel="noopener">286c071a</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4273" rel="noopener">#4273</a>𝗔 <a href="https://swamp-club.com/lab/5611" rel="noopener">lab#5611</a></div>
 </article>
-<article class="item" id="release-swamp-club-swamp-v20261209-233043-0-sha-79cd7da3">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261209-233043-0-sha-79cd7da3">
 <h2><span class="tier A">A</span>worker prune lists only the repo&#39;s own namespace, so a pulled foreign worker is never previewed, counted or able to delete a local one (swamp-club#5625) (#4272)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-09T23:34:22Z">2026-12-09T23:34:22Z</time></span><span>worker</span><span>fix</span></div>
@@ -337,7 +361,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261209.233043.0-sha.79cd7da3" rel="noopener">release v20261209.233043.0-sha.79cd7da3</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/79cd7da33291b43928576b807b574910462b5ca9" rel="noopener">79cd7da3</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4272" rel="noopener">#4272</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261209-222625-0-sha-77932778">
+<article class="item" id="release-swamp-club-swamp-v20261209-222625-0-sha-77932778">
 <h2><span class="tier A">A</span>migrate-v3&#39;s process scan counts only processes that can write this repo&#39;s datastore (swamp-club#5563) (#4271)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-09T22:30:53Z">2026-12-09T22:30:53Z</time></span><span>datastore</span><span>fix</span></div>
@@ -4792,7 +4816,53 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/contributing/startup-benchmarks.md" rel="noopener">contributing/startup-benchmarks.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261201.225246.0-sha.958c8108" rel="noopener">release v20261201.225246.0-sha.958c8108</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/958c81080154e72c02a74f2e9ee0269020596d2f" rel="noopener">958c8108</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4094" rel="noopener">#4094</a>𝗔 <a href="https://swamp-club.com/lab/5254" rel="noopener">lab#5254</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261207-190920-0-sha-9508a9c2">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261210-191724-0-sha-d45737a2">
+<h2><span class="tier C">C</span>swamp 20261210.191724.0-sha.d45737a2</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-10T19:22:26Z">2026-12-10T19:22:26Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(datastore): token commands before a namespaced serve&#39;s first boot keep existing tokens readable (swamp-club#5653) (#4287)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Fixes swamp-club#5653. On a bucket (S3/GCS) datastore, a token command run after <code>datastore namespace set</code> but before the first namespaced <code>swamp serve</code> created a fresh token secrets key in the namespace. Serve&#39;s one-time root import then saw that key, skipped the root&#39;s key, and copied the root&#39;s token secrets beside a key that cannot read them, so every existing server and worker token became undecryptable.</p>
+<ul>
+<li><strong>Token commands carry the root&#39;s token secrets first.</strong> Before they create a key, they read the root and claim the namespace&#39;s key slot create-only with the root&#39;s key, then copy the values. This happens only into a namespace with no token secrets that serve has not imported. The root store is opened before the namespace binds, as serve does.</li>
+<li><strong>A namespace that already has another co-located key keeps it.</strong> The root&#39;s token secrets the namespace doesn&#39;t hold are re-encrypted under the namespace&#39;s key (<code>reencryptTokenSecretRecord</code>), and a namespace&#39;s own secret wins. The key never changes, so instances that already loaded it stay correct, and concurrent importers cannot delete each other&#39;s key.</li>
+<li><strong>Serve&#39;s one-time import marks the namespace imported even when the root is empty</strong> (<code>migration/root-import-complete</code>), so a root another repository fills later is never imported. Serve never refuses to start over t</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261210.191724.0-sha.d45737a2" rel="noopener">release v20261210.191724.0-sha.d45737a2</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/d45737a2" rel="noopener">d45737a2</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4287" rel="noopener">#4287</a>𝗔 <a href="https://swamp-club.com/lab/5653" rel="noopener">lab#5653</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261210-184803-0-sha-ae5994fe">
+<h2><span class="tier C">C</span>v3-first sharing, team mode on Kubernetes, the control plane, and adding v3 to any datastore extension (swamp-club#5654) (#4286)</h2>
+<p class="lede">`docs` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-10T18:52:45Z">2026-12-10T18:52:45Z</time></span><span>skill</span><span>docs</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>docs(skill): v3-first sharing, team mode on Kubernetes, the control plane, and adding v3 to any datastore extension (swamp-club#5654) (#4286)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>The bundled <code>swamp</code> skill now guides agents through v3 datastores, team mode, the control plane, and making any datastore extension host v3. <code>repo init</code> and <code>repo upgrade</code> install it.</p>
+<ul>
+<li><strong>Sharing</strong> (<code>share/guide.md</code>):</li>
+<li>a new shared S3/GCS datastore is v3 (<code>--format 3</code>), then routed to team mode (claim, serve nodes with <code>--advertise-address</code>, members joining without storage credentials);</li>
+<li>a repo that already has records stays on v2, with <code>migrate-v3</code> offered only on request as early access;</li>
+<li>v2 is written <code>--format 2</code>, so the guide stays right when v3 becomes the default.</li>
+<li><strong>Control plane</strong> (new <code>share/references/control-plane.md</code>):</li>
+<li>what <code>_control</code> holds, traced to key prefixes;</li>
+<li>what <code>datastore setup</code> and <code>migrate-v3</code> carry, from both <code>.swamp/_control</code> and the datastore path;</li>
+<li>every refusal and its way out;</li>
+<li>which releases left the plane behind.</li>
+<li><strong>Team mode</strong> (<code>serve/team-mode.md</code>):</li>
+<li>Failover: about 5 s after a clean stop, about 25 s after a crash; members&#39; writes refused with retryable <code>datastore_v3_offline_lease_required</code>; nothing lost.</li>
+<li>Kubernetes: a StatefulSet with a headless Service, a per-pod advertise address, one member address, TLS, trusted hosts, rolling restarts.</li>
+<li><strong>Any datastore hosts v3</strong> (new <code>extension/references/datastore/v3-support.md</code>): a step-by-step</li>
+</ul></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/SKILL.md" rel="noopener">.claude/skills/swamp/SKILL.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension/reference.md" rel="noopener">.claude/skills/swamp/references/extension/reference.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension/references/datastore/v3-support.md" rel="noopener">.claude/skills/swamp/references/extension/references/datastore/v3-support.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/serve/team-mode.md" rel="noopener">.claude/skills/swamp/references/serve/team-mode.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/share/guide.md" rel="noopener">.claude/skills/swamp/references/share/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/share/references/control-plane.md" rel="noopener">.claude/skills/swamp/references/share/references/control-plane.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261210.184803.0-sha.ae5994fe" rel="noopener">release v20261210.184803.0-sha.ae5994fe</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ae5994fe9af87c0adfb7fb2f7607a3d988cdc0c4" rel="noopener">ae5994fe</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4286" rel="noopener">#4286</a>𝗔 <a href="https://swamp-club.com/lab/5654" rel="noopener">lab#5654</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261207-190920-0-sha-9508a9c2">
 <h2><span class="tier C">C</span>cross-workspace workflow search design, with a uses: filter and the start page&#39;s combined Search tab (swamp-club#5485) (#4196)</h2>
 <p class="lede">`docs` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-07T19:14:24Z">2026-12-07T19:14:24Z</time></span><span>design</span><span>docs</span></div>
@@ -4890,13 +4960,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261202.215009.0-sha.1af75aef" rel="noopener">release v20261202.215009.0-sha.1af75aef</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5341" rel="noopener">#5341</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5342" rel="noopener">#5342</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>203 items across 1 source(s) in this window:
-0 critical, 193 notable, 6 routine,
-4 minor.</p>
-<ul><li><strong>fix</strong> — 117</li><li><strong>feat</strong> — 76</li><li><strong>perf</strong> — 5</li><li><strong>docs</strong> — 3</li><li><strong>refactor</strong> — 1</li><li><strong>test</strong> — 1</li></ul></section>
+<p>206 items across 1 source(s) in this window:
+0 critical, 194 notable, 6 routine,
+6 minor.</p>
+<ul><li><strong>fix</strong> — 118</li><li><strong>feat</strong> — 76</li><li><strong>perf</strong> — 5</li><li><strong>docs</strong> — 4</li><li><strong>refactor</strong> — 1</li><li><strong>changes</strong> — 1</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-10T20:03:26.618Z">2026-12-10T20:03:26.618Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-10T21:03:26.349Z">2026-12-10T21:03:26.349Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

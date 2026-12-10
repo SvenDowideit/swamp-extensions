@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5645"><span class="tier A">A</span>Registry: split the search handler so it passes the structur</a><a href="#issue-5653"><span class="tier A">A</span>On a bucket datastore, a token command run after namespace s</a><a href="#issue-5628"><span class="tier A">A</span>Serve extension archives from GCS instead of DigitalOcean Sp</a><a href="#issue-5649"><span class="tier A">A</span>Registry: refactor infrastructure and obs tests to pass the </a><a href="#issue-5654"><span class="tier A">A</span>The swamp skill guides agents to set up v3 datastores and te</a><a href="#issue-5647"><span class="tier A">A</span>Registry: refactor domain contract suites and tests to pass </a><a href="#issue-5615"><span class="tier A">A</span>Two integration tests fail under verify-build load: serve_la</a><a href="#issue-5640"><span class="tier A">A</span>data: the catalog walk pages with LIMIT/OFFSET, costing abou</a><a href="#issue-5639"><span class="tier A">A</span>serve: the event loop still stalls for up to about 580 ms a </a><a href="#issue-5641"><span class="tier A">A</span>serve dashboard: the swamp-club device approval is asked aga</a><a href="#issue-5620"><span class="tier A">A</span>CI&#39;s deno fmt --ignore overrides deno.json excludes, so Web:</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5605"><span class="tier A">A</span>registry service: the Go service lands in swamp-club at serv</a><a href="#issue-5645"><span class="tier A">A</span>Registry: split the search handler so it passes the structur</a><a href="#issue-5653"><span class="tier A">A</span>On a bucket datastore, a token command run after namespace s</a><a href="#issue-5628"><span class="tier A">A</span>Serve extension archives from GCS instead of DigitalOcean Sp</a><a href="#issue-5649"><span class="tier A">A</span>Registry: refactor infrastructure and obs tests to pass the </a><a href="#issue-5654"><span class="tier A">A</span>The swamp skill guides agents to set up v3 datastores and te</a><a href="#issue-5647"><span class="tier A">A</span>Registry: refactor domain contract suites and tests to pass </a><a href="#issue-5615"><span class="tier A">A</span>Two integration tests fail under verify-build load: serve_la</a><a href="#issue-5640"><span class="tier A">A</span>data: the catalog walk pages with LIMIT/OFFSET, costing abou</a><a href="#issue-5639"><span class="tier A">A</span>serve: the event loop still stalls for up to about 580 ms a </a><a href="#issue-5641"><span class="tier A">A</span>serve dashboard: the swamp-club device approval is asked aga</a></aside><div>
 
 <article class="item" id="issue-4845">
 <h2><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-stream builds rated check-vendor instead of vulnerable</h2>
@@ -76,6 +76,14 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-5605">
+<h2><span class="tier A">A</span>registry service: the Go service lands in swamp-club at services/registry/, importing the shared scoring code (not deployed)</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-10T20:35:37.966Z">2026-12-10T20:35:37.966Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5605" rel="noopener">lab#5605</a></div>
 </article>
 <article class="item" id="issue-5645">
 <h2><span class="tier A">A</span>Registry: split the search handler so it passes the structure lint (follow-up to 5642)</h2>
@@ -157,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5641" rel="noopener">lab#5641</a></div>
 </article>
-<article class="item" id="issue-5620">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5620">
 <h2><span class="tier A">A</span>CI&#39;s deno fmt --ignore overrides deno.json excludes, so Web: Lint &amp; Build fails on services/scoring-worker</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-10T15:24:12.863Z">2026-12-10T15:24:12.863Z</time></span></div>
@@ -165,7 +173,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5620" rel="noopener">lab#5620</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5638">
+<article class="item" id="issue-5638">
 <h2><span class="tier A">A</span>integration/workflow_step_definition_lookup_test.ts fails on main: per-step read bound depends on timing</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-10T13:53:41.129Z">2026-12-10T13:53:41.129Z</time></span></div>
@@ -2157,6 +2165,14 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
+<article class="item" id="issue-5675">
+<h2><span class="tier B">B</span>Upgrade Deno from 2.9.8 to 2.9.9</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-10T20:55:08.558Z">2026-12-10T20:55:08.558Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5675" rel="noopener">lab#5675</a></div>
+</article>
 <article class="item" id="issue-5632">
 <h2><span class="tier B">B</span>Scheduled flaky-test detection is failing</h2>
 <p class="lede">Issue in_progress</p>
@@ -2204,14 +2220,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5672" rel="noopener">lab#5672</a></div>
-</article>
-<article class="item" id="issue-5605">
-<h2><span class="tier B">B</span>registry service: the Go service lands in swamp-club at services/registry/, importing the shared scoring code (not deployed)</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-10T13:12:20.609Z">2026-12-10T13:12:20.609Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5605" rel="noopener">lab#5605</a></div>
 </article>
 <article class="item" id="issue-5511">
 <h2><span class="tier B">B</span>Docs: app.yaml type-wide method grants (methods: entry without behavior:, platform 1.10)</h2>
@@ -3022,13 +3030,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>369 items across 1 source(s) in this window:
-1 critical, 260 notable, 16 routine,
+<p>370 items across 1 source(s) in this window:
+1 critical, 261 notable, 16 routine,
 92 minor.</p>
-<ul><li><strong>issues</strong> — 369</li></ul></section>
+<ul><li><strong>issues</strong> — 370</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-10T20:03:26.618Z">2026-12-10T20:03:26.618Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-10T21:03:26.349Z">2026-12-10T21:03:26.349Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

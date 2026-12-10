@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5615"><span class="tier A">A</span>Two integration tests fail under verify-build load: serve_la</a><a href="#issue-5640"><span class="tier A">A</span>data: the catalog walk pages with LIMIT/OFFSET, costing abou</a><a href="#issue-5639"><span class="tier A">A</span>serve: the event loop still stalls for up to about 580 ms a </a><a href="#issue-5641"><span class="tier A">A</span>serve dashboard: the swamp-club device approval is asked aga</a><a href="#issue-5620"><span class="tier A">A</span>CI&#39;s deno fmt --ignore overrides deno.json excludes, so Web:</a><a href="#issue-5638"><span class="tier A">A</span>integration/workflow_step_definition_lookup_test.ts fails on</a><a href="#issue-5637"><span class="tier A">A</span>Trace isAutoDefinition lookups through the definition index </a><a href="#issue-5603"><span class="tier A">A</span>serve: back-to-back broad data queries still delay unrelated</a><a href="#issue-5611"><span class="tier A">A</span>Workflow steps find their behavior by walking every definiti</a><a href="#issue-5488"><span class="tier A">A</span>Workflow inputs: JSON Schema &#39;pattern&#39; is accepted but never</a><a href="#issue-5627"><span class="tier A">A</span>Go lint config: settle the rules that contradict each other </a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5647"><span class="tier A">A</span>Registry: refactor domain contract suites and tests to pass </a><a href="#issue-5615"><span class="tier A">A</span>Two integration tests fail under verify-build load: serve_la</a><a href="#issue-5640"><span class="tier A">A</span>data: the catalog walk pages with LIMIT/OFFSET, costing abou</a><a href="#issue-5639"><span class="tier A">A</span>serve: the event loop still stalls for up to about 580 ms a </a><a href="#issue-5641"><span class="tier A">A</span>serve dashboard: the swamp-club device approval is asked aga</a><a href="#issue-5620"><span class="tier A">A</span>CI&#39;s deno fmt --ignore overrides deno.json excludes, so Web:</a><a href="#issue-5638"><span class="tier A">A</span>integration/workflow_step_definition_lookup_test.ts fails on</a><a href="#issue-5637"><span class="tier A">A</span>Trace isAutoDefinition lookups through the definition index </a><a href="#issue-5603"><span class="tier A">A</span>serve: back-to-back broad data queries still delay unrelated</a><a href="#issue-5611"><span class="tier A">A</span>Workflow steps find their behavior by walking every definiti</a><a href="#issue-5488"><span class="tier A">A</span>Workflow inputs: JSON Schema &#39;pattern&#39; is accepted but never</a></aside><div>
 
 <article class="item" id="issue-4845">
 <h2><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-stream builds rated check-vendor instead of vulnerable</h2>
@@ -76,6 +76,14 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-5647">
+<h2><span class="tier A">A</span>Registry: refactor domain contract suites and tests to pass the structure lint (follow-up to 5642)</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-10T17:21:32.893Z">2026-12-10T17:21:32.893Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5647" rel="noopener">lab#5647</a></div>
 </article>
 <article class="item" id="issue-5615">
 <h2><span class="tier A">A</span>Two integration tests fail under verify-build load: serve_large_output and read model path facts property</h2>
@@ -157,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5488" rel="noopener">lab#5488</a></div>
 </article>
-<article class="item" id="issue-5627">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5627">
 <h2><span class="tier A">A</span>Go lint config: settle the rules that contradict each other or double-report (gocritic unnamedResult vs nonamedreturns, and two more)</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-09T23:20:09.329Z">2026-12-09T23:20:09.329Z</time></span></div>
@@ -165,7 +173,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5627" rel="noopener">lab#5627</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5617">
+<article class="item" id="issue-5617">
 <h2><span class="tier A">A</span>swamp serve host crashes at startup with a large workspace registry: it never raises its open-file limit, and EMFILE panics the process</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-09T21:29:25.531Z">2026-12-09T21:29:25.531Z</time></span></div>
@@ -2109,18 +2117,10 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-5647">
-<h2><span class="tier B">B</span>Registry: refactor domain contract suites and tests to pass the structure lint (follow-up to 5642)</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-10T16:55:28.930Z">2026-12-10T16:55:28.930Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5647" rel="noopener">lab#5647</a></div>
-</article>
 <article class="item" id="issue-5653">
 <h2><span class="tier B">B</span>On a bucket datastore, a token command run after namespace set but before the first namespaced serve boot makes every existing server and worker token undecryptable</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-10T16:36:31.918Z">2026-12-10T16:36:31.918Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-10T18:02:59.070Z">2026-12-10T18:02:59.070Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5653" rel="noopener">lab#5653</a></div>
@@ -2128,10 +2128,58 @@ footer .ver{color:var(--acc)}
 <article class="item" id="issue-5628">
 <h2><span class="tier B">B</span>Serve extension archives from GCS instead of DigitalOcean Spaces</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-10T16:35:04.289Z">2026-12-10T16:35:04.289Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-10T18:02:47.722Z">2026-12-10T18:02:47.722Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5628" rel="noopener">lab#5628</a></div>
+</article>
+<article class="item" id="issue-5668">
+<h2><span class="tier B">B</span>test: workflow step definition lookup&#39;s read-count bound fails under host load</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-10T17:44:37.916Z">2026-12-10T17:44:37.916Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5668" rel="noopener">lab#5668</a></div>
+</article>
+<article class="item" id="issue-5632">
+<h2><span class="tier B">B</span>Scheduled flaky-test detection is failing</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-10T17:44:37.247Z">2026-12-10T17:44:37.247Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5632" rel="noopener">lab#5632</a></div>
+</article>
+<article class="item" id="issue-5580">
+<h2><span class="tier B">B</span>access delegation output property test fails when a last error contains a tab</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-10T17:44:36.914Z">2026-12-10T17:44:36.914Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5580" rel="noopener">lab#5580</a></div>
+</article>
+<article class="item" id="issue-5581">
+<h2><span class="tier B">B</span>serve_v3_team_fenced_leader_test F43 (swamp-club#5313 case) fails under host load: the stalled old leader&#39;s answer has no writer-fenced status</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-10T17:44:36.653Z">2026-12-10T17:44:36.653Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5581" rel="noopener">lab#5581</a></div>
+</article>
+<article class="item" id="issue-5630">
+<h2><span class="tier B">B</span>Archive worker child cannot read its work directory on macOS: symlinked TMPDIR falls outside its read grant</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-10T17:35:01.576Z">2026-12-10T17:35:01.576Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5630" rel="noopener">lab#5630</a></div>
+</article>
+<article class="item" id="issue-5672">
+<h2><span class="tier B">B</span>Flaky tests under load: registry background [REDACTED-SECRET-1] and the tarball analyzer file-cap test (5 s timeout)</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-10T17:31:20.883Z">2026-12-10T17:31:20.883Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5672" rel="noopener">lab#5672</a></div>
 </article>
 <article class="item" id="issue-5649">
 <h2><span class="tier B">B</span>Registry: refactor infrastructure and obs tests to pass the structure lint (follow-up to 5642)</h2>
@@ -2253,14 +2301,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5669" rel="noopener">lab#5669</a></div>
 </article>
-<article class="item" id="issue-5668">
-<h2><span class="tier C">C</span>test: workflow step definition lookup&#39;s read-count bound fails under host load</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-10T15:21:39.561Z">2026-12-10T15:21:39.561Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5668" rel="noopener">lab#5668</a></div>
-</article>
 <article class="item" id="issue-5663">
 <h2><span class="tier C">C</span>Apps: tell an app its dashboard page URL so in-app links open in new tabs</h2>
 <p class="lede">Open issue</p>
@@ -2381,14 +2421,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5642" rel="noopener">lab#5642</a></div>
 </article>
-<article class="item" id="issue-5632">
-<h2><span class="tier C">C</span>Scheduled flaky-test detection is failing</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-10T13:07:35.058Z">2026-12-10T13:07:35.058Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5632" rel="noopener">lab#5632</a></div>
-</article>
 <article class="item" id="issue-5635">
 <h2><span class="tier C">C</span>v3 datastores beyond S3/GCS: document the provider interfaces a third-party v3 storage backend must implement, and close the gaps</h2>
 <p class="lede">Open issue</p>
@@ -2404,14 +2436,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5633" rel="noopener">lab#5633</a></div>
-</article>
-<article class="item" id="issue-5630">
-<h2><span class="tier C">C</span>Archive worker child cannot read its work directory on macOS: symlinked TMPDIR falls outside its read grant</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-10T00:09:24.721Z">2026-12-10T00:09:24.721Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5630" rel="noopener">lab#5630</a></div>
 </article>
 <article class="item" id="issue-5622">
 <h2><span class="tier C">C</span>registry: the namespace tier badge moves from the search API to swamp-club&#39;s web UI</h2>
@@ -2564,22 +2588,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5582" rel="noopener">lab#5582</a></div>
-</article>
-<article class="item" id="issue-5581">
-<h2><span class="tier C">C</span>serve_v3_team_fenced_leader_test F43 (swamp-club#5313 case) fails under host load: the stalled old leader&#39;s answer has no writer-fenced status</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-08T22:40:21.004Z">2026-12-08T22:40:21.004Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5581" rel="noopener">lab#5581</a></div>
-</article>
-<article class="item" id="issue-5580">
-<h2><span class="tier C">C</span>access delegation output property test fails when a last error contains a tab</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-08T22:26:00.957Z">2026-12-08T22:26:00.957Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5580" rel="noopener">lab#5580</a></div>
 </article>
 <article class="item" id="issue-5578">
 <h2><span class="tier C">C</span>Audit swamp-uat for the v2 to v3 crossover: v3 datastore coverage gaps, tests to parameterise, and tests to retire</h2>
@@ -2998,13 +3006,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>366 items across 1 source(s) in this window:
-1 critical, 254 notable, 16 routine,
-95 minor.</p>
-<ul><li><strong>issues</strong> — 366</li></ul></section>
+<p>367 items across 1 source(s) in this window:
+1 critical, 255 notable, 21 routine,
+90 minor.</p>
+<ul><li><strong>issues</strong> — 367</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-10T17:10:57.638Z">2026-12-10T17:10:57.638Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-10T18:09:42.858Z">2026-12-10T18:09:42.858Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

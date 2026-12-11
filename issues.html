@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5674"><span class="tier A">A</span>Managed-config serve on a fresh disk keeps the extension loc</a><a href="#issue-5707"><span class="tier A">A</span>datastore setup --format 3 through --server</a><a href="#issue-5339"><span class="tier A">A</span>Design doc: swamp serve runs as a host (stage 1 of putting e</a><a href="#issue-5682"><span class="tier A">A</span>Design update: swamp serve runs its repo as a workspace of a</a><a href="#issue-5691"><span class="tier A">A</span>Releases are blocked: with Deno 2.9.9 the linux x86_64 binar</a><a href="#issue-5688"><span class="tier A">A</span>bucket_switch_test: the switch-then-finish property fails in</a><a href="#issue-5676"><span class="tier A">A</span>Docs: optional webhooks: routes in swamp serve (optional: tr</a><a href="#issue-5675"><span class="tier A">A</span>Upgrade Deno from 2.9.8 to 2.9.9</a><a href="#issue-5668"><span class="tier A">A</span>test: workflow step definition lookup&#39;s read-count bound fai</a><a href="#issue-5632"><span class="tier A">A</span>Scheduled flaky-test detection is failing</a><a href="#issue-5580"><span class="tier A">A</span>access delegation output property test fails when a last err</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5458"><span class="tier A">A</span>agent-runner: forward CLAUDE_CONFIG_DIR to the claude subpro</a><a href="#issue-5674"><span class="tier A">A</span>Managed-config serve on a fresh disk keeps the extension loc</a><a href="#issue-5707"><span class="tier A">A</span>datastore setup --format 3 through --server</a><a href="#issue-5339"><span class="tier A">A</span>Design doc: swamp serve runs as a host (stage 1 of putting e</a><a href="#issue-5682"><span class="tier A">A</span>Design update: swamp serve runs its repo as a workspace of a</a><a href="#issue-5691"><span class="tier A">A</span>Releases are blocked: with Deno 2.9.9 the linux x86_64 binar</a><a href="#issue-5688"><span class="tier A">A</span>bucket_switch_test: the switch-then-finish property fails in</a><a href="#issue-5676"><span class="tier A">A</span>Docs: optional webhooks: routes in swamp serve (optional: tr</a><a href="#issue-5675"><span class="tier A">A</span>Upgrade Deno from 2.9.8 to 2.9.9</a><a href="#issue-5668"><span class="tier A">A</span>test: workflow step definition lookup&#39;s read-count bound fai</a><a href="#issue-5632"><span class="tier A">A</span>Scheduled flaky-test detection is failing</a></aside><div>
 
 <article class="item" id="issue-4845">
 <h2><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-stream builds rated check-vendor instead of vulnerable</h2>
@@ -76,6 +76,14 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-5458">
+<h2><span class="tier A">A</span>agent-runner: forward CLAUDE_CONFIG_DIR to the claude subprocess</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-11T12:52:05.995Z">2026-12-11T12:52:05.995Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5458" rel="noopener">lab#5458</a></div>
 </article>
 <article class="item" id="issue-5674">
 <h2><span class="tier A">A</span>Managed-config serve on a fresh disk keeps the extension lockfile but not the extension: workflows and types not found, installsOnNextUse never fires</h2>
@@ -157,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5632" rel="noopener">lab#5632</a></div>
 </article>
-<article class="item" id="issue-5580">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5580">
 <h2><span class="tier A">A</span>access delegation output property test fails when a last error contains a tab</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-10T22:27:55.811Z">2026-12-10T22:27:55.811Z</time></span></div>
@@ -165,7 +173,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5580" rel="noopener">lab#5580</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5581">
+<article class="item" id="issue-5581">
 <h2><span class="tier A">A</span>serve_v3_team_fenced_leader_test F43 (swamp-club#5313 case) fails under host load: the stalled old leader&#39;s answer has no writer-fenced status</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-10T22:27:55.552Z">2026-12-10T22:27:55.552Z</time></span></div>
@@ -2261,13 +2269,21 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-5458">
-<h2><span class="tier B">B</span>agent-runner: forward CLAUDE_CONFIG_DIR to the claude subprocess</h2>
-<p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-11T11:17:54.980Z">2026-12-11T11:17:54.980Z</time></span></div>
+<article class="item" id="issue-5712">
+<h2><span class="tier B">B</span>migrate-v3: a connected worker should not block a migration</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-11T12:58:20.493Z">2026-12-11T12:58:20.493Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5458" rel="noopener">lab#5458</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5712" rel="noopener">lab#5712</a></div>
+</article>
+<article class="item" id="issue-5713">
+<h2><span class="tier B">B</span>cve/researcher README: GitHub Action example uses dead installer URL (get.swamp.dev)</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-11T12:55:03.913Z">2026-12-11T12:55:03.913Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5713" rel="noopener">lab#5713</a></div>
 </article>
 <article class="item" id="issue-5618">
 <h2><span class="tier B">B</span>Design: one OAuth approval for a serve host covers every workspace it runs</h2>
@@ -2365,7 +2381,15 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5709">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5711">
+<h2><span class="tier C">C</span>migrate-v3: shorten the cutover freeze by re-verifying only what changed since the rehearsal</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-11T12:03:56.326Z">2026-12-11T12:03:56.326Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5711" rel="noopener">lab#5711</a></div>
+</article>
+<article class="item" id="issue-5709">
 <h2><span class="tier C">C</span>Server token with a lost definition can&#39;t be recovered: reveal hands out a token serve rejects, re-mint duplicates the record, rotate loops on &#39;inconsistent&#39;</h2>
 <p class="lede">Open issue</p>
 <div class="meta"><span><time datetime="2026-12-11T11:11:56.686Z">2026-12-11T11:11:56.686Z</time></span></div>
@@ -3270,13 +3294,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>400 items across 1 source(s) in this window:
-1 critical, 273 notable, 13 routine,
-113 minor.</p>
-<ul><li><strong>issues</strong> — 400</li></ul></section>
+<p>403 items across 1 source(s) in this window:
+1 critical, 274 notable, 14 routine,
+114 minor.</p>
+<ul><li><strong>issues</strong> — 403</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-11T12:03:24.326Z">2026-12-11T12:03:24.326Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-11T13:02:05.954Z">2026-12-11T13:02:05.954Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

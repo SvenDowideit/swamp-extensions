@@ -67,8 +67,48 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html" class="active">Releases</a><a href="issues.html">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261211-005349-0-sha-631a5e54"><span class="tier A">A</span>a managed-config serve on a fresh disk restores the extensio</a><a href="#release-swamp-club-swamp-v20261211-002455-0-sha-948400b8"><span class="tier A">A</span>raise every binary size limit to its Deno 2.9.9 release size</a><a href="#release-swamp-club-swamp-v20261210-222749-0-sha-e7a15176"><span class="tier A">A</span>five tests no longer fail under host load (swamp-club#5581, </a><a href="#release-swamp-club-swamp-v20261210-221756-0-sha-e9360a8a"><span class="tier A">A</span>the path facts and pooled links property tests decide the sa</a><a href="#release-swamp-club-swamp-v20261210-211434-0-sha-eb66560a"><span class="tier A">A</span>new datastores default to v3 (swamp-club#5652) (#4279)</a><a href="#release-swamp-club-swamp-v20261210-210135-0-sha-bdec7a12"><span class="tier A">A</span>an optional webhooks: route whose secret is missing is skipp</a><a href="#release-swamp-club-swamp-v20261210-191724-0-sha-d45737a2"><span class="tier A">A</span>token commands before a namespaced serve&#39;s first boot keep e</a><a href="#release-swamp-club-swamp-v20261210-182144-0-sha-86419771"><span class="tier A">A</span>a team follower forwards device-flow polls to the leader, re</a><a href="#release-swamp-club-swamp-v20261210-174500-0-sha-8e8421a5"><span class="tier A">A</span>v3 on any datastore, through a replica bridge over the exten</a><a href="#release-swamp-club-swamp-v20261210-164159-0-sha-8447f5c1"><span class="tier A">A</span>check and can-i report the admin fallback, and grants serve </a><a href="#release-swamp-club-swamp-v20261210-163553-0-sha-50f528ab"><span class="tier A">A</span>the serve large output and read model path facts tests no lo</a><a href="#release-swamp-club-swamp-v20261210-162434-0-sha-1220ac95"><span class="tier A">A</span>catalog walks page by rowid and pendingRows reads its partia</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261211-094235-0-sha-6a066701"><span class="tier A">A</span>setup through serve carries a bucket&#39;s control plane and nam</a><a href="#release-swamp-club-swamp-v20261211-091706-0-sha-9be51615"><span class="tier A">A</span>migrate-v3 finish and revert are no longer refused after cut</a><a href="#release-swamp-club-swamp-v20261211-005349-0-sha-631a5e54"><span class="tier A">A</span>a managed-config serve on a fresh disk restores the extensio</a><a href="#release-swamp-club-swamp-v20261211-002455-0-sha-948400b8"><span class="tier A">A</span>raise every binary size limit to its Deno 2.9.9 release size</a><a href="#release-swamp-club-swamp-v20261210-222749-0-sha-e7a15176"><span class="tier A">A</span>five tests no longer fail under host load (swamp-club#5581, </a><a href="#release-swamp-club-swamp-v20261210-221756-0-sha-e9360a8a"><span class="tier A">A</span>the path facts and pooled links property tests decide the sa</a><a href="#release-swamp-club-swamp-v20261210-211434-0-sha-eb66560a"><span class="tier A">A</span>new datastores default to v3 (swamp-club#5652) (#4279)</a><a href="#release-swamp-club-swamp-v20261210-210135-0-sha-bdec7a12"><span class="tier A">A</span>an optional webhooks: route whose secret is missing is skipp</a><a href="#release-swamp-club-swamp-v20261210-191724-0-sha-d45737a2"><span class="tier A">A</span>token commands before a namespaced serve&#39;s first boot keep e</a><a href="#release-swamp-club-swamp-v20261210-182144-0-sha-86419771"><span class="tier A">A</span>a team follower forwards device-flow polls to the leader, re</a><a href="#release-swamp-club-swamp-v20261210-174500-0-sha-8e8421a5"><span class="tier A">A</span>v3 on any datastore, through a replica bridge over the exten</a><a href="#release-swamp-club-swamp-v20261210-164159-0-sha-8447f5c1"><span class="tier A">A</span>check and can-i report the admin fallback, and grants serve </a></aside><div>
 
+<article class="item" id="release-swamp-club-swamp-v20261211-094235-0-sha-6a066701">
+<h2><span class="tier A">A</span>setup through serve carries a bucket&#39;s control plane and names a refusal&#39;s cause; a served datastore isn&#39;t moved to v3 through a server (swamp-club#5707) (#4298)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-11T09:47:20Z">2026-12-11T09:47:20Z</time></span><span>datastore</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(datastore): setup through serve carries a bucket&#39;s control plane and names a refusal&#39;s cause; a served datastore isn&#39;t moved to v3 through a server (swamp-club#5707) (#4298)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>A serve already has a datastore, so moving it to v3 is a migration, and a serve&#39;s datastore isn&#39;t migrated through the serve. This PR makes the existing setup-through-serve path honest, and refuses the unsupported one up front.</p>
+<ul>
+<li><strong>A bucket&#39;s control plane is carried through serve.</strong> The v2 <code>datastore.setup.extension</code> handler never passed <code>outgoingCachePath</code>, so a move off an extension datastore through serve silently left that datastore&#39;s <code>_control</code> behind: token secrets, approvals, schedules. The handler now builds its input in <code>serveSetupExtensionInput</code>, which passes the cache path and this serve&#39;s instance id. Setup&#39;s plane read sets aside only that heartbeat, so the serve doesn&#39;t refuse itself, and any other live serve still refuses.</li>
+<li><strong>A refusal through serve names its cause.</strong> Setup&#39;s refusals often name a server path, and serve withheld the whole message as &quot;An internal error occurred&quot;. <code>describeErrorForClient</code> replaces each server path with <code>&lt;server path&gt;</code> and keeps the cause. The error code is unchanged.</li>
+<li><strong>Moving a served datastore to v3 through a server is refused up front, changing nothing.</strong> These refuse with <code>datastore_migrate_v3_through_serve</code>: &quot;Moving a served datastore to v3 isn&#39;t done through a server. Stop the serve and run `swamp datastore migr</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.094235.0-sha.6a066701" rel="noopener">release v20261211.094235.0-sha.6a066701</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/6a0667015a6cbe3cc6d41a4e505c571bc90430fb" rel="noopener">6a066701</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4298" rel="noopener">#4298</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5705" rel="noopener">#5705</a>𝗔 <a href="https://swamp-club.com/lab/5707" rel="noopener">lab#5707</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261211-091706-0-sha-9be51615">
+<h2><span class="tier A">A</span>migrate-v3 finish and revert are no longer refused after cutover by the seed&#39;s Litestream sidecar or an agent&#39;s audit hook (swamp-club#5705) (#4297)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-11T09:22:07Z">2026-12-11T09:22:07Z</time></span><span>datastore</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(datastore): migrate-v3 finish and revert are no longer refused after cutover by the seed&#39;s Litestream sidecar or an agent&#39;s audit hook (swamp-club#5705) (#4297)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Fixes swamp-club#5705. Right after a bucket cutover, <code>migrate-v3</code> revert, finish&#39;s switch-back, and any other cutover on the same machine were refused with &quot;Other swamp processes are running&quot;. Two kinds of process caused it:</p>
+<ul>
+<li><strong>The migration&#39;s own Litestream sidecars.</strong> The seed&#39;s checkout, and the copy <code>inspectPublishedV3</code> holds the writer lease through, each started a sidecar that lived until its five-minute idle timeout, and the freeze&#39;s process scan counted it. Each copy now quiesces its sidecar once it&#39;s closed:</li>
+<li>the seed&#39;s, in the publish step&#39;s <code>finally</code>, after <code>closeV3Datastores</code>. From that point the copy is never written again (replication is already confirmed), so a failed publish or verify is covered too;</li>
+<li>the inspected copy&#39;s, in its <code>release</code>.</li>
+</ul>
+<p>  A sidecar that fails to stop is logged; it then stops at its idle timeout, as before.</p>
+<ul>
+<li><strong>An agent&#39;s audit hook.</strong> Claude Code and other agents run <code>swamp audit record --from-hook</code> on every tool call. The scan counted it whenever its working directory wasn&#39;t a swamp repo, which is the usual case, so the refusals came and went. The hook writes only the checkout&#39;s <code>.swamp/audit</code>, a repo-local stream that no datastore holds. The scan now leaves it out, as it already left out <code>telemetry_sender</code>, and also <code>--version</code>, `ver</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.091706.0-sha.9be51615" rel="noopener">release v20261211.091706.0-sha.9be51615</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/9be516150b1ed661500a6c40593537a95c56b7e7" rel="noopener">9be51615</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4297" rel="noopener">#4297</a></div>
+</article>
 <article class="item" id="release-swamp-club-swamp-v20261211-005349-0-sha-631a5e54">
 <h2><span class="tier A">A</span>a managed-config serve on a fresh disk restores the extensions its lockfile pins (swamp-club#5674) (#4296)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
@@ -297,7 +337,7 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/access-control.md" rel="noopener">design/enablers/access-control.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261210.164159.0-sha.8447f5c1" rel="noopener">release v20261210.164159.0-sha.8447f5c1</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/8447f5c15fb8cd109ab84730014ddceb68ab519c" rel="noopener">8447f5c1</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4282" rel="noopener">#4282</a></div>
 </article>
-<article class="item" id="release-swamp-club-swamp-v20261210-163553-0-sha-50f528ab">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261210-163553-0-sha-50f528ab">
 <h2><span class="tier A">A</span>the serve large output and read model path facts tests no longer fail under verify-build load (swamp-club#5615) (#4283)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-10T16:40:30Z">2026-12-10T16:40:30Z</time></span><span>test</span><span>fix</span></div>
@@ -337,7 +377,7 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/data-query.md" rel="noopener">design/enablers/data-query.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261210.162434.0-sha.1220ac95" rel="noopener">release v20261210.162434.0-sha.1220ac95</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1220ac95005f6dd6d6142c1741a6fb0f1dc8d45d" rel="noopener">1220ac95</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4281" rel="noopener">#4281</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5640" rel="noopener">#5640</a>𝗔 <a href="https://swamp-club.com/lab/5639" rel="noopener">lab#5639</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261210-160427-0-sha-f0175317">
+<article class="item" id="release-swamp-club-swamp-v20261210-160427-0-sha-f0175317">
 <h2><span class="tier A">A</span>a dashboard sign-in lasts while it is used, up to 30 days, and survives a browser restart (swamp-club#5641) (#4280)</h2>
 <p class="lede">`feat` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-10T16:09:07Z">2026-12-10T16:09:07Z</time></span><span>serve</span><span>feat</span></div>
@@ -4974,7 +5014,71 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/contributing/startup-benchmarks.md" rel="noopener">contributing/startup-benchmarks.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261201.225246.0-sha.958c8108" rel="noopener">release v20261201.225246.0-sha.958c8108</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/958c81080154e72c02a74f2e9ee0269020596d2f" rel="noopener">958c8108</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4094" rel="noopener">#4094</a>𝗔 <a href="https://swamp-club.com/lab/5254" rel="noopener">lab#5254</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261211-004315-0-sha-d41273a1">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261211-121600-0-sha-69cee40d">
+<h2><span class="tier C">C</span>swamp 20261211.121600.0-sha.69cee40d</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-11T12:20:57Z">2026-12-11T12:20:57Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>docs(skill): the bundled swamp skill guides agents through migrate-v3 (swamp-club#5710) (#4300)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>The bundled <code>swamp</code> skill now covers <code>swamp datastore migrate-v3</code> (#5706), labelled early access:</p>
+<ul>
+<li><strong>New <code>repo/references/migrate-v3.md</code>:</strong></li>
+<li>steps by backend: filesystem <code>--target</code>, S3/GCS <code>--to prefix=</code>/<code>bucket=</code>, extension <code>--to key=value</code>;</li>
+<li>the cutover freeze, stated plainly: about 8 minutes of frozen writes per million files, so run cutover at a quiet time and rehearse first;</li>
+<li>late writes and revert, what moves, and symbolic links;</li>
+<li>the served-datastore runbook, plus what workers and members do;</li>
+<li>the data read grants v3 needs (<code>grantWarnings</code>).</li>
+<li><strong>Routing:</strong> a quick-reference row in the repo guide, and &quot;migrate to v3&quot; in SKILL.md&#39;s repository row.</li>
+<li><strong><code>BUNDLED_SKILLS</code>:</strong> an entry for the new file.</li>
+<li><strong>Extension authors:</strong> &quot;Step 8: Migration (optional)&quot; in <code>v3-support.md</code>, covering <code>migrationLocator</code>, <code>migrationTargetConfig</code> and the lock&#39;s <code>retain</code>.</li>
+</ul>
+<p>Companion manual PR: swamp-club/swamp-club#1658.</p>
+<h4 class="body-h">Test Plan</h4>
+<ul>
+<li>Every quoted message, flag and limit was checked against #5706&#39;s merge commit (56a548b9a).</li>
+<li>The served runbook and scale numbers come from live runs: the MongoDB served journey and a 1,010,000-file migration.</li>
+<li>verify-build, verify-reviews and verify-skills passed on 02deb1805, and the attestation is posted to swamp-club#5710. Tessl scored 93%; routing evals passed 69/69 and trigger evals 98/99, the one miss being a</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.121600.0-sha.69cee40d" rel="noopener">release v20261211.121600.0-sha.69cee40d</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/69cee40d" rel="noopener">69cee40d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4300" rel="noopener">#4300</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5706" rel="noopener">#5706</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261211-120050-0-sha-56a548b9">
+<h2><span class="tier C">C</span>swamp 20261211.120050.0-sha.56a548b9</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-11T12:04:55Z">2026-12-11T12:04:55Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(datastore): migrate-v3 for any datastore extension, served datastores included (#4299)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p><code>swamp datastore migrate-v3</code> now migrates a v2 datastore on <strong>any datastore extension</strong>, not only S3/GCS. It finds the v3 target through the provider. It is proven end to end on MongoDB (<code>@keeb/mongodb-datastore</code>), including a <strong>served</strong> datastore with tokens, grants, a worker and members. Fixes swamp-club#5706.</p>
+<h4 class="body-h">What changed</h4>
+<ul>
+<li><strong>Provider contract.</strong> Two new members, both optional:</li>
+<li><code>migrationLocator()</code> names where a datastore keeps its data;</li>
+<li><code>migrationTargetConfig(to)</code> moves the config to a new place.</li>
+</ul>
+<p>  S3/GCS derive both from <code>replicaTarget()</code>. A locator with <code>@</code> or <code>?</code>, or a display v2 readers can&#39;t show, is refused. v2 readers who find the datastore moved are shown the new location.</p>
+<ul>
+<li><strong>migrate-v3 for any extension:</strong></li>
+<li><strong>Place:</strong></li>
+<li>run identity, process-scan keys (a bucket datastore is keyed by bucket *and* place), nested-target checks and the seed digest all work by place;</li>
+<li><code>--to key=value</code> takes <code>--to-prefix</code>/<code>--to-bucket</code> as aliases;</li>
+<li><code>.swamp.yaml</code> gets the values the extension actually seeded, and a <code>--to</code> key the extension ignores is refused.</li>
+<li><strong>Freeze:</strong></li>
+<li>bridged backends must support lock <code>retain</code>;</li>
+<li>a namespaced v2 is seeded solo, and the switch drops <code>namespace:</code> (revert restores it).</li>
+<li><strong>What moves:</strong></li>
+<li>a bucket repo&#39;s own <code>.swamp/_control</code> is carried, filtered by the carry rule;</li>
+<li>the catalog</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.120050.0-sha.56a548b9" rel="noopener">release v20261211.120050.0-sha.56a548b9</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/56a548b9" rel="noopener">56a548b9</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4299" rel="noopener">#4299</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261211-004315-0-sha-d41273a1">
 <h2><span class="tier C">C</span>swamp serve runs its repo as a workspace of a persistent host whose root is always host-root (swamp-club#5682) (#4295)</h2>
 <p class="lede">`docs` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-11T00:48:11Z">2026-12-11T00:48:11Z</time></span><span>serve</span><span>docs</span></div>
@@ -5156,13 +5260,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261202.215009.0-sha.1af75aef" rel="noopener">release v20261202.215009.0-sha.1af75aef</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5341" rel="noopener">#5341</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5342" rel="noopener">#5342</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>214 items across 1 source(s) in this window:
-0 critical, 201 notable, 6 routine,
-7 minor.</p>
-<ul><li><strong>fix</strong> — 123</li><li><strong>feat</strong> — 78</li><li><strong>docs</strong> — 6</li><li><strong>perf</strong> — 5</li><li><strong>refactor</strong> — 1</li><li><strong>test</strong> — 1</li></ul></section>
+<p>218 items across 1 source(s) in this window:
+0 critical, 203 notable, 6 routine,
+9 minor.</p>
+<ul><li><strong>fix</strong> — 125</li><li><strong>feat</strong> — 78</li><li><strong>docs</strong> — 6</li><li><strong>perf</strong> — 5</li><li><strong>changes</strong> — 2</li><li><strong>refactor</strong> — 1</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-11T12:03:24.326Z">2026-12-11T12:03:24.326Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-11T13:02:05.954Z">2026-12-11T13:02:05.954Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

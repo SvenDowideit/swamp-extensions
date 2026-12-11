@@ -70,12 +70,184 @@ footer .ver{color:var(--acc)}
 <main>
 <h2 class="page-title">Documentation changes — This month</h2>
 <div class="cards">
-<div class="card"><div class="n">84</div><div class="l">FILES CHANGED</div></div>
-<div class="card"><div class="n">170</div><div class="l">CHANGES</div></div>
+<div class="card"><div class="n">87</div><div class="l">FILES CHANGED</div></div>
+<div class="card"><div class="n">180</div><div class="l">CHANGES</div></div>
 <div class="card"><div class="n">13</div><div class="l">WITH MANUAL PAGE</div></div>
 </div>
 <p class="lede">Documentation changed in the This month window, newest first. The activity leaderboard is on the
 <a href="leaderboard.html">Leaderboard</a> page.</p>
+<article class="item doc-item">
+<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-via-host.md" rel="noopener">design/surfaces/serve-via-host.md</a></h2>
+<div class="meta"><span>swamp-club/swamp</span><span>2 changes</span><span>updated <time datetime="2026-12-11T21:51:47Z">2026-12-11T21:51:47Z</time></span><span><span class="dim">no published page</span></span></div>
+<ul class="doc-changes"><li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-11T21:51:47Z">2026-12-11T21:51:47Z</time></span>
+<span class="doc-title">with SWAMP_EXPERIMENTAL_SERVE_VIA_HOST=1, serve host writes a host record, retries its lock and logs each workspace to its own file (swamp-club#5696) (#4315)</span>
+<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.214701.0-sha.67d99549" rel="noopener">release v20261211.214701.0-sha.67d99549</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/67d99549ee89db37d51ab7fa439804bb8768b045" rel="noopener">67d99549</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4315" rel="noopener">#4315</a>𝗔 <a href="https://swamp-club.com/lab/5696" rel="noopener">lab#5696</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-03T00:33:20Z">2026-12-03T00:33:20Z</time></span>
+<span class="doc-title">--trust-proxy keys rate limits and audit on the rightmost X-Forwarded-For entry, so a client cannot pick its own address (swamp-club#3871) (#4132)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1440c0666af11425c939c0b2d277d9c6f344731a" rel="noopener">1440c066</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4132" rel="noopener">#4132</a></span>
+</li></ul>
+</article>
+<article class="item doc-item">
+<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-workspaces.md" rel="noopener">design/surfaces/serve-workspaces.md</a></h2>
+<div class="meta"><span>swamp-club/swamp</span><span>4 changes</span><span>updated <time datetime="2026-12-11T21:51:47Z">2026-12-11T21:51:47Z</time></span><span><span class="dim">no published page</span></span></div>
+<ul class="doc-changes"><li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-11T21:51:47Z">2026-12-11T21:51:47Z</time></span>
+<span class="doc-title">with SWAMP_EXPERIMENTAL_SERVE_VIA_HOST=1, serve host writes a host record, retries its lock and logs each workspace to its own file (swamp-club#5696) (#4315)</span>
+<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.214701.0-sha.67d99549" rel="noopener">release v20261211.214701.0-sha.67d99549</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/67d99549ee89db37d51ab7fa439804bb8768b045" rel="noopener">67d99549</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4315" rel="noopener">#4315</a>𝗔 <a href="https://swamp-club.com/lab/5696" rel="noopener">lab#5696</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-09T16:04:41Z">2026-12-09T16:04:41Z</time></span>
+<span class="doc-title">each workspace on a serve host can set its own environment variables in .swamp/serve.env (swamp-club#4843) (#4263)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/656c6ce3e6728831560d4681328bc2a175ddf63e" rel="noopener">656c6ce3</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4263" rel="noopener">#4263</a>𝗔 <a href="https://swamp-club.com/lab/4843" rel="noopener">lab#4843</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-07T16:31:37Z">2026-12-07T16:31:37Z</time></span>
+<span class="doc-title">/mcp behavior_run_get drops a failed run&#39;s stack and names a running run&#39;s method, data_search gets its own truncation hint, and workspace ceiling vectors are pinned (swamp-club#5469) (#4191)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/d3c9e81f5d2fc0be797ba0548197a986c76bc7cb" rel="noopener">d3c9e81f</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4191" rel="noopener">#4191</a>𝗔 <a href="https://swamp-club.com/lab/5469" rel="noopener">lab#5469</a></span>
+</li>
+<li class="doc-change">
+<span class="tier B">B</span>
+<span class="doc-date"><time datetime="2026-12-03T17:04:10Z">2026-12-03T17:04:10Z</time></span>
+<span class="doc-title">a serve host can start from an in-memory HostConfig, not only from host.yaml (swamp-club#5342) (#4133)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/e4eadb55e0a618889fa18f82784b57b9b7de1d06" rel="noopener">e4eadb55</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4133" rel="noopener">#4133</a>𝗔 <a href="https://swamp-club.com/lab/5342" rel="noopener">lab#5342</a></span>
+</li></ul>
+</article>
+<article class="item doc-item">
+<h2><a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension/references/datastore/v3-support.md" rel="noopener">.claude/skills/swamp/references/extension/references/datastore/v3-support.md</a></h2>
+<div class="meta"><span>swamp-club/swamp</span><span>2 changes</span><span>updated <time datetime="2026-12-11T20:10:52Z">2026-12-11T20:10:52Z</time></span><span><span class="dim">no published page</span></span></div>
+<ul class="doc-changes"><li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-11T20:10:52Z">2026-12-11T20:10:52Z</time></span>
+<span class="doc-title">migrate-v3&#39;s cut-over freeze is under half as long, with full verification still inside it; migration is generally available (swamp-club#5711) (#4313)</span>
+<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.200552.0-sha.1d58e482" rel="noopener">release v20261211.200552.0-sha.1d58e482</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1d58e482e9c4ddaf0ceb9048e5eeab1a910fba17" rel="noopener">1d58e482</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4313" rel="noopener">#4313</a>𝗔 <a href="https://swamp-club.com/lab/5711" rel="noopener">lab#5711</a></span>
+</li>
+<li class="doc-change">
+<span class="tier C">C</span>
+<span class="doc-date"><time datetime="2026-12-10T18:47:46Z">2026-12-10T18:47:46Z</time></span>
+<span class="doc-title">v3-first sharing, team mode on Kubernetes, the control plane, and adding v3 to any datastore extension (swamp-club#5654) (#4286)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ae5994fe9af87c0adfb7fb2f7607a3d988cdc0c4" rel="noopener">ae5994fe</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4286" rel="noopener">#4286</a>𝗔 <a href="https://swamp-club.com/lab/5654" rel="noopener">lab#5654</a></span>
+</li></ul>
+</article>
+<article class="item doc-item">
+<h2><a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/repo/guide.md" rel="noopener">.claude/skills/swamp/references/repo/guide.md</a></h2>
+<div class="meta"><span>swamp-club/swamp</span><span>1 change</span><span>updated <time datetime="2026-12-11T20:10:52Z">2026-12-11T20:10:52Z</time></span><span><span class="dim">no published page</span></span></div>
+<ul class="doc-changes"><li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-11T20:10:52Z">2026-12-11T20:10:52Z</time></span>
+<span class="doc-title">migrate-v3&#39;s cut-over freeze is under half as long, with full verification still inside it; migration is generally available (swamp-club#5711) (#4313)</span>
+<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.200552.0-sha.1d58e482" rel="noopener">release v20261211.200552.0-sha.1d58e482</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1d58e482e9c4ddaf0ceb9048e5eeab1a910fba17" rel="noopener">1d58e482</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4313" rel="noopener">#4313</a>𝗔 <a href="https://swamp-club.com/lab/5711" rel="noopener">lab#5711</a></span>
+</li></ul>
+</article>
+<article class="item doc-item">
+<h2><a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/repo/references/migrate-v3.md" rel="noopener">.claude/skills/swamp/references/repo/references/migrate-v3.md</a></h2>
+<div class="meta"><span>swamp-club/swamp</span><span>1 change</span><span>updated <time datetime="2026-12-11T20:10:52Z">2026-12-11T20:10:52Z</time></span><span><span class="dim">no published page</span></span></div>
+<ul class="doc-changes"><li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-11T20:10:52Z">2026-12-11T20:10:52Z</time></span>
+<span class="doc-title">migrate-v3&#39;s cut-over freeze is under half as long, with full verification still inside it; migration is generally available (swamp-club#5711) (#4313)</span>
+<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.200552.0-sha.1d58e482" rel="noopener">release v20261211.200552.0-sha.1d58e482</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1d58e482e9c4ddaf0ceb9048e5eeab1a910fba17" rel="noopener">1d58e482</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4313" rel="noopener">#4313</a>𝗔 <a href="https://swamp-club.com/lab/5711" rel="noopener">lab#5711</a></span>
+</li></ul>
+</article>
+<article class="item doc-item">
+<h2><a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/share/guide.md" rel="noopener">.claude/skills/swamp/references/share/guide.md</a></h2>
+<div class="meta"><span>swamp-club/swamp</span><span>3 changes</span><span>updated <time datetime="2026-12-11T20:10:52Z">2026-12-11T20:10:52Z</time></span><span><span class="dim">no published page</span></span></div>
+<ul class="doc-changes"><li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-11T20:10:52Z">2026-12-11T20:10:52Z</time></span>
+<span class="doc-title">migrate-v3&#39;s cut-over freeze is under half as long, with full verification still inside it; migration is generally available (swamp-club#5711) (#4313)</span>
+<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.200552.0-sha.1d58e482" rel="noopener">release v20261211.200552.0-sha.1d58e482</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1d58e482e9c4ddaf0ceb9048e5eeab1a910fba17" rel="noopener">1d58e482</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4313" rel="noopener">#4313</a>𝗔 <a href="https://swamp-club.com/lab/5711" rel="noopener">lab#5711</a></span>
+</li>
+<li class="doc-change">
+<span class="tier C">C</span>
+<span class="doc-date"><time datetime="2026-12-10T21:55:24Z">2026-12-10T21:55:24Z</time></span>
+<span class="doc-title">the sharing guide matches the v3 default, and the control-plane reference lists the not-carried refusals (swamp-club#5652) (#4289)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/713af8b513324298f11ab13d17a78aea49e291e0" rel="noopener">713af8b5</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4289" rel="noopener">#4289</a></span>
+</li>
+<li class="doc-change">
+<span class="tier C">C</span>
+<span class="doc-date"><time datetime="2026-12-10T18:47:46Z">2026-12-10T18:47:46Z</time></span>
+<span class="doc-title">v3-first sharing, team mode on Kubernetes, the control plane, and adding v3 to any datastore extension (swamp-club#5654) (#4286)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ae5994fe9af87c0adfb7fb2f7607a3d988cdc0c4" rel="noopener">ae5994fe</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4286" rel="noopener">#4286</a>𝗔 <a href="https://swamp-club.com/lab/5654" rel="noopener">lab#5654</a></span>
+</li></ul>
+</article>
+<article class="item doc-item">
+<h2><a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/share/references/control-plane.md" rel="noopener">.claude/skills/swamp/references/share/references/control-plane.md</a></h2>
+<div class="meta"><span>swamp-club/swamp</span><span>3 changes</span><span>updated <time datetime="2026-12-11T20:10:52Z">2026-12-11T20:10:52Z</time></span><span><span class="dim">no published page</span></span></div>
+<ul class="doc-changes"><li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-11T20:10:52Z">2026-12-11T20:10:52Z</time></span>
+<span class="doc-title">migrate-v3&#39;s cut-over freeze is under half as long, with full verification still inside it; migration is generally available (swamp-club#5711) (#4313)</span>
+<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.200552.0-sha.1d58e482" rel="noopener">release v20261211.200552.0-sha.1d58e482</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1d58e482e9c4ddaf0ceb9048e5eeab1a910fba17" rel="noopener">1d58e482</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4313" rel="noopener">#4313</a>𝗔 <a href="https://swamp-club.com/lab/5711" rel="noopener">lab#5711</a></span>
+</li>
+<li class="doc-change">
+<span class="tier C">C</span>
+<span class="doc-date"><time datetime="2026-12-10T21:55:24Z">2026-12-10T21:55:24Z</time></span>
+<span class="doc-title">the sharing guide matches the v3 default, and the control-plane reference lists the not-carried refusals (swamp-club#5652) (#4289)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/713af8b513324298f11ab13d17a78aea49e291e0" rel="noopener">713af8b5</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4289" rel="noopener">#4289</a></span>
+</li>
+<li class="doc-change">
+<span class="tier C">C</span>
+<span class="doc-date"><time datetime="2026-12-10T18:47:46Z">2026-12-10T18:47:46Z</time></span>
+<span class="doc-title">v3-first sharing, team mode on Kubernetes, the control plane, and adding v3 to any datastore extension (swamp-club#5654) (#4286)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ae5994fe9af87c0adfb7fb2f7607a3d988cdc0c4" rel="noopener">ae5994fe</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4286" rel="noopener">#4286</a>𝗔 <a href="https://swamp-club.com/lab/5654" rel="noopener">lab#5654</a></span>
+</li></ul>
+</article>
+<article class="item doc-item">
+<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastores.md" rel="noopener">design/enablers/datastores.md</a></h2>
+<div class="meta"><span>swamp-club/swamp</span><span>3 changes</span><span>updated <time datetime="2026-12-11T19:47:21Z">2026-12-11T19:47:21Z</time></span><span><a href="https://swamp-club.com/manual/reference/datastore-configuration" rel="noopener">published manual</a></span></div>
+<ul class="doc-changes"><li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-11T19:47:21Z">2026-12-11T19:47:21Z</time></span>
+<span class="doc-title">a refused push clears its dirty marks when the datastore extension has clearDirty but no fetchContent (swamp-club#5657) (#4312)</span>
+<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.194244.0-sha.62efd5fe" rel="noopener">release v20261211.194244.0-sha.62efd5fe</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/62efd5fe4b2dfd27d3ff0d1998377c686806f40b" rel="noopener">62efd5fe</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4312" rel="noopener">#4312</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-09T16:48:30Z">2026-12-09T16:48:30Z</time></span>
+<span class="doc-title">a slow sign-in no longer shows a false error, and login mints push only their own token paths (swamp-club#5585, swamp-club#5584) (#4265)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/5f133c0df1305d863b3dfde174cab8f4492f2bcb" rel="noopener">5f133c0d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4265" rel="noopener">#4265</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-06T23:36:13Z">2026-12-06T23:36:13Z</time></span>
+<span class="doc-title">a team member follows serve&#39;s compaction many partitions to a request, and every follow with a backlog makes progress (swamp-club#5451) (#4186)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/f26b27b388abd6ed279080d56c1fbc7ab28f2d32" rel="noopener">f26b27b3</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4186" rel="noopener">#4186</a>𝗔 <a href="https://swamp-club.com/lab/5451" rel="noopener">lab#5451</a></span>
+</li></ul>
+</article>
+<article class="item doc-item">
+<h2><a href="https://github.com/swamp-club/swamp-extensions/blob/main/cfgmgmt/README.md" rel="noopener">cfgmgmt/README.md</a></h2>
+<div class="meta"><span>swamp-club/swamp-extensions</span><span>1 change</span><span>updated <time datetime="2026-12-11T19:20:04Z">2026-12-11T19:20:04Z</time></span><span><span class="dim">no published page</span></span></div>
+<ul class="doc-changes"><li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-11T19:20:04Z">2026-12-11T19:20:04Z</time></span>
+<span class="doc-title">user manages systemd linger and subuid/subgid ranges (swamp-club #5518, #5517) (#811)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp-extensions/commit/3f2d558e7807cf72669b9616d532acd0e688b946" rel="noopener">3f2d558e</a>𝗣 <a href="https://github.com/swamp-club/swamp-extensions/pull/811" rel="noopener">#811</a>𝗣 <a href="https://github.com/swamp-club/swamp-extensions/pull/5518" rel="noopener">#5518</a>𝗣 <a href="https://github.com/swamp-club/swamp-extensions/pull/5517" rel="noopener">#5517</a></span>
+</li></ul>
+</article>
+<article class="item doc-item">
+<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/cross-workspace-workflow-search.md" rel="noopener">design/enablers/cross-workspace-workflow-search.md</a></h2>
+<div class="meta"><span>swamp-club/swamp</span><span>2 changes</span><span>updated <time datetime="2026-12-11T19:05:20Z">2026-12-11T19:05:20Z</time></span><span><span class="dim">no published page</span></span></div>
+<ul class="doc-changes"><li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-11T19:05:20Z">2026-12-11T19:05:20Z</time></span>
+<span class="doc-title">a uses: workflow search reads and authorizes only the definitions steps reference (swamp-club#5687) (#4311)</span>
+<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.190131.0-sha.5d7ca288" rel="noopener">release v20261211.190131.0-sha.5d7ca288</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/5d7ca28864eaf571d3442a939874398a20b83b23" rel="noopener">5d7ca288</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4311" rel="noopener">#4311</a>𝗔 <a href="https://swamp-club.com/lab/5687" rel="noopener">lab#5687</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-08T22:55:14Z">2026-12-08T22:55:14Z</time></span>
+<span class="doc-title">warn instead of returning silent empty results when the search scope is mistyped or contradictory (swamp-club#5541) (#4251)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/07d2af518d0d3caba87de7d9773f51af5990a9c2" rel="noopener">07d2af51</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4251" rel="noopener">#4251</a>𝗔 <a href="https://swamp-club.com/lab/5541" rel="noopener">lab#5541</a></span>
+</li></ul>
+</article>
 <article class="item doc-item">
 <h2><a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/start.md" rel="noopener">design/surfaces/start.md</a></h2>
 <div class="meta"><span>swamp-club/swamp</span><span>2 changes</span><span>updated <time datetime="2026-12-11T18:00:45Z">2026-12-11T18:00:45Z</time></span><span><span class="dim">no published page</span></span></div>
@@ -387,38 +559,6 @@ footer .ver{color:var(--acc)}
 </li></ul>
 </article>
 <article class="item doc-item">
-<h2><a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/share/guide.md" rel="noopener">.claude/skills/swamp/references/share/guide.md</a></h2>
-<div class="meta"><span>swamp-club/swamp</span><span>2 changes</span><span>updated <time datetime="2026-12-10T21:55:24Z">2026-12-10T21:55:24Z</time></span><span><span class="dim">no published page</span></span></div>
-<ul class="doc-changes"><li class="doc-change">
-<span class="tier C">C</span>
-<span class="doc-date"><time datetime="2026-12-10T21:55:24Z">2026-12-10T21:55:24Z</time></span>
-<span class="doc-title">the sharing guide matches the v3 default, and the control-plane reference lists the not-carried refusals (swamp-club#5652) (#4289)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/713af8b513324298f11ab13d17a78aea49e291e0" rel="noopener">713af8b5</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4289" rel="noopener">#4289</a></span>
-</li>
-<li class="doc-change">
-<span class="tier C">C</span>
-<span class="doc-date"><time datetime="2026-12-10T18:47:46Z">2026-12-10T18:47:46Z</time></span>
-<span class="doc-title">v3-first sharing, team mode on Kubernetes, the control plane, and adding v3 to any datastore extension (swamp-club#5654) (#4286)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ae5994fe9af87c0adfb7fb2f7607a3d988cdc0c4" rel="noopener">ae5994fe</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4286" rel="noopener">#4286</a>𝗔 <a href="https://swamp-club.com/lab/5654" rel="noopener">lab#5654</a></span>
-</li></ul>
-</article>
-<article class="item doc-item">
-<h2><a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/share/references/control-plane.md" rel="noopener">.claude/skills/swamp/references/share/references/control-plane.md</a></h2>
-<div class="meta"><span>swamp-club/swamp</span><span>2 changes</span><span>updated <time datetime="2026-12-10T21:55:24Z">2026-12-10T21:55:24Z</time></span><span><span class="dim">no published page</span></span></div>
-<ul class="doc-changes"><li class="doc-change">
-<span class="tier C">C</span>
-<span class="doc-date"><time datetime="2026-12-10T21:55:24Z">2026-12-10T21:55:24Z</time></span>
-<span class="doc-title">the sharing guide matches the v3 default, and the control-plane reference lists the not-carried refusals (swamp-club#5652) (#4289)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/713af8b513324298f11ab13d17a78aea49e291e0" rel="noopener">713af8b5</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4289" rel="noopener">#4289</a></span>
-</li>
-<li class="doc-change">
-<span class="tier C">C</span>
-<span class="doc-date"><time datetime="2026-12-10T18:47:46Z">2026-12-10T18:47:46Z</time></span>
-<span class="doc-title">v3-first sharing, team mode on Kubernetes, the control plane, and adding v3 to any datastore extension (swamp-club#5654) (#4286)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ae5994fe9af87c0adfb7fb2f7607a3d988cdc0c4" rel="noopener">ae5994fe</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4286" rel="noopener">#4286</a>𝗔 <a href="https://swamp-club.com/lab/5654" rel="noopener">lab#5654</a></span>
-</li></ul>
-</article>
-<article class="item doc-item">
 <h2><a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/repo/reference.md" rel="noopener">.claude/skills/swamp/references/repo/reference.md</a></h2>
 <div class="meta"><span>swamp-club/swamp</span><span>2 changes</span><span>updated <time datetime="2026-12-10T21:19:09Z">2026-12-10T21:19:09Z</time></span><span><span class="dim">no published page</span></span></div>
 <ul class="doc-changes"><li class="doc-change">
@@ -498,16 +638,6 @@ footer .ver{color:var(--acc)}
 <span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261210.184803.0-sha.ae5994fe" rel="noopener">release v20261210.184803.0-sha.ae5994fe</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ae5994fe9af87c0adfb7fb2f7607a3d988cdc0c4" rel="noopener">ae5994fe</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4286" rel="noopener">#4286</a>𝗔 <a href="https://swamp-club.com/lab/5654" rel="noopener">lab#5654</a></span>
 </li>
 <li class="doc-change">
-<span class="tier C">C</span>
-<span class="doc-date"><time datetime="2026-12-10T18:47:46Z">2026-12-10T18:47:46Z</time></span>
-<span class="doc-title">v3-first sharing, team mode on Kubernetes, the control plane, and adding v3 to any datastore extension (swamp-club#5654) (#4286)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ae5994fe9af87c0adfb7fb2f7607a3d988cdc0c4" rel="noopener">ae5994fe</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4286" rel="noopener">#4286</a>𝗔 <a href="https://swamp-club.com/lab/5654" rel="noopener">lab#5654</a></span>
-</li></ul>
-</article>
-<article class="item doc-item">
-<h2><a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension/references/datastore/v3-support.md" rel="noopener">.claude/skills/swamp/references/extension/references/datastore/v3-support.md</a></h2>
-<div class="meta"><span>swamp-club/swamp</span><span>1 change</span><span>updated <time datetime="2026-12-10T18:47:46Z">2026-12-10T18:47:46Z</time></span><span><span class="dim">no published page</span></span></div>
-<ul class="doc-changes"><li class="doc-change">
 <span class="tier C">C</span>
 <span class="doc-date"><time datetime="2026-12-10T18:47:46Z">2026-12-10T18:47:46Z</time></span>
 <span class="doc-title">v3-first sharing, team mode on Kubernetes, the control plane, and adding v3 to any datastore extension (swamp-club#5654) (#4286)</span>
@@ -631,44 +761,6 @@ footer .ver{color:var(--acc)}
 </li></ul>
 </article>
 <article class="item doc-item">
-<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastores.md" rel="noopener">design/enablers/datastores.md</a></h2>
-<div class="meta"><span>swamp-club/swamp</span><span>2 changes</span><span>updated <time datetime="2026-12-09T16:48:30Z">2026-12-09T16:48:30Z</time></span><span><a href="https://swamp-club.com/manual/reference/datastore-configuration" rel="noopener">published manual</a></span></div>
-<ul class="doc-changes"><li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-09T16:48:30Z">2026-12-09T16:48:30Z</time></span>
-<span class="doc-title">a slow sign-in no longer shows a false error, and login mints push only their own token paths (swamp-club#5585, swamp-club#5584) (#4265)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/5f133c0df1305d863b3dfde174cab8f4492f2bcb" rel="noopener">5f133c0d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4265" rel="noopener">#4265</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-06T23:36:13Z">2026-12-06T23:36:13Z</time></span>
-<span class="doc-title">a team member follows serve&#39;s compaction many partitions to a request, and every follow with a backlog makes progress (swamp-club#5451) (#4186)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/f26b27b388abd6ed279080d56c1fbc7ab28f2d32" rel="noopener">f26b27b3</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4186" rel="noopener">#4186</a>𝗔 <a href="https://swamp-club.com/lab/5451" rel="noopener">lab#5451</a></span>
-</li></ul>
-</article>
-<article class="item doc-item">
-<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-workspaces.md" rel="noopener">design/surfaces/serve-workspaces.md</a></h2>
-<div class="meta"><span>swamp-club/swamp</span><span>3 changes</span><span>updated <time datetime="2026-12-09T16:04:41Z">2026-12-09T16:04:41Z</time></span><span><span class="dim">no published page</span></span></div>
-<ul class="doc-changes"><li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-09T16:04:41Z">2026-12-09T16:04:41Z</time></span>
-<span class="doc-title">each workspace on a serve host can set its own environment variables in .swamp/serve.env (swamp-club#4843) (#4263)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/656c6ce3e6728831560d4681328bc2a175ddf63e" rel="noopener">656c6ce3</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4263" rel="noopener">#4263</a>𝗔 <a href="https://swamp-club.com/lab/4843" rel="noopener">lab#4843</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-07T16:31:37Z">2026-12-07T16:31:37Z</time></span>
-<span class="doc-title">/mcp behavior_run_get drops a failed run&#39;s stack and names a running run&#39;s method, data_search gets its own truncation hint, and workspace ceiling vectors are pinned (swamp-club#5469) (#4191)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/d3c9e81f5d2fc0be797ba0548197a986c76bc7cb" rel="noopener">d3c9e81f</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4191" rel="noopener">#4191</a>𝗔 <a href="https://swamp-club.com/lab/5469" rel="noopener">lab#5469</a></span>
-</li>
-<li class="doc-change">
-<span class="tier B">B</span>
-<span class="doc-date"><time datetime="2026-12-03T17:04:10Z">2026-12-03T17:04:10Z</time></span>
-<span class="doc-title">a serve host can start from an in-memory HostConfig, not only from host.yaml (swamp-club#5342) (#4133)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/e4eadb55e0a618889fa18f82784b57b9b7de1d06" rel="noopener">e4eadb55</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4133" rel="noopener">#4133</a>𝗔 <a href="https://swamp-club.com/lab/5342" rel="noopener">lab#5342</a></span>
-</li></ul>
-</article>
-<article class="item doc-item">
 <h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/cross-workspace-behavior-search.md" rel="noopener">design/enablers/cross-workspace-behavior-search.md</a></h2>
 <div class="meta"><span>swamp-club/swamp</span><span>5 changes</span><span>updated <time datetime="2026-12-09T15:16:49Z">2026-12-09T15:16:49Z</time></span><span><span class="dim">no published page</span></span></div>
 <ul class="doc-changes"><li class="doc-change">
@@ -760,16 +852,6 @@ footer .ver{color:var(--acc)}
 <span class="doc-date"><time datetime="2026-12-08T22:52:03Z">2026-12-08T22:52:03Z</time></span>
 <span class="doc-title">a piped search still warns once about a stale deno.lock and a failed probe (swamp-club#5575) (#4255)</span>
 <span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/7f90943ad40de7af7ef740f48c484f63021b7d6f" rel="noopener">7f90943a</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4255" rel="noopener">#4255</a>𝗔 <a href="https://swamp-club.com/lab/5575" rel="noopener">lab#5575</a></span>
-</li></ul>
-</article>
-<article class="item doc-item">
-<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/cross-workspace-workflow-search.md" rel="noopener">design/enablers/cross-workspace-workflow-search.md</a></h2>
-<div class="meta"><span>swamp-club/swamp</span><span>1 change</span><span>updated <time datetime="2026-12-08T22:55:14Z">2026-12-08T22:55:14Z</time></span><span><span class="dim">no published page</span></span></div>
-<ul class="doc-changes"><li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-08T22:55:14Z">2026-12-08T22:55:14Z</time></span>
-<span class="doc-title">warn instead of returning silent empty results when the search scope is mistyped or contradictory (swamp-club#5541) (#4251)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/07d2af518d0d3caba87de7d9773f51af5990a9c2" rel="noopener">07d2af51</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4251" rel="noopener">#4251</a>𝗔 <a href="https://swamp-club.com/lab/5541" rel="noopener">lab#5541</a></span>
 </li></ul>
 </article>
 <article class="item doc-item">
@@ -1111,16 +1193,6 @@ footer .ver{color:var(--acc)}
 </li></ul>
 </article>
 <article class="item doc-item">
-<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-via-host.md" rel="noopener">design/surfaces/serve-via-host.md</a></h2>
-<div class="meta"><span>swamp-club/swamp</span><span>1 change</span><span>updated <time datetime="2026-12-03T00:33:20Z">2026-12-03T00:33:20Z</time></span><span><span class="dim">no published page</span></span></div>
-<ul class="doc-changes"><li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-03T00:33:20Z">2026-12-03T00:33:20Z</time></span>
-<span class="doc-title">--trust-proxy keys rate limits and audit on the rightmost X-Forwarded-For entry, so a client cannot pick its own address (swamp-club#3871) (#4132)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1440c0666af11425c939c0b2d277d9c6f344731a" rel="noopener">1440c066</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4132" rel="noopener">#4132</a></span>
-</li></ul>
-</article>
-<article class="item doc-item">
 <h2><a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension/references/model/troubleshooting.md" rel="noopener">.claude/skills/swamp/references/extension/references/model/troubleshooting.md</a></h2>
 <div class="meta"><span>swamp-club/swamp</span><span>2 changes</span><span>updated <time datetime="2026-12-02T22:45:55Z">2026-12-02T22:45:55Z</time></span><span><span class="dim">no published page</span></span></div>
 <ul class="doc-changes"><li class="doc-change">
@@ -1434,7 +1506,7 @@ footer .ver{color:var(--acc)}
 </article>
 </main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-11T22:04:54.126Z">2026-12-11T22:04:54.126Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-11T23:01:06.337Z">2026-12-11T23:01:06.337Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

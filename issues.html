@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5714"><span class="tier A">A</span>swamp start: a way to mark a task complete</a><a href="#issue-5695"><span class="tier A">A</span>serve host: remove root: from host.yaml; host-root is always</a><a href="#issue-5718"><span class="tier A">A</span>Manual: the app reference has no entries for app platform 1.</a><a href="#issue-5719"><span class="tier A">A</span>registry: drop the namespaceTier known difference from the g</a><a href="#issue-5622"><span class="tier A">A</span>registry: the namespace tier badge moves from the search API</a><a href="#issue-5717"><span class="tier A">A</span>video-stage: uploadUrls via vault.get input never resolves; </a><a href="#issue-5716"><span class="tier A">A</span>serve: add the SWAMP_EXPERIMENTAL_SERVE_VIA_HOST gate before</a><a href="#issue-5669"><span class="tier A">A</span>Apps: the dashboard refuses an app&#39;s requests until the app&#39;</a><a href="#issue-5663"><span class="tier A">A</span>Apps: tell an app its dashboard page URL so in-app links ope</a><a href="#issue-5650"><span class="tier A">A</span>Registry: rename Refusal and Failure to RefusalError and Fai</a><a href="#issue-5673"><span class="tier A">A</span>fix(serve): workflow search reads and authorizes every defin</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5722"><span class="tier A">A</span>registry: Go escapes &lt; &gt; &amp; in JSON responses where swamp-clu</a><a href="#issue-5723"><span class="tier A">A</span>Registry helper: stop passing tarPath now the analyzer reads</a><a href="#issue-5517"><span class="tier A">A</span>feat(@swamp/cfgmgmt/user): manage subordinate uid/gid ranges</a><a href="#issue-5518"><span class="tier A">A</span>feat(@swamp/cfgmgmt/user): manage systemd user linger (login</a><a href="#issue-5690"><span class="tier A">A</span>swamp-club: run each background watcher once, not in every A</a><a href="#issue-5725"><span class="tier A">A</span>@swamp/video: stage videos rendered elsewhere (adopt), and a</a><a href="#issue-5687"><span class="tier A">A</span>serve: a uses: workflow search rescans and authorizes every </a><a href="#issue-5714"><span class="tier A">A</span>swamp start: a way to mark a task complete</a><a href="#issue-5695"><span class="tier A">A</span>serve host: remove root: from host.yaml; host-root is always</a><a href="#issue-5718"><span class="tier A">A</span>Manual: the app reference has no entries for app platform 1.</a><a href="#issue-5719"><span class="tier A">A</span>registry: drop the namespaceTier known difference from the g</a></aside><div>
 
 <article class="item" id="issue-4845">
 <h2><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-stream builds rated check-vendor instead of vulnerable</h2>
@@ -76,6 +76,62 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-5722">
+<h2><span class="tier A">A</span>registry: Go escapes &lt; &gt; &amp; in JSON responses where swamp-club writes them plain</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-11T19:46:23.857Z">2026-12-11T19:46:23.857Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5722" rel="noopener">lab#5722</a></div>
+</article>
+<article class="item" id="issue-5723">
+<h2><span class="tier A">A</span>Registry helper: stop passing tarPath now the analyzer reads archives in memory (follow-up to 5659)</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-11T19:39:46.111Z">2026-12-11T19:39:46.111Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5723" rel="noopener">lab#5723</a></div>
+</article>
+<article class="item" id="issue-5517">
+<h2><span class="tier A">A</span>feat(@swamp/cfgmgmt/user): manage subordinate uid/gid ranges (/etc/subuid, /etc/subgid)</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-11T19:23:22.627Z">2026-12-11T19:23:22.627Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5517" rel="noopener">lab#5517</a></div>
+</article>
+<article class="item" id="issue-5518">
+<h2><span class="tier A">A</span>feat(@swamp/cfgmgmt/user): manage systemd user linger (loginctl enable-linger)</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-11T19:23:22.371Z">2026-12-11T19:23:22.371Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5518" rel="noopener">lab#5518</a></div>
+</article>
+<article class="item" id="issue-5690">
+<h2><span class="tier A">A</span>swamp-club: run each background watcher once, not in every API replica</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-11T19:08:26.395Z">2026-12-11T19:08:26.395Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5690" rel="noopener">lab#5690</a></div>
+</article>
+<article class="item" id="issue-5725">
+<h2><span class="tier A">A</span>@swamp/video: stage videos rendered elsewhere (adopt), and an unattended sign → stage path for workflows</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-11T19:04:31.099Z">2026-12-11T19:04:31.099Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5725" rel="noopener">lab#5725</a></div>
+</article>
+<article class="item" id="issue-5687">
+<h2><span class="tier A">A</span>serve: a uses: workflow search rescans and authorizes every definition; cache the definition-type lookup and check only definitions that matching workflows name</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-11T19:02:28.056Z">2026-12-11T19:02:28.056Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5687" rel="noopener">lab#5687</a></div>
 </article>
 <article class="item" id="issue-5714">
 <h2><span class="tier A">A</span>swamp start: a way to mark a task complete</h2>
@@ -109,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5719" rel="noopener">lab#5719</a></div>
 </article>
-<article class="item" id="issue-5622">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5622">
 <h2><span class="tier A">A</span>registry: the namespace tier badge moves from the search API to swamp-club&#39;s web UI</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-11T16:11:45.195Z">2026-12-11T16:11:45.195Z</time></span></div>
@@ -165,7 +221,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5673" rel="noopener">lab#5673</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5713">
+<article class="item" id="issue-5713">
 <h2><span class="tier A">A</span>cve/researcher README: GitHub Action example uses dead installer URL (get.swamp.dev)</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-11T13:58:12.601Z">2026-12-11T13:58:12.601Z</time></span></div>
@@ -2373,91 +2429,35 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-5725">
-<h2><span class="tier B">B</span>@swamp/video: stage videos rendered elsewhere (adopt), and an unattended sign → stage path for workflows</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-11T19:00:05.296Z">2026-12-11T19:00:05.296Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5725" rel="noopener">lab#5725</a></div>
-</article>
-<article class="item" id="issue-5687">
-<h2><span class="tier B">B</span>serve: a uses: workflow search rescans and authorizes every definition; cache the definition-type lookup and check only definitions that matching workflows name</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-11T18:59:26.649Z">2026-12-11T18:59:26.649Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5687" rel="noopener">lab#5687</a></div>
-</article>
-<article class="item" id="issue-5727">
-<h2><span class="tier B">B</span>Precise S3 error messages</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-11T18:57:37.134Z">2026-12-11T18:57:37.134Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5727" rel="noopener">lab#5727</a></div>
-</article>
 <article class="item" id="issue-5711">
 <h2><span class="tier B">B</span>migrate-v3: shorten the cutover freeze by re-verifying only what changed since the rehearsal</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-11T18:56:13.748Z">2026-12-11T18:56:13.748Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-11T19:56:07.083Z">2026-12-11T19:56:07.083Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5711" rel="noopener">lab#5711</a></div>
-</article>
-<article class="item" id="issue-5517">
-<h2><span class="tier B">B</span>feat(@swamp/cfgmgmt/user): manage subordinate uid/gid ranges (/etc/subuid, /etc/subgid)</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-11T18:54:48.661Z">2026-12-11T18:54:48.661Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5517" rel="noopener">lab#5517</a></div>
-</article>
-<article class="item" id="issue-5518">
-<h2><span class="tier B">B</span>feat(@swamp/cfgmgmt/user): manage systemd user linger (loginctl enable-linger)</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-11T18:54:48.409Z">2026-12-11T18:54:48.409Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5518" rel="noopener">lab#5518</a></div>
 </article>
 <article class="item" id="issue-5729">
 <h2><span class="tier B">B</span>Cache credentials and retry S3 operations to accommodate IMDS
  limits</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-11T18:39:48.642Z">2026-12-11T18:39:48.642Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-11T19:48:12.719Z">2026-12-11T19:48:12.719Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5729" rel="noopener">lab#5729</a></div>
 </article>
-<article class="item" id="issue-5690">
-<h2><span class="tier B">B</span>swamp-club: run each background watcher once, not in every API replica</h2>
+<article class="item" id="issue-5727">
+<h2><span class="tier B">B</span>Precise S3 error messages</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-11T18:20:34.225Z">2026-12-11T18:20:34.225Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-11T19:48:12.051Z">2026-12-11T19:48:12.051Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5690" rel="noopener">lab#5690</a></div>
-</article>
-<article class="item" id="issue-5722">
-<h2><span class="tier B">B</span>registry: Go escapes &lt; &gt; &amp; in JSON responses where swamp-club writes them plain</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-11T17:58:02.192Z">2026-12-11T17:58:02.192Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5722" rel="noopener">lab#5722</a></div>
-</article>
-<article class="item" id="issue-5723">
-<h2><span class="tier B">B</span>Registry helper: stop passing tarPath now the analyzer reads archives in memory (follow-up to 5659)</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-11T17:57:49.779Z">2026-12-11T17:57:49.779Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5723" rel="noopener">lab#5723</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5727" rel="noopener">lab#5727</a></div>
 </article>
 <article class="item" id="issue-5696">
 <h2><span class="tier B">B</span>serve host: write a host record as soon as the lock is held, retry the lock, and log each workspace to its own file</h2>
-<p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-11T17:47:42.092Z">2026-12-11T17:47:42.092Z</time></span></div>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-11T19:27:12.207Z">2026-12-11T19:27:12.207Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5696" rel="noopener">lab#5696</a></div>
@@ -2558,7 +2558,39 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5737">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5702">
+<h2><span class="tier C">C</span>Scheduled flaky-test detection is failing</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-11T19:05:52.464Z">2026-12-11T19:05:52.464Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5702" rel="noopener">lab#5702</a></div>
+</article>
+<article class="item" id="issue-5743">
+<h2><span class="tier C">C</span>registry: the local stack script treats a failed seed as success</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-11T19:02:48.109Z">2026-12-11T19:02:48.109Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5743" rel="noopener">lab#5743</a></div>
+</article>
+<article class="item" id="issue-5742">
+<h2><span class="tier C">C</span>registry: send X-Content-Type-Options: nosniff as swamp-club does (follows Lab 5741)</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-11T19:02:47.203Z">2026-12-11T19:02:47.203Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5742" rel="noopener">lab#5742</a></div>
+</article>
+<article class="item" id="issue-5740">
+<h2><span class="tier C">C</span>swamp-club: deno serve keeps running after SIGTERM, so a stopping pod holds its background jobs through the grace period</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-11T19:01:21.787Z">2026-12-11T19:01:21.787Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5740" rel="noopener">lab#5740</a></div>
+</article>
+<article class="item" id="issue-5737">
 <h2><span class="tier C">C</span>swamp-club: two replicas booting together can both run a migration, and the loser skips the rest</h2>
 <p class="lede">Open issue</p>
 <div class="meta"><span><time datetime="2026-12-11T17:43:17.393Z">2026-12-11T17:43:17.393Z</time></span></div>
@@ -2669,14 +2701,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5706" rel="noopener">lab#5706</a></div>
-</article>
-<article class="item" id="issue-5702">
-<h2><span class="tier C">C</span>Scheduled flaky-test detection is failing</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-11T07:22:10.418Z">2026-12-11T07:22:10.418Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5702" rel="noopener">lab#5702</a></div>
 </article>
 <article class="item" id="issue-5700">
 <h2><span class="tier C">C</span>serve: a gated swamp serve starts a detached serve host when none runs, and owners restart a dead one</h2>
@@ -3463,13 +3487,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>424 items across 1 source(s) in this window:
-1 critical, 287 notable, 23 routine,
-113 minor.</p>
-<ul><li><strong>issues</strong> — 424</li></ul></section>
+<p>427 items across 1 source(s) in this window:
+1 critical, 294 notable, 16 routine,
+116 minor.</p>
+<ul><li><strong>issues</strong> — 427</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-11T19:02:14.165Z">2026-12-11T19:02:14.165Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-11T20:02:14.209Z">2026-12-11T20:02:14.209Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

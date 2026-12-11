@@ -5014,7 +5014,32 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/contributing/startup-benchmarks.md" rel="noopener">contributing/startup-benchmarks.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261201.225246.0-sha.958c8108" rel="noopener">release v20261201.225246.0-sha.958c8108</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/958c81080154e72c02a74f2e9ee0269020596d2f" rel="noopener">958c8108</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4094" rel="noopener">#4094</a>𝗔 <a href="https://swamp-club.com/lab/5254" rel="noopener">lab#5254</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261211-121600-0-sha-69cee40d">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261211-134915-0-sha-2ae1b1b1">
+<h2><span class="tier C">C</span>swamp 20261211.134915.0-sha.2ae1b1b1</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-11T13:53:24Z">2026-12-11T13:53:24Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(datastore): a connected swamp worker no longer blocks migrate-v3 (swamp-club#5712) (#4301)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>A connected <code>swamp worker</code> no longer blocks <code>swamp datastore migrate-v3</code>. This fixes swamp-club#5712.</p>
+<ul>
+<li><strong>Why it blocked:</strong> the migration&#39;s &quot;no other swamp is running&quot; scan counted every swamp process it couldn&#39;t place in a repository. A worker runs in no repository, so it always counted, and blocked every cut-over, finish and revert on its machine.</li>
+<li><strong>Why it can be ignored:</strong> a worker holds no repository, datastore, vault or extension state, and does everything through serve. <code>worker_connect.ts</code> says so, and the datastores design doc says <code>swamp worker</code> never opens a datastore.</li>
+<li><strong>The rule:</strong> <code>writesNoDatastore</code> now treats <code>worker connect</code> like the agent audit hook. It&#39;s read from the command words after argv0 or <code>main.ts</code>, so a command that only *names* it as arguments still counts (<code>swamp workflow run worker connect</code>).</li>
+<li><strong>Note removed:</strong> the refusal note telling operators to stop workers first could no longer fire, so it&#39;s gone.</li>
+<li><strong>Not changed:</strong> the Windows <code>swamp daemon-supervisor</code> wrapping a worker daemon still counts. It also supervises serve, and could restart it during the freeze.</li>
+</ul>
+<h4 class="body-h">Test plan</h4>
+<ul>
+<li><strong>Not counted:</strong> <code>swamp worker connect …</code>, <code>deno … main.ts worker connect …</code>, and a daemon&#39;s <code>/usr/local/bin/swamp worker connect …</code>.</li>
+<li><strong>Still counted:</strong> a model method run, <code>swamp workflow run worker connect</code>, <code>swamp worker verify</code> and `sw</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.134915.0-sha.2ae1b1b1" rel="noopener">release v20261211.134915.0-sha.2ae1b1b1</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/2ae1b1b1" rel="noopener">2ae1b1b1</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4301" rel="noopener">#4301</a>𝗔 <a href="https://swamp-club.com/lab/5712" rel="noopener">lab#5712</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261211-121600-0-sha-69cee40d">
 <h2><span class="tier C">C</span>swamp 20261211.121600.0-sha.69cee40d</h2>
 <p class="lede">Change (untyped) · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-11T12:20:57Z">2026-12-11T12:20:57Z</time></span></div>
@@ -5159,7 +5184,7 @@ footer .ver{color:var(--acc)}
 <li>Kubernetes: a StatefulSet with a headless Service, a per-pod advertise address, one member address, TLS, trusted hosts, rolling restarts.</li>
 <li><strong>Any datastore hosts v3</strong> (new <code>extension/references/datastore/v3-support.md</code>): a step-by-step</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/SKILL.md" rel="noopener">.claude/skills/swamp/SKILL.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension/reference.md" rel="noopener">.claude/skills/swamp/references/extension/reference.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension/references/datastore/v3-support.md" rel="noopener">.claude/skills/swamp/references/extension/references/datastore/v3-support.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/serve/team-mode.md" rel="noopener">.claude/skills/swamp/references/serve/team-mode.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension/reference.md" rel="noopener">.claude/skills/swamp/references/extension/reference.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/serve/team-mode.md" rel="noopener">.claude/skills/swamp/references/serve/team-mode.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261210.184803.0-sha.ae5994fe" rel="noopener">release v20261210.184803.0-sha.ae5994fe</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ae5994fe9af87c0adfb7fb2f7607a3d988cdc0c4" rel="noopener">ae5994fe</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4286" rel="noopener">#4286</a>𝗔 <a href="https://swamp-club.com/lab/5654" rel="noopener">lab#5654</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261207-190920-0-sha-9508a9c2">
@@ -5260,13 +5285,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261202.215009.0-sha.1af75aef" rel="noopener">release v20261202.215009.0-sha.1af75aef</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5341" rel="noopener">#5341</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5342" rel="noopener">#5342</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>218 items across 1 source(s) in this window:
+<p>219 items across 1 source(s) in this window:
 0 critical, 203 notable, 6 routine,
-9 minor.</p>
-<ul><li><strong>fix</strong> — 125</li><li><strong>feat</strong> — 78</li><li><strong>docs</strong> — 6</li><li><strong>perf</strong> — 5</li><li><strong>changes</strong> — 2</li><li><strong>refactor</strong> — 1</li></ul></section>
+10 minor.</p>
+<ul><li><strong>fix</strong> — 125</li><li><strong>feat</strong> — 78</li><li><strong>docs</strong> — 6</li><li><strong>perf</strong> — 5</li><li><strong>changes</strong> — 3</li><li><strong>refactor</strong> — 1</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-11T13:02:05.954Z">2026-12-11T13:02:05.954Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-11T14:08:45.259Z">2026-12-11T14:08:45.259Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

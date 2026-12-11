@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5722"><span class="tier A">A</span>registry: Go escapes &lt; &gt; &amp; in JSON responses where swamp-clu</a><a href="#issue-5723"><span class="tier A">A</span>Registry helper: stop passing tarPath now the analyzer reads</a><a href="#issue-5517"><span class="tier A">A</span>feat(@swamp/cfgmgmt/user): manage subordinate uid/gid ranges</a><a href="#issue-5518"><span class="tier A">A</span>feat(@swamp/cfgmgmt/user): manage systemd user linger (login</a><a href="#issue-5690"><span class="tier A">A</span>swamp-club: run each background watcher once, not in every A</a><a href="#issue-5725"><span class="tier A">A</span>@swamp/video: stage videos rendered elsewhere (adopt), and a</a><a href="#issue-5687"><span class="tier A">A</span>serve: a uses: workflow search rescans and authorizes every </a><a href="#issue-5714"><span class="tier A">A</span>swamp start: a way to mark a task complete</a><a href="#issue-5695"><span class="tier A">A</span>serve host: remove root: from host.yaml; host-root is always</a><a href="#issue-5718"><span class="tier A">A</span>Manual: the app reference has no entries for app platform 1.</a><a href="#issue-5719"><span class="tier A">A</span>registry: drop the namespaceTier known difference from the g</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5729"><span class="tier A">A</span>Cache credentials and retry S3 operations to accommodate IMD</a><a href="#issue-5727"><span class="tier A">A</span>Precise S3 error messages</a><a href="#issue-5711"><span class="tier A">A</span>migrate-v3: shorten the cutover freeze by re-verifying only </a><a href="#issue-5722"><span class="tier A">A</span>registry: Go escapes &lt; &gt; &amp; in JSON responses where swamp-clu</a><a href="#issue-5723"><span class="tier A">A</span>Registry helper: stop passing tarPath now the analyzer reads</a><a href="#issue-5517"><span class="tier A">A</span>feat(@swamp/cfgmgmt/user): manage subordinate uid/gid ranges</a><a href="#issue-5518"><span class="tier A">A</span>feat(@swamp/cfgmgmt/user): manage systemd user linger (login</a><a href="#issue-5690"><span class="tier A">A</span>swamp-club: run each background watcher once, not in every A</a><a href="#issue-5725"><span class="tier A">A</span>@swamp/video: stage videos rendered elsewhere (adopt), and a</a><a href="#issue-5687"><span class="tier A">A</span>serve: a uses: workflow search rescans and authorizes every </a><a href="#issue-5714"><span class="tier A">A</span>swamp start: a way to mark a task complete</a></aside><div>
 
 <article class="item" id="issue-4845">
 <h2><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-stream builds rated check-vendor instead of vulnerable</h2>
@@ -76,6 +76,31 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-5729">
+<h2><span class="tier A">A</span>Cache credentials and retry S3 operations to accommodate IMDS
+ limits</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-11T20:50:03.105Z">2026-12-11T20:50:03.105Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5729" rel="noopener">lab#5729</a></div>
+</article>
+<article class="item" id="issue-5727">
+<h2><span class="tier A">A</span>Precise S3 error messages</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-11T20:50:02.459Z">2026-12-11T20:50:02.459Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5727" rel="noopener">lab#5727</a></div>
+</article>
+<article class="item" id="issue-5711">
+<h2><span class="tier A">A</span>migrate-v3: shorten the cutover freeze by re-verifying only what changed since the rehearsal</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-11T20:06:04.850Z">2026-12-11T20:06:04.850Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5711" rel="noopener">lab#5711</a></div>
 </article>
 <article class="item" id="issue-5722">
 <h2><span class="tier A">A</span>registry: Go escapes &lt; &gt; &amp; in JSON responses where swamp-club writes them plain</h2>
@@ -141,7 +166,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5714" rel="noopener">lab#5714</a></div>
 </article>
-<article class="item" id="issue-5695">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5695">
 <h2><span class="tier A">A</span>serve host: remove root: from host.yaml; host-root is always the root</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-11T17:42:54.364Z">2026-12-11T17:42:54.364Z</time></span></div>
@@ -165,7 +190,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5719" rel="noopener">lab#5719</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5622">
+<article class="item" id="issue-5622">
 <h2><span class="tier A">A</span>registry: the namespace tier badge moves from the search API to swamp-club&#39;s web UI</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-11T16:11:45.195Z">2026-12-11T16:11:45.195Z</time></span></div>
@@ -2429,35 +2454,10 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-5711">
-<h2><span class="tier B">B</span>migrate-v3: shorten the cutover freeze by re-verifying only what changed since the rehearsal</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-11T19:56:07.083Z">2026-12-11T19:56:07.083Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5711" rel="noopener">lab#5711</a></div>
-</article>
-<article class="item" id="issue-5729">
-<h2><span class="tier B">B</span>Cache credentials and retry S3 operations to accommodate IMDS
- limits</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-11T19:48:12.719Z">2026-12-11T19:48:12.719Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5729" rel="noopener">lab#5729</a></div>
-</article>
-<article class="item" id="issue-5727">
-<h2><span class="tier B">B</span>Precise S3 error messages</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-11T19:48:12.051Z">2026-12-11T19:48:12.051Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5727" rel="noopener">lab#5727</a></div>
-</article>
 <article class="item" id="issue-5696">
 <h2><span class="tier B">B</span>serve host: write a host record as soon as the lock is held, retry the lock, and log each workspace to its own file</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-11T19:27:12.207Z">2026-12-11T19:27:12.207Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-11T20:59:42.545Z">2026-12-11T20:59:42.545Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5696" rel="noopener">lab#5696</a></div>
@@ -2558,7 +2558,15 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5702">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5745">
+<h2><span class="tier C">C</span>Registry cutover: swamp-club shadows a sample of extension reads to the Go registry and logs any difference</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-11T20:13:57.088Z">2026-12-11T20:13:57.088Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5745" rel="noopener">lab#5745</a></div>
+</article>
+<article class="item" id="issue-5702">
 <h2><span class="tier C">C</span>Scheduled flaky-test detection is failing</h2>
 <p class="lede">Open issue</p>
 <div class="meta"><span><time datetime="2026-12-11T19:05:52.464Z">2026-12-11T19:05:52.464Z</time></span></div>
@@ -3487,13 +3495,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>427 items across 1 source(s) in this window:
-1 critical, 294 notable, 16 routine,
-116 minor.</p>
-<ul><li><strong>issues</strong> — 427</li></ul></section>
+<p>428 items across 1 source(s) in this window:
+1 critical, 297 notable, 13 routine,
+117 minor.</p>
+<ul><li><strong>issues</strong> — 428</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-11T20:02:14.209Z">2026-12-11T20:02:14.209Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-11T21:01:44.092Z">2026-12-11T21:01:44.092Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5650"><span class="tier A">A</span>Registry: rename Refusal and Failure to RefusalError and Fai</a><a href="#issue-5673"><span class="tier A">A</span>fix(serve): workflow search reads and authorizes every defin</a><a href="#issue-5713"><span class="tier A">A</span>cve/researcher README: GitHub Action example uses dead insta</a><a href="#issue-5712"><span class="tier A">A</span>migrate-v3: a connected worker should not block a migration</a><a href="#issue-5458"><span class="tier A">A</span>agent-runner: forward CLAUDE_CONFIG_DIR to the claude subpro</a><a href="#issue-5674"><span class="tier A">A</span>Managed-config serve on a fresh disk keeps the extension loc</a><a href="#issue-5707"><span class="tier A">A</span>datastore setup --format 3 through --server</a><a href="#issue-5339"><span class="tier A">A</span>Design doc: swamp serve runs as a host (stage 1 of putting e</a><a href="#issue-5682"><span class="tier A">A</span>Design update: swamp serve runs its repo as a workspace of a</a><a href="#issue-5691"><span class="tier A">A</span>Releases are blocked: with Deno 2.9.9 the linux x86_64 binar</a><a href="#issue-5688"><span class="tier A">A</span>bucket_switch_test: the switch-then-finish property fails in</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5716"><span class="tier A">A</span>serve: add the SWAMP_EXPERIMENTAL_SERVE_VIA_HOST gate before</a><a href="#issue-5669"><span class="tier A">A</span>Apps: the dashboard refuses an app&#39;s requests until the app&#39;</a><a href="#issue-5663"><span class="tier A">A</span>Apps: tell an app its dashboard page URL so in-app links ope</a><a href="#issue-5650"><span class="tier A">A</span>Registry: rename Refusal and Failure to RefusalError and Fai</a><a href="#issue-5673"><span class="tier A">A</span>fix(serve): workflow search reads and authorizes every defin</a><a href="#issue-5713"><span class="tier A">A</span>cve/researcher README: GitHub Action example uses dead insta</a><a href="#issue-5712"><span class="tier A">A</span>migrate-v3: a connected worker should not block a migration</a><a href="#issue-5458"><span class="tier A">A</span>agent-runner: forward CLAUDE_CONFIG_DIR to the claude subpro</a><a href="#issue-5674"><span class="tier A">A</span>Managed-config serve on a fresh disk keeps the extension loc</a><a href="#issue-5707"><span class="tier A">A</span>datastore setup --format 3 through --server</a><a href="#issue-5339"><span class="tier A">A</span>Design doc: swamp serve runs as a host (stage 1 of putting e</a></aside><div>
 
 <article class="item" id="issue-4845">
 <h2><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-stream builds rated check-vendor instead of vulnerable</h2>
@@ -76,6 +76,30 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-5716">
+<h2><span class="tier A">A</span>serve: add the SWAMP_EXPERIMENTAL_SERVE_VIA_HOST gate before anything goes behind it</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-11T15:34:36.787Z">2026-12-11T15:34:36.787Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5716" rel="noopener">lab#5716</a></div>
+</article>
+<article class="item" id="issue-5669">
+<h2><span class="tier A">A</span>Apps: the dashboard refuses an app&#39;s requests until the app&#39;s own socket opens, with no queue</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-11T15:24:00.996Z">2026-12-11T15:24:00.996Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5669" rel="noopener">lab#5669</a></div>
+</article>
+<article class="item" id="issue-5663">
+<h2><span class="tier A">A</span>Apps: tell an app its dashboard page URL so in-app links open in new tabs</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-11T15:05:40.615Z">2026-12-11T15:05:40.615Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5663" rel="noopener">lab#5663</a></div>
 </article>
 <article class="item" id="issue-5650">
 <h2><span class="tier A">A</span>Registry: rename Refusal and Failure to RefusalError and FailureError for errname (follow-up to 5642)</h2>
@@ -141,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article>
-<article class="item" id="issue-5682">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5682">
 <h2><span class="tier A">A</span>Design update: swamp serve runs its repo as a workspace of a persistent host whose root is always host-root</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-11T00:45:38.668Z">2026-12-11T00:45:38.668Z</time></span></div>
@@ -165,7 +189,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5688" rel="noopener">lab#5688</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5676">
+<article class="item" id="issue-5676">
 <h2><span class="tier A">A</span>Docs: optional webhooks: routes in swamp serve (optional: true, webhookSkippedRoutes, skipped= audit field)</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-10T22:49:49.994Z">2026-12-10T22:49:49.994Z</time></span></div>
@@ -2301,37 +2325,37 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-5716">
-<h2><span class="tier B">B</span>serve: add the SWAMP_EXPERIMENTAL_SERVE_VIA_HOST gate before anything goes behind it</h2>
-<p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-11T14:57:44.187Z">2026-12-11T14:57:44.187Z</time></span></div>
+<article class="item" id="issue-5717">
+<h2><span class="tier B">B</span>video-stage: uploadUrls via vault.get input never resolves; skill&#39;s staging section needs the full cross-serve flow</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-11T15:59:56.525Z">2026-12-11T15:59:56.525Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5716" rel="noopener">lab#5716</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5717" rel="noopener">lab#5717</a></div>
+</article>
+<article class="item" id="issue-5719">
+<h2><span class="tier B">B</span>registry: drop the namespaceTier known difference from the golden differ</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-11T15:57:00.577Z">2026-12-11T15:57:00.577Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5719" rel="noopener">lab#5719</a></div>
 </article>
 <article class="item" id="issue-5695">
 <h2><span class="tier B">B</span>serve host: remove root: from host.yaml; host-root is always the root</h2>
-<p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-11T14:54:16.072Z">2026-12-11T14:54:16.072Z</time></span></div>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-11T15:56:00.068Z">2026-12-11T15:56:00.068Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5695" rel="noopener">lab#5695</a></div>
 </article>
-<article class="item" id="issue-5669">
-<h2><span class="tier B">B</span>Apps: the dashboard refuses an app&#39;s requests until the app&#39;s own socket opens, with no queue</h2>
+<article class="item" id="issue-5622">
+<h2><span class="tier B">B</span>registry: the namespace tier badge moves from the search API to swamp-club&#39;s web UI</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-11T14:49:46.231Z">2026-12-11T14:49:46.231Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-11T15:55:45.610Z">2026-12-11T15:55:45.610Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5669" rel="noopener">lab#5669</a></div>
-</article>
-<article class="item" id="issue-5663">
-<h2><span class="tier B">B</span>Apps: tell an app its dashboard page URL so in-app links open in new tabs</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-11T14:45:24.683Z">2026-12-11T14:45:24.683Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5663" rel="noopener">lab#5663</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5622" rel="noopener">lab#5622</a></div>
 </article>
 <article class="item" id="issue-5618">
 <h2><span class="tier B">B</span>Design: one OAuth approval for a serve host covers every workspace it runs</h2>
@@ -2421,7 +2445,23 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5714">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5721">
+<h2><span class="tier C">C</span>workflows: let a parent read a nested workflow step&#39;s run id</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-11T15:59:50.982Z">2026-12-11T15:59:50.982Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5721" rel="noopener">lab#5721</a></div>
+</article>
+<article class="item" id="issue-5718">
+<h2><span class="tier C">C</span>Manual: the app reference has no entries for app platform 1.11 (page URL, link helpers) and 1.12 (requests wait for the connection)</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-11T15:26:45.359Z">2026-12-11T15:26:45.359Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5718" rel="noopener">lab#5718</a></div>
+</article>
+<article class="item" id="issue-5714">
 <h2><span class="tier C">C</span>swamp start: a way to mark a task complete</h2>
 <p class="lede">Open issue</p>
 <div class="meta"><span><time datetime="2026-12-11T13:10:12.934Z">2026-12-11T13:10:12.934Z</time></span></div>
@@ -2748,14 +2788,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5633" rel="noopener">lab#5633</a></div>
-</article>
-<article class="item" id="issue-5622">
-<h2><span class="tier C">C</span>registry: the namespace tier badge moves from the search API to swamp-club&#39;s web UI</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-09T21:50:02.869Z">2026-12-09T21:50:02.869Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5622" rel="noopener">lab#5622</a></div>
 </article>
 <article class="item" id="issue-5619">
 <h2><span class="tier C">C</span>Dashboard under a serve host signs in to a workspace through the root, as the CLI does</h2>
@@ -3310,13 +3342,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>405 items across 1 source(s) in this window:
-1 critical, 278 notable, 15 routine,
-111 minor.</p>
-<ul><li><strong>issues</strong> — 405</li></ul></section>
+<p>409 items across 1 source(s) in this window:
+1 critical, 281 notable, 15 routine,
+112 minor.</p>
+<ul><li><strong>issues</strong> — 409</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-11T15:03:20.097Z">2026-12-11T15:03:20.097Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-11T16:02:14.569Z">2026-12-11T16:02:14.569Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

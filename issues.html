@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5676"><span class="tier A">A</span>Docs: optional webhooks: routes in swamp serve (optional: tr</a><a href="#issue-5675"><span class="tier A">A</span>Upgrade Deno from 2.9.8 to 2.9.9</a><a href="#issue-5668"><span class="tier A">A</span>test: workflow step definition lookup&#39;s read-count bound fai</a><a href="#issue-5632"><span class="tier A">A</span>Scheduled flaky-test detection is failing</a><a href="#issue-5580"><span class="tier A">A</span>access delegation output property test fails when a last err</a><a href="#issue-5581"><span class="tier A">A</span>serve_v3_team_fenced_leader_test F43 (swamp-club#5313 case) </a><a href="#issue-5679"><span class="tier A">A</span>read model path facts property test (off folding) fails inte</a><a href="#issue-5339"><span class="tier A">A</span>Design doc: swamp serve runs as a host (stage 1 of putting e</a><a href="#issue-5605"><span class="tier A">A</span>registry service: the Go service lands in swamp-club at serv</a><a href="#issue-5645"><span class="tier A">A</span>Registry: split the search handler so it passes the structur</a><a href="#issue-5653"><span class="tier A">A</span>On a bucket datastore, a token command run after namespace s</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5688"><span class="tier A">A</span>bucket_switch_test: the switch-then-finish property fails in</a><a href="#issue-5676"><span class="tier A">A</span>Docs: optional webhooks: routes in swamp serve (optional: tr</a><a href="#issue-5675"><span class="tier A">A</span>Upgrade Deno from 2.9.8 to 2.9.9</a><a href="#issue-5668"><span class="tier A">A</span>test: workflow step definition lookup&#39;s read-count bound fai</a><a href="#issue-5632"><span class="tier A">A</span>Scheduled flaky-test detection is failing</a><a href="#issue-5580"><span class="tier A">A</span>access delegation output property test fails when a last err</a><a href="#issue-5581"><span class="tier A">A</span>serve_v3_team_fenced_leader_test F43 (swamp-club#5313 case) </a><a href="#issue-5679"><span class="tier A">A</span>read model path facts property test (off folding) fails inte</a><a href="#issue-5339"><span class="tier A">A</span>Design doc: swamp serve runs as a host (stage 1 of putting e</a><a href="#issue-5605"><span class="tier A">A</span>registry service: the Go service lands in swamp-club at serv</a><a href="#issue-5645"><span class="tier A">A</span>Registry: split the search handler so it passes the structur</a></aside><div>
 
 <article class="item" id="issue-4845">
 <h2><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-stream builds rated check-vendor instead of vulnerable</h2>
@@ -76,6 +76,14 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-5688">
+<h2><span class="tier A">A</span>bucket_switch_test: the switch-then-finish property fails intermittently under the sharded test run</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-10T23:41:20.582Z">2026-12-10T23:41:20.582Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5688" rel="noopener">lab#5688</a></div>
 </article>
 <article class="item" id="issue-5676">
 <h2><span class="tier A">A</span>Docs: optional webhooks: routes in swamp serve (optional: true, webhookSkippedRoutes, skipped= audit field)</h2>
@@ -157,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5645" rel="noopener">lab#5645</a></div>
 </article>
-<article class="item" id="issue-5653">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5653">
 <h2><span class="tier A">A</span>On a bucket datastore, a token command run after namespace set but before the first namespaced serve boot makes every existing server and worker token undecryptable</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-10T19:17:38.943Z">2026-12-10T19:17:38.943Z</time></span></div>
@@ -165,7 +173,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5653" rel="noopener">lab#5653</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5628">
+<article class="item" id="issue-5628">
 <h2><span class="tier A">A</span>Serve extension archives from GCS instead of DigitalOcean Spaces</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-10T19:09:21.917Z">2026-12-10T19:09:21.917Z</time></span></div>
@@ -2224,10 +2232,26 @@ footer .ver{color:var(--acc)}
 <article class="item" id="issue-5682">
 <h2><span class="tier B">B</span>Design update: swamp serve runs its repo as a workspace of a persistent host whose root is always host-root</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-10T23:00:23.164Z">2026-12-10T23:00:23.164Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-10T23:58:32.341Z">2026-12-10T23:58:32.341Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5682" rel="noopener">lab#5682</a></div>
+</article>
+<article class="item" id="issue-5674">
+<h2><span class="tier B">B</span>Managed-config serve on a fresh disk keeps the extension lockfile but not the extension: workflows and types not found, installsOnNextUse never fires</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-10T23:52:53.688Z">2026-12-10T23:52:53.688Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5674" rel="noopener">lab#5674</a></div>
+</article>
+<article class="item" id="issue-5630">
+<h2><span class="tier B">B</span>Archive worker child cannot read its work directory on macOS: symlinked TMPDIR falls outside its read grant</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-10T23:10:38.158Z">2026-12-10T23:10:38.158Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5630" rel="noopener">lab#5630</a></div>
 </article>
 <article class="item" id="issue-5673">
 <h2><span class="tier B">B</span>fix(serve): workflow search reads and authorizes every definition even without uses:, so the dashboard workflow list takes 100-430s</h2>
@@ -2236,30 +2260,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5673" rel="noopener">lab#5673</a></div>
-</article>
-<article class="item" id="issue-5688">
-<h2><span class="tier B">B</span>bucket_switch_test: the switch-then-finish property fails intermittently under the sharded test run</h2>
-<p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-10T22:58:28.482Z">2026-12-10T22:58:28.482Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5688" rel="noopener">lab#5688</a></div>
-</article>
-<article class="item" id="issue-5674">
-<h2><span class="tier B">B</span>Managed-config serve on a fresh disk keeps the extension lockfile but not the extension: workflows and types not found, installsOnNextUse never fires</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-10T22:57:01.586Z">2026-12-10T22:57:01.586Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5674" rel="noopener">lab#5674</a></div>
-</article>
-<article class="item" id="issue-5630">
-<h2><span class="tier B">B</span>Archive worker child cannot read its work directory on macOS: symlinked TMPDIR falls outside its read grant</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-10T22:27:27.555Z">2026-12-10T22:27:27.555Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5630" rel="noopener">lab#5630</a></div>
 </article>
 <article class="item" id="issue-5672">
 <h2><span class="tier B">B</span>Flaky tests under load: registry background [REDACTED-SECRET-1] and the tarball analyzer file-cap test (5 s timeout)</h2>
@@ -2341,7 +2341,23 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5687">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5690">
+<h2><span class="tier C">C</span>swamp-club: run each background watcher once, not in every API replica</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-10T23:24:48.302Z">2026-12-10T23:24:48.302Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5690" rel="noopener">lab#5690</a></div>
+</article>
+<article class="item" id="issue-5689">
+<h2><span class="tier C">C</span>services/registry does not compile on macOS, so verify-build&#39;s registry step fails from every Mac</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-10T23:11:46.065Z">2026-12-10T23:11:46.065Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5689" rel="noopener">lab#5689</a></div>
+</article>
+<article class="item" id="issue-5687">
 <h2><span class="tier C">C</span>serve: a uses: workflow search rescans and authorizes every definition; cache the definition-type lookup and check only definitions that matching workflows name</h2>
 <p class="lede">Open issue</p>
 <div class="meta"><span><time datetime="2026-12-10T22:47:32.982Z">2026-12-10T22:47:32.982Z</time></span></div>
@@ -3126,13 +3142,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>382 items across 1 source(s) in this window:
-1 critical, 268 notable, 15 routine,
-98 minor.</p>
-<ul><li><strong>issues</strong> — 382</li></ul></section>
+<p>384 items across 1 source(s) in this window:
+1 critical, 269 notable, 14 routine,
+100 minor.</p>
+<ul><li><strong>issues</strong> — 384</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-10T23:03:37.103Z">2026-12-10T23:03:37.103Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-11T00:02:16.744Z">2026-12-11T00:02:16.744Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

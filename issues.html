@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5713"><span class="tier A">A</span>cve/researcher README: GitHub Action example uses dead insta</a><a href="#issue-5712"><span class="tier A">A</span>migrate-v3: a connected worker should not block a migration</a><a href="#issue-5458"><span class="tier A">A</span>agent-runner: forward CLAUDE_CONFIG_DIR to the claude subpro</a><a href="#issue-5674"><span class="tier A">A</span>Managed-config serve on a fresh disk keeps the extension loc</a><a href="#issue-5707"><span class="tier A">A</span>datastore setup --format 3 through --server</a><a href="#issue-5339"><span class="tier A">A</span>Design doc: swamp serve runs as a host (stage 1 of putting e</a><a href="#issue-5682"><span class="tier A">A</span>Design update: swamp serve runs its repo as a workspace of a</a><a href="#issue-5691"><span class="tier A">A</span>Releases are blocked: with Deno 2.9.9 the linux x86_64 binar</a><a href="#issue-5688"><span class="tier A">A</span>bucket_switch_test: the switch-then-finish property fails in</a><a href="#issue-5676"><span class="tier A">A</span>Docs: optional webhooks: routes in swamp serve (optional: tr</a><a href="#issue-5675"><span class="tier A">A</span>Upgrade Deno from 2.9.8 to 2.9.9</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5650"><span class="tier A">A</span>Registry: rename Refusal and Failure to RefusalError and Fai</a><a href="#issue-5673"><span class="tier A">A</span>fix(serve): workflow search reads and authorizes every defin</a><a href="#issue-5713"><span class="tier A">A</span>cve/researcher README: GitHub Action example uses dead insta</a><a href="#issue-5712"><span class="tier A">A</span>migrate-v3: a connected worker should not block a migration</a><a href="#issue-5458"><span class="tier A">A</span>agent-runner: forward CLAUDE_CONFIG_DIR to the claude subpro</a><a href="#issue-5674"><span class="tier A">A</span>Managed-config serve on a fresh disk keeps the extension loc</a><a href="#issue-5707"><span class="tier A">A</span>datastore setup --format 3 through --server</a><a href="#issue-5339"><span class="tier A">A</span>Design doc: swamp serve runs as a host (stage 1 of putting e</a><a href="#issue-5682"><span class="tier A">A</span>Design update: swamp serve runs its repo as a workspace of a</a><a href="#issue-5691"><span class="tier A">A</span>Releases are blocked: with Deno 2.9.9 the linux x86_64 binar</a><a href="#issue-5688"><span class="tier A">A</span>bucket_switch_test: the switch-then-finish property fails in</a></aside><div>
 
 <article class="item" id="issue-4845">
 <h2><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-stream builds rated check-vendor instead of vulnerable</h2>
@@ -76,6 +76,22 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-5650">
+<h2><span class="tier A">A</span>Registry: rename Refusal and Failure to RefusalError and FailureError for errname (follow-up to 5642)</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-11T14:56:56.325Z">2026-12-11T14:56:56.325Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5650" rel="noopener">lab#5650</a></div>
+</article>
+<article class="item" id="issue-5673">
+<h2><span class="tier A">A</span>fix(serve): workflow search reads and authorizes every definition even without uses:, so the dashboard workflow list takes 100-430s</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-11T14:34:24.343Z">2026-12-11T14:34:24.343Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5673" rel="noopener">lab#5673</a></div>
 </article>
 <article class="item" id="issue-5713">
 <h2><span class="tier A">A</span>cve/researcher README: GitHub Action example uses dead installer URL (get.swamp.dev)</h2>
@@ -149,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5688" rel="noopener">lab#5688</a></div>
 </article>
-<article class="item" id="issue-5676">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5676">
 <h2><span class="tier A">A</span>Docs: optional webhooks: routes in swamp serve (optional: true, webhookSkippedRoutes, skipped= audit field)</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-10T22:49:49.994Z">2026-12-10T22:49:49.994Z</time></span></div>
@@ -165,7 +181,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5675" rel="noopener">lab#5675</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5668">
+<article class="item" id="issue-5668">
 <h2><span class="tier A">A</span>test: workflow step definition lookup&#39;s read-count bound fails under host load</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-10T22:27:56.287Z">2026-12-10T22:27:56.287Z</time></span></div>
@@ -2285,13 +2301,37 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-5673">
-<h2><span class="tier B">B</span>fix(serve): workflow search reads and authorizes every definition even without uses:, so the dashboard workflow list takes 100-430s</h2>
+<article class="item" id="issue-5716">
+<h2><span class="tier B">B</span>serve: add the SWAMP_EXPERIMENTAL_SERVE_VIA_HOST gate before anything goes behind it</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-11T14:57:44.187Z">2026-12-11T14:57:44.187Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5716" rel="noopener">lab#5716</a></div>
+</article>
+<article class="item" id="issue-5695">
+<h2><span class="tier B">B</span>serve host: remove root: from host.yaml; host-root is always the root</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-11T14:54:16.072Z">2026-12-11T14:54:16.072Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5695" rel="noopener">lab#5695</a></div>
+</article>
+<article class="item" id="issue-5669">
+<h2><span class="tier B">B</span>Apps: the dashboard refuses an app&#39;s requests until the app&#39;s own socket opens, with no queue</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-11T13:39:12.421Z">2026-12-11T13:39:12.421Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-11T14:49:46.231Z">2026-12-11T14:49:46.231Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5673" rel="noopener">lab#5673</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5669" rel="noopener">lab#5669</a></div>
+</article>
+<article class="item" id="issue-5663">
+<h2><span class="tier B">B</span>Apps: tell an app its dashboard page URL so in-app links open in new tabs</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-11T14:45:24.683Z">2026-12-11T14:45:24.683Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5663" rel="noopener">lab#5663</a></div>
 </article>
 <article class="item" id="issue-5618">
 <h2><span class="tier B">B</span>Design: one OAuth approval for a serve host covers every workspace it runs</h2>
@@ -2477,14 +2517,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5696" rel="noopener">lab#5696</a></div>
 </article>
-<article class="item" id="issue-5695">
-<h2><span class="tier C">C</span>serve host: remove root: from host.yaml; host-root is always the root</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-11T00:49:42.859Z">2026-12-11T00:49:42.859Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5695" rel="noopener">lab#5695</a></div>
-</article>
 <article class="item" id="issue-5694">
 <h2><span class="tier C">C</span>Binary size: build on a stripped denort runtime (saves about 27 MB on linux)</h2>
 <p class="lede">Open issue</p>
@@ -2597,22 +2629,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5671" rel="noopener">lab#5671</a></div>
 </article>
-<article class="item" id="issue-5669">
-<h2><span class="tier C">C</span>Apps: the dashboard refuses an app&#39;s requests until the app&#39;s own socket opens, with no queue</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-10T15:26:46.587Z">2026-12-10T15:26:46.587Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5669" rel="noopener">lab#5669</a></div>
-</article>
-<article class="item" id="issue-5663">
-<h2><span class="tier C">C</span>Apps: tell an app its dashboard page URL so in-app links open in new tabs</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-10T15:11:20.381Z">2026-12-10T15:11:20.381Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5663" rel="noopener">lab#5663</a></div>
-</article>
 <article class="item" id="issue-5662">
 <h2><span class="tier C">C</span>Docs: access control reference — admin on access:* is root, check/can-i report the admin fallback, grants from files, when grants take effect</h2>
 <p class="lede">Open issue</p>
@@ -2684,14 +2700,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5648" rel="noopener">lab#5648</a></div>
-</article>
-<article class="item" id="issue-5650">
-<h2><span class="tier C">C</span>Registry: rename Refusal and Failure to RefusalError and FailureError for errname (follow-up to 5642)</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-10T14:10:20.534Z">2026-12-10T14:10:20.534Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5650" rel="noopener">lab#5650</a></div>
 </article>
 <article class="item" id="issue-5646">
 <h2><span class="tier C">C</span>Registry: refactor the manage.go publisher handlers to pass the structure lint, after 5631 (follow-up to 5642)</h2>
@@ -3302,13 +3310,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>404 items across 1 source(s) in this window:
-1 critical, 276 notable, 12 routine,
-115 minor.</p>
-<ul><li><strong>issues</strong> — 404</li></ul></section>
+<p>405 items across 1 source(s) in this window:
+1 critical, 278 notable, 15 routine,
+111 minor.</p>
+<ul><li><strong>issues</strong> — 405</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-11T14:08:45.259Z">2026-12-11T14:08:45.259Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-11T15:03:20.097Z">2026-12-11T15:03:20.097Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

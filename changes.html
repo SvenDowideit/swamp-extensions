@@ -67,8 +67,24 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html" class="active">Changes</a><a href="releases.html">Releases</a><a href="issues.html">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#commit-swamp-club-swamp-extensions-89b502385fc7e523ae1eb0cc6e94e376d2a376e0"><span class="tier A">A</span>repin moves a work item onto the factory&#39;s current definitio</a><a href="#commit-swamp-club-swamp-extensions-31c338cfa03ab2aa75351b1bfc391d3445ebeefd"><span class="tier A">A</span>a person can hold a work item; waiting and the studio hide i</a><a href="#commit-swamp-club-swamp-eb66560a9b1692cc45b4ea7546fff6efdb412b54"><span class="tier A">A</span>new datastores default to v3 (swamp-club#5652) (#4279)</a><a href="#commit-swamp-club-swamp-bdec7a120c5a0bbd295d3147a5feba1fec28e186"><span class="tier A">A</span>an optional webhooks: route whose secret is missing is skipp</a><a href="#commit-swamp-club-swamp-864197712d5846d56f05f34d4691f7789ae7adab"><span class="tier A">A</span>a team follower forwards device-flow polls to the leader, re</a><a href="#commit-swamp-club-swamp-extensions-53cf3ae68f43ba534ea83d394d8daa9796c0ebc2"><span class="tier A">A</span>the studio app keeps its view in memory, so Safari loads it </a><a href="#commit-swamp-club-swamp-extensions-1f579b29bfbaec0fb5f0097084b7f1829e4a5f3a"><span class="tier A">A</span>the studio app waits for its connection and recovers when it</a><a href="#commit-swamp-club-swamp-1967c1707a4bfd13f1a84a9d81ed8cca17884c7a"><span class="tier A">A</span>a script&#39;s sync --push after a crashed run publishes what it</a><a href="#commit-swamp-club-swamp-b273e026216863f3ba88c8f8c478edd2a91c72f1"><span class="tier A">A</span>swamp serve host raises its open-file limit and writes statu</a><a href="#commit-swamp-club-swamp-extensions-eeaa83aa7ab5445e7bc69cf34dcc78269cea53a9"><span class="tier A">A</span>S3 and GCS pushChanged walks under the index lock, so an ove</a><a href="#commit-swamp-club-swamp-796ad267e3744974a6cb39b7b897e2b1ab3c0c31"><span class="tier A">A</span>overlapping broad queries no longer keep the catalog WAL fro</a><a href="#commit-swamp-club-swamp-ee2e4ed57b11e82432989b6be08aceba733d5d73"><span class="tier A">A</span>Windows support for serve, serve host and worker daemons (sw</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#commit-swamp-club-swamp-6a0667015a6cbe3cc6d41a4e505c571bc90430fb"><span class="tier A">A</span>setup through serve carries a bucket&#39;s control plane and nam</a><a href="#commit-swamp-club-swamp-9be516150b1ed661500a6c40593537a95c56b7e7"><span class="tier A">A</span>migrate-v3 finish and revert are no longer refused after cut</a><a href="#commit-swamp-club-swamp-extensions-89b502385fc7e523ae1eb0cc6e94e376d2a376e0"><span class="tier A">A</span>repin moves a work item onto the factory&#39;s current definitio</a><a href="#commit-swamp-club-swamp-extensions-31c338cfa03ab2aa75351b1bfc391d3445ebeefd"><span class="tier A">A</span>a person can hold a work item; waiting and the studio hide i</a><a href="#commit-swamp-club-swamp-eb66560a9b1692cc45b4ea7546fff6efdb412b54"><span class="tier A">A</span>new datastores default to v3 (swamp-club#5652) (#4279)</a><a href="#commit-swamp-club-swamp-bdec7a120c5a0bbd295d3147a5feba1fec28e186"><span class="tier A">A</span>an optional webhooks: route whose secret is missing is skipp</a><a href="#commit-swamp-club-swamp-864197712d5846d56f05f34d4691f7789ae7adab"><span class="tier A">A</span>a team follower forwards device-flow polls to the leader, re</a><a href="#commit-swamp-club-swamp-extensions-53cf3ae68f43ba534ea83d394d8daa9796c0ebc2"><span class="tier A">A</span>the studio app keeps its view in memory, so Safari loads it </a><a href="#commit-swamp-club-swamp-extensions-1f579b29bfbaec0fb5f0097084b7f1829e4a5f3a"><span class="tier A">A</span>the studio app waits for its connection and recovers when it</a><a href="#commit-swamp-club-swamp-1967c1707a4bfd13f1a84a9d81ed8cca17884c7a"><span class="tier A">A</span>a script&#39;s sync --push after a crashed run publishes what it</a><a href="#commit-swamp-club-swamp-b273e026216863f3ba88c8f8c478edd2a91c72f1"><span class="tier A">A</span>swamp serve host raises its open-file limit and writes statu</a><a href="#commit-swamp-club-swamp-extensions-eeaa83aa7ab5445e7bc69cf34dcc78269cea53a9"><span class="tier A">A</span>S3 and GCS pushChanged walks under the index lock, so an ove</a></aside><div>
 
+<article class="item" id="commit-swamp-club-swamp-6a0667015a6cbe3cc6d41a4e505c571bc90430fb">
+<h2><span class="tier A">A</span>setup through serve carries a bucket&#39;s control plane and names a refusal&#39;s cause; a served datastore isn&#39;t moved to v3 through a server (swamp-club#5707) (#4298)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-11T09:42:18Z">2026-12-11T09:42:18Z</time></span><span>datastore</span><span>fix</span></div>
+<div class="body"><p>fix(datastore): setup through serve carries a bucket&#39;s control plane and names a refusal&#39;s cause; a served datastore isn&#39;t moved to v3 through a server (swamp-club#5707) (#4298)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/6a0667015a6cbe3cc6d41a4e505c571bc90430fb" rel="noopener">6a066701</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4298" rel="noopener">#4298</a>𝗔 <a href="https://swamp-club.com/lab/5707" rel="noopener">lab#5707</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-9be516150b1ed661500a6c40593537a95c56b7e7">
+<h2><span class="tier A">A</span>migrate-v3 finish and revert are no longer refused after cutover by the seed&#39;s Litestream sidecar or an agent&#39;s audit hook (swamp-club#5705) (#4297)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-11T09:16:50Z">2026-12-11T09:16:50Z</time></span><span>datastore</span><span>fix</span></div>
+<div class="body"><p>fix(datastore): migrate-v3 finish and revert are no longer refused after cutover by the seed&#39;s Litestream sidecar or an agent&#39;s audit hook (swamp-club#5705) (#4297)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/9be516150b1ed661500a6c40593537a95c56b7e7" rel="noopener">9be51615</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4297" rel="noopener">#4297</a></div>
+</article>
 <article class="item" id="commit-swamp-club-swamp-extensions-89b502385fc7e523ae1eb0cc6e94e376d2a376e0">
 <h2><span class="tier A">A</span>repin moves a work item onto the factory&#39;s current definition where it stands (swamp-club#5530) (#805)</h2>
 <p class="lede">`feat` change · swamp-club/swamp-extensions</p>
@@ -149,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp-extensions/commit/eeaa83aa7ab5445e7bc69cf34dcc78269cea53a9" rel="noopener">eeaa83aa</a>𝗣 <a href="https://github.com/swamp-club/swamp-extensions/pull/800" rel="noopener">#800</a>𝗔 <a href="https://swamp-club.com/lab/5606" rel="noopener">lab#5606</a></div>
 </article>
-<article class="item" id="commit-swamp-club-swamp-796ad267e3744974a6cb39b7b897e2b1ab3c0c31">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="commit-swamp-club-swamp-796ad267e3744974a6cb39b7b897e2b1ab3c0c31">
 <h2><span class="tier A">A</span>overlapping broad queries no longer keep the catalog WAL from restarting (swamp-club#5599) (#4269)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-09T20:16:21Z">2026-12-09T20:16:21Z</time></span><span>data</span><span>fix</span></div>
@@ -165,7 +181,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ee2e4ed57b11e82432989b6be08aceba733d5d73" rel="noopener">ee2e4ed5</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4268" rel="noopener">#4268</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="commit-swamp-club-swamp-extensions-43d0c8d495b7855a0ae7aa0e74a9f9172a0f6bc2">
+<article class="item" id="commit-swamp-club-swamp-extensions-43d0c8d495b7855a0ae7aa0e74a9f9172a0f6bc2">
 <h2><span class="tier A">A</span>S3 and GCS step pushes send only their own model&#39;s data, and concurrent prepares upload a file once (swamp-club#5586) (#798)</h2>
 <p class="lede">`fix` change · swamp-club/swamp-extensions</p>
 <div class="meta"><span><time datetime="2026-12-09T17:48:01Z">2026-12-09T17:48:01Z</time></span><span>datastore</span><span>fix</span></div>
@@ -1629,6 +1645,14 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/c29415169e5f977f2fde0f5013fe42d3584855d4" rel="noopener">c2941516</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4070" rel="noopener">#4070</a>𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
+<article class="item" id="commit-swamp-club-swamp-extensions-0f5b33d0da0a43e8560a1f87260ce056e43181c4">
+<h2><span class="tier B">B</span>regenerate models from upstream schemas (#806)</h2>
+<p class="lede">`chore` change · swamp-club/swamp-extensions</p>
+<div class="meta"><span><time datetime="2026-12-11T09:25:43Z">2026-12-11T09:25:43Z</time></span><span>chore</span></div>
+<div class="body"><p>chore: regenerate models from upstream schemas (#806)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp-extensions/commit/0f5b33d0da0a43e8560a1f87260ce056e43181c4" rel="noopener">0f5b33d0</a>𝗣 <a href="https://github.com/swamp-club/swamp-extensions/pull/806" rel="noopener">#806</a></div>
+</article>
 <article class="item" id="commit-swamp-club-swamp-00a37e5c4653a805263f848bd309194103c6461d">
 <h2><span class="tier B">B</span>build and release swamp on Deno 2.9.9, and read Deno&#39;s percent-encoded npm:/ and jsr:/ subpath targets as written (swamp-club#5675) (#4292)</h2>
 <p class="lede">`chore` change · swamp-club/swamp</p>
@@ -1862,13 +1886,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>224 items across 2 source(s) in this window:
-0 critical, 199 notable, 16 routine,
+<p>227 items across 2 source(s) in this window:
+0 critical, 201 notable, 17 routine,
 9 minor.</p>
-<ul><li><strong>fix</strong> — 116</li><li><strong>feat</strong> — 83</li><li><strong>chore</strong> — 10</li><li><strong>perf</strong> — 5</li><li><strong>docs</strong> — 5</li><li><strong>test</strong> — 3</li></ul></section>
+<ul><li><strong>fix</strong> — 118</li><li><strong>feat</strong> — 83</li><li><strong>chore</strong> — 11</li><li><strong>perf</strong> — 5</li><li><strong>docs</strong> — 5</li><li><strong>test</strong> — 3</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-11T10:11:21.101Z">2026-12-11T10:11:21.101Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-11T11:02:16.123Z">2026-12-11T11:02:16.123Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

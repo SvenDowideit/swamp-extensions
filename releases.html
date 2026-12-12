@@ -67,8 +67,49 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html" class="active">Releases</a><a href="issues.html">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261211-222816-0-sha-0ccc218e"><span class="tier A">A</span>a read without a version follows the catalog&#39;s latest when t</a><a href="#release-swamp-club-swamp-v20261211-214701-0-sha-67d99549"><span class="tier A">A</span>with SWAMP_EXPERIMENTAL_SERVE_VIA_HOST=1, serve host writes </a><a href="#release-swamp-club-swamp-v20261211-214118-0-sha-7eb5222e"><span class="tier A">A</span>the embedded Deno download extracts its zip with swamp&#39;s own</a><a href="#release-swamp-club-swamp-v20261211-201212-0-sha-c7c28e50"><span class="tier A">A</span>migrate-v3&#39;s process scan no longer counts an unrelated deno</a><a href="#release-swamp-club-swamp-v20261211-200552-0-sha-1d58e482"><span class="tier A">A</span>migrate-v3&#39;s cut-over freeze is under half as long, with ful</a><a href="#release-swamp-club-swamp-v20261211-194244-0-sha-62efd5fe"><span class="tier A">A</span>a refused push clears its dirty marks when the datastore ext</a><a href="#release-swamp-club-swamp-v20261211-190131-0-sha-5d7ca288"><span class="tier A">A</span>a uses: workflow search reads and authorizes only the defini</a><a href="#release-swamp-club-swamp-v20261211-183117-0-sha-edf7c6d5"><span class="tier A">A</span>migrate-v3 cuts over filesystem datastores made by datastore</a><a href="#release-swamp-club-swamp-v20261211-175611-0-sha-cf67aaba"><span class="tier A">A</span>close and reopen a swamp start task (swamp-club#5714) (#4309</a><a href="#release-swamp-club-swamp-v20261211-174146-0-sha-4255ed27"><span class="tier A">A</span>with SWAMP_EXPERIMENTAL_SERVE_VIA_HOST=1, serve host refuses</a><a href="#release-swamp-club-swamp-v20261211-164607-0-sha-cc386046"><span class="tier A">A</span>migrate-v3 moves a namespaced S3 datastore on a dedicated pr</a><a href="#release-swamp-club-swamp-v20261211-153352-0-sha-20fa2d5c"><span class="tier A">A</span>add the SWAMP_EXPERIMENTAL_SERVE_VIA_HOST gate, with nothing</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261211-233322-0-sha-066a3ba0"><span class="tier A">A</span>doctor audit names the swamp-club account check when it bloc</a><a href="#release-swamp-club-swamp-v20261211-232544-0-sha-9245c8c7"><span class="tier A">A</span>with SWAMP_EXPERIMENTAL_SERVE_VIA_HOST=1, serve host runs an</a><a href="#release-swamp-club-swamp-v20261211-222816-0-sha-0ccc218e"><span class="tier A">A</span>a read without a version follows the catalog&#39;s latest when t</a><a href="#release-swamp-club-swamp-v20261211-214701-0-sha-67d99549"><span class="tier A">A</span>with SWAMP_EXPERIMENTAL_SERVE_VIA_HOST=1, serve host writes </a><a href="#release-swamp-club-swamp-v20261211-214118-0-sha-7eb5222e"><span class="tier A">A</span>the embedded Deno download extracts its zip with swamp&#39;s own</a><a href="#release-swamp-club-swamp-v20261211-201212-0-sha-c7c28e50"><span class="tier A">A</span>migrate-v3&#39;s process scan no longer counts an unrelated deno</a><a href="#release-swamp-club-swamp-v20261211-200552-0-sha-1d58e482"><span class="tier A">A</span>migrate-v3&#39;s cut-over freeze is under half as long, with ful</a><a href="#release-swamp-club-swamp-v20261211-194244-0-sha-62efd5fe"><span class="tier A">A</span>a refused push clears its dirty marks when the datastore ext</a><a href="#release-swamp-club-swamp-v20261211-190131-0-sha-5d7ca288"><span class="tier A">A</span>a uses: workflow search reads and authorizes only the defini</a><a href="#release-swamp-club-swamp-v20261211-183117-0-sha-edf7c6d5"><span class="tier A">A</span>migrate-v3 cuts over filesystem datastores made by datastore</a><a href="#release-swamp-club-swamp-v20261211-175611-0-sha-cf67aaba"><span class="tier A">A</span>close and reopen a swamp start task (swamp-club#5714) (#4309</a><a href="#release-swamp-club-swamp-v20261211-174146-0-sha-4255ed27"><span class="tier A">A</span>with SWAMP_EXPERIMENTAL_SERVE_VIA_HOST=1, serve host refuses</a></aside><div>
 
+<article class="item" id="release-swamp-club-swamp-v20261211-233322-0-sha-066a3ba0">
+<h2><span class="tier A">A</span>doctor audit names the swamp-club account check when it blocks audit hooks, instead of blaming normalizer drift (swamp-club#5731) (#4319)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-11T23:37:34Z">2026-12-11T23:37:34Z</time></span><span>audit</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(audit): doctor audit names the swamp-club account check when it blocks audit hooks, instead of blaming normalizer drift (swamp-club#5731) (#4319)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p><code>swamp doctor audit</code>&#39;s <code>recording-smoke-test</code> reported &quot;synthetic claude payload did NOT land&quot; and blamed drift between <code>hook_input.ts</code> and <code>synthetic_payloads.ts</code>. The real cause was the swamp-club account gate. <code>swamp audit record --from-hook</code> runs it in hook mode, which never calls swamp-club, so it passes only on a locally valid cached sign-in proof. Without one, the hook writes nothing and exits 0, and every real agent hook on that machine drops its audit rows too.</p>
+<ul>
+<li><strong>Domain:</strong> a <code>HookGateDiagnosis</code> value type and an optional <code>diagnoseHookGate</code> port on <code>CheckContext</code>, passed through <code>auditDoctor</code>.</li>
+<li><strong><code>src/cli/auth_gate.ts</code>:</strong> <code>diagnoseHookGate</code> runs the same <code>runAuthGate</code> with hook-mode deps (no live checks, no writes). On a block it reports the local proof state (<code>no_credential</code>, <code>missing</code>, <code>expired</code>, <code>invalid</code>), the config dir, and whether this user owns it.</li>
+<li><strong><code>recording_smoke.ts</code>:</strong> when no row lands, it consults the port. A gate block fails with that cause and a fix-specific hint, with <code>details.hookGate</code>, <code>configDir</code> and <code>configDirOwned</code>. The drift hint stays for a gate that passes, or when the diagnosis is unavailable.</li>
+<li><strong>Docs:</strong> <code>design/surfaces/audit-doctor.md</code> and the swamp skill&#39;s health-checks reference.</li>
+<li><strong>Also fixes swamp-club#5753:</strong> `integration/serve_host_workspace_log</li>
+</ul></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/troubleshooting/references/health-checks.md" rel="noopener">.claude/skills/swamp/references/troubleshooting/references/health-checks.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/audit-doctor.md" rel="noopener">design/surfaces/audit-doctor.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.233322.0-sha.066a3ba0" rel="noopener">release v20261211.233322.0-sha.066a3ba0</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/066a3ba0f3fda25fbda2d0c8c906b2d9968fce9c" rel="noopener">066a3ba0</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4319" rel="noopener">#4319</a>𝗔 <a href="https://swamp-club.com/lab/5753" rel="noopener">lab#5753</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261211-232544-0-sha-9245c8c7">
+<h2><span class="tier A">A</span>with SWAMP_EXPERIMENTAL_SERVE_VIA_HOST=1, serve host runs an attached workspace only while its owner lock is held, with the owner&#39;s environment file (swamp-club#5697) (#4318)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-11T23:29:51Z">2026-12-11T23:29:51Z</time></span><span>serve</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(serve): with SWAMP_EXPERIMENTAL_SERVE_VIA_HOST=1, serve host runs an attached workspace only while its owner lock is held, with the owner&#39;s environment file (swamp-club#5697) (#4318)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>The host side of attached workspaces from <code>design/surfaces/serve-via-host.md</code>, item 2 (first of two issues). Nothing writes an attached record yet; the gated attach comes next.</p>
+<p>With <code>SWAMP_EXPERIMENTAL_SERVE_VIA_HOST=1</code>:</p>
+<ul>
+<li>The host record advertises <code>attached-start</code>.</li>
+<li>At startup and every rescan the host tries <code>&lt;name&gt;.owner-lock</code> for each workspace whose record says <code>start: attached</code> and <code>wanted: active</code>, and for each <code>&lt;name&gt;.env.json</code>. When it can take the lock it stops the serve without waiting for the drain, keeps it stopped with status reason <code>no owner</code> until the record changes, removes the environment file and releases the lock. A start that fails releases every owner lock it took.</li>
+<li>An owned attached workspace runs with <code>&lt;name&gt;.env.json</code> through <code>hostChildEnv</code>, with <code>.swamp/serve.env</code> laid over it. The file gets the serve.env checks (link, real path inside the state folder, privacy, <code>icacls</code> on Windows) through a shared <code>readPrivateFile</code>, with a 256 KiB cap; a live serve acts only on a read seen on two rescans running. A missing or refused file holds the workspace, naming the file and never a value.</li>
+<li>Owner-lock file events never wake a rescan, since every rescan opens those files.</li>
+</ul>
+<p>With the gate off, an attached record is held stopped with a reason</p></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-via-host.md" rel="noopener">design/surfaces/serve-via-host.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-workspaces.md" rel="noopener">design/surfaces/serve-workspaces.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.232544.0-sha.9245c8c7" rel="noopener">release v20261211.232544.0-sha.9245c8c7</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/9245c8c71f115d822d5d66efb251cec198a9c64a" rel="noopener">9245c8c7</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4318" rel="noopener">#4318</a>𝗔 <a href="https://swamp-club.com/lab/5697" rel="noopener">lab#5697</a></div>
+</article>
 <article class="item" id="release-swamp-club-swamp-v20261211-222816-0-sha-0ccc218e">
 <h2><span class="tier A">A</span>a read without a version follows the catalog&#39;s latest when the latest marker lags it, so a stagecraft work item is no longer refused as stale (swamp-club#5730) (#4317)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
@@ -88,7 +129,7 @@ footer .ver{color:var(--acc)}
 <li>The lookup is a new <code>CatalogStore.latestVersion</code>: one <code>MAX(version)</code> query served by <code>idx_catalog_is_latest</code>.</li>
 <li>Format 3 is untouched. A v3 checkout&#39;s catalog can be closed while reads continue, so the helper skips any repository whose hook requires a unit of work. The new <code>requiresUnitOfWork</code> helper detects this, and the write-seams</li>
 </ul></div>
-
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/data.md" rel="noopener">design/primitives/data.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.222816.0-sha.0ccc218e" rel="noopener">release v20261211.222816.0-sha.0ccc218e</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/0ccc218efccb1699f09664d9a69be6afbdea8d72" rel="noopener">0ccc218e</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4317" rel="noopener">#4317</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261211-214701-0-sha-67d99549">
@@ -107,7 +148,7 @@ footer .ver{color:var(--acc)}
 <li><strong>Lock retry.</strong> A gated host retries its own <code>.host-lock</code> for up to 2 s, so a launcher&#39;s brief lock check never makes a starting host exit. Checks such as <code>daemon enable</code> still try once.</li>
 <li><strong>Per-workspace logs.</strong> <code>logs/workspaces/&lt;name&gt;.log</code>, private to the host&#39;s user on POSIX and rolled at 10 MiB. Each line is one JSON object with <code>time</code>, <code>source</code>, <code>level</code> and `mes</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-via-host.md" rel="noopener">design/surfaces/serve-via-host.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-workspaces.md" rel="noopener">design/surfaces/serve-workspaces.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.214701.0-sha.67d99549" rel="noopener">release v20261211.214701.0-sha.67d99549</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/67d99549ee89db37d51ab7fa439804bb8768b045" rel="noopener">67d99549</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4315" rel="noopener">#4315</a>𝗔 <a href="https://swamp-club.com/lab/5696" rel="noopener">lab#5696</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261211-214118-0-sha-7eb5222e">
@@ -290,7 +331,7 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/serve/host.md" rel="noopener">.claude/skills/swamp/references/serve/host.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.174146.0-sha.4255ed27" rel="noopener">release v20261211.174146.0-sha.4255ed27</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/4255ed2738b848d741c1ace3076df6db302e0071" rel="noopener">4255ed27</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4308" rel="noopener">#4308</a>𝗔 <a href="https://swamp-club.com/lab/5695" rel="noopener">lab#5695</a></div>
 </article>
-<article class="item" id="release-swamp-club-swamp-v20261211-164607-0-sha-cc386046">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261211-164607-0-sha-cc386046">
 <h2><span class="tier A">A</span>migrate-v3 moves a namespaced S3 datastore on a dedicated prefix with no manual steps (swamp-club#5720) (#4307)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-11T16:51:35Z">2026-12-11T16:51:35Z</time></span><span>datastore</span><span>fix</span></div>
@@ -335,7 +376,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.153352.0-sha.20fa2d5c" rel="noopener">release v20261211.153352.0-sha.20fa2d5c</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/20fa2d5c73960d2d3d62349f5bf790067f91fa30" rel="noopener">20fa2d5c</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4306" rel="noopener">#4306</a>𝗔 <a href="https://swamp-club.com/lab/5716" rel="noopener">lab#5716</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261211-152223-0-sha-58146147">
+<article class="item" id="release-swamp-club-swamp-v20261211-152223-0-sha-58146147">
 <h2><span class="tier A">A</span>the dashboard holds an app&#39;s requests until its socket opens (swamp-club#5669) (#4305)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-11T15:27:42Z">2026-12-11T15:27:42Z</time></span><span>apps</span><span>fix</span></div>
@@ -538,7 +579,7 @@ footer .ver{color:var(--acc)}
 <li><strong>Restore mode never writes the lockfile.</strong> <code>extensionInstall</code> gains <code>onlyNames</code> and <code>keepLockfileEntries</code>. It opens no managed lockfile transaction, takes neither the global lock nor the writer lease, and refuses (<code>RestoreUnpinnedRefusedError</code>) anything the lockfile does not pin. Every node can restore while another holds the lease, and the shared lockfile stays byte for byte. Partly present or drifted trees are left alone, so local edits on a persistent disk are never overwritten.</li>
 <li><strong>Boot cannot stall on the registry.</strong> Serve does not listen until the restore ends, so a lookup or checksum call unanswered for 20 seconds ends the restore and the remaining extensions fail at once. A registr</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/troubleshooting/references/health-checks.md" rel="noopener">.claude/skills/swamp/references/troubleshooting/references/health-checks.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/remote-execution.md" rel="noopener">design/enablers/remote-execution.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/extensions.md" rel="noopener">design/primitives/extensions.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/serve.md" rel="noopener">design/primitives/serve.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/remote-execution.md" rel="noopener">design/enablers/remote-execution.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/extensions.md" rel="noopener">design/primitives/extensions.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/serve.md" rel="noopener">design/primitives/serve.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.005349.0-sha.631a5e54" rel="noopener">release v20261211.005349.0-sha.631a5e54</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/631a5e54cba92ae492ad5dd5d75b215b176807e7" rel="noopener">631a5e54</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4296" rel="noopener">#4296</a>𝗔 <a href="https://swamp-club.com/lab/5674" rel="noopener">lab#5674</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261211-002455-0-sha-948400b8">
@@ -2918,7 +2959,7 @@ footer .ver{color:var(--acc)}
 <li><strong>One rule, shared with the writer.</strong> <code>unstorableKeyReason(key, os)</code> in <code>src/domain/datastore_v3/materialisation.ts</code> is pure, with <code>os</code> as a parameter. On Windows it refuses a key with a segment holding a forbidden character, or a segment that is a bare reserved device name (<code>CON</code>, <code>PRN</code>, <code>AUX</code>, <code>NUL</code>, <code>COM1</code>–<code>9</code>, <code>LPT1</code>–<code>9</code>, in any case). Its reason names the rule that applied. It shares <code>windowsForbiddenCharacter</code> with the writer&#39;s existing <code>dataNamePortability</code>, whose behaviour is unchanged.</li>
 <li><strong>The read model skips such a key.</strong> <code>refusedKeyReason</code> returns that reason, and the read model passes its host OS at every call site, so the key take</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/data.md" rel="noopener">design/primitives/data.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261206.101350.0-sha.72bbf16e" rel="noopener">release v20261206.101350.0-sha.72bbf16e</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/72bbf16ed9785d3a7fb495f8b8915195e9b47329" rel="noopener">72bbf16e</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4181" rel="noopener">#4181</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5378" rel="noopener">#5378</a>𝗔 <a href="https://swamp-club.com/lab/5450" rel="noopener">lab#5450</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261205-230346-0-sha-08673ddd">
@@ -5641,13 +5682,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261202.215009.0-sha.1af75aef" rel="noopener">release v20261202.215009.0-sha.1af75aef</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5341" rel="noopener">#5341</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5342" rel="noopener">#5342</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>235 items across 1 source(s) in this window:
-0 critical, 221 notable, 6 routine,
+<p>237 items across 1 source(s) in this window:
+0 critical, 223 notable, 6 routine,
 8 minor.</p>
-<ul><li><strong>fix</strong> — 135</li><li><strong>feat</strong> — 86</li><li><strong>docs</strong> — 7</li><li><strong>perf</strong> — 5</li><li><strong>refactor</strong> — 1</li><li><strong>test</strong> — 1</li></ul></section>
+<ul><li><strong>fix</strong> — 136</li><li><strong>feat</strong> — 87</li><li><strong>docs</strong> — 7</li><li><strong>perf</strong> — 5</li><li><strong>refactor</strong> — 1</li><li><strong>test</strong> — 1</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-11T23:01:06.337Z">2026-12-11T23:01:06.337Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-12T00:02:27.365Z">2026-12-12T00:02:27.365Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

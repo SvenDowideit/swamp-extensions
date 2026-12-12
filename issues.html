@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5696"><span class="tier A">A</span>serve host: write a host record as soon as the lock is held,</a><a href="#issue-5729"><span class="tier A">A</span>Cache credentials and retry S3 operations to accommodate IMD</a><a href="#issue-5727"><span class="tier A">A</span>Precise S3 error messages</a><a href="#issue-5711"><span class="tier A">A</span>migrate-v3: shorten the cutover freeze by re-verifying only </a><a href="#issue-5722"><span class="tier A">A</span>registry: Go escapes &lt; &gt; &amp; in JSON responses where swamp-clu</a><a href="#issue-5723"><span class="tier A">A</span>Registry helper: stop passing tarPath now the analyzer reads</a><a href="#issue-5517"><span class="tier A">A</span>feat(@swamp/cfgmgmt/user): manage subordinate uid/gid ranges</a><a href="#issue-5518"><span class="tier A">A</span>feat(@swamp/cfgmgmt/user): manage systemd user linger (login</a><a href="#issue-5690"><span class="tier A">A</span>swamp-club: run each background watcher once, not in every A</a><a href="#issue-5725"><span class="tier A">A</span>@swamp/video: stage videos rendered elsewhere (adopt), and a</a><a href="#issue-5687"><span class="tier A">A</span>serve: a uses: workflow search rescans and authorizes every </a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5749"><span class="tier A">A</span>Scoring vector test &#39;archive, README.md before readme.md&#39; fa</a><a href="#issue-5689"><span class="tier A">A</span>services/registry does not compile on macOS, so verify-build</a><a href="#issue-5752"><span class="tier A">A</span>scoring vectors test fails on macOS: case-colliding doc name</a><a href="#issue-5672"><span class="tier A">A</span>Flaky tests under load: registry background [REDACTED-SECRET</a><a href="#issue-5630"><span class="tier A">A</span>Archive worker child cannot read its work directory on macOS</a><a href="#issue-5753"><span class="tier A">A</span>test: serve_host_workspace_log_test compares an unsorted dir</a><a href="#issue-5731"><span class="tier A">A</span>doctor audit: recording-smoke-test fails on 20261211.164607.</a><a href="#issue-5697"><span class="tier A">A</span>serve host: run an attached workspace only while its owner l</a><a href="#issue-5696"><span class="tier A">A</span>serve host: write a host record as soon as the lock is held,</a><a href="#issue-5729"><span class="tier A">A</span>Cache credentials and retry S3 operations to accommodate IMD</a><a href="#issue-5727"><span class="tier A">A</span>Precise S3 error messages</a></aside><div>
 
 <article class="item" id="issue-4845">
 <h2><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-stream builds rated check-vendor instead of vulnerable</h2>
@@ -76,6 +76,70 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-5749">
+<h2><span class="tier A">A</span>Scoring vector test &#39;archive, README.md before readme.md&#39; fails on macOS: its archive is built on a case-insensitive filesystem</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-11T23:57:03.803Z">2026-12-11T23:57:03.803Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5749" rel="noopener">lab#5749</a></div>
+</article>
+<article class="item" id="issue-5689">
+<h2><span class="tier A">A</span>services/registry does not compile on macOS, so verify-build&#39;s registry step fails from every Mac</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-11T23:36:54.979Z">2026-12-11T23:36:54.979Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5689" rel="noopener">lab#5689</a></div>
+</article>
+<article class="item" id="issue-5752">
+<h2><span class="tier A">A</span>scoring vectors test fails on macOS: case-colliding doc names collapse on APFS before tar</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-11T23:36:54.722Z">2026-12-11T23:36:54.722Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5752" rel="noopener">lab#5752</a></div>
+</article>
+<article class="item" id="issue-5672">
+<h2><span class="tier A">A</span>Flaky tests under load: registry background [REDACTED-SECRET-1] and the tarball analyzer file-cap test (5 s timeout)</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-11T23:36:54.465Z">2026-12-11T23:36:54.465Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5672" rel="noopener">lab#5672</a></div>
+</article>
+<article class="item" id="issue-5630">
+<h2><span class="tier A">A</span>Archive worker child cannot read its work directory on macOS: symlinked TMPDIR falls outside its read grant</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-11T23:36:53.800Z">2026-12-11T23:36:53.800Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5630" rel="noopener">lab#5630</a></div>
+</article>
+<article class="item" id="issue-5753">
+<h2><span class="tier A">A</span>test: serve_host_workspace_log_test compares an unsorted directory listing, so it fails on macOS</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-11T23:34:26.415Z">2026-12-11T23:34:26.415Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5753" rel="noopener">lab#5753</a></div>
+</article>
+<article class="item" id="issue-5731">
+<h2><span class="tier A">A</span>doctor audit: recording-smoke-test fails on 20261211.164607.0 (synthetic claude payload not recorded)</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-11T23:34:26.165Z">2026-12-11T23:34:26.165Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5731" rel="noopener">lab#5731</a></div>
+</article>
+<article class="item" id="issue-5697">
+<h2><span class="tier A">A</span>serve host: run an attached workspace only while its owner lock is held, with the owner&#39;s environment file</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-11T23:26:15.260Z">2026-12-11T23:26:15.260Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5697" rel="noopener">lab#5697</a></div>
 </article>
 <article class="item" id="issue-5696">
 <h2><span class="tier A">A</span>serve host: write a host record as soon as the lock is held, retry the lock, and log each workspace to its own file</h2>
@@ -102,7 +166,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5727" rel="noopener">lab#5727</a></div>
 </article>
-<article class="item" id="issue-5711">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5711">
 <h2><span class="tier A">A</span>migrate-v3: shorten the cutover freeze by re-verifying only what changed since the rehearsal</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-11T20:06:04.850Z">2026-12-11T20:06:04.850Z</time></span></div>
@@ -166,7 +230,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5687" rel="noopener">lab#5687</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5714">
+<article class="item" id="issue-5714">
 <h2><span class="tier A">A</span>swamp start: a way to mark a task complete</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-11T17:57:10.943Z">2026-12-11T17:57:10.943Z</time></span></div>
@@ -2462,37 +2526,29 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-5731">
-<h2><span class="tier B">B</span>doctor audit: recording-smoke-test fails on 20261211.164607.0 (synthetic claude payload not recorded)</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-11T22:59:56.607Z">2026-12-11T22:59:56.607Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5731" rel="noopener">lab#5731</a></div>
-</article>
-<article class="item" id="issue-5750">
-<h2><span class="tier B">B</span>lifecycles: domain module for behavior-type state machines, and the lifecycles design doc</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-11T22:58:25.928Z">2026-12-11T22:58:25.928Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5750" rel="noopener">lab#5750</a></div>
-</article>
 <article class="item" id="issue-5751">
 <h2><span class="tier B">B</span>extensions: declare a minimum swamp version, refused on pull and load when the binary is older</h2>
-<p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-11T22:56:26.171Z">2026-12-11T22:56:26.171Z</time></span></div>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-11T23:56:34.362Z">2026-12-11T23:56:34.362Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5751" rel="noopener">lab#5751</a></div>
 </article>
-<article class="item" id="issue-5697">
-<h2><span class="tier B">B</span>serve host: run an attached workspace only while its owner lock is held, with the owner&#39;s environment file</h2>
+<article class="item" id="issue-5755">
+<h2><span class="tier B">B</span>Registry: write-parity harness proves Mongo can&#39;t tell whether swamp-club or the registry wrote a publish</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-11T22:52:53.903Z">2026-12-11T22:52:53.903Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-11T23:38:01.125Z">2026-12-11T23:38:01.125Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5697" rel="noopener">lab#5697</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5755" rel="noopener">lab#5755</a></div>
+</article>
+<article class="item" id="issue-5750">
+<h2><span class="tier B">B</span>lifecycles: domain module for behavior-type state machines, and the lifecycles design doc</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-11T23:34:17.501Z">2026-12-11T23:34:17.501Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5750" rel="noopener">lab#5750</a></div>
 </article>
 <article class="item" id="issue-5699">
 <h2><span class="tier B">B</span>serve host: swamp serve host status and swamp serve host stop through a stop request</h2>
@@ -2517,22 +2573,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5618" rel="noopener">lab#5618</a></div>
-</article>
-<article class="item" id="issue-5630">
-<h2><span class="tier B">B</span>Archive worker child cannot read its work directory on macOS: symlinked TMPDIR falls outside its read grant</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-10T23:10:38.158Z">2026-12-10T23:10:38.158Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5630" rel="noopener">lab#5630</a></div>
-</article>
-<article class="item" id="issue-5672">
-<h2><span class="tier B">B</span>Flaky tests under load: registry background [REDACTED-SECRET-1] and the tarball analyzer file-cap test (5 s timeout)</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-10T22:24:04.257Z">2026-12-10T22:24:04.257Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5672" rel="noopener">lab#5672</a></div>
 </article>
 <article class="item" id="issue-5511">
 <h2><span class="tier B">B</span>Docs: app.yaml type-wide method grants (methods: entry without behavior:, platform 1.10)</h2>
@@ -2598,13 +2638,53 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5749">
-<h2><span class="tier C">C</span>Scoring vector test &#39;archive, README.md before readme.md&#39; fails on macOS: its archive is built on a case-insensitive filesystem</h2>
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5754">
+<h2><span class="tier C">C</span>integration test: serve_host_workspace_log_test compares unsorted directory entries, so it fails every macOS verify-build</h2>
 <p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-11T22:51:41.123Z">2026-12-11T22:51:41.123Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-11T23:20:11.502Z">2026-12-11T23:20:11.502Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5749" rel="noopener">lab#5749</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5754" rel="noopener">lab#5754</a></div>
+</article>
+<article class="item" id="issue-5745">
+<h2><span class="tier C">C</span>Registry cutover: swamp-club shadows a sample of extension reads to the Go registry and logs any difference</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-11T23:17:58.314Z">2026-12-11T23:17:58.314Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5745" rel="noopener">lab#5745</a></div>
+</article>
+<article class="item" id="issue-5677">
+<h2><span class="tier C">C</span>Registry: the Go S3 archive store is refused by GCS&#39;s S3 interoperability API (SignatureDoesNotMatch on signed requests)</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-11T23:14:15.289Z">2026-12-11T23:14:15.289Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5677" rel="noopener">lab#5677</a></div>
+</article>
+<article class="item" id="issue-5736">
+<h2><span class="tier C">C</span>swamp-club: nurture projector run claim throws duplicate key on the replica that loses the race</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-11T23:13:52.121Z">2026-12-11T23:13:52.121Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5736" rel="noopener">lab#5736</a></div>
+</article>
+<article class="item" id="issue-5737">
+<h2><span class="tier C">C</span>swamp-club: two replicas booting together can both run a migration, and the loser skips the rest</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-11T23:13:47.769Z">2026-12-11T23:13:47.769Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5737" rel="noopener">lab#5737</a></div>
+</article>
+<article class="item" id="issue-5740">
+<h2><span class="tier C">C</span>swamp-club: deno serve keeps running after SIGTERM, so a stopping pod holds its background jobs through the grace period</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-11T23:13:43.815Z">2026-12-11T23:13:43.815Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5740" rel="noopener">lab#5740</a></div>
 </article>
 <article class="item" id="issue-5747">
 <h2><span class="tier C">C</span>serve stops answering WebSocket keepalives when ~100 workers connect within a minute or two; every client drops</h2>
@@ -2621,14 +2701,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5746" rel="noopener">lab#5746</a></div>
-</article>
-<article class="item" id="issue-5745">
-<h2><span class="tier C">C</span>Registry cutover: swamp-club shadows a sample of extension reads to the Go registry and logs any difference</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-11T20:13:57.088Z">2026-12-11T20:13:57.088Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5745" rel="noopener">lab#5745</a></div>
 </article>
 <article class="item" id="issue-5702">
 <h2><span class="tier C">C</span>Scheduled flaky-test detection is failing</h2>
@@ -2653,30 +2725,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5742" rel="noopener">lab#5742</a></div>
-</article>
-<article class="item" id="issue-5740">
-<h2><span class="tier C">C</span>swamp-club: deno serve keeps running after SIGTERM, so a stopping pod holds its background jobs through the grace period</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-11T19:01:21.787Z">2026-12-11T19:01:21.787Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5740" rel="noopener">lab#5740</a></div>
-</article>
-<article class="item" id="issue-5737">
-<h2><span class="tier C">C</span>swamp-club: two replicas booting together can both run a migration, and the loser skips the rest</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-11T17:43:17.393Z">2026-12-11T17:43:17.393Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5737" rel="noopener">lab#5737</a></div>
-</article>
-<article class="item" id="issue-5736">
-<h2><span class="tier C">C</span>swamp-club: nurture projector run claim throws duplicate key on the replica that loses the race</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-11T17:43:16.378Z">2026-12-11T17:43:16.378Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5736" rel="noopener">lab#5736</a></div>
 </article>
 <article class="item" id="issue-5735">
 <h2><span class="tier C">C</span>telemetry: converge withLease onto the cluster singleton pattern</h2>
@@ -2806,14 +2854,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5692" rel="noopener">lab#5692</a></div>
 </article>
-<article class="item" id="issue-5689">
-<h2><span class="tier C">C</span>services/registry does not compile on macOS, so verify-build&#39;s registry step fails from every Mac</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-10T23:11:46.065Z">2026-12-10T23:11:46.065Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5689" rel="noopener">lab#5689</a></div>
-</article>
 <article class="item" id="issue-5685">
 <h2><span class="tier C">C</span>serve: a new API workflow run isn&#39;t admitted or started while a long run is in flight (~8 min waits, limits not reached)</h2>
 <p class="lede">Open issue</p>
@@ -2861,14 +2901,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5678" rel="noopener">lab#5678</a></div>
-</article>
-<article class="item" id="issue-5677">
-<h2><span class="tier C">C</span>Registry: the Go S3 archive store is refused by GCS&#39;s S3 interoperability API (SignatureDoesNotMatch on signed requests)</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-10T21:25:45.694Z">2026-12-10T21:25:45.694Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5677" rel="noopener">lab#5677</a></div>
 </article>
 <article class="item" id="issue-5671">
 <h2><span class="tier C">C</span>serve: device-flow login fails (500) when a follower answers the token poll; device auth routes aren&#39;t forwarded to the leader</h2>
@@ -3535,13 +3567,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>433 items across 1 source(s) in this window:
-1 critical, 298 notable, 17 routine,
-117 minor.</p>
-<ul><li><strong>issues</strong> — 433</li></ul></section>
+<p>437 items across 1 source(s) in this window:
+1 critical, 306 notable, 14 routine,
+116 minor.</p>
+<ul><li><strong>issues</strong> — 437</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-11T23:01:06.337Z">2026-12-11T23:01:06.337Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-12T00:02:27.365Z">2026-12-12T00:02:27.365Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

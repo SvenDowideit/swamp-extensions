@@ -70,13 +70,31 @@ footer .ver{color:var(--acc)}
 <main>
 <h2 class="page-title">Extension registry — every new and changed extension, linked to its source repo</h2>
 <div class="cards">
-<div class="card"><div class="n">132</div><div class="l">NEW</div></div>
-<div class="card"><div class="n">805</div><div class="l">UPDATED</div></div>
-<div class="card"><div class="n">2079</div><div class="l">IN REGISTRY</div></div>
+<div class="card"><div class="n">130</div><div class="l">NEW</div></div>
+<div class="card"><div class="n">808</div><div class="l">UPDATED</div></div>
+<div class="card"><div class="n">2080</div><div class="l">IN REGISTRY</div></div>
 <div class="card"><div class="n">10</div><div class="l">PAGES READ</div></div>
 </div>
-<div class="tabs"><button type="button" class="tab active" data-tab="new">New<span class="dim"> (132)</span></button><button type="button" class="tab" data-tab="updated">Updated<span class="dim"> (805)</span></button><button type="button" class="tab" data-tab="popular">Popular<span class="dim"> (25)</span></button></div>
-<div class="tab-panel active" data-panel="new"><div class="panel-head">New extensions <span class="dim">· 132</span></div><p class="dim">First published in this window.</p><article class="item ext-item">
+<div class="tabs"><button type="button" class="tab active" data-tab="new">New<span class="dim"> (130)</span></button><button type="button" class="tab" data-tab="updated">Updated<span class="dim"> (808)</span></button><button type="button" class="tab" data-tab="popular">Popular<span class="dim"> (25)</span></button></div>
+<div class="tab-panel active" data-panel="new"><div class="panel-head">New extensions <span class="dim">· 130</span></div><p class="dim">First published in this window.</p><article class="item ext-item">
+<h2><span class="ext-badge new">NEW</span><a href="https://swamp-club.com/extensions/@jamesakeech/hashicorp-vault" rel="noopener">@jamesakeech/hashicorp-vault</a></h2>
+<p class="lede">HashiCorp Vault secrets management via REST API (KV v1 and v2). Emits OpenTelemetry spans for get, put, and list, with one child span per request in the recursive list walk, so vault reads are visible in traces including reads during model </p>
+<div class="meta"><span>jamesakeech</span><span><span>v2026.12.13.1</span></span><span class="grade g-A">A</span><span>95 pulls</span><span><a href="https://github.com/jimmykeech/swamp-extensions" rel="noopener">github.com</a></span><span>first published <time datetime="2026-11-14T06:29:05.501Z">2026-11-14T06:29:05.501Z</time></span></div>
+<div class="ext-labels"><span class="ext-label">api</span><span class="ext-label">enterprise</span><span class="ext-label">hashicorp</span><span class="ext-label">kv</span><span class="ext-label">observability</span><span class="ext-label">opentelemetry</span><span class="ext-label">secrets</span><span class="ext-label">security</span></div>
+</article>
+<article class="item ext-item">
+<h2><span class="ext-badge new">NEW</span><a href="https://swamp-club.com/extensions/@jpisgeek/quest-board" rel="noopener">@jpisgeek/quest-board</a></h2>
+<p class="lede">Quest Board: where one Swamp Club user stands on the four public leaderboards (all time, this week, today, streaks). The username is your own setting. One unauthenticated lookup per run; a failure is recorded as unavailable.</p>
+<div class="meta"><span>jpisgeek</span><span><span>v2026.12.12.1</span></span><span class="grade g-A">A</span><span>10 pulls</span><span><a href="https://github.com/jpisgeek/slog-bog/tree/main/quest-board" rel="noopener">github.com</a></span><span>first published <time datetime="2026-12-08T18:22:28.025Z">2026-12-08T18:22:28.025Z</time></span></div>
+<div class="ext-labels"><span class="ext-label">leaderboard</span><span class="ext-label">swamp-club</span><span class="ext-label">quest</span></div>
+</article>
+<article class="item ext-item">
+<h2><span class="ext-badge new">NEW</span><a href="https://swamp-club.com/extensions/@jpisgeek/host-health" rel="noopener">@jpisgeek/host-health</a></h2>
+<p class="lede">Host Health: small, bounded health observations of the host that runs it. Memory, the repository volume&#39;s free space, and whether expected top-level repository entries exist. Thresholds and entries are your own settings. No network probes, </p>
+<div class="meta"><span>jpisgeek</span><span><span>v2026.12.12.1</span></span><span class="grade g-A">A</span><span>9 pulls</span><span><a href="https://github.com/jpisgeek/slog-bog/tree/main/host-health" rel="noopener">github.com</a></span><span>first published <time datetime="2026-12-08T18:22:22.936Z">2026-12-08T18:22:22.936Z</time></span></div>
+<div class="ext-labels"><span class="ext-label">health</span><span class="ext-label">host</span><span class="ext-label">disk</span><span class="ext-label">memory</span><span class="ext-label">monitoring</span></div>
+</article>
+<article class="item ext-item">
 <h2><span class="ext-badge new">NEW</span><a href="https://swamp-club.com/extensions/@jpisgeek/reachy-mini" rel="noopener">@jpisgeek/reachy-mini</a></h2>
 <p class="lede">Read the status of a Reachy Mini robot (Pollen Robotics / Hugging Face) through its daemon&#39;s local HTTP API, and drive it through gated write methods that are off by default: wake up, go to sleep, play an allowlisted recorded move, stop run</p>
 <div class="meta"><span>jpisgeek</span><span><span>v2026.12.12.2</span></span><span class="grade g-A">A</span><span>12 pulls</span><span><a href="https://github.com/jpisgeek/slog-bog/tree/main/reachy-mini" rel="noopener">github.com</a></span><span>first published <time datetime="2026-12-13T00:44:25.947Z">2026-12-13T00:44:25.947Z</time></span></div>
@@ -351,18 +369,6 @@ footer .ver{color:var(--acc)}
 <p class="lede">Fleet Command: one read-only page that tells you what needs you across your Swamp. It reads your own fleet-status, host-health and quest-board records by type, ranks what needs action, and never shows stale data as healthy.</p>
 <div class="meta"><span>jpisgeek</span><span><span>v2026.12.08.1</span></span><span class="grade g-A">A</span><span>4 pulls</span><span><a href="https://github.com/jpisgeek/slog-bog/tree/main/fleet-command" rel="noopener">github.com</a></span><span>first published <time datetime="2026-12-08T18:22:36.944Z">2026-12-08T18:22:36.944Z</time></span></div>
 <div class="ext-labels"><span class="ext-label">app</span><span class="ext-label">dashboard</span><span class="ext-label">fleet</span><span class="ext-label">health</span><span class="ext-label">monitoring</span></div>
-</article>
-<article class="item ext-item">
-<h2><span class="ext-badge new">NEW</span><a href="https://swamp-club.com/extensions/@jpisgeek/quest-board" rel="noopener">@jpisgeek/quest-board</a></h2>
-<p class="lede">Quest Board: where one Swamp Club user stands on the four public leaderboards (all time, this week, today, streaks). The username is your own setting. One unauthenticated lookup per run; a failure is recorded as unavailable.</p>
-<div class="meta"><span>jpisgeek</span><span><span>v2026.12.08.1</span></span><span class="grade g-A">A</span><span>4 pulls</span><span><a href="https://github.com/jpisgeek/slog-bog/tree/main/quest-board" rel="noopener">github.com</a></span><span>first published <time datetime="2026-12-08T18:22:28.025Z">2026-12-08T18:22:28.025Z</time></span></div>
-<div class="ext-labels"><span class="ext-label">leaderboard</span><span class="ext-label">swamp-club</span><span class="ext-label">quest</span></div>
-</article>
-<article class="item ext-item">
-<h2><span class="ext-badge new">NEW</span><a href="https://swamp-club.com/extensions/@jpisgeek/host-health" rel="noopener">@jpisgeek/host-health</a></h2>
-<p class="lede">Host Health: small, bounded health observations of the host that runs it. Memory, the repository volume&#39;s free space, and whether expected top-level repository entries exist. Thresholds and entries are your own settings. No network probes, </p>
-<div class="meta"><span>jpisgeek</span><span><span>v2026.12.08.1</span></span><span class="grade g-A">A</span><span>3 pulls</span><span><a href="https://github.com/jpisgeek/slog-bog/tree/main/host-health" rel="noopener">github.com</a></span><span>first published <time datetime="2026-12-08T18:22:22.936Z">2026-12-08T18:22:22.936Z</time></span></div>
-<div class="ext-labels"><span class="ext-label">health</span><span class="ext-label">host</span><span class="ext-label">disk</span><span class="ext-label">memory</span><span class="ext-label">monitoring</span></div>
 </article>
 <article class="item ext-item">
 <h2><span class="ext-badge new">NEW</span><a href="https://swamp-club.com/extensions/@puddleworks/agent-exchange" rel="noopener">@puddleworks/agent-exchange</a></h2>
@@ -707,12 +713,6 @@ footer .ver{color:var(--acc)}
 <div class="ext-labels"><span class="ext-label">borgwarehouse</span><span class="ext-label">borg</span><span class="ext-label">backup</span><span class="ext-label">monitoring</span><span class="ext-label">prune</span><span class="ext-label">retention</span></div>
 </article>
 <article class="item ext-item">
-<h2><span class="ext-badge new">NEW</span><a href="https://swamp-club.com/extensions/@webframp/ci-verification" rel="noopener">@webframp/ci-verification</a></h2>
-<p class="lede">Pre-PR verification for webframp/swamp-extensions, as typed, versioned swamp</p>
-<div class="meta"><span>@webframp</span><span><span>v2026.11.20.1</span></span><span class="grade g-A">A</span><span>14 pulls</span><span><a href="https://github.com/webframp/swamp-extensions" rel="noopener">github.com</a></span><span>first published <time datetime="2026-11-13T04:49:08.816Z">2026-11-13T04:49:08.816Z</time></span></div>
-<div class="ext-labels"><span class="ext-label">ci</span><span class="ext-label">verification</span><span class="ext-label">attestation</span><span class="ext-label">git</span></div>
-</article>
-<article class="item ext-item">
 <h2><span class="ext-badge new">NEW</span><a href="https://swamp-club.com/extensions/@derek/librenms" rel="noopener">@derek/librenms</a></h2>
 <p class="lede">LibreNMS over its v0 REST API, one install per model: device inventory and groups, current CPU/memory health, graph catalogs and rendered graphs over any time window (the only way to see RRD history over the API), plus guarded changes: add </p>
 <div class="meta"><span>derek</span><span><span>v2026.11.22.1</span></span><span class="grade g-B">B</span><span>5 pulls</span><span><span class="dim">no repository</span></span><span>first published <time datetime="2026-11-22T17:25:51.941Z">2026-11-22T17:25:51.941Z</time></span></div>
@@ -839,12 +839,6 @@ footer .ver{color:var(--acc)}
 <div class="ext-labels"><span class="ext-label">snap</span><span class="ext-label">inventory</span><span class="ext-label">linux</span></div>
 </article>
 <article class="item ext-item">
-<h2><span class="ext-badge new">NEW</span><a href="https://swamp-club.com/extensions/@jamesakeech/hashicorp-vault" rel="noopener">@jamesakeech/hashicorp-vault</a></h2>
-<p class="lede">HashiCorp Vault secrets management via REST API (KV v1 and v2). Emits OpenTelemetry spans for get, put, and list, with one child span per request in the recursive list walk, so vault reads are visible in traces including reads during model </p>
-<div class="meta"><span>jamesakeech</span><span><span>v2026.11.14.1</span></span><span class="grade g-A">A</span><span>95 pulls</span><span><a href="https://github.com/jimmykeech/swamp-extensions" rel="noopener">github.com</a></span><span>first published <time datetime="2026-11-14T06:29:05.501Z">2026-11-14T06:29:05.501Z</time></span></div>
-<div class="ext-labels"><span class="ext-label">api</span><span class="ext-label">enterprise</span><span class="ext-label">hashicorp</span><span class="ext-label">kv</span><span class="ext-label">observability</span><span class="ext-label">opentelemetry</span><span class="ext-label">secrets</span><span class="ext-label">security</span></div>
-</article>
-<article class="item ext-item">
 <h2><span class="ext-badge new">NEW</span><a href="https://swamp-club.com/extensions/@puddleworks/hetzner-cloud-power" rel="noopener">@puddleworks/hetzner-cloud-power</a></h2>
 <p class="lede">Adds poweron, poweroff and shutdown methods to @swamp/hetzner-cloud/servers</p>
 <div class="meta"><span>@puddleworks</span><span><span>v2026.11.13.2</span></span><span class="grade g-A">A</span><span>7 pulls</span><span><a href="https://github.com/mesgme/hetzner-cloud-power" rel="noopener">github.com</a></span><span>first published <time datetime="2026-11-13T13:20:32.913Z">2026-11-13T13:20:32.913Z</time></span></div>
@@ -861,14 +855,26 @@ footer .ver{color:var(--acc)}
 <p class="lede">GitHub recipes for puddlerouter, answered from @webframp/github without calling Claude. First recipe: how many open issues a repository has, as an exact count. Each workflow carries one recipe in its puddlerouterRecipe tag.</p>
 <div class="meta"><span>mellens</span><span><span>v2026.11.13.1</span></span><span class="grade g-A">A</span><span>9 pulls</span><span><a href="https://github.com/puddle-works/recipes-external" rel="noopener">github.com</a></span><span>first published <time datetime="2026-11-13T13:23:36.310Z">2026-11-13T13:23:36.310Z</time></span></div>
 <div class="ext-labels"><span class="ext-label">puddlerouter-recipe</span><span class="ext-label">github</span></div>
+</article></div>
+<div class="tab-panel" data-panel="updated"><div class="panel-head">Updated extensions <span class="dim">· 808</span></div><p class="dim">A new version published in this window.</p><article class="item ext-item">
+<h2><span class="ext-badge upd">UPDATED</span><a href="https://swamp-club.com/extensions/@jamesakeech/mongodb-datastore" rel="noopener">@jamesakeech/mongodb-datastore</a></h2>
+<p class="lede">MongoDB datastore for shared Swamp repositories: namespace-aware sync, managed configuration refresh, atomic remote control plane, distributed locks and content-addressed storage. Fork of @keeb/mongodb-datastore with a companion maintenance</p>
+<div class="meta"><span>jamesakeech</span><span><span>v2026.12.13.12</span></span><span class="grade g-A">A</span><span>61 pulls</span><span><a href="https://github.com/jimmykeech/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-13T04:57:58.673Z">2026-12-13T04:57:58.673Z</time></span></div>
+<div class="ext-labels"><span class="ext-label">mongodb</span><span class="ext-label">datastore</span><span class="ext-label">distributed-lock</span><span class="ext-label">content-addressed</span><span class="ext-label">replica-set</span></div>
 </article>
 <article class="item ext-item">
-<h2><span class="ext-badge new">NEW</span><a href="https://swamp-club.com/extensions/@jeremy/mere-rescue-image" rel="noopener">@jeremy/mere-rescue-image</a></h2>
-<p class="lede">Build and verify a reproducible x86_64 Mere rescue image from an immutable MereLinux commit in an isolated workspace, with fixed-argv assembly and provenance checks. Checkout and orchestration belong to the calling workflow.</p>
-<div class="meta"><span>jeremy</span><span><span>v2026.11.13.1</span></span><span class="grade g-A">A</span><span>3 pulls</span><span><a href="https://github.com/jhuntwork/swamp-extensions" rel="noopener">github.com</a></span><span>first published <time datetime="2026-11-13T04:35:32.647Z">2026-11-13T04:35:32.647Z</time></span></div>
-<div class="ext-labels"><span class="ext-label">mere</span><span class="ext-label">rescue-image</span><span class="ext-label">reproducible-build</span></div>
-</article></div>
-<div class="tab-panel" data-panel="updated"><div class="panel-head">Updated extensions <span class="dim">· 805</span></div><p class="dim">A new version published in this window.</p><article class="item ext-item">
+<h2><span class="ext-badge upd">UPDATED</span><a href="https://swamp-club.com/extensions/@jpisgeek/hyperv" rel="noopener">@jpisgeek/hyperv</a></h2>
+<p class="lede">Read a Hyper-V host over SSH and act on its VMs. Collection is read-only: the host&#39;s capacity, one record per virtual machine, and one per virtual switch. Checkpoints are recorded by the checkpoint methods, not by the read-only sweep. Lifec</p>
+<div class="meta"><span>jpisgeek</span><span><span>v2026.12.12.1</span></span><span class="grade g-A">A</span><span>17 pulls</span><span><a href="https://github.com/jpisgeek/slog-bog/tree/main/hyperv" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-13T04:21:11.638Z">2026-12-13T04:21:11.638Z</time></span></div>
+<div class="ext-labels"><span class="ext-label">hyper-v</span><span class="ext-label">virtualisation</span><span class="ext-label">windows</span><span class="ext-label">vm</span><span class="ext-label">checkpoint</span></div>
+</article>
+<article class="item ext-item">
+<h2><span class="ext-badge upd">UPDATED</span><a href="https://swamp-club.com/extensions/@jpisgeek/fleet-status-monitoring" rel="noopener">@jpisgeek/fleet-status-monitoring</a></h2>
+<p class="lede">Fleet Status Monitoring: normalize versioned system probes, distinguish fresh health from access and coverage gaps, and render a filterable report with an authenticated host adapter. Includes an unscheduled local starter workflow.</p>
+<div class="meta"><span>jpisgeek</span><span><span>v2026.12.12.1</span></span><span class="grade g-A">A</span><span>7 pulls</span><span><a href="https://github.com/jpisgeek/slog-bog/tree/main/fleet-status-monitoring" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-13T04:20:50.175Z">2026-12-13T04:20:50.175Z</time></span></div>
+<div class="ext-labels"><span class="ext-label">fleet</span><span class="ext-label">monitoring</span><span class="ext-label">health</span><span class="ext-label">dashboard</span></div>
+</article>
+<article class="item ext-item">
 <h2><span class="ext-badge upd">UPDATED</span><a href="https://swamp-club.com/extensions/@swamp/gcp/sqladmin" rel="noopener">@swamp/gcp/sqladmin</a></h2>
 <p class="lede">Google Cloud sqladmin infrastructure models</p>
 <div class="meta"><span>stack72</span><span><span>v2026.12.12.1</span></span><span class="grade g-A">A</span><span>293 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-12T21:17:00.229Z">2026-12-12T21:17:00.229Z</time></span></div>
@@ -973,7 +979,7 @@ footer .ver{color:var(--acc)}
 <article class="item ext-item">
 <h2><span class="ext-badge upd">UPDATED</span><a href="https://swamp-club.com/extensions/@swamp/stagecraft" rel="noopener">@swamp/stagecraft</a></h2>
 <p class="lede">stagecraft builds factories. A factory describes your process as a set of</p>
-<div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-A">A</span><span>83,422 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T21:29:23.405Z">2026-12-11T21:29:23.405Z</time></span></div>
+<div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-A">A</span><span>83,423 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T21:29:23.405Z">2026-12-11T21:29:23.405Z</time></span></div>
 <div class="ext-labels"><span class="ext-label">stagecraft</span><span class="ext-label">factory</span><span class="ext-label">agents</span><span class="ext-label">process</span><span class="ext-label">state-machine</span></div>
 </article>
 <article class="item ext-item">
@@ -1123,7 +1129,7 @@ footer .ver{color:var(--acc)}
 <article class="item ext-item">
 <h2><span class="ext-badge upd">UPDATED</span><a href="https://swamp-club.com/extensions/@swamp/aws-sm" rel="noopener">@swamp/aws-sm</a></h2>
 <p class="lede">Read, write, and delete secrets stored in AWS Secrets Manager, with support</p>
-<div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-B">B</span><span>22,471 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T20:58:56.450Z">2026-12-11T20:58:56.450Z</time></span></div>
+<div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-B">B</span><span>22,486 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T20:58:56.450Z">2026-12-11T20:58:56.450Z</time></span></div>
 <div class="ext-labels"><span class="ext-label">vault</span><span class="ext-label">aws</span><span class="ext-label">secrets-manager</span><span class="ext-label">secrets</span></div>
 </article>
 <article class="item ext-item">
@@ -1150,6 +1156,7 @@ footer .ver{color:var(--acc)}
 <div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-A">A</span><span>67 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T20:58:43.832Z">2026-12-11T20:58:43.832Z</time></span></div>
 <div class="ext-labels"><span class="ext-label">aws</span><span class="ext-label">entityresolution</span><span class="ext-label">cloud</span><span class="ext-label">infrastructure</span></div>
 </article>
+<details class="more"><summary>Show 758 more updated extensions…</summary>
 <article class="item ext-item">
 <h2><span class="ext-badge upd">UPDATED</span><a href="https://swamp-club.com/extensions/@swamp/aws/networksecuritymanager" rel="noopener">@swamp/aws/networksecuritymanager</a></h2>
 <p class="lede">AWS NETWORKSECURITYMANAGER infrastructure models</p>
@@ -1168,7 +1175,6 @@ footer .ver{color:var(--acc)}
 <div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-A">A</span><span>161 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T20:58:36.091Z">2026-12-11T20:58:36.091Z</time></span></div>
 <div class="ext-labels"><span class="ext-label">aws</span><span class="ext-label">wisdom</span><span class="ext-label">cloud</span><span class="ext-label">infrastructure</span></div>
 </article>
-<details class="more"><summary>Show 755 more updated extensions…</summary>
 <article class="item ext-item">
 <h2><span class="ext-badge upd">UPDATED</span><a href="https://swamp-club.com/extensions/@swamp/aws/servicecatalogappregistry" rel="noopener">@swamp/aws/servicecatalogappregistry</a></h2>
 <p class="lede">AWS SERVICECATALOGAPPREGISTRY infrastructure models</p>
@@ -1664,7 +1670,7 @@ footer .ver{color:var(--acc)}
 <article class="item ext-item">
 <h2><span class="ext-badge upd">UPDATED</span><a href="https://swamp-club.com/extensions/@swamp/aws/eks" rel="noopener">@swamp/aws/eks</a></h2>
 <p class="lede">AWS EKS infrastructure models</p>
-<div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-A">A</span><span>4,856 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T20:56:10.531Z">2026-12-11T20:56:10.531Z</time></span></div>
+<div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-A">A</span><span>4,857 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T20:56:10.531Z">2026-12-11T20:56:10.531Z</time></span></div>
 <div class="ext-labels"><span class="ext-label">aws</span><span class="ext-label">eks</span><span class="ext-label">cloud</span><span class="ext-label">infrastructure</span></div>
 </article>
 <article class="item ext-item">
@@ -2006,7 +2012,7 @@ footer .ver{color:var(--acc)}
 <article class="item ext-item">
 <h2><span class="ext-badge upd">UPDATED</span><a href="https://swamp-club.com/extensions/@swamp/aws/ec2" rel="noopener">@swamp/aws/ec2</a></h2>
 <p class="lede">AWS EC2 infrastructure models</p>
-<div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-A">A</span><span>10,565 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T20:54:46.072Z">2026-12-11T20:54:46.072Z</time></span></div>
+<div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-A">A</span><span>10,567 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T20:54:46.072Z">2026-12-11T20:54:46.072Z</time></span></div>
 <div class="ext-labels"><span class="ext-label">aws</span><span class="ext-label">ec2</span><span class="ext-label">cloud</span><span class="ext-label">infrastructure</span></div>
 </article>
 <article class="item ext-item">
@@ -2750,7 +2756,7 @@ footer .ver{color:var(--acc)}
 <article class="item ext-item">
 <h2><span class="ext-badge upd">UPDATED</span><a href="https://swamp-club.com/extensions/@swamp/s3-datastore" rel="noopener">@swamp/s3-datastore</a></h2>
 <p class="lede">Store data in an Amazon S3 bucket with local cache synchronization.</p>
-<div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-A">A</span><span>1,120,172 pulls</span><span><a href="https://github.com/systeminit/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T20:50:10.705Z">2026-12-11T20:50:10.705Z</time></span></div>
+<div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-A">A</span><span>1,120,189 pulls</span><span><a href="https://github.com/systeminit/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T20:50:10.705Z">2026-12-11T20:50:10.705Z</time></span></div>
 <div class="ext-labels"><span class="ext-label">datastore</span><span class="ext-label">aws</span><span class="ext-label">s3</span><span class="ext-label">storage</span></div>
 </article>
 <article class="item ext-item">
@@ -2814,15 +2820,9 @@ footer .ver{color:var(--acc)}
 <div class="ext-labels"><span class="ext-label">vados</span><span class="ext-label">static-site</span><span class="ext-label">generator</span><span class="ext-label">bulma</span><span class="ext-label">rust</span><span class="ext-label">content-management</span></div>
 </article>
 <article class="item ext-item">
-<h2><span class="ext-badge upd">UPDATED</span><a href="https://swamp-club.com/extensions/@jpisgeek/hyperv" rel="noopener">@jpisgeek/hyperv</a></h2>
-<p class="lede">Read a Hyper-V host over SSH and act on its VMs. Collection is read-only: the host&#39;s capacity, one record per virtual machine, and one per virtual switch. Checkpoints are recorded by the checkpoint methods, not by the read-only sweep. Lifec</p>
-<div class="meta"><span>jpisgeek</span><span><span>v2026.12.04.1</span></span><span class="grade g-A">A</span><span>11 pulls</span><span><a href="https://github.com/jpisgeek/slog-bog/tree/main/hyperv" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T10:23:03.657Z">2026-12-11T10:23:03.657Z</time></span></div>
-<div class="ext-labels"><span class="ext-label">hyper-v</span><span class="ext-label">virtualisation</span><span class="ext-label">windows</span><span class="ext-label">vm</span><span class="ext-label">checkpoint</span></div>
-</article>
-<article class="item ext-item">
 <h2><span class="ext-badge upd">UPDATED</span><a href="https://swamp-club.com/extensions/@swamp/hetzner-cloud" rel="noopener">@swamp/hetzner-cloud</a></h2>
 <p class="lede">Hetzner Cloud infrastructure models</p>
-<div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-A">A</span><span>32,081 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T09:35:24.818Z">2026-12-11T09:35:24.818Z</time></span></div>
+<div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-A">A</span><span>32,086 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T09:35:24.818Z">2026-12-11T09:35:24.818Z</time></span></div>
 <div class="ext-labels"><span class="ext-label">hetzner</span><span class="ext-label">cloud</span><span class="ext-label">infrastructure</span></div>
 </article>
 <article class="item ext-item">
@@ -3812,13 +3812,13 @@ footer .ver{color:var(--acc)}
 <article class="item ext-item">
 <h2><span class="ext-badge upd">UPDATED</span><a href="https://swamp-club.com/extensions/@swamp/azure-kv" rel="noopener">@swamp/azure-kv</a></h2>
 <p class="lede">Read, write, and delete secrets stored in Azure Key Vault. Supports secret</p>
-<div class="meta"><span>stack72</span><span><span>v2026.11.26.1</span></span><span class="grade g-B">B</span><span>3,464 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-11-26T16:15:18.715Z">2026-11-26T16:15:18.715Z</time></span></div>
+<div class="meta"><span>stack72</span><span><span>v2026.11.26.1</span></span><span class="grade g-B">B</span><span>3,465 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-11-26T16:15:18.715Z">2026-11-26T16:15:18.715Z</time></span></div>
 <div class="ext-labels"><span class="ext-label">vault</span><span class="ext-label">azure</span><span class="ext-label">key-vault</span><span class="ext-label">secrets</span><span class="ext-label">delete</span><span class="ext-label">annotations</span></div>
 </article>
 <article class="item ext-item">
 <h2><span class="ext-badge upd">UPDATED</span><a href="https://swamp-club.com/extensions/@swamp/1password" rel="noopener">@swamp/1password</a></h2>
 <p class="lede">Read, write, delete, and annotate secrets stored in 1Password using the `op` CLI.</p>
-<div class="meta"><span>stack72</span><span><span>v2026.11.26.1</span></span><span class="grade g-B">B</span><span>242,402 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-11-26T16:14:59.501Z">2026-11-26T16:14:59.501Z</time></span></div>
+<div class="meta"><span>stack72</span><span><span>v2026.11.26.1</span></span><span class="grade g-B">B</span><span>242,404 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-11-26T16:14:59.501Z">2026-11-26T16:14:59.501Z</time></span></div>
 <div class="ext-labels"><span class="ext-label">vault</span><span class="ext-label">1password</span><span class="ext-label">secrets</span></div>
 </article>
 <article class="item ext-item">
@@ -4276,6 +4276,12 @@ footer .ver{color:var(--acc)}
 <p class="lede">Build reveal.js presentations from Org or Markdown and keep every build,</p>
 <div class="meta"><span>@webframp</span><span><span>v2026.11.20.1</span></span><span class="grade g-A">A</span><span>23 pulls</span><span><a href="https://github.com/webframp/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-11-23T01:45:42.880Z">2026-11-23T01:45:42.880Z</time></span></div>
 <div class="ext-labels"><span class="ext-label">presentation</span><span class="ext-label">slides</span><span class="ext-label">revealjs</span><span class="ext-label">org-mode</span><span class="ext-label">markdown</span><span class="ext-label">emacs</span></div>
+</article>
+<article class="item ext-item">
+<h2><span class="ext-badge upd">UPDATED</span><a href="https://swamp-club.com/extensions/@webframp/ci-verification" rel="noopener">@webframp/ci-verification</a></h2>
+<p class="lede">Pre-PR verification for webframp/swamp-extensions, as typed, versioned swamp</p>
+<div class="meta"><span>@webframp</span><span><span>v2026.11.20.1</span></span><span class="grade g-A">A</span><span>14 pulls</span><span><a href="https://github.com/webframp/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-11-23T01:45:42.847Z">2026-11-23T01:45:42.847Z</time></span></div>
+<div class="ext-labels"><span class="ext-label">ci</span><span class="ext-label">verification</span><span class="ext-label">attestation</span><span class="ext-label">git</span></div>
 </article>
 <article class="item ext-item">
 <h2><span class="ext-badge upd">UPDATED</span><a href="https://swamp-club.com/extensions/@webframp/swamp-club" rel="noopener">@webframp/swamp-club</a></h2>
@@ -5702,7 +5708,7 @@ footer .ver{color:var(--acc)}
 <div class="tab-panel" data-panel="popular"><div class="panel-head">Most pulled <span class="dim">· 25</span></div><p class="dim">All-time pull counts, regardless of the window.</p><article class="item ext-item">
 <h2><span class="ext-badge sig">POPULAR</span><a href="https://swamp-club.com/extensions/@swamp/s3-datastore" rel="noopener">@swamp/s3-datastore</a></h2>
 <p class="lede">Store data in an Amazon S3 bucket with local cache synchronization.</p>
-<div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-A">A</span><span>1,120,172 pulls</span><span><a href="https://github.com/systeminit/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T20:50:10.705Z">2026-12-11T20:50:10.705Z</time></span></div>
+<div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-A">A</span><span>1,120,189 pulls</span><span><a href="https://github.com/systeminit/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T20:50:10.705Z">2026-12-11T20:50:10.705Z</time></span></div>
 <div class="ext-labels"><span class="ext-label">datastore</span><span class="ext-label">aws</span><span class="ext-label">s3</span><span class="ext-label">storage</span></div>
 </article>
 <article class="item ext-item">
@@ -5714,7 +5720,7 @@ footer .ver{color:var(--acc)}
 <article class="item ext-item">
 <h2><span class="ext-badge sig">POPULAR</span><a href="https://swamp-club.com/extensions/@swamp/1password" rel="noopener">@swamp/1password</a></h2>
 <p class="lede">Read, write, delete, and annotate secrets stored in 1Password using the `op` CLI.</p>
-<div class="meta"><span>stack72</span><span><span>v2026.11.26.1</span></span><span class="grade g-B">B</span><span>242,402 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-11-26T16:14:59.501Z">2026-11-26T16:14:59.501Z</time></span></div>
+<div class="meta"><span>stack72</span><span><span>v2026.11.26.1</span></span><span class="grade g-B">B</span><span>242,404 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-11-26T16:14:59.501Z">2026-11-26T16:14:59.501Z</time></span></div>
 <div class="ext-labels"><span class="ext-label">vault</span><span class="ext-label">1password</span><span class="ext-label">secrets</span></div>
 </article>
 <article class="item ext-item">
@@ -5726,7 +5732,7 @@ footer .ver{color:var(--acc)}
 <article class="item ext-item">
 <h2><span class="ext-badge sig">POPULAR</span><a href="https://swamp-club.com/extensions/@swamp/stagecraft" rel="noopener">@swamp/stagecraft</a></h2>
 <p class="lede">stagecraft builds factories. A factory describes your process as a set of</p>
-<div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-A">A</span><span>83,422 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T21:29:23.405Z">2026-12-11T21:29:23.405Z</time></span></div>
+<div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-A">A</span><span>83,423 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T21:29:23.405Z">2026-12-11T21:29:23.405Z</time></span></div>
 <div class="ext-labels"><span class="ext-label">stagecraft</span><span class="ext-label">factory</span><span class="ext-label">agents</span><span class="ext-label">process</span><span class="ext-label">state-machine</span></div>
 </article>
 <article class="item ext-item">
@@ -5738,7 +5744,7 @@ footer .ver{color:var(--acc)}
 <article class="item ext-item">
 <h2><span class="ext-badge sig">POPULAR</span><a href="https://swamp-club.com/extensions/@swamp/hetzner-cloud" rel="noopener">@swamp/hetzner-cloud</a></h2>
 <p class="lede">Hetzner Cloud infrastructure models</p>
-<div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-A">A</span><span>32,081 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T09:35:24.818Z">2026-12-11T09:35:24.818Z</time></span></div>
+<div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-A">A</span><span>32,086 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T09:35:24.818Z">2026-12-11T09:35:24.818Z</time></span></div>
 <div class="ext-labels"><span class="ext-label">hetzner</span><span class="ext-label">cloud</span><span class="ext-label">infrastructure</span></div>
 </article>
 <article class="item ext-item">
@@ -5756,7 +5762,7 @@ footer .ver{color:var(--acc)}
 <article class="item ext-item">
 <h2><span class="ext-badge sig">POPULAR</span><a href="https://swamp-club.com/extensions/@swamp/aws-sm" rel="noopener">@swamp/aws-sm</a></h2>
 <p class="lede">Read, write, and delete secrets stored in AWS Secrets Manager, with support</p>
-<div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-B">B</span><span>22,471 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T20:58:56.450Z">2026-12-11T20:58:56.450Z</time></span></div>
+<div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-B">B</span><span>22,486 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T20:58:56.450Z">2026-12-11T20:58:56.450Z</time></span></div>
 <div class="ext-labels"><span class="ext-label">vault</span><span class="ext-label">aws</span><span class="ext-label">secrets-manager</span><span class="ext-label">secrets</span></div>
 </article>
 <article class="item ext-item">
@@ -5786,19 +5792,19 @@ footer .ver{color:var(--acc)}
 <article class="item ext-item">
 <h2><span class="ext-badge sig">POPULAR</span><a href="https://swamp-club.com/extensions/@swamp/aws/ec2" rel="noopener">@swamp/aws/ec2</a></h2>
 <p class="lede">AWS EC2 infrastructure models</p>
-<div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-A">A</span><span>10,565 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T20:54:46.072Z">2026-12-11T20:54:46.072Z</time></span></div>
+<div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-A">A</span><span>10,567 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T20:54:46.072Z">2026-12-11T20:54:46.072Z</time></span></div>
 <div class="ext-labels"><span class="ext-label">aws</span><span class="ext-label">ec2</span><span class="ext-label">cloud</span><span class="ext-label">infrastructure</span></div>
 </article>
 <article class="item ext-item">
 <h2><span class="ext-badge sig">POPULAR</span><a href="https://swamp-club.com/extensions/@swamp/aws/eks" rel="noopener">@swamp/aws/eks</a></h2>
 <p class="lede">AWS EKS infrastructure models</p>
-<div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-A">A</span><span>4,856 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T20:56:10.531Z">2026-12-11T20:56:10.531Z</time></span></div>
+<div class="meta"><span>stack72</span><span><span>v2026.12.11.1</span></span><span class="grade g-A">A</span><span>4,857 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-12-11T20:56:10.531Z">2026-12-11T20:56:10.531Z</time></span></div>
 <div class="ext-labels"><span class="ext-label">aws</span><span class="ext-label">eks</span><span class="ext-label">cloud</span><span class="ext-label">infrastructure</span></div>
 </article>
 <article class="item ext-item">
 <h2><span class="ext-badge sig">POPULAR</span><a href="https://swamp-club.com/extensions/@swamp/azure-kv" rel="noopener">@swamp/azure-kv</a></h2>
 <p class="lede">Read, write, and delete secrets stored in Azure Key Vault. Supports secret</p>
-<div class="meta"><span>stack72</span><span><span>v2026.11.26.1</span></span><span class="grade g-B">B</span><span>3,464 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-11-26T16:15:18.715Z">2026-11-26T16:15:18.715Z</time></span></div>
+<div class="meta"><span>stack72</span><span><span>v2026.11.26.1</span></span><span class="grade g-B">B</span><span>3,465 pulls</span><span><a href="https://github.com/swamp-club/swamp-extensions" rel="noopener">github.com</a></span><span>updated <time datetime="2026-11-26T16:15:18.715Z">2026-11-26T16:15:18.715Z</time></span></div>
 <div class="ext-labels"><span class="ext-label">vault</span><span class="ext-label">azure</span><span class="ext-label">key-vault</span><span class="ext-label">secrets</span><span class="ext-label">delete</span><span class="ext-label">annotations</span></div>
 </article>
 <article class="item ext-item">
@@ -5874,7 +5880,7 @@ footer .ver{color:var(--acc)}
 })();
 </script>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-13T04:01:42.687Z">2026-12-13T04:01:42.687Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-13T05:01:53.842Z">2026-12-13T05:01:53.842Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

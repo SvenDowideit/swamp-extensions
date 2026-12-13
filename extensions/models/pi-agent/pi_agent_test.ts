@@ -2,14 +2,19 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { parse } from "jsr:@std/yaml@1";
 import { join } from "node:path";
+import { existsSync } from "node:fs";
 import {
   applyTheme,
   bundledThemePath,
+  ensurePiRuntime,
   installerPath,
   interactivePath,
+  interactivePathInfo,
   model,
   nodeSearchDirs,
   nodeVersionOk,
+  piOnPathValue,
+  piRuntimeDir,
   piSearchDirs,
   resolveNode,
   resolvePi,
@@ -18,7 +23,7 @@ import {
 
 Deno.test("the model declares its type and version", () => {
   assertEquals(model.type, "@svendowideit/pi-agent");
-  assertEquals(model.version, "2026.12.13.10");
+  assertEquals(model.version, "2026.12.13.14");
 });
 
 Deno.test("the upgrade chain ends at the model own version", () => {
@@ -541,6 +546,80 @@ Deno.test("every method records data a remote client can decode", () => {
     "the pi resource is declared, or the data has nowhere to go",
   );
   assert(typeof ctx.writeResource === "function");
+});
+
+Deno.test("pi's runtime slot is pinned to a node it can use", async () => {
+  const root = await Deno.makeTempDir({ prefix: "pi-agent-runtime-" });
+  try {
+    const versionDir = join(root, "versions", "node", "v22.24.0");
+    const bin = join(versionDir, "bin");
+    await Deno.mkdir(bin, { recursive: true });
+    await Deno.writeTextFile(join(bin, "node"), "#!/bin/sh\nexit 0\n");
+    await Deno.chmod(join(bin, "node"), 0o755);
+    const runtime = join(root, "share", "pi-node", "current");
+    assertEquals(await ensurePiRuntime(bin, runtime), runtime);
+    assertEquals(
+      await Deno.readLink(runtime),
+      versionDir,
+      "pi's runtime points at the node install, not the bin dir",
+    );
+    assertEquals(existsSync(join(runtime, "bin", "node")), true);
+    assertEquals(
+      await ensurePiRuntime(bin, runtime),
+      runtime,
+      "a second call is a no-op",
+    );
+  } finally {
+    await Deno.remove(root, { recursive: true });
+  }
+});
+
+Deno.test("pi's runtime dir follows XDG_DATA_HOME", () => {
+  assertEquals(
+    piRuntimeDir({ XDG_DATA_HOME: "/data", HOME: "/home/x" }),
+    "/data/pi-node/current",
+  );
+  assertEquals(
+    piRuntimeDir({ HOME: "/home/x" }),
+    "/home/x/.local/share/pi-node/current",
+  );
+});
+
+Deno.test("typing pi works when their shell PATH holds it", () => {
+  const shell = (path: string) => ({ path, source: "shell" as const });
+  assertEquals(
+    piOnPathValue(shell("/home/sven/.local/bin:/usr/bin"), "/home/sven"),
+    "true",
+    "the link in ~/.local/bin is what makes `pi` work",
+  );
+  assertEquals(
+    piOnPathValue(shell("/usr/bin:/bin"), "/home/sven"),
+    "false",
+    "no pi anywhere on the PATH",
+  );
+  assertEquals(
+    piOnPathValue(shell("~/.local/bin:/usr/bin"), "/home/sven"),
+    "true",
+    "a literal ~ entry is expanded like a shell would",
+  );
+  assertEquals(
+    piOnPathValue({ path: "/usr/bin", source: "fallback" }, "/home/sven"),
+    "unknown",
+    "a shell we could not ask is not a no",
+  );
+});
+
+Deno.test("interactivePathInfo says when it had to fall back", async () => {
+  const got = await interactivePathInfo(
+    { SHELL: "/bin/bash", PATH: "/usr/bin" },
+    () => Promise.resolve({ code: 0, stdout: "/a/bin\n", stderr: "" }),
+  );
+  assertEquals(got, { path: "/a/bin", source: "shell" });
+  const failed = await interactivePathInfo(
+    { SHELL: "/bin/false", PATH: "/usr/bin" },
+    () => Promise.resolve({ code: 1, stdout: "", stderr: "no shell" }),
+  );
+  assertEquals(failed, { path: "/usr/bin", source: "fallback" });
 });
 
 Deno.test("every method accepts the call swamp actually makes", () => {

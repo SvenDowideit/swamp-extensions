@@ -1,0 +1,104 @@
+name: '@svendowideit/pi-agent-install'
+id: 7c1f4a52-3b8e-4d61-9a0c-5e2b8f7d1043
+description: >-
+  Install pi on this machine with a Node it can actually run. The nvm extension
+  installs and upgrades nvm, then makes a Node series current; pi-agent then
+  installs pi with that node and writes the bundled Borland Modern Blue theme.
+  Every step is idempotent, so this is also the command after a pi release.
+
+inputs:
+  nvmModel:
+    type: string
+    default: nvm
+    description: >-
+      Behaviour instance of @svendowideit/nvm that owns nvm and the Node
+      versions. It is what installs Node - pi-agent never does.
+  piModel:
+    type: string
+    default: pi-agent
+    description: Behaviour instance of @svendowideit/pi-agent to install with.
+  nodeSpec:
+    type: string
+    default: "22"
+    description: >-
+      Node series to make current. pi needs 22.19.0 or newer, and the nvm
+      extension resolves the series to a concrete release from Node's index.
+  force:
+    type: boolean
+    default: false
+    description: Reinstall pi even when it already reports a version.
+  theme:
+    type: boolean
+    default: true
+    description: >-
+      Also write the bundled theme. It is selected only when no theme is chosen
+      yet, so a theme you picked is left alone.
+jobs:
+  - name: main
+    description: Node first, then pi, then the theme.
+    steps:
+      - name: nvm
+        description: >-
+          Install or upgrade nvm itself. Idempotent: a machine already on the
+          newest nvm downloads nothing.
+        task:
+          type: model_method
+          modelType: '@svendowideit/nvm'
+          modelName: ${{ inputs.nvmModel }}
+          methodName: install
+          inputs: {}
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+      - name: node
+        description: >-
+          Make the requested Node series current, installing it when the machine
+          does not have it. This is the step that satisfies pi's 22.19.0 floor.
+        task:
+          type: model_method
+          modelType: '@svendowideit/nvm'
+          modelName: ${{ inputs.nvmModel }}
+          methodName: use
+          inputs:
+            spec: ${{ inputs.nodeSpec }}
+        dependsOn:
+          - step: nvm
+            condition:
+              type: succeeded
+        weight: 0
+        allowFailure: false
+      - name: install
+        description: >-
+          Run pi's own installer with the Node this extension resolved, then
+          verify the version pi reports rather than trusting the exit code.
+        task:
+          type: model_method
+          modelType: '@svendowideit/pi-agent'
+          modelName: ${{ inputs.piModel }}
+          methodName: install
+          inputs:
+            force: ${{ inputs.force }}
+        dependsOn:
+          - step: node
+            condition:
+              type: succeeded
+        weight: 0
+        allowFailure: false
+      - name: theme
+        description: >-
+          Write the bundled theme and select it only when no theme is chosen
+          yet. Skipped when theme=false.
+        guard: ${{ inputs.theme == false }}
+        task:
+          type: model_method
+          modelType: '@svendowideit/pi-agent'
+          modelName: ${{ inputs.piModel }}
+          methodName: installTheme
+          inputs: {}
+        dependsOn:
+          - step: install
+            condition:
+              type: succeeded
+        weight: 0
+        allowFailure: false
+

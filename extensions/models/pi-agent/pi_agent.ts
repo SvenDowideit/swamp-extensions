@@ -65,7 +65,38 @@ export function piSearchDirs(env: { PATH?: string }): string[] {
   ];
 }
 
-/** The environment pi needs: its launcher runs a node-shebang binary. */
+/** Where pi keeps its own runtime, which its launcher prefers over PATH. */
+export function piRuntimeDir(
+  env: { XDG_DATA_HOME?: string; HOME?: string } = {
+    XDG_DATA_HOME: Deno.env.get("XDG_DATA_HOME"),
+    HOME: Deno.env.get("HOME"),
+  },
+): string {
+  const data = env.XDG_DATA_HOME && env.XDG_DATA_HOME !== ""
+    ? env.XDG_DATA_HOME
+    : join(env.HOME ?? homedir(), ".local", "share");
+  return join(data, "pi-node", "current");
+}
+
+/**
+ * Point pi's own runtime at a node we verified, so pi keeps working when the
+ * shell default node changes underneath it. Returns the directory it uses.
+ */
+export async function ensurePiRuntime(
+  nodeDir: string,
+  runtime = piRuntimeDir(),
+): Promise<string> {
+  const target = dirname(nodeDir);
+  if (existsSync(join(runtime, "bin", "node"))) return runtime;
+  await mkdir(dirname(runtime), { recursive: true });
+  try {
+    await Deno.remove(runtime);
+  } catch {
+    // nothing there yet
+  }
+  await Deno.symlink(target, runtime);
+  return runtime;
+}
 export async function piEnv(
   env: { SHELL?: string; PATH?: string; HOME?: string } = {
     SHELL: Deno.env.get("SHELL"),
@@ -74,14 +105,7 @@ export async function piEnv(
   },
 ): Promise<Record<string, string>> {
   const userPath = await interactivePath(env);
-  const nvmDir = join(env.HOME ?? homedir(), ".nvm");
-  const node = await resolveNode(
-    nodeSearchDirs({ PATH: env.PATH, HOME: env.HOME }, await nvmNodes(nvmDir)),
-  );
-  return {
-    ...Deno.env.toObject(),
-    PATH: installerPath(node?.dir ?? "", userPath),
-  };
+  return { ...Deno.env.toObject(), PATH: sanitizedPath(userPath) };
 }
 
 /** The pi executable, wherever it landed, and the version it reports. */
@@ -129,9 +153,14 @@ export interface PiContext {
 export async function piRecord(
   action: string,
 ): Promise<Record<string, unknown>> {
-  const path = sanitizedPath(Deno.env.get("PATH") ?? "");
+  const info = await interactivePathInfo({
+    SHELL: Deno.env.get("SHELL"),
+    PATH: Deno.env.get("PATH"),
+    HOME: Deno.env.get("HOME"),
+  });
+  const userPath = info.path;
   const found = await resolvePi(
-    piSearchDirs({ PATH: Deno.env.get("PATH") }),
+    piSearchDirs({ PATH: userPath }),
     await piEnv(),
   );
   const link = join(homedir(), ".local", "bin", "pi");
@@ -148,11 +177,15 @@ export async function piRecord(
     piManaged: found ? found.bin.startsWith(AGENT_DIR) : false,
     piLink: link,
     piLinkTarget: linkTarget,
-    piOnPath: found ? path.split(":").includes(dirname(found.bin)) : false,
+    piOnPath: piOnPathValue(info),
+    piPath: info.path,
+    piPathSource: info.source,
     agentDir: AGENT_DIR,
     themeFile: THEME_FILE,
     themeInstalled: existsSync(THEME_FILE),
     selectedTheme: String((await readJson(SETTINGS))?.theme ?? ""),
+    piRuntime: piRuntimeDir(),
+    piRuntimeNode: existsSync(join(piRuntimeDir(), "bin", "node")),
     updatedAt: new Date().toISOString(),
   };
 }
@@ -241,27 +274,71 @@ export async function resolveNode(
   return null;
 }
 
+/** Where a PATH came from, so a report can never pretend to know. */
+export interface PathInfo {
+  path: string;
+  source: "shell" | "fallback";
+}
+
+/** The PATH a person actually has, and whether we really got it. */
+export async function interactivePathInfo(
+  env: { SHELL?: string; PATH?: string; HOME?: string },
+  runner: (
+    bin: string,
+    args: string[],
+  ) => Promise<{ code: number; stdout: string; stderr: string }> = run,
+): Promise<PathInfo> {
+  const shell = env.SHELL && env.SHELL !== "" ? env.SHELL : "/bin/bash";
+  const fallback = env.PATH ?? "";
+  try {
+    const result = await runner(shell, ["-lic", 'printf %s "$PATH"']);
+    if (result.code !== 0) return { path: fallback, source: "fallback" };
+    const lines = result.stdout.trim().split("\n").filter((line) =>
+      line !== ""
+    );
+    const candidate = lines[lines.length - 1] ?? "";
+    return candidate.includes("/")
+      ? { path: candidate, source: "shell" }
+      : { path: fallback, source: "fallback" };
+  } catch {
+    return { path: fallback, source: "fallback" };
+  }
+}
+
+/** Expand a PATH entry the way a shell would, including a literal ~. */
+export function expandPathEntry(entry: string, home: string): string {
+  if (entry === "~") return home;
+  if (entry.startsWith("~/")) return join(home, entry.slice(2));
+  return entry;
+}
+
+/**
+ * Whether a person can type `pi`: does any directory on their shell PATH hold
+ * one? The managed binary lives in ~/.pi/agent/bin, which is not on PATH; the
+ * link in ~/.local/bin is. Asking about the binary's own directory answers a
+ * question nobody asked.
+ */
+export function piOnPathValue(
+  info: PathInfo,
+  home = homedir(),
+): "true" | "false" | "unknown" {
+  if (info.source !== "shell") return "unknown";
+  for (const entry of info.path.split(":")) {
+    if (entry === "") continue;
+    if (existsSync(join(expandPathEntry(entry, home), "pi"))) return "true";
+  }
+  return "false";
+}
+
 /** The PATH a person actually has: ask their login shell, never assume. */
 export async function interactivePath(
-  env: { SHELL?: string; PATH?: string },
+  env: { SHELL?: string; PATH?: string; HOME?: string },
   runner: (
     bin: string,
     args: string[],
   ) => Promise<{ code: number; stdout: string; stderr: string }> = run,
 ): Promise<string> {
-  const shell = env.SHELL && env.SHELL !== "" ? env.SHELL : "/bin/bash";
-  const fallback = env.PATH ?? "";
-  try {
-    const result = await runner(shell, ["-lic", 'printf %s "$PATH"']);
-    if (result.code !== 0) return fallback;
-    const lines = result.stdout.trim().split("\n").filter((line) =>
-      line !== ""
-    );
-    const candidate = lines[lines.length - 1] ?? "";
-    return candidate.includes("/") ? candidate : fallback;
-  } catch {
-    return fallback;
-  }
+  return (await interactivePathInfo(env, runner)).path;
 }
 
 /** The PATH the installer runs with: the chosen node first, then the shell's. */
@@ -308,11 +385,15 @@ const PiOutputSchema = z.object({
   piManaged: z.boolean(),
   piLink: z.string(),
   piLinkTarget: z.string(),
-  piOnPath: z.boolean(),
+  piOnPath: z.enum(["true", "false", "unknown"]),
+  piPath: z.string(),
+  piPathSource: z.string(),
   agentDir: z.string(),
   themeFile: z.string(),
   themeInstalled: z.boolean(),
   selectedTheme: z.string(),
+  piRuntime: z.string(),
+  piRuntimeNode: z.boolean(),
   updatedAt: z.string(),
 });
 
@@ -384,10 +465,10 @@ async function install(args: z.infer<typeof InstallArgs>): Promise<void> {
   });
   const env = {
     ...Deno.env.toObject(),
-    PATH: installerPath(node.dir, userPath),
+    PATH: sanitizedPath(userPath),
   };
   console.log(
-    "installer PATH: " + node.dir + " first, then your login shell's PATH",
+    "installer PATH: your login shell's PATH, so it installs what a person gets",
   );
   let output = "";
   try {
@@ -414,6 +495,20 @@ async function install(args: z.infer<typeof InstallArgs>): Promise<void> {
     );
   }
   console.log("pi now reports " + after);
+  const runtime = await ensurePiRuntime(node.dir);
+  console.log("pi runs on its own runtime: " + runtime);
+  const independent = await run(await piBinary(), ["--version"], {
+    ...Deno.env.toObject(),
+    PATH: "/usr/bin:/bin",
+  });
+  if (independent.code !== 0) {
+    throw new Error(
+      "pi does not run without the shell's node: " + independent.stderr,
+    );
+  }
+  console.log(
+    "pi runs without the shell's node; it reports " + independent.stdout.trim(),
+  );
 }
 
 /** Update an installed pi with pi's own updater. */
@@ -568,7 +663,7 @@ async function status(): Promise<void> {
 /** The pi installer, updater and theme manager. */
 export const model = {
   type: "@svendowideit/pi-agent",
-  version: "2026.12.13.10",
+  version: "2026.12.13.14",
   upgrades: [
     {
       toVersion: "2026.12.13.1",
@@ -667,6 +762,57 @@ export const model = {
         "succeeded and the client reported 'Cannot read properties of " +
         "undefined (reading dataHandles)' - so pi could be installed, " +
         "linked and themed with every step looking like a failure.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.13.11",
+      description:
+        "Stops pre-empting node, because doing so broke the install it was " +
+        "meant to protect. With a modern node forced first on PATH the vendor " +
+        "installer concluded node was fine and skipped installing its own " +
+        "runtime, so pi then ran on whatever node the person's shell found - " +
+        "on one host an old node without node:module enableCompileCache, and " +
+        "`pi` died on import while every check here said it worked. The " +
+        "installer now runs with the login shell's PATH and nothing injected, " +
+        "so it installs the runtime a person actually gets, and verification " +
+        "runs in that same environment.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.13.12",
+      description:
+        "Answers two things the reports got wrong. piOnPath was computed from " +
+        "the PATH of whatever process swamp runs in, so it said false on a " +
+        "host where the person's shell does have ~/.local/bin; discovery and " +
+        "the PATH field now use the interactive shell's PATH. And pi is no " +
+        "longer at the mercy of the shell's default node: the shell default " +
+        "is ephemeral (nvm can move it under pi), so install pins pi's own " +
+        "runtime slot - $XDG_DATA_HOME/pi-node/current, which pi's launcher " +
+        "prefers - at the node it verified, then proves pi still runs with " +
+        "PATH=/usr/bin:/bin before reporting success.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.13.13",
+      description:
+        "Stops reporting a PATH it never asked for. The run now records " +
+        "piPath and piPathSource, and piOnPath is true, false or unknown - " +
+        "unknown when the login shell could not be asked and the value is " +
+        "therefore the serve process's PATH, not the person's. A previous " +
+        "version answered false in exactly that case, on a host whose shell " +
+        "does have the directory.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.13.14",
+      description:
+        "Answers the question that was actually asked. piOnPath compared the " +
+        "managed binary's own directory (~/.pi/agent/bin) against the PATH, " +
+        "which is never on it, so a person who can type `pi` was told they " +
+        "could not - confirmed on a host whose shell PATH contains " +
+        "~/.local/bin, where pi's link lives. It now asks whether any " +
+        "directory on the shell PATH holds a pi, and expands a literal ~ " +
+        "entry the way a shell would.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],

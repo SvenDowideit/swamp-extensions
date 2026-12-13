@@ -4,6 +4,7 @@
  * @module
  */
 import { assert, assertEquals } from "jsr:@std/assert@1";
+import { join } from "node:path";
 import {
   addinVersionOf,
   EXT_VERSION,
@@ -11,7 +12,9 @@ import {
   guardPathFor,
   MANAGED_MARKER,
   model,
+  nodeBinCandidates,
   pathsFor,
+  piEnvFor,
   scopeConflict,
   type SessionUsage,
   summariseUsage,
@@ -28,6 +31,41 @@ function args(overrides: Partial<GlobalArgs> = {}): GlobalArgs {
     ...overrides,
   };
 }
+
+Deno.test("node candidates prefer pi's own node, then nvm newest first", () => {
+  const root = Deno.makeTempDirSync({ prefix: "pi-plugin-nodes-" });
+  try {
+    for (const version of ["v16.14.0", "v24.14.1", "v22.22.2"]) {
+      Deno.mkdirSync(join(root, ".nvm", "versions", "node", version, "bin"), {
+        recursive: true,
+      });
+    }
+    const dirs = nodeBinCandidates(root);
+    assertEquals(
+      dirs[0],
+      join(root, ".local", "share", "pi-node", "current", "bin"),
+      "pi's own node is tried first",
+    );
+    assertEquals(
+      dirs[1],
+      join(root, ".nvm", "versions", "node", "v24.14.1", "bin"),
+    );
+    assertEquals(
+      dirs[2],
+      join(root, ".nvm", "versions", "node", "v22.22.2", "bin"),
+    );
+    assertEquals(dirs.includes("/usr/bin"), true);
+  } finally {
+    Deno.removeSync(root, { recursive: true });
+  }
+});
+
+Deno.test("the pi environment keeps the caller's PATH without duplicating it", () => {
+  const env = piEnvFor("/home/nobody", "/usr/bin:/bin:/usr/bin");
+  const parts = env.PATH.split(":");
+  assertEquals(parts.filter((part) => part === "/usr/bin").length, 1);
+  assertEquals(parts[parts.length - 1], "/bin");
+});
 
 Deno.test("the bundled addin declares the model's version", async () => {
   const source = await Deno.readTextFile(

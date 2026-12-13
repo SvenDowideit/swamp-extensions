@@ -115,7 +115,7 @@ export function summariseUsage(
 }
 
 /** The extension version; the model, the manifest and the addin must agree. */
-export const EXT_VERSION = "2026.12.13.2";
+export const EXT_VERSION = "2026.12.13.3";
 
 const GlobalArgsSchema = z.object({
   piBin: z.string().default("pi").describe("pi executable."),
@@ -342,11 +342,13 @@ interface CommandResult {
 async function run(
   bin: string,
   args: string[],
+  env?: Record<string, string>,
 ): Promise<CommandResult> {
   try {
     // swamp-quality-ignore deno-command
     const out = await new Deno.Command(bin, {
       args,
+      env,
       stdin: "null",
       stdout: "piped",
       stderr: "piped",
@@ -412,16 +414,70 @@ export function guardPathFor(): string {
   return join(home(), ".pi", "agent", "extensions", "swamp-ide-guard.ts");
 }
 
+/** Directories that can hold the node pi's launcher needs, best first. */
+export function nodeBinCandidates(homeDir: string): string[] {
+  const versions: string[] = [];
+  try {
+    for (
+      const entry of Deno.readDirSync(join(homeDir, ".nvm", "versions", "node"))
+    ) {
+      versions.push(entry.name);
+    }
+  } catch {
+    // no nvm on this host
+  }
+  const newestFirst = versions.sort((a, b) =>
+    b.localeCompare(a, undefined, { numeric: true })
+  );
+  return [
+    join(homeDir, ".local", "share", "pi-node", "current", "bin"),
+    ...newestFirst.map((version) =>
+      join(homeDir, ".nvm", "versions", "node", version, "bin")
+    ),
+    "/usr/local/bin",
+    "/usr/bin",
+  ];
+}
+
+/** The environment that can run pi: its launcher execs a node-shebang binary. */
+export function piEnvFor(
+  homeDir: string,
+  basePath: string,
+): Record<string, string> {
+  const parts = [...nodeBinCandidates(homeDir), ...basePath.split(":")]
+    .filter((entry) => entry !== "");
+  return { ...Deno.env.toObject(), PATH: [...new Set(parts)].join(":") };
+}
+
 async function piInfo(
   g: GlobalArgs,
 ): Promise<{ available: boolean; version: string }> {
   // pi may be absent; a directory with the agent install is still usable.
-  const result = await run(g.piBin, ["--version"]);
-  if (result.code === 0) {
-    return { available: true, version: result.stdout.trim().split("\n")[0] };
+  const homeDir = home();
+  const env = piEnvFor(homeDir, Deno.env.get("PATH") ?? "");
+  const candidates = [
+    join(homeDir, ".pi", "agent", "bin", "pi"),
+    join(homeDir, ".local", "bin", "pi"),
+    g.piBin,
+  ];
+  for (const bin of candidates) {
+    if (bin.includes("/")) {
+      try {
+        await Deno.stat(bin);
+      } catch {
+        continue;
+      }
+    }
+    const result = await run(bin, ["--version"], env);
+    if (result.code === 0) {
+      return {
+        available: true,
+        version: result.stdout.trim().split("\n")[0] ?? "",
+      };
+    }
   }
   try {
-    const stat = await Deno.stat(join(home(), ".pi", "agent"));
+    const stat = await Deno.stat(join(homeDir, ".pi", "agent"));
     return { available: stat.isDirectory, version: "" };
   } catch {
     return { available: false, version: "" };
@@ -960,7 +1016,7 @@ async function set(
 /** The pi plugin installer/gate. */
 export const model = {
   type: "@svendowideit/swamp-ide-pi-plugin",
-  version: "2026.12.13.2",
+  version: "2026.12.13.3",
   globalArguments: GlobalArgsSchema,
   upgrades: [
     {
@@ -1079,6 +1135,18 @@ export const model = {
         "Names what arrived when a write call has no path: the keys " +
         "received and the byte size, so an incomplete call is diagnosable " +
         "instead of looking like a missing argument.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.13.3",
+      description:
+        "Reports pi's real version. The plugin ran bare `pi` from PATH, so on a " +
+        "host where the installer linked pi into ~/.local/bin and a non-login " +
+        "shell does not have that directory, piVersion was blank while pi " +
+        "worked - and piAvailable was inferred from a directory rather than " +
+        "from running pi. It now tries <agent>/bin/pi, then ~/.local/bin/pi, " +
+        "then piBin, and runs whichever exists with node on PATH, because " +
+        "pi's launcher execs a node-shebang binary.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],

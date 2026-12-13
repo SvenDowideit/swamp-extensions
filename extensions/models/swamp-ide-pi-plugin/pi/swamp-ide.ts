@@ -137,7 +137,7 @@ const ADDIN_LOADED_AT = new Date().toISOString();
  * labelled onto the terminal as `pi.version` at session start and checked
  * against the model's EXT_VERSION at install time.
  */
-const ADDIN_VERSION = "2026.12.13.2";
+const ADDIN_VERSION = "2026.12.13.3";
 const SERVE_ENABLED = process.env.SWAMP_IDE_SERVE !== "off";
 const SERVE_URL_RAW = (process.env.SWAMP_IDE_SERVE_URL ??
   process.env.SWAMP_SERVE_URL ?? "").trim();

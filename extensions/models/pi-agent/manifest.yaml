@@ -1,6 +1,6 @@
 manifestVersion: 1
 name: "@svendowideit/pi-agent"
-version: "2026.12.13.1"
+version: "2026.12.13.2"
 description: >
   Install, update and theme the pi coding agent — one idempotent command per job,
   on whichever machine swamp is running on.
@@ -53,16 +53,10 @@ description: >
 
   CONFIGURE
 
-    Global arguments (set with --global-arg at create, or per call with --input):
-
-      piBin          pi executable to run and verify          (pi)
-      agentDir       pi agent directory                       (~/.pi/agent)
-      installerUrl   pi's own installer                       (https://pi.dev/install.sh)
-      theme          bundled theme id                         (borland-modern-blue)
-
-    Method arguments: `install` takes force, piBin, agentDir and installerUrl;
-    `installTheme` and `setTheme` take theme, force and agentDir; `update` takes
-    piBin and agentDir; `plan` and `status` take nothing of their own.
+    Nothing. There are no global arguments: `install` takes `force`, `setTheme`
+    takes the theme id to select, `installTheme` takes `force`, and plan, update
+    and status take nothing. pi installs itself where it installs itself, into
+    pi's own agent directory, and the theme is the one bundled here.
 
   WHAT IT INSTALLS
 

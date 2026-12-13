@@ -1,13 +1,14 @@
 /** Tests for the pi-agent model's declared surface. */
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { model } from "./pi_agent.ts";
+import { join } from "node:path";
+import { applyTheme, model } from "./pi_agent.ts";
 
 Deno.test("the model declares its type and version", () => {
   assertEquals(model.type, "@svendowideit/pi-agent");
-  assertEquals(model.version, "2026.12.13.1");
+  assertEquals(model.version, "2026.12.13.2");
 });
 
-Deno.test("the upgrade chain ends at the model's own version", () => {
+Deno.test("the upgrade chain ends at the model own version", () => {
   const upgrades = model.upgrades as Array<{ toVersion: string }>;
   assert(
     upgrades.length > 0,
@@ -28,12 +29,118 @@ Deno.test("the installer, updater and theme methods are exposed", () => {
   ]);
 });
 
-Deno.test("globals default to a stock pi install", () => {
-  const parsed = model.globalArguments.parse({});
-  assertEquals(parsed.piBin, "pi");
-  assertEquals(parsed.agentDir, "");
-  assertEquals(parsed.installerUrl, "https://pi.dev/install.sh");
-  assertEquals(parsed.theme, "borland-modern-blue");
+/** A throwaway agent directory holding a copy of the real bundled theme. */
+async function tempDirs() {
+  const root = await Deno.makeTempDir({ prefix: "pi-agent-test-" });
+  const bundled = join(root, "bundled");
+  await Deno.mkdir(bundled, { recursive: true });
+  const source = await Deno.readFile(
+    new URL("./themes/borland-modern-blue.json", import.meta.url),
+  );
+  await Deno.writeFile(join(bundled, "borland-modern-blue.json"), source);
+  return {
+    root,
+    source,
+    dirs: {
+      bundled,
+      themes: join(root, "agent", "themes"),
+      settings: join(root, "agent", "settings.json"),
+    },
+  };
+}
+
+Deno.test("applyTheme writes the byte-identical theme and selects it", async () => {
+  const { root, source, dirs } = await tempDirs();
+  try {
+    const result = await applyTheme(dirs);
+    assertEquals(result.selected, true, "nothing was chosen, so it is chosen");
+    assertEquals(
+      result.wrotePath,
+      join(dirs.themes, "borland-modern-blue.json"),
+    );
+    assertEquals(await Deno.readFile(result.wrotePath), source);
+    const settings = JSON.parse(await Deno.readTextFile(dirs.settings));
+    assertEquals(settings.theme, "borland-modern-blue");
+  } finally {
+    await Deno.remove(root, { recursive: true });
+  }
+});
+
+Deno.test("applyTheme is idempotent on a second run", async () => {
+  const { root, dirs } = await tempDirs();
+  try {
+    await applyTheme(dirs);
+    const again = await applyTheme(dirs);
+    assertEquals(again.selected, false);
+    assertEquals(again.skippedReason, "already selected");
+  } finally {
+    await Deno.remove(root, { recursive: true });
+  }
+});
+
+Deno.test("applyTheme leaves a person's chosen theme alone unless forced", async () => {
+  const { root, dirs } = await tempDirs();
+  try {
+    await Deno.copyFile(
+      join(dirs.bundled, "borland-modern-blue.json"),
+      join(dirs.bundled, "another-theme.json"),
+    );
+    await applyTheme(dirs, "another-theme");
+    const kept = await applyTheme(dirs);
+    assertEquals(kept.selected, false);
+    assert(kept.skippedReason.includes("left alone"));
+    assertEquals(
+      JSON.parse(await Deno.readTextFile(dirs.settings)).theme,
+      "another-theme",
+    );
+    const forced = await applyTheme(dirs, "borland-modern-blue", true);
+    assertEquals(forced.selected, true);
+    assertEquals(
+      JSON.parse(await Deno.readTextFile(dirs.settings)).theme,
+      "borland-modern-blue",
+    );
+  } finally {
+    await Deno.remove(root, { recursive: true });
+  }
+});
+
+Deno.test("applyTheme refuses a theme that is not bundled", async () => {
+  const { root, dirs } = await tempDirs();
+  try {
+    let failed = false;
+    try {
+      await applyTheme(dirs, "no-such-theme");
+    } catch {
+      failed = true;
+    }
+    assertEquals(
+      failed,
+      true,
+      "a missing bundled theme is an error, not a no-op",
+    );
+  } finally {
+    await Deno.remove(root, { recursive: true });
+  }
+});
+
+Deno.test("every method accepts the call swamp actually makes", () => {
+  // No globals exist, so swamp injects nothing. This is the shape that broke
+  // the first publish: globals were injected and strict schemas rejected them.
+  const calls: Record<string, Record<string, unknown>> = {
+    install: {},
+    installTheme: {},
+    plan: {},
+    setTheme: { theme: "borland-modern-blue" },
+    status: {},
+    update: {},
+  };
+  for (const name of Object.keys(calls)) {
+    const schema = model.methods[name as keyof typeof model.methods].arguments;
+    assertEquals(schema.parse(calls[name]) !== undefined, true);
+  }
+  assertEquals("globalArguments" in model, false);
+  // setTheme with no theme must be refused, not silently run.
+  assertEquals(model.methods.setTheme.arguments.safeParse({}).success, false);
 });
 
 Deno.test("the bundled theme is the Borland palette pi expects", async () => {
@@ -49,9 +156,7 @@ Deno.test("the bundled theme is the Borland palette pi expects", async () => {
 });
 
 Deno.test("install refuses to clobber an installed pi unless forced", () => {
-  // The guard is the documented contract; force is the only override.
-  const args = model.methods.install.arguments.parse({});
-  assertEquals(args.force, false);
+  assertEquals(model.methods.install.arguments.parse({}).force, false);
   assertEquals(
     model.methods.install.arguments.parse({ force: true }).force,
     true,

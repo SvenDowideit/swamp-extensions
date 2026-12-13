@@ -27,6 +27,7 @@ const SHELLOUT_LOG = home() + "/.local/state/swamp-agent-ide/shellouts.jsonl";
 const ADDIN_HEARTBEAT = home() + "/.local/state/swamp-agent-ide/addin.json";
 const GUARD_HEARTBEAT = home() + "/.local/state/swamp-agent-ide/guard.json";
 const LEASE = home() + "/.local/state/swamp-agent-ide/lease.json";
+const APPROVAL_MODE = home() + "/.local/state/swamp-agent-ide/approval-mode.json";
 const LIMIT = 80;
 /** Everything this panel shows lives here; Herdr tells us when it changes. */
 const STATE_DIR = home() + "/.local/state/swamp-agent-ide";
@@ -284,6 +285,7 @@ export default class SwampIde extends View {
     this.piFocused = false;
     this.focusEventPending = false;
     this.lease = null;
+    this.leaseMode = "manual";
     this.leaseError = "";
     this.hoverLease = "";
     this.selectedLease = "";
@@ -368,7 +370,9 @@ export default class SwampIde extends View {
         // and every section shows the health line.
         const section = this.section;
         const wants = (name) => !section || section === name;
-        const [eventsText, shelloutText, addinText, guardText, leaseText] =
+        const [eventsText, shelloutText, addinText, guardText, leaseText,
+          approvalModeText,
+        ] =
           await Promise.all([
             wants("activity")
               ? readTextFile(EVENT_LOG).catch(() => this.eventsText ?? "")
@@ -381,10 +385,15 @@ export default class SwampIde extends View {
             wants("leases")
               ? readTextFile(LEASE).catch(() => this.leaseText ?? "")
               : Promise.resolve(this.leaseText ?? ""),
+            wants("leases")
+              ? readTextFile(APPROVAL_MODE).catch(() => null)
+              : Promise.resolve(null),
           ]);
-        if (wants("activity")) this.eventsText = eventsText;
-        if (wants("histogram")) this.shelloutText = shelloutText;
-        if (wants("leases")) this.leaseText = leaseText;
+        if (wants("leases")) {
+          this.leaseText = leaseText;
+          const mode = parse(approvalModeText)?.mode;
+          this.leaseMode = mode === "auto" ? "auto" : "manual";
+        }
 
         // Skip parsing and the notify entirely when nothing we display moved:
         // a notify redraws the whole window.
@@ -1270,6 +1279,7 @@ export default class SwampIde extends View {
         until,
         purpose: feature.purpose || this.legacyPurpose(name),
         risk: feature.risk || "",
+        auto: feature.auto === true,
       });
     }
     for (const scope of lease.scopes ?? []) {
@@ -1521,6 +1531,18 @@ export default class SwampIde extends View {
                   .text_color(t.foreground)
                   .child(short(row.label, 60)),
             )
+            .when(row.auto === true, (el) =>
+              el.child(
+                div()
+                  .px(5)
+                  .h(14)
+                  .rounded(7)
+                  .text_size(9)
+                  .bg(t.raised)
+                  .text_color(t.muted)
+                  .child("auto"),
+              ),
+            )
             .child(
               stop(
                 div()
@@ -1565,6 +1587,15 @@ export default class SwampIde extends View {
                 ))
               .when(Boolean(row.risk), (inner) =>
                 inner.child(div().pl(13).text_size(10).text_color(t.dim).child(`RISK ${row.risk}`)))
+              .child(
+                div().pl(13).text_size(10)
+                  .text_color(row.auto ? t.accent : t.dim)
+                  .child(
+                    row.auto
+                      ? "GRANTED BY auto mode (no dialog)"
+                      : "GRANTED BY you",
+                  ),
+              )
               .child(div().pl(13).text_size(10).text_color(t.dim).child("SCOPES"))
               .children(row.scopes.slice(0, 40).map((scope) =>
                 div().pl(13).truncate().text_size(10).text_color(t.muted).child(this.scopeTarget(scope))
@@ -1632,6 +1663,46 @@ export default class SwampIde extends View {
               title,
             ),
           )
+          .when(section === "leases", (el) =>
+            el.child(
+              stop(
+                h_flex()
+                  .id("swamp-ide-lease-mode")
+                  .h(18)
+                  .px(7)
+                  .items_center()
+                  .rounded(9)
+                  .text_size(10)
+                  .cursor_pointer()
+                  .border_1()
+                  .border_color(this.leaseMode === "auto" ? t.accent : t.border)
+                  .bg(this.leaseMode === "auto" ? t.selected : t.chrome)
+                  .text_color(
+                    this.leaseMode === "auto" ? t.foreground : t.muted,
+                  )
+                  .on_click(async (_event, inner) => {
+                    inner.stop_propagation();
+                    try {
+                      const currentText = await readTextFile(APPROVAL_MODE)
+                        .catch(() => null);
+                      const current = parse(currentText)?.mode === "auto"
+                        ? "auto"
+                        : "manual";
+                      const next = current === "auto" ? "manual" : "auto";
+                      await writeTextFile(
+                        APPROVAL_MODE,
+                        JSON.stringify({ mode: next }) + "\n",
+                        currentText ?? "",
+                      );
+                      this.leaseMode = next;
+                    } catch {
+                      // Leave the toggle alone if the state file cannot be written.
+                    }
+                    cx.notify();
+                  })
+                  .child(this.leaseMode === "auto" ? "auto" : "manual"),
+              ),
+            ))
           .child(div().text_size(10).text_color(t.muted).child(summary))
           .child(div().w(7).h(7).rounded(4).flex_none().bg(color))
           .child(div().text_size(10).text_color(color).child(health.label)),

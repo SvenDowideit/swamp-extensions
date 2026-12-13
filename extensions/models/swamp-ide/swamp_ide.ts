@@ -570,7 +570,7 @@ async function ensureVim(
 /** The swamp-ide setup model. */
 export const model = {
   type: "@svendowideit/swamp-ide",
-  version: "2026.11.27.2",
+  version: "2026.12.13.1",
   globalArguments: GlobalArgsSchema,
   upgrades: [
     {
@@ -613,6 +613,26 @@ export const model = {
       toVersion: "2026.11.27.2",
       description:
         "The Activity row shows what each call attempted (the argv, path or pattern) instead of only the route, and the expanded row adds attempt, where (space / tab / terminal) and, for a lock timeout, the contended instance and the pid swamp names as the holder.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.02.1",
+      description:
+        "Adds auto leases: a manual/auto toggle in the Leases header, auto grants recorded with an auto flag and shown with an auto badge plus a GRANTED BY line, lease writes normalised so no scope can be stored unseen or dropped by a grant/revoke, and the dialog no longer overwrites a recorded decision with a dismissal.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.13.1",
+      description:
+        "The approval dialog pins what the grant is specific to above the " +
+        "scrollable detail: a strip naming REMOTE or local host, user, the " +
+        "Herdr space and session, the exact command or path, and the scope " +
+        "itself. Until now none of host/user/space/remote was rendered at " +
+        "all - the machine appeared only as prose inside the scrolling " +
+        "'What it will do next' panel, several panels below the fold. Auto " +
+        "mode is also restricted to this machine: a request whose host is " +
+        "remote, or is not this host's name, always opens the dialog, so a " +
+        "grant that lands on another machine is never issued unattended.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],

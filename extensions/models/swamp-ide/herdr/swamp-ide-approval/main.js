@@ -27,6 +27,7 @@ const LAST_REQUEST = STATE + "/last-request.txt";
 const LAST_COPY = STATE + "/last-copy.txt";
 const LAST_ERROR = STATE + "/approval-error.txt";
 const CLAIM = STATE + "/approval-claim.json";
+const MODE = STATE + "/approval-mode.json";
 const QUEUE = STATE + "/approval-queue.jsonl";
 const OPEN_KEY = "swamp-ide-approval.open";
 const DISMISSED_KEY = "swamp-ide-approval.dismissed";
@@ -102,6 +103,64 @@ function parentDirectory(path) {
   const cut = clean.lastIndexOf("/");
   if (cut <= 0) return "";
   return clean.slice(0, cut);
+}
+
+/**
+ * The identity of what is being approved, pinned above the scrolling body.
+ *
+ * The host, user, space and exact command used to live only inside the
+ * scrollable body - and only as prose inside the effect line - so a person
+ * approving a call had to scroll past six panels to see which machine it
+ * would change, and a remote call could not be identified at all. This strip
+ * never scrolls, so what the grant is specific to is always on screen.
+ */
+function identityStrip(t, pending) {
+  if (!pending) return null;
+  const remote = pending.remote === true;
+  const host = String(pending.host ?? '');
+  const user = String(pending.user ?? '');
+  const space = String(pending.space ?? '');
+  const spaceName = String(pending.spaceName ?? '');
+  const session = String(pending.session ?? '');
+  const argv = Array.isArray(pending.command?.argv) ? pending.command.argv : null;
+  const spaceLine = space && space !== '-'
+    ? (spaceName ? 'space ' + spaceName + ' (' + space + ')' : 'space ' + space)
+    : 'no space named';
+  const target = (remote ? 'REMOTE ' : '') + 'host ' + (host || '?') +
+    '  ·  user ' + (user || '?');
+  const what = argv
+    ? 'command ' + JSON.stringify(argv)
+    : pending.path
+    ? 'path ' + String(pending.path)
+    : String(pending.system ?? '') + ' / ' + String(pending.model ?? '') +
+      '.' + String(pending.method ?? '');
+  return v_flex().id('approval-identity').flex_none().w_full().min_w(0).gap(2)
+    .px(12).py(8).bg(t.raised).border_b_1().border_color(t.border)
+    .child(
+      h_flex().items_center().gap(6).min_w(0)
+        .when(remote, (el) =>
+          el.child(
+            div().px(6).py(2).rounded(4).bg(t.blocked).text_color(t.background)
+              .text_size(10).font_semibold().child('REMOTE'),
+          ))
+        .child(
+          div().min_w(0).whitespace_normal().text_size(13).font_semibold()
+            .text_color(t.foreground).child(target),
+        ),
+    )
+    .child(
+      div().w_full().min_w(0).whitespace_normal().text_size(12)
+        .text_color(t.foreground)
+        .child(spaceLine + (session ? '  ·  session ' + session : '')),
+    )
+    .child(
+      div().w_full().min_w(0).whitespace_normal().text_size(12)
+        .text_color(t.foreground).child(what),
+    )
+    .child(
+      div().w_full().min_w(0).whitespace_normal().text_size(10)
+        .text_color(t.muted).child('scope ' + String(pending.scope ?? '')),
+    );
 }
 
 /** Turn a machine scope into plain language a person can judge. */
@@ -254,6 +313,119 @@ function grantInfo(pending) {
     ],
     undo,
   };
+}
+
+/**
+ * Can the Leases panel display and revoke this scope? Mirrors
+ * leasableScope() in swamp-ide-policy.ts; the two runtimes cannot share code,
+ * so the rule is duplicated deliberately and pinned by tests on the addin side.
+ */
+function leasableScope(scope) {
+  const value = String(scope ?? "");
+  if (!value.trim()) return false;
+  return !/[\u0000-\u001f\u007f]/.test(value);
+}
+
+/**
+ * Fold every scope source into `scopes` so the Leases panel can reach it, or
+ * return null when a scope could not be rendered. Mirrors normalizeLease() in
+ * swamp-ide-policy.ts: a lease the panel cannot show must never be written,
+ * because it could not be revoked.
+ */
+function normalizeLease(lease) {
+  const features = {};
+  for (const [name, feature] of Object.entries(lease?.features ?? {})) {
+    const scopes = Array.isArray(feature?.scopes)
+      ? feature.scopes.map((scope) => String(scope))
+      : [];
+    for (const scope of scopes) if (!leasableScope(scope)) return null;
+    features[name] = { ...feature, scopes };
+  }
+  const all = new Set();
+  for (const feature of Object.values(features)) {
+    for (const scope of feature.scopes) all.add(scope);
+  }
+  for (const scope of lease?.scopes ?? []) all.add(String(scope));
+  for (const scope of Object.keys(lease?.scopeExpiry ?? {})) all.add(scope);
+  for (const scope of Object.keys(lease?.purposes ?? {})) all.add(scope);
+  const scopes = [...all];
+  if (scopes.some((scope) => !leasableScope(scope))) return null;
+  const fallback = String(lease?.expiresAt ?? "");
+  const scopeExpiry = { ...(lease?.scopeExpiry ?? {}) };
+  for (const scope of scopes) {
+    if (!(scope in scopeExpiry)) scopeExpiry[scope] = fallback;
+  }
+  for (const scope of Object.keys(scopeExpiry)) {
+    if (!scopes.includes(scope)) delete scopeExpiry[scope];
+  }
+  const purposes = { ...(lease?.purposes ?? {}) };
+  for (const scope of Object.keys(purposes)) {
+    if (!scopes.includes(scope)) delete purposes[scope];
+  }
+  return { ...lease, features, scopes, scopeExpiry, purposes };
+}
+
+let thisHost = null;
+
+/**
+ * This machine's name, as the addin writes it into a scope, or "" when it
+ * cannot be read. Auto mode is a convenience for the machine the person is
+ * sitting at; a call aimed anywhere else is never granted unattended.
+ */
+async function localHostName() {
+  if (thisHost !== null) return thisHost;
+  thisHost = "";
+  for (const path of ["/etc/hostname", "/proc/sys/kernel/hostname"]) {
+    try {
+      const name = String(await readTextFile(path)).trim().split(".")[0]
+        .toLowerCase();
+      if (name) {
+        thisHost = name;
+        break;
+      }
+    } catch {
+      // try the next source
+    }
+  }
+  return thisHost;
+}
+
+/**
+ * Best course of action when no human is watching: never open a dialog. War-game
+ * the alternatives in cost order; the narrowest viable grant wins. Falling
+ * through to null means "this genuinely needs a human", and the normal dialog
+ * opens as in manual mode.
+ */
+async function autoDecision(pending) {
+  if (!pending) return null;
+  // If the request itself names a narrower route (e.g. an internal tool),
+  // take it — strictly cheaper than approving the broad ask.
+  if (Array.isArray(pending.alternatives) && pending.alternatives.length > 0) {
+    return "use-tool";
+  }
+  // An over-broad ask is never the right action; ask it to come back narrower.
+  if (pending.broad === true) return "too-broad";
+  // Gate files: never auto-approve. These are the files that decide whether
+  // anything is approved at all.
+  if (String(pending.scope ?? "").startsWith("protected:")) return null;
+  // A write we cannot even attribute is not one to grant unattended.
+  const match = /^([a-z]+):([^@:]+)@([^:]+):(-|[^:]*):([\s\S]+)$/.exec(
+    String(pending.scope ?? ""),
+  );
+  if (!match) return null;
+  const [, kind, user, host, space] = match;
+  if (user === "unknown" || host === "unknown" || !space || space === "-") {
+    return null;
+  }
+  if (!["file", "exec", "run", "vim", "swamp"].includes(kind)) return null;
+  // Only this machine, only this user. A grant that lands on another host is
+  // a decision for a person however specific its scope looks: the person is
+  // not sitting in front of the machine that would change, cannot see it, and
+  // cannot undo it from here.
+  if (pending.remote === true) return null;
+  const here = await localHostName();
+  if (here && String(host).toLowerCase() !== here) return null;
+  return "approve";
 }
 
 /** The wider alternative offered for an exact file request. */
@@ -503,9 +675,29 @@ export default class SwampIdeApproval extends View {
     }
 
     if (!this.overlay && !checking() && this.pending) {
+      // Auto mode decides first and never waits on a dialog, so a stale
+      // marker cannot stop it.
+      let mode = null;
+      try {
+        const modeText = await readTextFile(MODE).catch(() => null);
+        mode = parse(modeText)?.mode ?? null;
+      } catch {
+        mode = null;
+      }
+      if (mode === "auto") {
+        const best = await autoDecision(this.pending);
+        if (best) {
+          await this.decide(best, cx, { auto: true });
+          return;
+        }
+      }
+      // Manual mode, or auto that needs a human: a dialog may already be on
+      // screen (shared marker). Leave it alone; a human is looking at it.
       const openId = String(shared(OPEN_KEY) ?? "");
-      if (!openId) {
-        const id = openOverlay({
+      if (openId) {
+        return;
+      }
+      const id = openOverlay({
           mod: "swamp-ide-approval",
           props: { requestId: this.pending.id },
           kind: "dialog",
@@ -514,7 +706,6 @@ export default class SwampIdeApproval extends View {
           modal: true,
         });
         setShared(OPEN_KEY, id);
-      }
     }
     cx.notify();
   }
@@ -527,15 +718,26 @@ export default class SwampIdeApproval extends View {
   async close(cx) {
     const pending = this.pending;
     if (pending?.id && !this.resolved) {
-      try {
-        await writeJson(DECISION, {
-          id: pending.id,
-          decision: "fallback",
-          at: new Date().toISOString(),
-        });
-      } catch (error) {
-        this.error = String(error?.message ?? error);
-        void logError(`close: ${this.error}`);
+      // decide() writes the real decision and then closes the overlay; herdr
+      // then calls close() here, on an instance that never saw `resolved`.
+      // Writing `fallback` unconditionally would overwrite an approval with a
+      // dismissal, which is the bug that made every answer look declined.
+      // Only write it when the request is genuinely still waiting.
+      const decided = parse(await readTextFile(DECISION).catch(() => null));
+      const waiting = parse(await readTextFile(PENDING).catch(() => null));
+      const stillWaiting = decided?.id !== pending.id &&
+        waiting?.id === pending.id;
+      if (stillWaiting) {
+        try {
+          await writeJson(DECISION, {
+            id: pending.id,
+            decision: "fallback",
+            at: new Date().toISOString(),
+          });
+        } catch (error) {
+          this.error = String(error?.message ?? error);
+          void logError(`close: ${this.error}`);
+        }
       }
       setShared(DISMISSED_KEY, pending.id);
     }
@@ -549,7 +751,7 @@ export default class SwampIdeApproval extends View {
     cx.notify();
   }
 
-  async decide(decision, cx) {
+  async decide(decision, cx, options) {
     const pending = this.pending;
     if (!pending || !pending.id) return;
     this.busy = true;
@@ -585,19 +787,25 @@ export default class SwampIdeApproval extends View {
             risk: scopeInfo.riskLevel,
             requestId: pending.id,
             requestedAt: pending.createdAt ?? new Date().toISOString(),
+            auto: options?.auto === true,
           };
           const expiries = [
             ...Object.values(scopeExpiry),
             ...Object.values(features).map((feature) => feature.expiresAt),
           ].filter(Boolean).map((value) => Date.parse(String(value)));
-          const next = {
+          const next = normalizeLease({
             session: current.session || pending.session || "",
             features,
             scopes: [...scopes],
             scopeExpiry,
             issuedAt: new Date().toISOString(),
             expiresAt: new Date(Math.max(...expiries, Date.now())).toISOString(),
-          };
+          });
+          if (!next) {
+            throw new Error(
+              "refusing to write a lease the Leases panel could not show or revoke",
+            );
+          }
           try {
             await writeTextFile(LEASE, JSON.stringify(next, null, 2), currentText);
             saved = true;
@@ -612,7 +820,11 @@ export default class SwampIdeApproval extends View {
       }
       await writeJson(DECISION, {
         id: pending.id,
-        decision: "approve",
+        // The addin treats a decision as "approved, check the lease". A
+        // directory grant differs only in the scope written above, so it must
+        // record the same word — `approve-directory` was an unknown verb that
+        // fell through to the failure branch and reported a false reason.
+        decision: decision === "approve-directory" ? "approve" : decision,
         at: new Date().toISOString(),
       });
       this.resolved = true;
@@ -933,6 +1145,8 @@ export default class SwampIdeApproval extends View {
           .child(div().flex_1().font_semibold().text_color(t.foreground).child("Swamp IDE approval"))
           .child(this.button(t, "×", t.chrome, t.muted, t.border, (_e, cx) => this.close(cx))),
       )
+      .when(Boolean(pending), (el) =>
+        el.child(identityStrip(t, pending)))
       .child(div().id("scroll").flex_1().min_h(0).min_w(0).w_full().overflow_y_scrollbar().mode("always").child(body))
       .child(footer);
   }

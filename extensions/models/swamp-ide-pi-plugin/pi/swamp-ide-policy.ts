@@ -22,12 +22,27 @@ export interface CallInfo {
   canonicalPath?: string;
   /** Hash of exact argv+cwd for exec/run. */
   commandHash?: string;
+  /** Short, lowercase hostname of the machine the call will write to. */
+  host?: string;
+  /** User the mutation runs as. */
+  user?: string;
+  /** Herdr space id the caller sits in, or "-" when it cannot be known. */
+  space?: string;
+  /** Space name, for dialog display. */
+  spaceName?: string;
+  /** True when the write lands on a host other than this one. */
+  remote?: boolean;
 }
 
 export interface Decision {
   mutating: boolean;
   scope: string;
   reason: string;
+  host?: string;
+  user?: string;
+  space?: string;
+  spaceName?: string;
+  remote?: boolean;
 }
 
 export interface GuardPlan {
@@ -81,10 +96,80 @@ export interface Lease {
       session?: string;
       purpose?: string;
       risk?: string;
+      auto?: boolean;
     }
   >;
   issuedAt?: string;
   expiresAt?: string;
+  purposes?: Record<string, { purpose?: string; risk?: string }>;
+}
+
+/**
+ * Every scope a lease carries, from all four places one can hide in.
+ *
+ * The Leases panel enumerates `features[].scopes` and `scopes[]`; a scope
+ * recorded only in `scopeExpiry` or `purposes` is a live grant nobody can see
+ * or revoke. Collecting all four is what makes that impossible to miss.
+ */
+export function leaseScopes(lease: Lease | null): string[] {
+  const scopes = new Set<string>();
+  for (const feature of Object.values(lease?.features ?? {})) {
+    for (const scope of Array.isArray(feature?.scopes) ? feature.scopes : []) {
+      scopes.add(String(scope));
+    }
+  }
+  for (const scope of Array.isArray(lease?.scopes) ? lease.scopes : []) {
+    scopes.add(String(scope));
+  }
+  for (const scope of Object.keys(lease?.scopeExpiry ?? {})) scopes.add(scope);
+  for (const scope of Object.keys(lease?.purposes ?? {})) scopes.add(scope);
+  return [...scopes];
+}
+
+/**
+ * Can the Leases panel display and revoke this scope? It must be non-empty and
+ * free of control characters. Anything else is refused at write time, so a
+ * grant can never become invisible.
+ */
+export function leasableScope(scope: unknown): boolean {
+  const value = String(scope ?? "");
+  if (!value.trim()) return false;
+  return !/[\u0000-\u001f\u007f]/.test(value);
+}
+
+/**
+ * Normalise a lease so every scope it carries is reachable by the Leases panel:
+ * `scopes` becomes the union of every scope source, and `scopeExpiry` and
+ * `purposes` hold no key outside it. Returns null when a scope could not be
+ * displayed — the caller must refuse the write rather than persist a lease
+ * nobody can see or revoke.
+ */
+export function normalizeLease(lease: Lease | null): Lease | null {
+  const features: NonNullable<Lease["features"]> = {};
+  for (const [name, feature] of Object.entries(lease?.features ?? {})) {
+    const scopes = Array.isArray(feature?.scopes)
+      ? feature.scopes.map((scope) => String(scope))
+      : [];
+    for (const scope of scopes) if (!leasableScope(scope)) return null;
+    features[name] = { ...feature, scopes };
+  }
+  const scopes = leaseScopes({ ...lease, features });
+  if (scopes.some((scope) => !leasableScope(scope))) return null;
+  const fallbackExpiry = String(lease?.expiresAt ?? "");
+  const scopeExpiry: Record<string, string> = { ...(lease?.scopeExpiry ?? {}) };
+  for (const scope of scopes) {
+    if (!(scope in scopeExpiry)) scopeExpiry[scope] = fallbackExpiry;
+  }
+  for (const scope of Object.keys(scopeExpiry)) {
+    if (!scopes.includes(scope)) delete scopeExpiry[scope];
+  }
+  const purposes: NonNullable<Lease["purposes"]> = {
+    ...(lease?.purposes ?? {}),
+  };
+  for (const scope of Object.keys(purposes)) {
+    if (!scopes.includes(scope)) delete purposes[scope];
+  }
+  return { ...lease, features, scopes, scopeExpiry, purposes };
 }
 
 const SHELL_WRAPPERS = new Set(["sh", "bash", "zsh", "dash", "ksh"]);
@@ -194,30 +279,142 @@ export function isBroadScope(scope: string): boolean {
   return BROAD_SCOPES.has(value) || value === "dir:" || value === "dir:/";
 }
 
+/** Normalize a host name for lease scopes: trimmed, lowercased, no trailing dot. */
+export function normalizeHost(host: string): string {
+  const h = String(host ?? "").trim().toLowerCase().replace(/\.+$/, "");
+  return h;
+}
+
+/** A space id, or "-" when the caller has no Herdr space to name. */
+export function normalizeSpace(space: string): string {
+  const s = String(space ?? "").trim();
+  return s === "" ? "-" : s;
+}
+
+/** The `<user>@<host>:<space>` prefix shared by every new-style scope. */
+export function identityPrefix(
+  user: string,
+  host: string,
+  space: string,
+): string {
+  const u = String(user ?? "").trim().toLowerCase() || "unknown";
+  const h = normalizeHost(host) || "unknown";
+  return `${u}@${h}:${normalizeSpace(space)}`;
+}
+
+export interface ScopeParts {
+  kind: string;
+  user: string;
+  host: string;
+  space: string;
+  rest: string;
+}
+
 /**
- * Whether a granted scope covers a requested scope. Exact scopes match
- * themselves. A `dir:<directory>` grant covers `file:<path>` only when the
- * file is inside that directory; it never covers the filesystem root.
+ * Parse `kind:user@host:space[:rest]`.
+ *
+ * Legacy scopes (`file:/abs/path`, `protected:/...`) do not parse and never
+ * match: existing leases expire rather than silently authorising work in
+ * places the person never approved.
+ */
+export function parseScope(scope: string): ScopeParts | null {
+  const s = String(scope ?? "");
+  const i0 = s.indexOf(":");
+  if (i0 <= 0) return null;
+  const kind = s.slice(0, i0);
+  const rest = s.slice(i0 + 1);
+  const m = /^([^@:]+)@([^:]+):([^:]*)(?::([\s\S]+))?$/.exec(rest);
+  if (!m) return null;
+  const [, user, host, space, rest2] = m;
+  return { kind, user, host, space, rest: rest2 ?? "" };
+}
+
+export function scopeIsSpecific(scope: string): boolean {
+  const p = parseScope(scope);
+  return !!p && !!p.user && p.user !== "unknown" && !!p.host &&
+    p.host !== "unknown" && p.space !== "" && p.space !== "-";
+}
+
+/**
+ * Whether a granted scope covers a requested scope.
+ *
+ * Specific scopes only: both sides must name `user@host:space`, and the two
+ * must match. A `dir:<user>@<host>:<space>:<path>` grant covers files under
+ * that path for that user on that host in that space - never another user,
+ * host, space, or directory. Legacy scopes without the identity prefix never
+ * match.
  */
 export function scopeCovers(granted: string, requested: string): boolean {
-  const grant = String(granted ?? "");
-  const want = String(requested ?? "");
-  if (!grant || !want) return false;
-  if (grant === want) return true;
-  if (!grant.startsWith("dir:")) return false;
-  const prefix = want.startsWith("file:")
-    ? "file:"
-    : want.startsWith("protected:")
-    ? "protected:"
-    : "";
-  if (!prefix) return false;
-  const directory = grant.slice("dir:".length).replace(/\\/g, "/").replace(
-    /\/+$/,
-    "",
-  );
-  const file = want.slice(prefix.length).replace(/\\/g, "/");
-  if (!directory || directory === "/" || !file) return false;
-  return file.startsWith(`${directory}/`);
+  const g = parseScope(granted);
+  const r = parseScope(requested);
+  if (!g || !r) return false;
+  if (g.user !== r.user || g.host !== r.host || g.space !== r.space) {
+    return false;
+  }
+  if (g.kind === "dir") {
+    if (r.kind !== "file" && r.kind !== "protected") return false;
+    const dir = g.rest.replace(/\/+$/, "");
+    if (!dir || dir === ".") return false;
+    return r.rest.startsWith(`${dir}/`);
+  }
+  if (g.kind !== r.kind) return false;
+  return g.rest === r.rest;
+}
+
+/**
+ * The space a call is identified by.
+ *
+ * A remote machine is named by its host, so the space stays the pi session's
+ * own space. Substituting a placeholder here produced scopes such as
+ * exec:sven@xeon:-:abc123, which scopeIsSpecific() must refuse: the person
+ * could approve such a call forever and it could never be honoured, and the
+ * Leases panel could not say what the grant was tied to. A session with no
+ * Herdr space falls back to a named token, never '' and never '-', so the
+ * scope stays specific, displayable and revocable.
+ */
+export const NO_HERDR_SPACE = "no-herdr-space";
+
+export function scopePlace(input: {
+  host?: string;
+  space?: string;
+  spaceName?: string;
+}): { host: string; space: string; spaceName: string } {
+  return {
+    host: String(input.host ?? "").trim(),
+    space: String(input.space ?? "").trim() || NO_HERDR_SPACE,
+    spaceName: String(input.spaceName ?? "").trim(),
+  };
+}
+
+/**
+ * One line naming where a mutation will land, for the person watching and for
+ * the approval dialog. A remote call reads REMOTE host xeon, space
+ * swamp-project (sp1) - never 'space unknown' when the session has a space.
+ */
+export type WriteTarget = {
+  mutating?: boolean;
+  remote?: boolean;
+  host?: string;
+  user?: string;
+  space?: string;
+  spaceName?: string;
+} | null;
+
+export function writeReceipt(d: WriteTarget, _place?: unknown): string {
+  if (!d?.mutating) return "";
+  const where = (d.remote ? "REMOTE host " : "host ") + String(d.host ?? "");
+  const space = String(d.space ?? "");
+  const spaceName = String(d.spaceName ?? "");
+  const described = space === NO_HERDR_SPACE
+    ? "no Herdr space (pi runs outside one)"
+    : space && space !== "-"
+    ? (spaceName ? "space " + spaceName + " (" + space + ")" : "space " + space)
+    : "space unknown";
+  // No 'the window shows space X' hint: the window's active space is UI focus,
+  // not identity, so comparing against it invents a mismatch that does not
+  // exist. The space a write lands in is the pi tab's own binding.
+  return "Write target: " + where + ", user " + String(d.user ?? "") +
+    ", " + described;
 }
 
 const WRITE_METHODS = new Set([
@@ -251,10 +448,20 @@ export function writeInputProblem(
 export interface Authorization {
   status: "allowed" | "not-required" | "blocked";
   scope: string;
-  via: "read-only" | "lease" | "dialog" | "none";
+  via: "read-only" | "lease" | "dialog" | "auto" | "none";
   feature?: string;
   expiresAt?: string;
-  approval?: "approve" | "deny" | "fallback" | "explain" | "timeout" | "unavailable" | "cancelled" | "too-broad" | "use-tool" | null;
+  approval?:
+    | "approve"
+    | "deny"
+    | "fallback"
+    | "explain"
+    | "timeout"
+    | "unavailable"
+    | "cancelled"
+    | "too-broad"
+    | "use-tool"
+    | null;
   reason: string;
 }
 
@@ -284,7 +491,7 @@ export function matchingFeature(
 export function authorizationFromLease(
   lease: Lease | null,
   scope: string,
-  via: "lease" | "dialog",
+  via: "lease" | "dialog" | "auto",
   approval: Authorization["approval"] = null,
 ): Authorization {
   const feature = matchingFeature(lease, scope);
@@ -296,7 +503,9 @@ export function authorizationFromLease(
     expiresAt: feature?.expiresAt ||
       lease?.scopeExpiry?.[scope] || lease?.expiresAt || "",
     approval,
-    reason: via === "dialog"
+    reason: via === "auto"
+      ? "auto mode approved it with no dialog"
+      : via === "dialog"
       ? "approval accepted and lease written"
       : "exact scope already covered",
   };
@@ -340,6 +549,9 @@ export function formatAuthorization(auth: Authorization): string {
     const feature = auth.feature ? ` \`${auth.feature}\`` : "";
     const expiry = expiryLabel(auth.expiresAt);
     const when = expiry ? ` (${expiry})` : "";
+    if (auth.via === "auto") {
+      return `Authorization: allowed by auto mode (no dialog); a lease now covers this exact scope${feature}${when}.`;
+    }
     if (auth.via === "dialog") {
       return `Authorization: allowed because you approved the Herdr dialog; a lease now covers this exact scope${feature}${when}.`;
     }
@@ -367,8 +579,20 @@ const READ_ONLY_VIM = new Set([
   "diff",
 ]);
 
-/** Protected paths: the addin/guard, its markers/state, Herdr UI, and the
- * swamp-ide extension sources. */
+/**
+ * Paths whose edit would change how approval itself works *right now*.
+ *
+ * Exactly four trees, all of them live runtime state:
+ *   ~/.pi/                                   the addin and guard pi actually loads
+ *   ~/.config/herdr-app/mods/                the running Herdr mods (incl. the dialog)
+ *   ~/.config/herdr-app/layouts/             the layout that places those mods
+ *   ~/.local/state/swamp-agent-ide/          lease, pending, decision, mode
+ *
+ * Extension source in a project is deliberately NOT protected: it is inert
+ * until installed, and the install writes into ~/.pi/, which is covered. A
+ * rule that protected source anywhere would make ordinary work in the repo
+ * that owns the extension permanently un-automatable, for no safety gain.
+ */
 export function isProtectedPath(path: string, home: string): boolean {
   const p = String(path ?? "").replace(/\\/g, "/");
   const h = String(home ?? "").replace(/\\/g, "/").replace(/\/+$/, "");
@@ -379,12 +603,7 @@ export function isProtectedPath(path: string, home: string): boolean {
     `${h}/.config/herdr-app/layouts/`,
     `${h}/.local/state/swamp-agent-ide/`,
   ];
-  if (roots.some((root) => p === root.slice(0, -1) || p.startsWith(root))) {
-    return true;
-  }
-  return /\/extensions\/models\/swamp-ide(?:-[^/]+)?(?:\/|$)/.test(p) ||
-    /\/\.pi\/extensions\//.test(p) ||
-    /\/\.pi\/swamp-ide\//.test(p);
+  return roots.some((root) => p === root.slice(0, -1) || p.startsWith(root));
 }
 
 /** Classify a swamp_ide call without performing it. */
@@ -394,72 +613,109 @@ export function classifyCall(info: CallInfo): Decision {
   const input = info.input ?? {};
   const home = info.home ?? "";
   const cwd = info.cwd ?? process.cwd();
+  const user = String(info.user ?? "").trim().toLowerCase() || "unknown";
+  const host = normalizeHost(String(info.host ?? "")) || "unknown";
+  const space = normalizeSpace(String(info.space ?? ""));
+  const spaceName = String(info.spaceName ?? "");
+  const auth = `${user}@${host}:${space}`;
+  const extra = {
+    host,
+    user,
+    space,
+    spaceName,
+    remote: info.remote === true,
+  };
 
   if (system === "herdr-core") {
     if (READ_ONLY_HERDR.has(method)) {
-      return { mutating: false, scope: "", reason: "read-only herdr-core call" };
+      return {
+        mutating: false,
+        scope: "",
+        reason: "read-only herdr-core call",
+      };
     }
-    if (method === "file-write" || method === "file-edit" || method === "file-edit-lines") {
+    if (
+      method === "file-write" || method === "file-edit" ||
+      method === "file-edit-lines"
+    ) {
       const raw = String(input.path ?? "");
       const path = info.canonicalPath || raw;
       if (isProtectedPath(path, home)) {
         return {
           mutating: true,
-          scope: `protected:${path}`,
+          scope: `protected:${auth}:${path}`,
           reason: `write to protected path ${path}`,
+          ...extra,
         };
       }
       return {
         mutating: true,
-        scope: path ? `file:${path}` : method,
+        scope: path ? `file:${auth}:${path}` : method,
         reason: path
           ? `edit exactly ${path}`
           : `mutating ${method} without a resolved file path`,
+        ...extra,
       };
     }
     return {
       mutating: true,
       scope: method === "exec"
-        ? `exec:${info.commandHash ?? "unhashed"}`
+        ? `exec:${auth}:${info.commandHash ?? "unhashed"}`
         : method === "run"
-        ? `run:${info.commandHash ?? "unhashed"}`
+        ? `run:${auth}:${info.commandHash ?? "unhashed"}`
         : method,
       reason: `mutating herdr-core ${method}`,
+      ...extra,
     };
   }
 
   if (system === "vim") {
     if (READ_ONLY_VIM.has(method)) {
-      return { mutating: false, scope: "", reason: "read-only vim call" };
+      return {
+        mutating: false,
+        scope: "",
+        reason: "read-only vim call",
+        ...extra,
+      };
     }
     return {
       mutating: true,
-      scope: `vim:${method}`,
+      scope: `vim:${auth}:${method}`,
       reason: `mutating vim ${method}`,
+      ...extra,
     };
   }
 
   if (system === "swamp") {
     if (method === "status") {
-      return { mutating: false, scope: "", reason: "read-only swamp status" };
+      return {
+        mutating: false,
+        scope: "",
+        reason: "read-only swamp status",
+        ...extra,
+      };
     }
     const model = String(info.model ?? "");
     return {
       mutating: true,
-      scope: `swamp:${model}.${method}`,
+      scope: `swamp:${auth}:${model}.${method}`,
       reason: `mutating swamp method ${model}.${method}`,
+      ...extra,
     };
   }
 
   return {
     mutating: true,
-    scope: `system:${system || "unknown"}`,
+    scope: `system:${auth}:${system || "unknown"}`,
     reason: `unknown system ${system || "unknown"}`,
+    ...extra,
   };
 }
 
-/** A lease is valid only for the matching session, exact scope (or all), and
- * before expiry. `protected` is a deliberate broad grant for protected paths. */
+/** A lease is valid only for the matching session, an exactly equal, specific
+ * scope, and before expiry. Legacy (path-only) scopes never match: a lease that
+ * does not name the user, the host and the space is not specific, so it is
+ * ignored and the caller must approve again. */
 export function leaseAllows(
   lease: Lease | null,
   scope: string,
@@ -467,6 +723,7 @@ export function leaseAllows(
   now = Date.now(),
 ): boolean {
   if (!lease || !scope) return false;
+  if (!scopeIsSpecific(scope)) return false;
   let expiry = lease.scopeExpiry?.[scope] ?? lease.expiresAt;
   const matching = Object.values(lease.features ?? {}).filter((feature) =>
     Array.isArray(feature.scopes) &&
@@ -628,10 +885,45 @@ export function formatActivitySummary(events: ActivityEvent[]): string {
 
 /** Extensions Vim should not be asked to open: binary buffers mangle. */
 const BINARY_EXTENSIONS = new Set([
-  "png", "jpg", "jpeg", "gif", "webp", "bmp", "ico", "pdf", "zip", "gz", "tgz",
-  "bz2", "xz", "7z", "tar", "jar", "wasm", "so", "dylib", "dll", "exe", "o", "a",
-  "pyc", "class", "mp3", "mp4", "mov", "mkv", "wav", "flac", "ogg", "woff",
-  "woff2", "ttf", "otf", "db", "sqlite", "sqlite3",
+  "png",
+  "jpg",
+  "jpeg",
+  "gif",
+  "webp",
+  "bmp",
+  "ico",
+  "pdf",
+  "zip",
+  "gz",
+  "tgz",
+  "bz2",
+  "xz",
+  "7z",
+  "tar",
+  "jar",
+  "wasm",
+  "so",
+  "dylib",
+  "dll",
+  "exe",
+  "o",
+  "a",
+  "pyc",
+  "class",
+  "mp3",
+  "mp4",
+  "mov",
+  "mkv",
+  "wav",
+  "flac",
+  "ogg",
+  "woff",
+  "woff2",
+  "ttf",
+  "otf",
+  "db",
+  "sqlite",
+  "sqlite3",
 ]);
 
 /**
@@ -650,8 +942,10 @@ export function vimEditInputs(
   parentExists: (folder: string) => boolean = () => true,
 ): { inputs: Record<string, unknown>; fallback: string } | null {
   if (system !== "herdr-core") return null;
-  if (method !== "file-write" && method !== "file-edit" &&
-    method !== "file-edit-lines") {
+  if (
+    method !== "file-write" && method !== "file-edit" &&
+    method !== "file-edit-lines"
+  ) {
     return null;
   }
   const args = input ?? {};
@@ -680,7 +974,9 @@ export function vimEditInputs(
     file: path,
     cwd: String(args.cwd ?? "") || cwd,
     force: true,
-    ...(String(terminal ?? "").trim() ? { terminal: String(terminal).trim() } : {}),
+    ...(String(terminal ?? "").trim()
+      ? { terminal: String(terminal).trim() }
+      : {}),
   };
   if (method === "file-write") {
     const content = String(args.content ?? "");
@@ -740,8 +1036,20 @@ export interface NativeToolRefusal {
 
 /** Flags whose following argument is not the pattern or a path. */
 const VALUE_FLAGS = new Set([
-  "-e", "-f", "-m", "-A", "-B", "-C", "-g", "--include", "--exclude", "-t",
-  "--type", "--max-count", "--glob", "--type-add",
+  "-e",
+  "-f",
+  "-m",
+  "-A",
+  "-B",
+  "-C",
+  "-g",
+  "--include",
+  "--exclude",
+  "-t",
+  "--type",
+  "--max-count",
+  "--glob",
+  "--type-add",
 ]);
 
 /** The positional arguments of a simple command, skipping flags and values. */
@@ -788,20 +1096,24 @@ export function nativeToolRefusal(argv: unknown): NativeToolRefusal | null {
     const paths = positional.slice(1);
     const input: Record<string, unknown> = { pattern };
     if (paths.length > 0) input.paths = paths;
-    instead = `swamp_ide system=${alternative.system} method=${alternative.method} ` +
+    instead =
+      `swamp_ide system=${alternative.system} method=${alternative.method} ` +
       `input=${JSON.stringify(input)}`;
   } else if (program === "find" || program === "fd") {
     const path = positional[0] || ".";
     const pattern = positional[1] ?? "";
     const input: Record<string, unknown> = { pattern: pattern || "." };
     input.paths = [path];
-    instead = `swamp_ide system=${alternative.system} method=${alternative.method} ` +
+    instead =
+      `swamp_ide system=${alternative.system} method=${alternative.method} ` +
       `input=${JSON.stringify(input)}`;
   } else if (positional.length > 0) {
-    instead = `swamp_ide system=${alternative.system} method=${alternative.method} ` +
+    instead =
+      `swamp_ide system=${alternative.system} method=${alternative.method} ` +
       `input=${inputJson({ path: positional[positional.length - 1] })}`;
   } else {
-    instead = `swamp_ide system=${alternative.system} method=${alternative.method}`;
+    instead =
+      `swamp_ide system=${alternative.system} method=${alternative.method}`;
   }
   return {
     program,
@@ -886,7 +1198,9 @@ export function describeAttempt(
   if (system === "vim") {
     const path = String(args.path ?? args.file ?? "").trim();
     const server = String(args.server ?? "").trim();
-    return [method, path, server ? `on ${server}` : ""].filter(Boolean).join(" ");
+    return [method, path, server ? `on ${server}` : ""].filter(Boolean).join(
+      " ",
+    );
   }
   const model = String(args.model ?? "").trim();
   return [model, method].filter(Boolean).join(".") || method;
@@ -914,8 +1228,9 @@ export function lockDetailFromError(
   waiting = "",
 ): LockDetail | null {
   const message = String(text ?? "");
-  const isLock = /lock_timeout|holds the (model|behaviour|behavior) lock|model lock/i
-    .test(message);
+  const isLock =
+    /lock_timeout|holds the (model|behaviour|behavior) lock|model lock/i
+      .test(message);
   if (!isLock) return null;
   const pid = message.match(/pid[\s:=]+(\d{2,})/i);
   const code = message.match(/lock_timeout/i) ? "lock_timeout" : "lock_held";

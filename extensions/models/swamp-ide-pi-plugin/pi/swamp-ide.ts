@@ -36,7 +36,7 @@
 // a span is not exported, and a missing serve falls back to the CLI.
 
 import { spawn } from "node:child_process";
-import { randomBytes, createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { existsSync, readdirSync } from "node:fs";
 import {
   appendFile,
@@ -47,7 +47,7 @@ import {
   unlink,
   writeFile,
 } from "node:fs/promises";
-import { homedir, tmpdir } from "node:os";
+import { homedir, hostname, tmpdir, userInfo } from "node:os";
 import { basename, dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Type } from "typebox";
@@ -58,23 +58,27 @@ import {
   blockedAuthorization,
   classifyCall,
   commandAlternatives,
+  describeAttempt,
   formatActivityLine,
   formatActivitySummary,
   formatAuthorization,
   guardPlan,
+  HERDR_CORE_TYPE,
   isBroadScope,
   isShellWrapper,
   leaseAllows,
-  nativeToolRefusal,
-  describeAttempt,
-  HERDR_CORE_TYPE,
   lockDetailFromError,
+  nativeToolRefusal,
+  normalizeHost,
+  normalizeLease,
+  notRequiredAuthorization,
+  scopePlace,
   sessionInstanceName,
   VIM_CONTROLLER_TYPE,
-  vimWriteInputProblem,
-  notRequiredAuthorization,
   vimEditInputs,
+  vimWriteInputProblem,
   writeInputProblem,
+  writeReceipt,
 } from "./swamp-ide-policy.ts";
 import { acquireApprovalLock } from "./swamp-ide-lock.ts";
 
@@ -82,6 +86,21 @@ const MODE = (process.env.SWAMP_IDE_MODE ?? "enforce").toLowerCase();
 const HERDR_MODEL = process.env.SWAMP_IDE_HERDR_MODEL ?? "herdr-core";
 const VIM_MODEL = process.env.SWAMP_IDE_VIM_MODEL ?? "vim-controller";
 const SWAMP_BIN = process.env.SWAMP_BIN ?? "swamp";
+const LOCAL_HOST = normalizeHost(hostname()) || "unknown";
+function localUserName() {
+  try {
+    return String(userInfo()?.username ?? "app").toLowerCase();
+  } catch {
+    return String(process.env.USER ?? "app").toLowerCase();
+  }
+}
+/** True when `machine` names this host (or is unset). */
+function isLocalMachineName(name) {
+  const n = normalizeHost(name);
+  return n === "" || n === "local" || n === "localhost" || n === LOCAL_HOST;
+}
+// writeReceipt lives in swamp-ide-policy.ts, where the text the person reads
+// in the approval dialog is covered by tests.
 const OTEL_ENABLED = process.env.SWAMP_IDE_OTEL_ENABLED !== "false";
 const OTEL_MODEL = process.env.SWAMP_IDE_OTEL_MODEL ?? "otel";
 const OTEL_TOKEN_REF = process.env.SWAMP_IDE_OTEL_TOKEN_REF ??
@@ -108,6 +127,15 @@ const HERDR_HOME = process.env.HERDR_APP_HOME ??
   join(homedir(), ".config/herdr-app");
 const APPROVAL_DURATION_MS = 10 * 60_000;
 const ADDIN_LOADED_AT = new Date().toISOString();
+/**
+ * The addin version, kept in step with the model's EXT_VERSION.
+ *
+ * A running pi session loads one copy of this file, so "which addin is this
+ * session running?" can only be answered from inside the session. It is
+ * labelled onto the terminal as `pi.version` at session start and checked
+ * against the model's EXT_VERSION at install time.
+ */
+const ADDIN_VERSION = "2026.12.13.1";
 const SERVE_ENABLED = process.env.SWAMP_IDE_SERVE !== "off";
 const SERVE_URL_RAW = (process.env.SWAMP_IDE_SERVE_URL ??
   process.env.SWAMP_SERVE_URL ?? "").trim();
@@ -191,12 +219,26 @@ async function readLease() {
   }
 }
 
+/**
+ * The only way a lease may be written. A lease the panel could not show and
+ * revoke is refused outright, so no such lease can ever exist.
+ */
+async function writeLease(lease) {
+  const normalized = normalizeLease(lease);
+  if (!normalized) {
+    throw new Error(
+      "refusing to write a lease whose scope the Leases panel could not show or revoke",
+    );
+  }
+  await mkdir(dirname(LEASE_PATH), { recursive: true });
+  await writeFile(LEASE_PATH, JSON.stringify(normalized, null, 2), "utf8");
+  return normalized;
+}
+
 async function canonicalPath(path, cwd) {
   const raw = String(path ?? "");
   if (!raw) return "";
-  const expanded = raw.startsWith("~")
-    ? join(homedir(), raw.slice(1))
-    : raw;
+  const expanded = raw.startsWith("~") ? join(homedir(), raw.slice(1)) : raw;
   const target = isAbsolute(expanded) ? expanded : join(cwd, expanded);
   try {
     return await realpath(target);
@@ -227,10 +269,19 @@ async function acquireLeaseLock() {
   }
 }
 
-function herdrRunning() {
-  // view.json is written whenever a window runs; the socket lives in the
-  // runtime dir, not in HERDR_APP_HOME, so testing for it here was always false.
-  return existsSync(join(HERDR_HOME, "view.json"));
+/**
+ * Is the Herdr window up? `view.json` is rewritten while the app runs, so a
+ * single stat can miss it during a reload. Retry briefly and treat a
+ * present-but-unreadable file as running: a false negative here used to refuse
+ * the request outright, reported as the app not running.
+ */
+async function herdrRunning() {
+  const marker = join(HERDR_HOME, "view.json");
+  for (let attempt = 0; attempt < 10; attempt++) {
+    if (existsSync(marker)) return true;
+    await sleep(200);
+  }
+  return false;
 }
 
 function effectFor(system, model, method, input) {
@@ -253,7 +304,10 @@ function effectFor(system, model, method, input) {
     if (method === "exec" || method === "run") {
       return "Run the exact command in the cwd shown below.";
     }
-    if (method === "file-write" || method === "file-edit" || method === "file-edit-lines") {
+    if (
+      method === "file-write" || method === "file-edit" ||
+      method === "file-edit-lines"
+    ) {
       return `Write or edit exactly: ${input?.path ?? "the path shown below"}.`;
     }
     if (method === "send" || method === "keys") {
@@ -281,19 +335,30 @@ async function requestHerdrApproval(args) {
     event,
   });
   await appendApprovalQueue(queueEvent("waiting"));
-  let lock;
-  try {
-    lock = await acquireApprovalLock({
-      path: APPROVAL_LOCK,
-      signal: args?.signal,
-    });
-  } catch {
-    await appendApprovalQueue(queueEvent("done"));
-    return "unavailable";
+  let lock = null;
+  let lockProblem = "";
+  // The lock exists to serialise approvals, not to deny them. Two tool calls in
+  // flight was normal, and the loser used to be reported as Herdr not running.
+  for (let attempt = 0; attempt < 40; attempt++) {
+    if (args?.signal?.aborted) {
+      await appendApprovalQueue(queueEvent("done"));
+      return "cancelled";
+    }
+    try {
+      lock = await acquireApprovalLock({
+        path: APPROVAL_LOCK,
+        signal: args?.signal,
+      });
+      if (lock) break;
+      lockProblem = "held by another approval";
+    } catch (error) {
+      lockProblem = String(error?.message ?? error);
+    }
+    await sleep(150);
   }
   if (!lock) {
     await appendApprovalQueue(queueEvent("done"));
-    return args?.signal?.aborted ? "cancelled" : "unavailable";
+    return `unavailable:lock-busy:${lockProblem || "timed out"}`;
   }
   try {
     return await requestHerdrApprovalUnlocked({ ...args, id, lock });
@@ -314,7 +379,7 @@ async function requestHerdrApprovalUnlocked({
   signal,
   lock,
 }) {
-  if (!herdrRunning()) return "unavailable";
+  if (!(await herdrRunning())) return "unavailable:no-herdr";
   const now = new Date();
   const pending = {
     id,
@@ -328,12 +393,15 @@ async function requestHerdrApprovalUnlocked({
     model: String(model),
     method: String(params.method),
     input: params.input ?? {},
-    path: decision.scope.startsWith("file:")
-      ? decision.scope.slice("file:".length)
-      : decision.scope.startsWith("protected:")
-      ? decision.scope.slice("protected:".length)
-      : String(params.input?.path ?? ""),
-    effect: effectFor(system, model, params.method, params.input),
+    target: writeReceipt(decision ?? {}),
+    host: decision.host ?? "",
+    user: decision.user ?? "",
+    space: decision.space ?? "",
+    spaceName: decision.spaceName ?? "",
+    remote: decision.remote === true,
+    path: String(params.input?.path ?? ""),
+    effect: effectFor(system, model, params.method, params.input) +
+      (decision.mutating ? `\nTarget: ${writeReceipt(decision)}` : ""),
     command,
     alternatives: commandAlternatives(params.input?.argv),
     broad: isBroadScope(decision.scope),
@@ -345,7 +413,7 @@ async function requestHerdrApprovalUnlocked({
     await writeFile(PENDING_APPROVAL, JSON.stringify(pending, null, 2), "utf8");
     await unlink(APPROVAL_DECISION).catch(() => {});
   } catch {
-    return "unavailable";
+    return "unavailable:pending-write";
   }
 
   let lastLockWrite = Date.now();
@@ -355,7 +423,7 @@ async function requestHerdrApprovalUnlocked({
       lastLockWrite = Date.now();
       if (!held) {
         await unlink(PENDING_APPROVAL).catch(() => {});
-        return "unavailable";
+        return "unavailable:lease-lost";
       }
     }
     if (signal?.aborted) {
@@ -556,7 +624,11 @@ function connectServe() {
   if (Date.now() < serveRetryAt) return Promise.resolve(null);
 
   const url = normalizeServeUrl(SERVE_URL_RAW);
-  const state: { url: string; ws: WebSocket | null; pending: Map<string, any> } = {
+  const state: {
+    url: string;
+    ws: WebSocket | null;
+    pending: Map<string, any>;
+  } = {
     url,
     ws: null,
     pending: new Map(),
@@ -707,7 +779,9 @@ function serveStatus() {
 let placeCache: { at: number; value: Record<string, string> } | null = null;
 
 async function sessionPlace(): Promise<Record<string, string>> {
-  if (placeCache && Date.now() - placeCache.at < 60_000) return placeCache.value;
+  if (placeCache && Date.now() - placeCache.at < 60_000) {
+    return placeCache.value;
+  }
   const terminal = (process.env.HC_TERMINAL_ID ?? "").trim();
   const value: Record<string, string> = { terminal };
   if (terminal) {
@@ -719,11 +793,20 @@ async function sessionPlace(): Promise<Record<string, string>> {
       );
       if (result.code === 0) {
         const spaces = JSON.parse(result.stdout)?.spaces ?? [];
+        // The space the window is showing is the one whose status is `active`.
+        // Knowing it matters: an edit launched in another space edits files
+        // the person cannot see, and nothing in a result otherwise says so.
+        const shown = spaces.find((space) => space?.active === true) ??
+          spaces.find((space) => space?.active === "true");
+        if (shown) {
+          value.shownSpace = String(shown.id ?? "");
+          value.shownSpaceName = String(shown.name ?? "");
+        }
         for (const space of spaces) {
           for (const tab of space.tabs ?? []) {
-            const hit = (tab.terminals ?? []).some((entry: { terminal?: string }) =>
-              entry?.terminal === terminal
-            );
+            const hit = (tab.terminals ?? []).some((
+              entry: { terminal?: string },
+            ) => entry?.terminal === terminal);
             if (!hit) continue;
             value.space = String(space.id ?? "");
             value.spaceName = String(space.name ?? "");
@@ -779,7 +862,9 @@ ${result.stderr}`;
 
 /** Conventional instance names for a model type used by this addin. */
 function modelCandidates(primary: string, alternatives: string[]): string[] {
-  const names = [primary, ...alternatives].map((name) => String(name ?? "").trim())
+  const names = [primary, ...alternatives].map((name) =>
+    String(name ?? "").trim()
+  )
     .filter(Boolean);
   return [...new Set(names)];
 }
@@ -808,7 +893,9 @@ async function runMethodWithFallback(options: {
       });
     } catch (error) {
       lastError = error;
-      if (!/behavior not found/i.test(String((error as Error)?.message ?? ""))) {
+      if (
+        !/behavior not found/i.test(String((error as Error)?.message ?? ""))
+      ) {
         throw error;
       }
     }
@@ -1718,6 +1805,7 @@ export default function swampIde(pi) {
     const labels: Record<string, string> = {
       "pi.session": session,
       "pi.state": state,
+      "pi.version": ADDIN_VERSION,
     };
     if (reason) labels["pi.end"] = reason;
     try {
@@ -1773,6 +1861,52 @@ export default function swampIde(pi) {
   pi.on("session_start", async () => {
     await writeAddinHeartbeat(pi);
     void recordPiSession("running");
+  });
+
+  /**
+   * One activity event per assistant turn, carrying the usage pi reports.
+   *
+   * This is what makes a session's turns, tokens and cost machine readable:
+   * `turn_end` hands the addin the finished assistant message, and its
+   * `usage` is the provider's own count. Nothing here is inferred, and the
+   * addin never fails the session over a log write.
+   */
+  pi.on("turn_end", (event: any) => {
+    const message = event?.message ?? {};
+    if (message.role !== "assistant") return;
+    const usage = message.usage ?? {};
+    const cost = usage.cost ?? {};
+    const count = (value: unknown): number =>
+      typeof value === "number" && isFinite(value) ? value : 0;
+    void appendActivity({
+      ts: new Date().toISOString(),
+      source: "pi",
+      kind: "turn",
+      name: "assistant turn",
+      method: "",
+      target: (process.env.HC_TERMINAL_ID ?? "").trim(),
+      machine: "",
+      route: "other",
+      via: "none",
+      reason: "",
+      outcome: "success",
+      durationMs: 0,
+      model: String(message.model ?? ""),
+      detail: "",
+      command: "",
+      error: "",
+      session: currentSessionId(),
+      cwd: process.cwd(),
+      blocked: false,
+      usage: {
+        input: count(usage.input),
+        output: count(usage.output),
+        cacheRead: count(usage.cacheRead),
+        cacheWrite: count(usage.cacheWrite),
+        totalTokens: count(usage.totalTokens),
+        costUsd: count(cost.total),
+      },
+    });
   });
 
   pi.on("before_agent_start", async (event) => {
@@ -1928,8 +2062,12 @@ export default function swampIde(pi) {
             : "herdr-core"
         }.${info.method ?? "call"}`
         : bypass
-        ? (toolName === "bash" ? `bypass.bash.${shellLabel}` : `bypass.${toolName}`)
-        : (toolName === "bash" ? `tool.bash.${shellLabel}` : `tool.${toolName}`);
+        ? (toolName === "bash"
+          ? `bypass.bash.${shellLabel}`
+          : `bypass.${toolName}`)
+        : (toolName === "bash"
+          ? `tool.bash.${shellLabel}`
+          : `tool.${toolName}`);
       info.bypassReason = bypass
         ? `used built-in ${toolName} instead of swamp_ide`
         : "";
@@ -1940,12 +2078,10 @@ export default function swampIde(pi) {
         await appendShellouts(info, shellouts, ctx);
       }
       const place = await sessionPlace();
-      const lock = info.success
-        ? null
-        : lockDetailFromError(
-          String(info.error ?? ""),
-          String(info.instance ?? ""),
-        );
+      const lock = info.success ? null : lockDetailFromError(
+        String(info.error ?? ""),
+        String(info.instance ?? ""),
+      );
       await appendActivity({
         ts: new Date(info.endMs).toISOString(),
         source: "pi",
@@ -2032,8 +2168,7 @@ export default function swampIde(pi) {
       method: Type.String({ description: "The swamp method to run." }),
       input: Type.Optional(Type.Record(Type.String(), Type.Any())),
       model: Type.Optional(Type.String({
-        description:
-          "Swamp model instance name; required when system=swamp.",
+        description: "Swamp model instance name; required when system=swamp.",
       })),
       reason: Type.Optional(Type.String({
         description:
@@ -2055,7 +2190,11 @@ export default function swampIde(pi) {
       }
       const model = params.model ||
         (system === "vim" ? VIM_MODEL : system === "swamp" ? "" : HERDR_MODEL);
-      const writeProblem = writeInputProblem(system, params.method, params.input);
+      const writeProblem = writeInputProblem(
+        system,
+        params.method,
+        params.input,
+      );
       if (writeProblem) {
         const blocked = blockedAuthorization(
           `input:${params.method}`,
@@ -2094,7 +2233,8 @@ export default function swampIde(pi) {
           JSON.stringify({ argv: params.input?.argv ?? [], cwd }),
         ).digest("hex").slice(0, 16)
         : "";
-      if (system === "herdr-core" &&
+      if (
+        system === "herdr-core" &&
         (params.method === "exec" || params.method === "run") &&
         isShellWrapper(params.input?.argv)
       ) {
@@ -2126,7 +2266,11 @@ export default function swampIde(pi) {
         );
       }
 
-      const vimProblem = vimWriteInputProblem(system, params.method, params.input);
+      const vimProblem = vimWriteInputProblem(
+        system,
+        params.method,
+        params.input,
+      );
       if (vimProblem) {
         const blocked = blockedAuthorization(
           `vim:${params.method}`,
@@ -2137,6 +2281,20 @@ export default function swampIde(pi) {
         throw new Error(`${formatAuthorization(blocked)}\n${vimProblem}`);
       }
 
+      const place = await sessionPlace();
+      const rawMachine = String(params.input?.machine ?? "").trim();
+      const remote = rawMachine ? !isLocalMachineName(rawMachine) : false;
+      const targetHost = remote ? normalizeHost(rawMachine) : LOCAL_HOST;
+      // A remote machine is named by its host, never by a placeholder space:
+      // the space a call is driven from is the pi session's own, so the scope
+      // stays specific, the approval keeps saying where the change lands, and
+      // the lease stays revocable by intent.
+      const target = scopePlace({
+        host: targetHost,
+        space: place.space,
+        spaceName: place.spaceName,
+      });
+      const callerUser = localUserName();
       const decision = classifyCall({
         system,
         method: params.method,
@@ -2146,9 +2304,17 @@ export default function swampIde(pi) {
         home: homedir(),
         canonicalPath: canonical,
         commandHash,
+        host: targetHost,
+        user: callerUser,
+        space: target.space,
+        spaceName: target.spaceName,
+        remote,
       });
       if (decision.mutating) {
-        if (!String(params.reason ?? "").trim() || !String(params.goal ?? "").trim()) {
+        if (
+          !String(params.reason ?? "").trim() ||
+          !String(params.goal ?? "").trim()
+        ) {
           const blocked = blockedAuthorization(
             decision.scope,
             null,
@@ -2169,7 +2335,9 @@ export default function swampIde(pi) {
         );
         if (info) info.authorization = blocked;
         throw new Error(
-          `${formatAuthorization(blocked)}\nReject: be more specific to the job you're trying to do.`,
+          `${
+            formatAuthorization(blocked)
+          }\nReject: be more specific to the job you're trying to do.`,
         );
       }
       let authorization = decision.mutating
@@ -2177,7 +2345,9 @@ export default function swampIde(pi) {
         : notRequiredAuthorization(decision.reason);
       if (decision.mutating) {
         let lease = await readLease();
-        if (leaseAllows(lease, String(decision.scope), String(currentSessionId()))) {
+        if (
+          leaseAllows(lease, String(decision.scope), String(currentSessionId()))
+        ) {
           authorization = authorizationFromLease(
             lease,
             decision.scope,
@@ -2197,7 +2367,7 @@ export default function swampIde(pi) {
             command,
             signal,
           });
-          if (approval === "approve") {
+          if (approval === "approve" || approval === "approve-directory") {
             lease = await readLease();
             if (
               !leaseAllows(
@@ -2212,13 +2382,24 @@ export default function swampIde(pi) {
                 "you approved, but no matching lease was written",
               );
               throw new Error(
-                `${formatAuthorization(authorization)}\nNo action was performed.`,
+                `${
+                  formatAuthorization(authorization)
+                }\nNo action was performed.`,
               );
             }
+            // Auto mode approves without a dialog. The lease records which
+            // happened, so the result text can say so instead of claiming the
+            // person clicked.
+            const autoGranted = Object.values(lease?.features ?? {}).some(
+              (entry) =>
+                entry?.auto === true &&
+                Array.isArray(entry.scopes) &&
+                entry.scopes.includes(String(decision.scope)),
+            );
             authorization = authorizationFromLease(
               lease,
               decision.scope,
-              "dialog",
+              autoGranted ? "auto" : "dialog",
               "approve",
             );
           } else if (approval === "use-tool") {
@@ -2242,7 +2423,9 @@ export default function swampIde(pi) {
               "request is too broad; be more specific to the job you're trying to do",
             );
             throw new Error(
-              `${formatAuthorization(authorization)}\nReject: be more specific to the job you're trying to do.`,
+              `${
+                formatAuthorization(authorization)
+              }\nReject: be more specific to the job you're trying to do.`,
             );
           } else if (approval === "deny") {
             authorization = blockedAuthorization(
@@ -2294,10 +2477,23 @@ export default function swampIde(pi) {
               `${formatAuthorization(authorization)}\nNo action was performed.`,
             );
           } else {
+            const raw = approval.startsWith("unavailable:")
+              ? approval.slice("unavailable:".length)
+              : approval;
+            const cut = raw.indexOf(":");
+            const code = cut === -1 ? raw : raw.slice(0, cut);
+            const extra = cut === -1 ? "" : raw.slice(cut + 1);
+            const detail = {
+              "no-herdr": "the Herdr window is not answering on this host",
+              "lock-busy": "another approval held the approval lock",
+              "lease-lost": "the approval lock was lost while waiting",
+              "pending-write":
+                `the request could not be written to ${PENDING_APPROVAL}`,
+            }[code] ?? `the approval request failed (${raw})`;
             authorization = blockedAuthorization(
               decision.scope,
               "unavailable",
-              "Herdr was not running, so no approval dialog could be shown",
+              extra ? `${detail} (${extra})` : detail,
             );
             throw new Error(
               `${formatAuthorization(authorization)}\n` +
@@ -2364,7 +2560,12 @@ export default function swampIde(pi) {
           return {
             content: [{
               type: "text",
-              text: `${formatAuthorization(authorization)}\n\n${viaVim.text}\n\n` +
+              text:
+                `${formatAuthorization(authorization)}\n${
+                  writeReceipt(decision, place)
+                    ? writeReceipt(decision, place) + "\n"
+                    : ""
+                }\n${viaVim.text}\n\n` +
                 `Written through this space's editor buffer.`,
             }],
             details: {
@@ -2438,9 +2639,7 @@ export default function swampIde(pi) {
       const served = await runMethodWithFallback({
         names: modelCandidates(
           routedModel,
-          system === "vim"
-            ? [model, "vim", "vim-controller"]
-            : [model],
+          system === "vim" ? [model, "vim", "vim-controller"] : [model],
         ),
         method: params.method,
         inputs: routedInputs,
@@ -2459,7 +2658,11 @@ export default function swampIde(pi) {
         return {
           content: [{
             type: "text",
-            text: `${formatAuthorization(authorization)}\n\n${served.text}`,
+            text: `${formatAuthorization(authorization)}\n${
+              writeReceipt(decision, place)
+                ? writeReceipt(decision, place) + "\n"
+                : ""
+            }\n${served.text}`,
           }],
           details: {
             ...served.details,
@@ -2495,6 +2698,7 @@ export default function swampIde(pi) {
         });
         const text = [
           formatAuthorization(authorization),
+          writeReceipt(decision, place),
           `$ ${SWAMP_BIN} ${args.join(" ")}`,
           result.stdout.trim(),
           result.stderr.trim(),
@@ -2551,55 +2755,50 @@ export default function swampIde(pi) {
         }
         try {
           const current = await readLease();
-          const features = current?.features && typeof current.features === "object"
-            ? { ...current.features }
-            : {};
-        features[feature] = {
-          scopes,
-          untilRevoked,
-          session: currentSessionId(),
-          expiresAt: untilRevoked
-            ? "2099-01-01T00:00:00.000Z"
-            : new Date(Date.now() + durationMs).toISOString(),
-        };
-        const allScopes = [
-          ...new Set(
-            Object.values(features).flatMap((entry) =>
-              Array.isArray(entry.scopes) ? entry.scopes : []
-            ),
-          ),
-        ];
-        const expiresAt = new Date(
-          Math.max(
-            ...Object.values(features).map((entry) =>
-              Date.parse(String(entry.expiresAt ?? ""))
-            ),
-          ),
-        ).toISOString();
-        const scopeExpiry = {};
-        for (const entry of Object.values(features)) {
-          for (const scope of entry.scopes ?? []) {
-            scopeExpiry[scope] = entry.expiresAt;
+          const features =
+            current?.features && typeof current.features === "object"
+              ? { ...current.features }
+              : {};
+          features[feature] = {
+            scopes,
+            untilRevoked,
+            session: currentSessionId(),
+            expiresAt: untilRevoked
+              ? "2099-01-01T00:00:00.000Z"
+              : new Date(Date.now() + durationMs).toISOString(),
+          };
+          // Preserve every grant already held: another approval may have added
+          // scopes, and a grant must never drop them.
+          const scopeExpiry = { ...(current?.scopeExpiry ?? {}) };
+          for (const entry of Object.values(features)) {
+            for (const scope of entry.scopes ?? []) {
+              scopeExpiry[scope] = entry.expiresAt;
+            }
           }
-        }
-        await mkdir(dirname(LEASE_PATH), { recursive: true });
-        await writeFile(
-          LEASE_PATH,
-          JSON.stringify({
+          const expiresAt = new Date(
+            Math.max(
+              Date.now(),
+              ...Object.values(features).map((entry) =>
+                Date.parse(String(entry.expiresAt ?? ""))
+              ),
+            ),
+          ).toISOString();
+          await writeLease({
+            ...(current ?? {}),
             session: currentSessionId(),
             features,
-            scopes: allScopes,
             scopeExpiry,
             issuedAt: new Date().toISOString(),
             expiresAt,
-          }, null, 2),
-          "utf8",
-        );
-        ctx.ui.notify(
-          `granted ${feature}: ${scopes.length} scope(s) ${duration}`,
-          "info",
-        );
-        return;
+          });
+          ctx.ui.notify(
+            `granted ${feature}: ${scopes.length} scope(s) ${duration}`,
+            "info",
+          );
+          return;
+        } catch (error) {
+          ctx.ui.notify(String(error?.message ?? error), "error");
+          return;
         } finally {
           await leaseLock.release();
         }
@@ -2608,7 +2807,9 @@ export default function swampIde(pi) {
         const lease = await readLease();
         const features = lease?.features ?? {};
         const lines = Object.entries(features).map(([name, entry]) =>
-          `${name}: ${entry.untilRevoked ? "until-revoked" : entry.expiresAt} — ${entry.scopes?.length ?? 0} scope(s)`
+          `${name}: ${
+            entry.untilRevoked ? "until-revoked" : entry.expiresAt
+          } — ${entry.scopes?.length ?? 0} scope(s)`
         );
         ctx.ui.notify(lines.length ? lines.join("\n") : "no grants", "info");
         return;
@@ -2632,16 +2833,25 @@ export default function swampIde(pi) {
           return;
         }
         try {
-          const lease = {
+          const expires = new Date(Date.now() + durationMs).toISOString();
+          const current = await readLease();
+          // Merge into the existing lease. Replacing it would delete every
+          // feature grant and leave those scopes held but invisible.
+          await writeLease({
+            ...(current ?? {}),
             session: currentSessionId(),
-            scopes: [scope],
-            scopeExpiry: { [scope]: new Date(Date.now() + durationMs).toISOString() },
+            scopes: [...new Set([...(current?.scopes ?? []), scope])],
+            scopeExpiry: {
+              ...(current?.scopeExpiry ?? {}),
+              [scope]: expires,
+            },
             issuedAt: new Date().toISOString(),
-            expiresAt: new Date(Date.now() + durationMs).toISOString(),
-          };
-          await mkdir(dirname(LEASE_PATH), { recursive: true });
-          await writeFile(LEASE_PATH, JSON.stringify(lease, null, 2), "utf8");
+            expiresAt: expires,
+          });
           ctx.ui.notify(`approved ${scope} for ${rest[1]}`, "info");
+          return;
+        } catch (error) {
+          ctx.ui.notify(String(error?.message ?? error), "error");
           return;
         } finally {
           await leaseLock.release();
@@ -2658,54 +2868,59 @@ export default function swampIde(pi) {
         }
         try {
           const feature = rest[0] || "";
-        if (feature) {
-          const lease = await readLease();
-          const features = lease?.features && typeof lease.features === "object"
-            ? { ...lease.features }
-            : {};
-          delete features[feature];
-          const allScopes = [
-            ...new Set(
-              Object.values(features).flatMap((entry) =>
-                Array.isArray(entry.scopes) ? entry.scopes : []
-              ),
-            ),
-          ];
-          if (allScopes.length) {
-            const expiresAt = new Date(
-              Math.max(
-                ...Object.values(features).map((entry) =>
-                  Date.parse(String(entry.expiresAt ?? ""))
-                ),
-              ),
-            ).toISOString();
-            const scopeExpiry = {};
+          if (feature) {
+            const lease = await readLease();
+            const features =
+              lease?.features && typeof lease.features === "object"
+                ? { ...lease.features }
+                : {};
+            delete features[feature];
+            const revokedScopes =
+              Array.isArray(lease?.features?.[feature]?.scopes)
+                ? lease.features[feature].scopes
+                : [];
+            const covered = new Set();
             for (const entry of Object.values(features)) {
-              for (const scope of entry.scopes ?? []) {
-                scopeExpiry[scope] = entry.expiresAt;
-              }
+              for (const scope of entry.scopes ?? []) covered.add(scope);
             }
-            await writeFile(
-              LEASE_PATH,
-              JSON.stringify({
+            // Remove only the revoked feature's scopes. Rebuilding `scopes` from
+            // features alone would silently delete every plain-scope lease.
+            const scopeExpiry = { ...(lease?.scopeExpiry ?? {}) };
+            for (const scope of revokedScopes) {
+              if (!covered.has(scope)) delete scopeExpiry[scope];
+            }
+            const remaining = [
+              ...new Set([...covered, ...Object.keys(scopeExpiry)]),
+            ];
+            if (remaining.length) {
+              await writeLease({
                 session: currentSessionId(),
                 features,
-                scopes: allScopes,
+                scopes: remaining,
                 scopeExpiry,
+                purposes: lease?.purposes ?? {},
                 issuedAt: new Date().toISOString(),
-                expiresAt,
-              }, null, 2),
-              "utf8",
-            );
-          } else {
-            await unlink(LEASE_PATH).catch(() => {});
+                expiresAt: new Date(
+                  Math.max(
+                    Date.now(),
+                    ...Object.values(scopeExpiry)
+                      .map((value) => Date.parse(String(value ?? "")))
+                      .filter((value) => Number.isFinite(value)),
+                  ),
+                ).toISOString(),
+              });
+            } else {
+              await unlink(LEASE_PATH).catch(() => {});
+            }
+            ctx.ui.notify(`revoked ${feature}`, "info");
+            return;
           }
-          ctx.ui.notify(`revoked ${feature}`, "info");
+          await unlink(LEASE_PATH).catch(() => {});
+          ctx.ui.notify("swamp-ide lease revoked", "info");
           return;
-        }
-        await unlink(LEASE_PATH).catch(() => {});
-        ctx.ui.notify("swamp-ide lease revoked", "info");
-        return;
+        } catch (error) {
+          ctx.ui.notify(String(error?.message ?? error), "error");
+          return;
         } finally {
           await leaseLock.release();
         }

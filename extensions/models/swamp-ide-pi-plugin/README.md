@@ -8,8 +8,9 @@ Install, enable and disable the pi addin that routes tool calls through
 The pi addin is a file in pi's extension directory. This extension owns that
 file:
 
-- `install` writes the bundled addin into `<project>/.pi/extensions/swamp-ide.ts`
-  or `~/.pi/agent/extensions/swamp-ide.ts`.
+- `install` writes the bundled addin into
+  `<project>/.pi/extensions/swamp-ide.ts` or
+  `~/.pi/agent/extensions/swamp-ide.ts`.
 - It also writes a global **guard** to
   `~/.pi/agent/extensions/swamp-ide-guard.ts`. When an enabled session has no
   `swamp_ide` tool, the guard restores the baseline tools, records
@@ -19,32 +20,44 @@ file:
 - When a Herdr approval dialog is available it shows the reason, goal, exact
   command/path, risk and effect. Approve writes the lease, Deny and Explain
   return to the agent, and closing the dialog (X or Esc) resolves the request as
-  a fallback so the agent returns the explicit `/swamp-ide approve <scope>
-  <duration>` command immediately. The dialog's Copy button writes the full
-  request to `last-request.txt` and the clipboard. For an exact `file:<path>`
-  or `protected:<path>` request it also shows the parent directory and a
-  **Grant directory** button: that writes a `dir:<absolute directory>` lease
-  covering every file below the directory, so the same directory does not need
-  one approval per file. Protected directories are available and carry HIGH
-  risk; the button is not offered for the filesystem root.
+  a fallback so the agent returns the explicit
+  `/swamp-ide approve <scope>
+  <duration>` command immediately. The dialog's
+  Copy button writes the full request to `last-request.txt` and the clipboard.
+  For an exact `file:<path>` or `protected:<path>` request it also shows the
+  parent directory and a **Grant directory** button: that writes a
+  `dir:<absolute directory>` lease covering every file below the directory, so
+  the same directory does not need one approval per file. Protected directories
+  are available and carry HIGH risk; the button is not offered for the
+  filesystem root.
 - It refuses to overwrite or remove a file that does not contain its managed
   marker, unless `force=true`.
-- `set enabled=true` writes the session marker used by the addin; `enabled=false`
-  removes that session's marker, or all markers when no session id is given.
+- It refuses to install at project scope while a managed global install exists.
+  pi loads both extension directories, so two copies collide on the `swamp_ide`
+  tool and pi refuses to start. The error names the two ways out: reinstall with
+  `scope=global` (which updates the global copy and retires the project one), or
+  `uninstall` with `scope=global` first. `status` also names the other scope's
+  managed copy in its `message`.
+- `set enabled=true` writes the session marker used by the addin;
+  `enabled=false` removes that session's marker, or all markers when no session
+  id is given.
 - `uninstall` removes the managed file and every marker for the scope.
 - `status` reports pi availability, the install path, and which sessions are
-  enabled.
+  enabled. It describes the scope pi actually loads: a managed global install is
+  reported as installed even when the configured scope is the project, and a
+  managed copy in the other scope is named in `message`. `usage` reads the same
+  scope, so its `addinVersion` is the addin a session loaded.
 
 The addin itself exposes `swamp_ide`, prefers it over built-in file/shell tools,
 and records routed and bypassed tool calls as OTLP spans and JSONL activity
 events for the Herdr panel. In `enforce` mode the addin and guard make
 `swamp_ide` the only active tool **while it is registered**; if it is missing
 they leave the baseline tools enabled and report tracking as off. It runs
-methods through a single warm `swamp serve` WebSocket per session
-and falls back to the CLI only when that connection cannot be established. It
-also keeps a per-program histogram of the bash commands that still bypass the
-IDE, so the next herdr-core/vim method can be chosen from real use. `system=swamp`
-lets `swamp_ide` run any swamp model method, including the OpenObserve dashboard.
+methods through a single warm `swamp serve` WebSocket per session and falls back
+to the CLI only when that connection cannot be established. It also keeps a
+per-program histogram of the bash commands that still bypass the IDE, so the
+next herdr-core/vim method can be chosen from real use. `system=swamp` lets
+`swamp_ide` run any swamp model method, including the OpenObserve dashboard.
 `@svendowideit/swamp-ide` calls `set` so one command can enable or disable the
 whole system.
 
@@ -75,36 +88,36 @@ herdr-core-pi-<terminal>-<session>      e.g. herdr-core-pi-t2g-01a20665
 vim-controller-pi-<terminal>-<session>  e.g. vim-controller-pi-t2g-01a20665
 ```
 
-`<terminal>` is the pane's `HC_TERMINAL_ID` (which `herdr-app ls` maps to a space
-and tab) and `<session>` is the first eight characters of the pi session id — so
-the name answers "which window, which conversation". The instance is recorded in
-every activity event, which means the panel, `swamp run doctor` and
+`<terminal>` is the pane's `HC_TERMINAL_ID` (which `herdr-app ls` maps to a
+space and tab) and `<session>` is the first eight characters of the pi session
+id — so the name answers "which window, which conversation". The instance is
+recorded in every activity event, which means the panel, `swamp run doctor` and
 `swamp model list` all name the same thing when something is stuck.
 
 If the instance cannot be created (a serve that refuses `model create`, a
-read-only repo), the call falls back to the shared instance and the event records
-that instead. The instances live under `models/@svendowideit/<behaviour>/`, one
-file per session and behaviour, and are safe to delete when the session ends
-(`swamp model delete <name>`).
+read-only repo), the call falls back to the shared instance and the event
+records that instead. The instances live under
+`models/@svendowideit/<behaviour>/`, one file per session and behaviour, and are
+safe to delete when the session ends (`swamp model delete <name>`).
 
 ## One editor, one write path
 
 Text file mutations are not written behind the editor's back. A
 `system=herdr-core` call to `file-write`, `file-edit` or `file-edit-lines` is
-mapped to a single `editFile` call on `@svendowideit/vim-controller`, which makes
-sure this space's `Edit` tab is running, loads the path into its buffer, applies
-the edits (line ranges bottom-up, with `expectedLines`/`expectedHash`
+mapped to a single `editFile` call on `@svendowideit/vim-controller`, which
+makes sure this space's `Edit` tab is running, loads the path into its buffer,
+applies the edits (line ranges bottom-up, with `expectedLines`/`expectedHash`
 preconditions) and saves. The person watching the editor sees exactly the change
 the file received, and the activity event records `via: "vim"` with the path as
 its target.
 
-Three cases deliberately stay on herdr-core, each recorded with its reason in the
-event (`via: "herdr-core"`): a call naming a remote `machine`, content containing
-a NUL byte, and a binary file extension. If the editor cannot be reached at all,
-the write falls back to herdr-core with `reason: "editor unavailable"` rather than
-failing the turn. `file-read` and `search` keep reading the disk: after a save the
-buffer and the file hold the same bytes, and a search has to span files no buffer
-has opened.
+Three cases deliberately stay on herdr-core, each recorded with its reason in
+the event (`via: "herdr-core"`): a call naming a remote `machine`, content
+containing a NUL byte, and a binary file extension. If the editor cannot be
+reached at all, the write falls back to herdr-core with
+`reason: "editor unavailable"` rather than failing the turn. `file-read` and
+`search` keep reading the disk: after a save the buffer and the file hold the
+same bytes, and a search has to span files no buffer has opened.
 
 ## Permission policy
 
@@ -121,65 +134,120 @@ is required for every mutating call. The human runs this in pi:
 `/swamp-ide log` prints one line per recent activity event — time, `via`, what
 was called, outcome and duration — plus a summary count of `ws` against `cli`,
 so the question "which calls still need a shell" is answerable from a terminal.
-`via` is `ws` for the serve socket, `cli` for a spawned `swamp` process (with the
-reason it fell back), `herdr-core`/`vim`/`guard`/`bypass` for those routes, and
-`none` for an event written before the field existed.
+`via` is `ws` for the serve socket, `cli` for a spawned `swamp` process (with
+the reason it fell back), `herdr-core`/`vim`/`guard`/`bypass` for those routes,
+and `none` for an event written before the field existed.
 
-Scopes are exact strings, for example:
+Scopes are specific about where and as whom the work happens. Every scope now
+carries the caller's identity and host and the calling space, so one grant
+cannot be stretched to another user, another machine or another tab:
 
-- `swamp:ide-pi.set` — the pi addin installer/session gate
-- `swamp:ide.setHerdr` — the Herdr panel/layout
-- `swamp:ide-openobserve.dashboard` — the dashboard
-- `exec`, `run`, `send`, `keys`, `interrupt`, `kill`, `rm`, `put` — herdr-core
-- `vim:edit`, `vim:write`, `vim:command` — Vim mutations
-- `file:<absolute path>` — one non-protected file
-- `dir:<absolute directory>` — every file below that directory (not `/`), for
-  example from the dialog's **Grant directory** button
-- `protected:<absolute path>` — one protected path
+- `swamp:<user>@<host>:<space>:<model>.<method>` — a swamp model method
+- `exec:<user>@<host>:<space>:<hash>` — one exec/run (matched by its exact
+  command+cwd hash)
+- `exec` etc. without the prefix are no longer valid, as are `file:<path>`
+  without `user@host:space`: existing leases stop matching, so everything asks
+  once more, then gets pinned down properly.
+- `vim:<user>@<host>:<space>:edit` — Vim mutations
+- `file:<user>@<host>:<space>:<absolute path>` — one non-protected file
+- `dir:<user>@<host>:<space>:<absolute directory>` — every file below that
+  directory (not `/`), for example from the dialog's **Grant directory** button
+- `protected:<user>@<host>:<space>:<absolute path>` — one protected path
+- `system:<user>@<host>:<space>:<system>` — any call to a non-file system
 - `protected` — any protected path (a broad grant that the dialog rejects)
 - `all` — any scope (a broad grant that the dialog rejects)
 
+`<space>` is the Herdr space id (`herdr-app ls`) the mutating call ran in — or
+`-` when the call has no space (for example a `machine=...` write to a remote
+host, which always asks, every time). `<host>` is the OS hostname lowercased;
+`unknown` or a bare `-` in either field can never be granted. Missing, expired,
+wrong-user, wrong-host, wrong-space or wrong-scope leases fail closed, and the
+dialog now states the target host, user and space before you approve.
+
 Protected paths include the addin, guard, policy, `~/.pi` extension/marker
-directories, Herdr mods/layouts, the swamp-ide state directory and the
-swamp-ide extension sources. Read-only calls (`status`, `file-read`, `search`,
-`read`, `terminals`, `machines`, `vim:read`, etc.) do not need a lease. Missing,
+directories, Herdr mods/layouts, the swamp-ide state directory and the swamp-ide
+extension sources. Read-only calls (`status`, `file-read`, `search`, `read`,
+`terminals`, `machines`, `vim:read`, etc.) do not need a lease. Missing,
 expired, wrong-session or wrong-scope leases fail closed.
 
 ## Configuration
 
-| Global argument | Default | Meaning |
-| --- | --- | --- |
-| `piBin` | `pi` | pi executable |
-| `scope` | `project` | Install into the project `.pi` or `~/.pi/agent` |
-| `projectDir` | `""` | Project root for project scope; empty uses the current directory |
-| `force` | `false` | Overwrite/remove a destination that is not managed |
+| Global argument | Default   | Meaning                                                          |
+| --------------- | --------- | ---------------------------------------------------------------- |
+| `piBin`         | `pi`      | pi executable                                                    |
+| `scope`         | `project` | Install into the project `.pi` or `~/.pi/agent`                  |
+| `projectDir`    | `""`      | Project root for project scope; empty uses the current directory |
+| `force`         | `false`   | Overwrite/remove a destination that is not managed               |
 
-`set` takes `enabled` and optional `sessionId` (empty discovers the newest
-live pi session; explicit values target a specific session). `install` and
+`set` takes `enabled` and optional `sessionId` (empty discovers the newest live
+pi session; explicit values target a specific session). `install` and
 `uninstall` take optional `scope` and `force` overrides.
 
-| Addin environment variable | Default | Meaning |
-| --- | --- | --- |
-| `SWAMP_IDE_MODE` | `enforce` | `off`, `advise`, or `enforce` |
-| `SWAMP_IDE_SERVE` | unset | `off` disables the serve fast path |
-| `SWAMP_SERVE_URL` | `ws://127.0.0.1:9090` | swamp serve endpoint |
-| `SWAMP_AGENT_IDE_EVENT_LOG` | `~/.local/state/swamp-agent-ide/events.jsonl` | activity events for the Herdr panel |
-| `SWAMP_AGENT_IDE_SHELLOUT_LOG` | `~/.local/state/swamp-agent-ide/shellouts.jsonl` | shell-out histogram records |
-| `SWAMP_IDE_OTEL_ENABLED` | `true` | set `false` to stop span export |
+| Addin environment variable     | Default                                          | Meaning                             |
+| ------------------------------ | ------------------------------------------------ | ----------------------------------- |
+| `SWAMP_IDE_MODE`               | `enforce`                                        | `off`, `advise`, or `enforce`       |
+| `SWAMP_IDE_SERVE`              | unset                                            | `off` disables the serve fast path  |
+| `SWAMP_SERVE_URL`              | `ws://127.0.0.1:9090`                            | swamp serve endpoint                |
+| `SWAMP_AGENT_IDE_EVENT_LOG`    | `~/.local/state/swamp-agent-ide/events.jsonl`    | activity events for the Herdr panel |
+| `SWAMP_AGENT_IDE_SHELLOUT_LOG` | `~/.local/state/swamp-agent-ide/shellouts.jsonl` | shell-out histogram records         |
+| `SWAMP_IDE_OTEL_ENABLED`       | `true`                                           | set `false` to stop span export     |
+
+## Usage: turns, tokens and cost per session
+
+The addin appends one activity event per assistant turn (`kind: "turn"`),
+carrying the usage pi reports for that turn: input, output, cache-read,
+cache-write and total tokens, and the turn's cost. `usage` folds that log into
+one row per session and writes a `usage` resource:
+
+```sh
+swamp behavior run ide-pi usage
+swamp behavior run ide-pi usage --input limit=1000
+```
+
+The first reads the last 5000 events, which is the default; the second narrows
+the window when the log is long, and `--input limit=0` reads all of it. A
+windowed read says so: `windowed` is true when `limit` cut the log and
+`eventLogLines` is the whole log's line count, so a total is never mistaken for
+the whole history. All reads are read-only. The resource carries `addinVersion`
+(read from the installed addin file), `sessions[]` with each session's turns,
+tokens and cost, `totals`, `turnsWithoutUsage`, and an `unknown` list.
+
+The `unknown` list exists because a zero looks like a measurement. `%context`, a
+person's own message count, cpu and memory, and turns recorded before an addin
+emitted usage are all named there rather than reported as zero. For cpu and
+memory the key a sampler needs is the terminal's pid, which herdr-core reports.
+
+## Which addin version a session loaded
+
+A running pi session loads one copy of the addin file, so its version can only
+be answered from inside that session. On `session_start` the addin labels its
+herdr-core terminal `pi.session=<id>`, `pi.state=running` and
+`pi.version=<ADDIN_VERSION>`, so both herdr-core's `pi-sessions` method and the
+`@svendowideit/pi-fleet` report can compare each session with the addin version
+installed now. `install` refuses to write a bundled addin whose `ADDIN_VERSION`
+differs from this model's `EXT_VERSION`, so the label cannot report a build the
+installer never wrote.
+
+```sh
+swamp behavior run ide-pi status
+```
+
+`status` reports `addinVersion` (installed) next to `addinExpectedVersion` (this
+model); when they differ the running sessions are behind.
 
 ## Examples
 
 Install the managed addin globally, so project trust cannot leave it unloaded:
 
 ```sh
-swamp model @svendowideit/swamp-ide-pi-plugin method run install ide-pi \
+swamp behavior run @svendowideit/swamp-ide-pi-plugin install ide-pi \
   --input scope=global
 ```
 
 Enable it for the current pi session, then restart pi:
 
 ```sh
-swamp model @svendowideit/swamp-ide-pi-plugin method run set ide-pi \
+swamp behavior run @svendowideit/swamp-ide-pi-plugin set ide-pi \
   --input enabled=true --input scope=global \
   --input sessionId="$PI_SESSION_ID"
 ```
@@ -187,13 +255,22 @@ swamp model @svendowideit/swamp-ide-pi-plugin method run set ide-pi \
 Report what is installed and which sessions are enabled:
 
 ```sh
-swamp model @svendowideit/swamp-ide-pi-plugin method run status ide-pi
+swamp behavior run @svendowideit/swamp-ide-pi-plugin status ide-pi
+```
+
+A project-scope install next to a managed global one would make pi load two
+`swamp_ide` tools and fail at startup, so it is refused. Remove the global copy
+first if the project is the scope you want:
+
+```sh
+swamp behavior run @svendowideit/swamp-ide-pi-plugin uninstall ide-pi \
+  --input scope=global
 ```
 
 Disable it for every session without removing the managed file:
 
 ```sh
-swamp model @svendowideit/swamp-ide-pi-plugin method run set ide-pi \
+swamp behavior run @svendowideit/swamp-ide-pi-plugin set ide-pi \
   --input enabled=false
 ```
 
@@ -201,12 +278,13 @@ swamp model @svendowideit/swamp-ide-pi-plugin method run set ide-pi \
 
 Model type: `@svendowideit/swamp-ide-pi-plugin`.
 
-| Method | Data written |
-| --- | --- |
-| `install` | `plugin` (instance `swamp-ide`) |
-| `set` | `plugin` (instance `swamp-ide`) |
+| Method      | Data written                    |
+| ----------- | ------------------------------- |
+| `install`   | `plugin` (instance `swamp-ide`) |
 | `uninstall` | `plugin` (instance `swamp-ide`) |
-| `status` | `plugin` (instance `swamp-ide`) |
+| `set`       | `plugin` (instance `swamp-ide`) |
+| `status`    | `plugin` (instance `swamp-ide`) |
+| `usage`     | `usage` (instance `current`)    |
 
 Managed paths:
 
@@ -223,9 +301,9 @@ Managed paths:
 The guard is always global: it must load even when a project-local addin does
 not. In an enabled session it makes `swamp_ide` the only active tool; if the
 addin is missing it disables all tools and writes the reason to the event log
-and `addin.json` / `guard.json` heartbeats. The Herdr Swamp IDE panel reads those
-heartbeats and shows `all active`, `degraded`, or `tracking off` with the age of
-the last heartbeat.
+and `addin.json` / `guard.json` heartbeats. The Herdr Swamp IDE panel reads
+those heartbeats and shows `all active`, `degraded`, or `tracking off` with the
+age of the last heartbeat.
 
 ## Upgrade
 
@@ -239,8 +317,8 @@ Re-run `install` after an upgrade to refresh the managed addin.
 
 After `/reload`, the addin opens one WebSocket to `SWAMP_SERVE_URL` and sends
 `model.method.run` requests over it. The connection is cached for the session; a
-failed connect is retried after 30 seconds. If serve is not reachable, the
-addin spawns the CLI exactly as before. Once a request has been sent it is never
+failed connect is retried after 30 seconds. If serve is not reachable, the addin
+spawns the CLI exactly as before. Once a request has been sent it is never
 retried through the CLI, because the method may already have produced data.
 
 Every bash tool call is split into shell segments and its executable is appended

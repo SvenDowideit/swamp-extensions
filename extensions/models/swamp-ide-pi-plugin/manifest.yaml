@@ -1,6 +1,6 @@
 manifestVersion: 1
 name: "@svendowideit/swamp-ide-pi-plugin"
-version: "2026.11.29.2"
+version: "2026.12.13.1"
 description: >
   Install, enable and disable the pi addin that routes tool calls through
   @svendowideit/swamp-ide, and record every routed and bypassed call.
@@ -8,10 +8,22 @@ description: >
   WHAT IT DOES
 
     Each pi session records itself on the herdr-core terminal it runs in —
-    `pi.session=<id>`, `pi.state=running` — and marks a deliberate quit, so a
-    host restart can tell a session it killed from one the person left. Nothing
-    is resumed by the addin itself: herdr-core's `pi-resume` does that, in each
-    session's own space and tab.
+    `pi.session=<id>`, `pi.state=running` and `pi.version=<addin version>` —
+    and marks a deliberate quit, so a host restart can tell a session it killed
+    from one the person left, and "which addin is this session running?" is a
+    label read instead of a guess. Nothing is resumed by the addin itself:
+    herdr-core's `pi-resume` does that, in each session's own space and tab, and
+    herdr-core's `reload-sessions` is what sends `/reload` to the sessions that
+    are behind. The installer refuses to write a bundled addin whose
+    ADDIN_VERSION differs from this model's EXT_VERSION, so the label cannot
+    silently report a build that was never installed.
+
+    `usage` makes the session's own activity machine readable: the addin appends
+    one activity event per assistant turn, carrying pi's provider-reported input,
+    output, cache and total tokens and the turn's cost, and `usage` folds that log
+    into one row per session with totals. What pi does not expose is named rather
+    than zeroed - `%context`, a person's own message count, and cpu and memory,
+    for which herdr-core reports the pid a sampler would need.
 
     Owns the pi addin as a managed file. It bundles the addin source, writes it
     into a project (`<project>/.pi/extensions/swamp-ide.ts`) or the global pi
@@ -92,6 +104,12 @@ description: >
       # Report the install path, pi availability and enabled sessions.
       swamp behavior run ide-pi status
 
+      # What has each pi session spent? `usage` folds the addin's per-turn
+      # events into turns, tokens and cost per session, reports the installed
+      # addin version, and names what pi does not expose (%context, a person's
+      # own message counts, cpu and memory). Read-only.
+      swamp behavior run ide-pi usage
+
     In pi, `/swamp-ide` shows the mode, serve connection and the top shell-outs;
     `/swamp-ide histogram` shows the top 20, which is the build-priority list.
     `/swamp-ide approve <scope> [minutes]` creates a human-only lease;
@@ -119,6 +137,11 @@ description: >
                                       (~/.local/state/swamp-agent-ide/shellouts.jsonl)
       SWAMP_AGENT_IDE_LEASE           human approval lease
                                       (~/.local/state/swamp-agent-ide/lease.json)
+      SWAMP_AGENT_IDE_EVENT_LOG       activity events the `usage` method folds
+                                      (~/.local/state/swamp-agent-ide/events.jsonl)
+
+    `usage` takes one per-call argument: `limit`, how many recent activity events
+    to fold (5000 by default; 0 reads the whole log).
 
   WHAT IT INSTALLS
 
@@ -133,7 +156,7 @@ description: >
     fail closed even when a project-local addin does not load. It does not edit
     pi's settings.json.
 
-repository: 'https://github.com/svendowideit/swamp-extensions'
+repository: "https://github.com/svendowideit/swamp-extensions"
 
 license: MIT
 

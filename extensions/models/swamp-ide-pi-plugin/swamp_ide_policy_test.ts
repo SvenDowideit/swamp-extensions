@@ -16,20 +16,121 @@ import {
   isBroadScope,
   isProtectedPath,
   isShellWrapper,
+  leasableScope,
   leaseAllows,
+  leaseScopes,
   lockDetailFromError,
   matchingFeature,
   nativeToolRefusal,
+  NO_HERDR_SPACE,
+  normalizeLease,
   notRequiredAuthorization,
   scopeCovers,
+  scopeIsSpecific,
+  scopePlace,
   sessionInstanceName,
   vimEditInputs,
   vimWriteInputProblem,
   writeInputProblem,
+  writeReceipt,
 } from "./pi/swamp-ide-policy.ts";
 
 const home = "/home/sven";
 const cwd = "/home/sven/src/swamp-project";
+const WHO = "sven@x1yoga:sp1";
+
+Deno.test("a scope the panel could not render is refused, not stored", () => {
+  // The invariant is enforced when writing, so an invisible grant can never
+  // exist in the first place.
+  assertEquals(leasableScope(""), false);
+  assertEquals(leasableScope("   "), false);
+  assertEquals(leasableScope("file:a@b:c:/tmp/x\u0000"), false);
+  assertEquals(normalizeLease({ scopes: [""] }), null);
+  assertEquals(normalizeLease({ features: { f: { scopes: ["  "] } } }), null);
+  assertEquals(normalizeLease({ scopes: [`file:${WHO}:/tmp/x`] })?.scopes, [
+    `file:${WHO}:/tmp/x`,
+  ]);
+});
+
+Deno.test("normalizeLease makes every scope reachable from scopes[]", () => {
+  // A scope hiding only in scopeExpiry or purposes is live but unrenderable.
+  const lease = {
+    session: "s1",
+    expiresAt: "2099-01-01T00:00:00.000Z",
+    features: { approval: { scopes: [`file:${WHO}:/a`], expiresAt: "2099" } },
+    scopes: [],
+    scopeExpiry: { [`exec:${WHO}:true`]: "2099-01-01T00:00:00.000Z" },
+    purposes: { [`vim:${WHO}`]: { purpose: "edit" } },
+  };
+  const normalized = normalizeLease(lease);
+  assert(normalized);
+  assertEquals(leaseScopes(normalized).sort(), [
+    `exec:${WHO}:true`,
+    `file:${WHO}:/a`,
+    `vim:${WHO}`,
+  ]);
+  assertEquals(
+    normalized.scopes?.slice().sort(),
+    leaseScopes(normalized).sort(),
+  );
+  // Every expiry key belongs to a scope the panel renders.
+  for (const scope of Object.keys(normalized.scopeExpiry ?? {})) {
+    assert(normalized.scopes?.includes(scope));
+  }
+  for (const scope of Object.keys(normalized.purposes ?? {})) {
+    assert(normalized.scopes?.includes(scope));
+  }
+});
+
+Deno.test("normalizeLease surfaces an expiry-only scope, never drops it", () => {
+  const normalized = normalizeLease({
+    scopes: [`file:${WHO}:/a`],
+    scopeExpiry: {
+      [`file:${WHO}:/a`]: "2099-01-01T00:00:00.000Z",
+      [`file:${WHO}:/b`]: "2099-01-01T00:00:00.000Z",
+    },
+  });
+  assert(normalized);
+  // leaseAllows reads scopeExpiry, so a scope recorded only there is a live
+  // grant: it must become visible rather than be pruned away unseen.
+  assertEquals(normalized.scopes, [`file:${WHO}:/a`, `file:${WHO}:/b`]);
+  // Once its expiry entry is removed (as a revoke does), it stays gone.
+  const revoked = normalizeLease({
+    scopes: [`file:${WHO}:/a`],
+    scopeExpiry: { [`file:${WHO}:/a`]: "2099-01-01T00:00:00.000Z" },
+  });
+  assertEquals(revoked?.scopes, [`file:${WHO}:/a`]);
+  assertEquals(Object.keys(revoked?.scopeExpiry ?? {}), [`file:${WHO}:/a`]);
+});
+
+Deno.test("an auto grant says so instead of claiming a dialog click", () => {
+  const scope = `file:${WHO}:/tmp/x`;
+  const lease = {
+    scopes: [scope],
+    features: {
+      auto1: {
+        scopes: [scope],
+        expiresAt: "2099-01-01T00:00:00.000Z",
+        auto: true,
+      },
+    },
+  };
+  const autoText = formatAuthorization(
+    authorizationFromLease(lease, scope, "auto"),
+  );
+  assert(autoText.includes("allowed by auto mode (no dialog)"));
+  assert(!autoText.includes("you approved the Herdr dialog"));
+  // A human grant keeps its own wording.
+  const manual = formatAuthorization(
+    authorizationFromLease(
+      { ...lease, features: { manual: { scopes: [scope], auto: false } } },
+      scope,
+      "dialog",
+      "approve",
+    ),
+  );
+  assert(manual.includes("you approved the Herdr dialog"));
+});
 
 Deno.test("protected paths cover the addin, guard, Herdr UI and state", () => {
   assert(isProtectedPath("/home/sven/.pi/agent/extensions/swamp-ide.ts", home));
@@ -48,8 +149,11 @@ Deno.test("protected paths cover the addin, guard, Herdr UI and state", () => {
   assert(
     isProtectedPath("/home/sven/.local/state/swamp-agent-ide/lease.json", home),
   );
+  // Extension source is inert until installed; the install writes into
+  // ~/.pi/, which is protected. Editing the source of the running extension
+  // inside the project the person works in must stay ordinary work.
   assert(
-    isProtectedPath(`${cwd}/extensions/models/swamp-ide/swamp_ide.ts`, home),
+    !isProtectedPath(`${cwd}/extensions/models/swamp-ide/swamp_ide.ts`, home),
   );
   assert(!isProtectedPath(`${cwd}/src/app.ts`, home));
 });
@@ -75,17 +179,24 @@ Deno.test("read-only calls do not require a lease", () => {
 });
 
 Deno.test("protected writes and lifecycle methods require exact scopes", () => {
+  const who = {
+    user: "sven",
+    host: "x1yoga",
+    space: "sp1",
+    spaceName: "swamp-ide",
+  };
   const write = classifyCall({
     system: "herdr-core",
     method: "file-write",
     input: { path: "/home/sven/.pi/agent/extensions/swamp-ide.ts" },
     canonicalPath: "/home/sven/.pi/agent/extensions/swamp-ide.ts",
     home,
+    ...who,
   });
   assertEquals(write.mutating, true);
   assertEquals(
     write.scope,
-    "protected:/home/sven/.pi/agent/extensions/swamp-ide.ts",
+    "protected:sven@x1yoga:sp1:/home/sven/.pi/agent/extensions/swamp-ide.ts",
   );
 
   const lifecycle = classifyCall({
@@ -93,20 +204,22 @@ Deno.test("protected writes and lifecycle methods require exact scopes", () => {
     model: "ide-pi",
     method: "set",
     home,
+    ...who,
   });
   assertEquals(lifecycle.mutating, true);
-  assertEquals(lifecycle.scope, "swamp:ide-pi.set");
+  assertEquals(lifecycle.scope, "swamp:sven@x1yoga:sp1:ide-pi.set");
 
   const exec = classifyCall({
     system: "herdr-core",
     method: "exec",
     home,
     commandHash: "abc123",
+    ...who,
   });
-  assertEquals(exec.scope, "exec:abc123");
+  assertEquals(exec.scope, "exec:sven@x1yoga:sp1:abc123");
 
-  const vim = classifyCall({ system: "vim", method: "edit", home });
-  assertEquals(vim.scope, "vim:edit");
+  const vim = classifyCall({ system: "vim", method: "edit", home, ...who });
+  assertEquals(vim.scope, "vim:sven@x1yoga:sp1:edit");
 
   const file = classifyCall({
     system: "herdr-core",
@@ -114,8 +227,154 @@ Deno.test("protected writes and lifecycle methods require exact scopes", () => {
     input: { path: `${cwd}/AGENTS.md` },
     canonicalPath: `${cwd}/AGENTS.md`,
     home,
+    ...who,
   });
-  assertEquals(file.scope, `file:${cwd}/AGENTS.md`);
+  assertEquals(file.scope, `file:sven@x1yoga:sp1:${cwd}/AGENTS.md`);
+});
+
+Deno.test("a lease is specific to user, host, space and path", () => {
+  const fileScope = `file:sven@x1yoga:sp1:${cwd}/README.md`;
+  const lease = { scopes: [fileScope], expiresAt: "2099-01-01T00:00:00.000Z" };
+
+  assertEquals(leaseAllows(lease, fileScope), true);
+  assertEquals(
+    leaseAllows(
+      { scopes: [fileScope] },
+      `file:sven@x1yoga:sp2:${cwd}/README.md`,
+    ),
+    false,
+    "same file, different space is not covered",
+  );
+  assertEquals(
+    leaseAllows(
+      { scopes: [fileScope] },
+      `file:sven@t440s-2:sp1:${cwd}/README.md`,
+    ),
+    false,
+    "same file and space, different host is not covered",
+  );
+  assertEquals(
+    leaseAllows(
+      { scopes: [fileScope] },
+      `file:marcy@x1yoga:sp1:${cwd}/README.md`,
+    ),
+    false,
+    "same file, different user is not covered",
+  );
+  assertEquals(
+    leaseAllows(lease, fileScope, "session-1"),
+    true,
+    "a sessionless caller is covered by an unrestricted-session approval",
+  );
+  assertEquals(scopeIsSpecific(fileScope), true);
+  assertEquals(scopeIsSpecific(`file:${cwd}/AGENTS.md`), false);
+  assertEquals(scopeIsSpecific("file:sven@x1yoga:-:/etc/passwd"), false);
+});
+
+Deno.test("a remote call is approved by host and space, never a placeholder", () => {
+  const who = {
+    user: "sven",
+    host: "xeon",
+    space: "sp1",
+    spaceName: "swamp-project",
+    remote: true,
+  };
+  const exec = classifyCall({
+    system: "herdr-core",
+    method: "exec",
+    input: { argv: ["uname", "-a"], machine: "xeon" },
+    home,
+    commandHash: "abc123",
+    ...who,
+  });
+  assertEquals(exec.scope, "exec:sven@xeon:sp1:abc123");
+  assertEquals(scopeIsSpecific(exec.scope), true);
+
+  // The shape the approval mod writes: the granted scope is folded into the
+  // top-level scopes[] (that is what authorises) and carried in a feature,
+  // which names the session and the expiry.
+  const lease = {
+    session: "session-1",
+    scopes: [exec.scope],
+    features: {
+      "approval:appr-1": {
+        scopes: [exec.scope],
+        session: "session-1",
+        expiresAt: "2099-01-01T00:00:00.000Z",
+      },
+    },
+  };
+  // The approval the person granted is the approval the call is checked
+  // against. Before this, a remote scope carried the placeholder '-' and
+  // scopeIsSpecific() refused it, so an approved call failed as if the lease
+  // had never been written.
+  assertEquals(
+    leaseAllows(lease, exec.scope, "session-1"),
+    true,
+    "a remote approval must authorise the call it was granted for",
+  );
+
+  // The placeholder form is still refused, so a grant that cannot say where
+  // it applies never authorises anything.
+  const placeholder = "exec:sven@xeon:-:abc123";
+  assertEquals(scopeIsSpecific(placeholder), false);
+  assertEquals(
+    leaseAllows({ scopes: [placeholder] }, placeholder, "session-1"),
+    false,
+  );
+
+  // A session with no Herdr space still produces a specific scope.
+  const bare = scopePlace({ host: "xeon", space: "", spaceName: "" });
+  assertEquals(bare.space, NO_HERDR_SPACE);
+  assertEquals(
+    scopeIsSpecific("exec:sven@xeon:" + bare.space + ":abc123"),
+    true,
+  );
+
+  // A remote call from another space is a different grant.
+  const otherSpace = classifyCall({
+    system: "herdr-core",
+    method: "exec",
+    input: { argv: ["uname", "-a"], machine: "xeon" },
+    home,
+    commandHash: "abc123",
+    ...who,
+    space: "sp2",
+  });
+  assertEquals(leaseAllows(lease, otherSpace.scope, "session-1"), false);
+
+  // What the person reads in the dialog: the machine and the space, never
+  // 'space unknown' while the session knows its space.
+  const receipt = writeReceipt(exec);
+  assert(receipt.includes("REMOTE host xeon"));
+  assert(receipt.includes("space swamp-project (sp1)"));
+  assertEquals(receipt.includes("unknown"), false);
+});
+
+Deno.test("legacy path-only scopes never authorise after the identity upgrade", () => {
+  const legacy = {
+    scopes: ["/home/sven/.pi/agent/extensions/swamp-ide.ts"],
+    scopeExpiry: {
+      "/home/sven/.pi/agent/extensions/swamp-ide.ts":
+        "2099-01-01T00:00:00.000Z",
+    },
+    features: {
+      "swamp-ide-dialog": {
+        scopes: ["protected:/home/sven/.pi/agent/extensions/swamp-ide.ts"],
+        expiresAt: "2099-01-01T00:00:00.000Z",
+      },
+    },
+    expiresAt: "2099-01-01T00:00:00.000Z",
+  };
+  // A lease with no user@host:space identity cannot be honoured, even when it
+  // exactly matches the old string form, so the person is asked again.
+  assertEquals(
+    leaseAllows(
+      legacy,
+      "protected:/home/sven/.pi/agent/extensions/swamp-ide.ts",
+    ),
+    false,
+  );
 });
 
 Deno.test("a missing tracker degrades to the baseline tools, never to none", () => {
@@ -137,17 +396,18 @@ Deno.test("a registered tracker is enforced alone", () => {
   assertEquals(plan.activeTools, ["swamp_ide"]);
 });
 
+const protectedScope =
+  "protected:sven@x1yoga:sp1:/home/sven/.pi/agent/extensions/swamp-ide.ts";
 Deno.test("authorization records and text are stable", () => {
   const lease = {
     session: "s1",
-    scopes: ["protected:/home/sven/.pi/agent/extensions/swamp-ide.ts"],
+    scopes: [protectedScope],
     scopeExpiry: {
-      "protected:/home/sven/.pi/agent/extensions/swamp-ide.ts":
-        "2099-01-01T00:00:00.000Z",
+      [protectedScope]: "2099-01-01T00:00:00.000Z",
     },
     features: {
       "swamp-ide-dialog": {
-        scopes: ["protected:/home/sven/.pi/agent/extensions/swamp-ide.ts"],
+        scopes: [protectedScope],
         expiresAt: "2099-01-01T00:00:00.000Z",
         purpose: "Edit the gate",
       },
@@ -157,7 +417,7 @@ Deno.test("authorization records and text are stable", () => {
   assertEquals(
     matchingFeature(
       lease,
-      "protected:/home/sven/.pi/agent/extensions/swamp-ide.ts",
+      protectedScope,
     )
       ?.name,
     "swamp-ide-dialog",
@@ -166,7 +426,7 @@ Deno.test("authorization records and text are stable", () => {
     formatAuthorization(
       authorizationFromLease(
         lease,
-        "protected:/home/sven/.pi/agent/extensions/swamp-ide.ts",
+        protectedScope,
         "lease",
       ),
     ),
@@ -176,7 +436,7 @@ Deno.test("authorization records and text are stable", () => {
     formatAuthorization(
       authorizationFromLease(
         lease,
-        "protected:/home/sven/.pi/agent/extensions/swamp-ide.ts",
+        protectedScope,
         "dialog",
         "approve",
       ),
@@ -201,7 +461,7 @@ Deno.test("authorization records and text are stable", () => {
 
 Deno.test("the latest matching feature wins over an expired one", () => {
   const now = Date.now();
-  const scope = "protected:/home/sven/.pi/agent/extensions/swamp-ide.ts";
+  const scope = `protected:${WHO}:/home/sven/.pi/agent/extensions/swamp-ide.ts`;
   const lease = {
     session: "s1",
     scopes: [scope],
@@ -223,7 +483,7 @@ Deno.test("the latest matching feature wins over an expired one", () => {
 
 Deno.test("features are bound to their requesting session", () => {
   const now = Date.now();
-  const scope = "file:/tmp/shared";
+  const scope = `file:${WHO}:/tmp/shared`;
   const lease = {
     session: "session-a",
     scopes: [scope],
@@ -269,37 +529,45 @@ Deno.test("write methods require path, not paths", () => {
 });
 
 Deno.test("a directory grant covers files below it, not prefixes", () => {
-  assert(scopeCovers(`dir:${cwd}`, `file:${cwd}/AGENTS.md`));
+  assert(scopeCovers(`dir:${WHO}:${cwd}`, `file:${WHO}:${cwd}/AGENTS.md`));
   assert(
     scopeCovers(
-      `dir:${cwd}/src`,
-      "file:/home/sven/src/swamp-project/src/nested/app.ts",
-    ),
-  );
-  assert(
-    !scopeCovers(`dir:${cwd}`, "file:/home/sven/src/swamp-project-other/x"),
-  );
-  assert(
-    scopeCovers(
-      `dir:${cwd}/extensions`,
-      `protected:${cwd}/extensions/models/swamp-ide/swamp_ide.ts`,
+      `dir:${WHO}:${cwd}/src`,
+      `file:${WHO}:/home/sven/src/swamp-project/src/nested/app.ts`,
     ),
   );
   assert(
     !scopeCovers(
-      `dir:${cwd}/extensions`,
-      "protected:/home/sven/.pi/agent/extensions/swamp-ide.ts",
+      `dir:${WHO}:${cwd}`,
+      `file:${WHO}:/home/sven/src/swamp-project-other/x`,
     ),
   );
-  assert(!scopeCovers("dir:/", `file:${cwd}/AGENTS.md`));
-  assert(!scopeCovers(`dir:${cwd}`, `file:${cwd}`));
-  assert(!scopeCovers(`dir:${cwd}`, "protected:/home/sven/.pi/x"));
+  assert(
+    scopeCovers(
+      `dir:${WHO}:${cwd}/extensions`,
+      `protected:${WHO}:${cwd}/extensions/models/swamp-ide/swamp_ide.ts`,
+    ),
+  );
+  assert(
+    !scopeCovers(
+      `dir:${WHO}:${cwd}/extensions`,
+      "protected:sven@x1yoga:sp9:/home/sven/.pi/agent/extensions/swamp-ide.ts",
+    ),
+  );
+  assert(!scopeCovers(`dir:${WHO}:/`, `file:${WHO}:${cwd}/AGENTS.md`));
+  assert(!scopeCovers(`dir:${WHO}:${cwd}`, `file:${WHO}:${cwd}`));
+  assert(
+    !scopeCovers(
+      `dir:${WHO}:${cwd}`,
+      "protected:sven@x1yoga:sp1:/home/sven/.pi/x",
+    ),
+  );
 });
 
 Deno.test("a directory feature authorizes an exact file scope", () => {
   const now = Date.now();
-  const scope = `file:${cwd}/AGENTS.md`;
-  const directory = `dir:${cwd}`;
+  const scope = `file:${WHO}:${cwd}/AGENTS.md`;
+  const directory = `dir:${WHO}:${cwd}`;
   const lease = {
     session: "s1",
     scopes: [directory],
@@ -319,7 +587,7 @@ Deno.test("a directory feature authorizes an exact file scope", () => {
     authorizationFromLease(lease, scope, "lease").feature,
     "approval:directory",
   );
-  assert(!leaseAllows(lease, "file:/tmp/elsewhere", "s1", now));
+  assert(!leaseAllows(lease, `file:${WHO}:/tmp/elsewhere`, "s1", now));
 });
 
 Deno.test("broad scopes are rejected as too broad", () => {
@@ -356,13 +624,13 @@ Deno.test("leases are scoped, session-bound and expiring", () => {
   const now = Date.now();
   const lease = {
     session: "s1",
-    scope: "exec",
+    scope: `exec:${WHO}:abc`,
     expiresAt: new Date(now + 60_000).toISOString(),
   };
-  assert(leaseAllows(lease, "exec", "s1", now));
-  assert(!leaseAllows(lease, "exec", "s2", now));
-  assert(!leaseAllows(lease, "run", "s1", now));
-  assert(!leaseAllows(lease, "exec", "s1", now + 61_000));
+  assert(leaseAllows(lease, `exec:${WHO}:abc`, "s1", now));
+  assert(!leaseAllows(lease, `exec:${WHO}:abc`, "s2", now));
+  assert(!leaseAllows(lease, `exec:${WHO}:abd`, "s1", now));
+  assert(!leaseAllows(lease, `exec:${WHO}:abc`, "s1", now + 61_000));
 
   const broad = {
     session: "s1",
@@ -385,15 +653,15 @@ Deno.test("leases are scoped, session-bound and expiring", () => {
     leaseAllows(
       {
         session: "s1",
-        scopes: [`file:${cwd}/AGENTS.md`],
+        scopes: [`file:${WHO}:${cwd}/AGENTS.md`],
         expiresAt: new Date(now + 60_000).toISOString(),
       },
-      `file:${cwd}/AGENTS.md`,
+      `file:${WHO}:${cwd}/AGENTS.md`,
       "s1",
       now,
     ),
   );
-  assert(!leaseAllows(broad, "exec", "s1", now));
+  assert(!leaseAllows(broad, `exec:${WHO}:abc`, "s1", now));
 });
 
 Deno.test("activityVia tells the socket from the spawned process", () => {

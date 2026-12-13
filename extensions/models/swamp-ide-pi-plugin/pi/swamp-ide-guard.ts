@@ -206,9 +206,7 @@ export default function swampIdeGuard(pi: any) {
       name: "swamp-ide guard",
       route: "guard",
       outcome: result.ok ? "success" : "error",
-      detail: result.ok
-        ? "swamp_ide registered; enforcing"
-        : result.reason,
+      detail: result.ok ? "swamp_ide registered; enforcing" : result.reason,
       session: currentSessionId(),
       cwd: process.cwd(),
       error: result.ok ? "" : result.reason,

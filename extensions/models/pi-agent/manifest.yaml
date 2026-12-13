@@ -1,6 +1,6 @@
 manifestVersion: 1
 name: "@svendowideit/pi-agent"
-version: "2026.12.13.2"
+version: "2026.12.13.3"
 description: >
   Install, update and theme the pi coding agent — one idempotent command per job,
   on whichever machine swamp is running on.
@@ -27,9 +27,15 @@ description: >
 
   DEPENDENCIES
 
-    None beyond the swamp binary and the host's `sh` — pi's installer downloads
-    the pinned node runtime pi needs, which matters on a host whose PATH node is
-    older than pi's minimum. The theme travels inside this extension as
+    Node.js 22.19.0 or newer on the host: pi will not run on anything older.
+    This extension resolves that node itself - PATH first, then nvm's builds
+    newest first, then /usr/local/bin, /usr/bin and /opt/homebrew/bin - and
+    runs pi's installer with the resolved node first on PATH and /snap/bin
+    removed, so the installer's own node check passes and its install-node
+    branch can never fire. It never installs Node or nvm. With no usable node
+    it refuses and names every directory it searched. Swamp's bundled Deno
+    cannot run pi: pi imports node:module enableCompileCache, which Deno does
+    not provide. The theme travels inside this extension as
     `themes/borland-modern-blue.json`; no other extension is required.
 
   RUN
@@ -60,7 +66,7 @@ description: >
 
   WHAT IT INSTALLS
 
-    Whatever pi's own installer installs (the pi CLI and its pinned node runtime,
+    Whatever pi's own installer installs (the pi CLI and the runtime it needs,
     under ~/.pi/agent/install with the command linked into the host's bin
     directory), plus one theme file at <agentDir>/themes/<theme>.json and — only
     when no theme is selected — the `theme` key in <agentDir>/settings.json,

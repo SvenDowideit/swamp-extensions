@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { homedir, tmpdir } from "node:os";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 
 const PI = "pi";
 const AGENT_DIR = join(homedir(), ".pi", "agent");
@@ -32,12 +32,14 @@ async function readJson(path: string): Promise<Record<string, unknown> | null> {
 async function run(
   bin: string,
   args: string[],
+  env?: Record<string, string>,
 ): Promise<{ code: number; stdout: string; stderr: string }> {
   const decoder = new TextDecoder();
   try {
     // swamp-quality-ignore deno-command
     const out = await new Deno.Command(bin, {
       args,
+      env,
       stdout: "piped",
       stderr: "piped",
     }).output();
@@ -55,6 +57,76 @@ async function run(
 async function piVersion(): Promise<string> {
   const r = await run(PI, ["--version"]);
   return r.code === 0 ? (r.stdout.split("\n")[0] ?? "").trim() : "";
+}
+
+/** Node major, minor and patch, or null when the text is not a version. */
+export function nodeVersionParts(version: string): number[] | null {
+  const match = /^v?(\d+)\.(\d+)\.(\d+)/.exec(version.trim());
+  return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
+}
+
+/** pi's installer requires Node 22.19.0 or newer. */
+export function nodeVersionOk(version: string): boolean {
+  const parts = nodeVersionParts(version);
+  if (!parts) return false;
+  if (parts[0] !== 22) return parts[0] > 22;
+  if (parts[1] !== 19) return parts[1] > 19;
+  return parts[2] >= 0;
+}
+
+/** A PATH without the entries whose binaries cannot run on this host. */
+export function sanitizedPath(path: string): string {
+  return path
+    .split(":")
+    .filter((entry) => entry !== "" && !entry.split("/").includes("snap"))
+    .join(":");
+}
+
+/** Directories to look for a node, best first. */
+export function nodeSearchDirs(
+  env: { PATH?: string; HOME?: string; NVM_DIR?: string },
+  nvmVersions: string[] = [],
+): string[] {
+  const nvmDir = env.NVM_DIR ?? join(env.HOME ?? "", ".nvm");
+  const newestFirst = nvmVersions.slice().sort((a, b) => {
+    const pa = nodeVersionParts(a) ?? [0, 0, 0];
+    const pb = nodeVersionParts(b) ?? [0, 0, 0];
+    return pb[0] - pa[0] || pb[1] - pa[1] || pb[2] - pa[2];
+  });
+  const dirs = [
+    ...sanitizedPath(env.PATH ?? "").split(":"),
+    ...newestFirst.map((version) =>
+      join(nvmDir, "versions", "node", version, "bin")
+    ),
+    "/usr/local/bin",
+    "/usr/bin",
+    "/opt/homebrew/bin",
+  ].filter((dir) => dir !== "");
+  return [...new Set(dirs)];
+}
+
+/** The node builds nvm has, highest first. Never installs anything. */
+export async function nvmNodes(nvmDir: string): Promise<string[]> {
+  try {
+    return await readdir(join(nvmDir, "versions", "node"));
+  } catch {
+    return [];
+  }
+}
+
+/** The first usable node in {dirs}: one that runs and is new enough. */
+export async function resolveNode(
+  dirs: string[],
+): Promise<{ dir: string; version: string } | null> {
+  for (const dir of dirs) {
+    const candidate = join(dir, "node");
+    if (!existsSync(candidate)) continue;
+    const result = await run(candidate, ["--version"]);
+    if (result.code !== 0) continue;
+    const version = (result.stdout.split("\n")[0] ?? "").trim();
+    if (nodeVersionOk(version)) return { dir, version };
+  }
+  return null;
 }
 
 async function writeThemeSetting(
@@ -115,6 +187,20 @@ async function install(args: z.infer<typeof InstallArgs>): Promise<void> {
     console.log("pi already reports " + before + "; nothing to do");
     return;
   }
+  const nvmDir = join(homedir(), ".nvm");
+  const dirs = nodeSearchDirs(
+    { PATH: Deno.env.get("PATH"), HOME: homedir() },
+    await nvmNodes(nvmDir),
+  );
+  const node = await resolveNode(dirs);
+  if (!node) {
+    throw new Error(
+      "pi needs Node.js 22.19.0 or newer and none was found; looked in " +
+        dirs.join(", ") +
+        ". Install Node yourself: this extension never installs Node or nvm.",
+    );
+  }
+  console.log("using node " + node.version + " from " + node.dir);
   const response = await fetch(INSTALLER);
   if (!response.ok) {
     throw new Error(
@@ -133,8 +219,14 @@ async function install(args: z.infer<typeof InstallArgs>): Promise<void> {
   const path = join(tmpdir(), "pi-agent-install-" + Date.now() + ".sh");
   await writeFile(path, script, "utf8");
   console.log("running pi's installer from " + path);
+  const env = {
+    ...Deno.env.toObject(),
+    PATH: [node.dir, sanitizedPath(Deno.env.get("PATH") ?? "")]
+      .filter((entry) => entry !== "")
+      .join(":"),
+  };
   try {
-    const r = await run("sh", [path]);
+    const r = await run("sh", [path], env);
     if (r.stdout) console.log(r.stdout);
     if (r.code !== 0) {
       throw new Error(
@@ -242,7 +334,7 @@ async function status(): Promise<void> {
 /** The pi installer, updater and theme manager. */
 export const model = {
   type: "@svendowideit/pi-agent",
-  version: "2026.12.13.2",
+  version: "2026.12.13.3",
   upgrades: [
     {
       toVersion: "2026.12.13.1",
@@ -258,6 +350,17 @@ export const model = {
         "rejected the call. They are constants now — pi installs itself " +
         "where it installs itself. install deletes its temporary installer " +
         "file, and setTheme takes the theme to select.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.13.3",
+      description:
+        "Resolves a Node for the installer instead of letting it install one: " +
+        "PATH first, then nvm's builds newest first, then the usual prefixes, " +
+        "accepting only 22.19.0 or newer and only a node that actually runs. " +
+        "The installer runs with that node first on PATH and /snap/bin removed, " +
+        "so its own node check passes and its install-node branch cannot fire. " +
+        "With no usable node it refuses and names every directory searched.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],

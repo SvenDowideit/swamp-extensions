@@ -1,11 +1,18 @@
 /** Tests for the pi-agent model's declared surface. */
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { join } from "node:path";
-import { applyTheme, model } from "./pi_agent.ts";
+import {
+  applyTheme,
+  model,
+  nodeSearchDirs,
+  nodeVersionOk,
+  resolveNode,
+  sanitizedPath,
+} from "./pi_agent.ts";
 
 Deno.test("the model declares its type and version", () => {
   assertEquals(model.type, "@svendowideit/pi-agent");
-  assertEquals(model.version, "2026.12.13.2");
+  assertEquals(model.version, "2026.12.13.3");
 });
 
 Deno.test("the upgrade chain ends at the model own version", () => {
@@ -118,6 +125,93 @@ Deno.test("applyTheme refuses a theme that is not bundled", async () => {
       true,
       "a missing bundled theme is an error, not a no-op",
     );
+  } finally {
+    await Deno.remove(root, { recursive: true });
+  }
+});
+
+Deno.test("only node 22.19.0 and newer passes the installer gate", () => {
+  for (const good of ["v22.19.0", "v22.20.1", "v23.0.0", "v24.14.1"]) {
+    assertEquals(nodeVersionOk(good), true, good + " is new enough");
+  }
+  for (const bad of ["v14.21.2", "v22.18.9", "v20.11.1", "node", ""]) {
+    assertEquals(nodeVersionOk(bad), false, bad + " is not new enough");
+  }
+});
+
+Deno.test("a PATH loses its snap entries and keeps the rest", () => {
+  const path =
+    "/usr/local/bin:/snap/bin:/usr/bin:/home/sven/.nvm/versions/node/v22.22.2/bin";
+  assertEquals(
+    sanitizedPath(path),
+    "/usr/local/bin:/usr/bin:/home/sven/.nvm/versions/node/v22.22.2/bin",
+  );
+  assertEquals(sanitizedPath(""), "");
+});
+
+Deno.test("node search starts with PATH, then nvm newest first", () => {
+  const dirs = nodeSearchDirs(
+    { PATH: "/usr/bin:/snap/bin", HOME: "/home/sven" },
+    ["v22.22.2", "v24.14.1", "v20.1.0"],
+  );
+  assertEquals(dirs[0], "/usr/bin");
+  assertEquals(
+    dirs.includes("/snap/bin"),
+    false,
+    "snap never reaches the search",
+  );
+  assertEquals(dirs[1], "/home/sven/.nvm/versions/node/v24.14.1/bin");
+  assertEquals(dirs[2], "/home/sven/.nvm/versions/node/v22.22.2/bin");
+  assertEquals(dirs[3], "/home/sven/.nvm/versions/node/v20.1.0/bin");
+  assertEquals(dirs.includes("/usr/local/bin"), true);
+});
+
+Deno.test("node search does not list a directory twice", () => {
+  const dirs = nodeSearchDirs({ PATH: "/usr/bin:/usr/bin", HOME: "/tmp" });
+  assertEquals(dirs.filter((dir) => dir === "/usr/bin").length, 1);
+});
+
+/** A directory holding a fake node that reports the given version. */
+async function fakeNode(root: string, version: string): Promise<string> {
+  const dir = join(root, "bin-" + version);
+  await Deno.mkdir(dir, { recursive: true });
+  const file = join(dir, "node");
+  await Deno.writeTextFile(file, "#!/bin/sh\necho " + version + "\n");
+  await Deno.chmod(file, 0o755);
+  return dir;
+}
+
+Deno.test("resolveNode skips a node that is too old and takes the next", async () => {
+  const root = await Deno.makeTempDir({ prefix: "pi-agent-node-" });
+  try {
+    const oldDir = await fakeNode(root, "v14.21.2");
+    const goodDir = await fakeNode(root, "v22.20.1");
+    const found = await resolveNode([oldDir, join(root, "absent"), goodDir]);
+    assertEquals(found?.dir, goodDir);
+    assertEquals(found?.version, "v22.20.1");
+  } finally {
+    await Deno.remove(root, { recursive: true });
+  }
+});
+
+Deno.test("resolveNode reports nothing when no node is new enough", async () => {
+  const root = await Deno.makeTempDir({ prefix: "pi-agent-node-" });
+  try {
+    const oldDir = await fakeNode(root, "v14.21.2");
+    assertEquals(await resolveNode([oldDir, join(root, "absent")]), null);
+  } finally {
+    await Deno.remove(root, { recursive: true });
+  }
+});
+
+Deno.test("resolveNode ignores a node that will not run", async () => {
+  const root = await Deno.makeTempDir({ prefix: "pi-agent-node-" });
+  try {
+    const dir = join(root, "broken");
+    await Deno.mkdir(dir, { recursive: true });
+    await Deno.writeTextFile(join(dir, "node"), "#!/bin/sh\nexit 3\n");
+    await Deno.chmod(join(dir, "node"), 0o755);
+    assertEquals(await resolveNode([dir]), null);
   } finally {
     await Deno.remove(root, { recursive: true });
   }

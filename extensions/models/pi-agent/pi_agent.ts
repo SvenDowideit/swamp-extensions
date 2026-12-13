@@ -16,7 +16,6 @@ const AGENT_DIR = join(homedir(), ".pi", "agent");
 const SETTINGS = join(AGENT_DIR, "settings.json");
 const THEMES = join(AGENT_DIR, "themes");
 const INSTALLER = "https://pi.dev/install.sh";
-const BUNDLED = join(dirname(fileURLToPath(import.meta.url)), "themes");
 const DEFAULT_THEME = "borland-modern-blue";
 const THEME_FILE = join(THEMES, DEFAULT_THEME + ".json");
 
@@ -54,9 +53,122 @@ async function run(
   }
 }
 
+/** Where pi puts itself, then everything else on PATH. */
+export function piSearchDirs(env: { PATH?: string }): string[] {
+  return [
+    ...new Set([
+      join(AGENT_DIR, "bin"),
+      join(homedir(), ".local", "bin"),
+      join(AGENT_DIR, "install", "bin"),
+      ...sanitizedPath(env.PATH ?? "").split(":"),
+    ].filter((dir) => dir !== "")),
+  ];
+}
+
+/** The environment pi needs: its launcher runs a node-shebang binary. */
+export async function piEnv(
+  env: { SHELL?: string; PATH?: string; HOME?: string } = {
+    SHELL: Deno.env.get("SHELL"),
+    PATH: Deno.env.get("PATH"),
+    HOME: Deno.env.get("HOME"),
+  },
+): Promise<Record<string, string>> {
+  const userPath = await interactivePath(env);
+  const nvmDir = join(env.HOME ?? homedir(), ".nvm");
+  const node = await resolveNode(
+    nodeSearchDirs({ PATH: env.PATH, HOME: env.HOME }, await nvmNodes(nvmDir)),
+  );
+  return {
+    ...Deno.env.toObject(),
+    PATH: installerPath(node?.dir ?? "", userPath),
+  };
+}
+
+/** The pi executable, wherever it landed, and the version it reports. */
+export async function resolvePi(
+  dirs: string[],
+  env?: Record<string, string>,
+): Promise<{ bin: string; version: string } | null> {
+  for (const dir of dirs) {
+    const candidate = join(dir, "pi");
+    if (!existsSync(candidate)) continue;
+    const result = await run(candidate, ["--version"], env);
+    if (result.code !== 0) continue;
+    return {
+      bin: candidate,
+      version: (result.stdout.split("\n")[0] ?? "").trim(),
+    };
+  }
+  return null;
+}
+
+/** Run pi, finding it first: PATH alone misses ~/.local/bin over ssh or exec. */
+async function piBinary(): Promise<string> {
+  const found = await resolvePi(
+    piSearchDirs({ PATH: Deno.env.get("PATH") }),
+    await piEnv(),
+  );
+  return found?.bin ?? PI;
+}
+
 async function piVersion(): Promise<string> {
-  const r = await run(PI, ["--version"]);
+  const r = await run(await piBinary(), ["--version"], await piEnv());
   return r.code === 0 ? (r.stdout.split("\n")[0] ?? "").trim() : "";
+}
+
+/** The part of swamp's method context this extension uses. */
+export interface PiContext {
+  writeResource(
+    key: string,
+    name: string,
+    data: Record<string, unknown>,
+  ): Promise<unknown>;
+}
+
+/** What is installed, as data another behaviour can read. */
+export async function piRecord(
+  action: string,
+): Promise<Record<string, unknown>> {
+  const path = sanitizedPath(Deno.env.get("PATH") ?? "");
+  const found = await resolvePi(
+    piSearchDirs({ PATH: Deno.env.get("PATH") }),
+    await piEnv(),
+  );
+  const link = join(homedir(), ".local", "bin", "pi");
+  let linkTarget = "";
+  try {
+    linkTarget = Deno.readLinkSync(link);
+  } catch {
+    linkTarget = existsSync(link) ? "(a real file, not a link)" : "";
+  }
+  return {
+    action,
+    piBinary: found?.bin ?? "",
+    piVersion: found?.version ?? "",
+    piManaged: found ? found.bin.startsWith(AGENT_DIR) : false,
+    piLink: link,
+    piLinkTarget: linkTarget,
+    piOnPath: found ? path.split(":").includes(dirname(found.bin)) : false,
+    agentDir: AGENT_DIR,
+    themeFile: THEME_FILE,
+    themeInstalled: existsSync(THEME_FILE),
+    selectedTheme: String((await readJson(SETTINGS))?.theme ?? ""),
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+/** Run the work, then record what is on disk as the run's data. */
+async function record(
+  ctx: PiContext,
+  action: string,
+  work: () => Promise<void>,
+): Promise<{ dataHandles: unknown[] }> {
+  await work();
+  return {
+    dataHandles: [
+      await ctx.writeResource("pi", "status", await piRecord(action)),
+    ],
+  };
 }
 
 /** Node major, minor and patch, or null when the text is not a version. */
@@ -129,6 +241,37 @@ export async function resolveNode(
   return null;
 }
 
+/** The PATH a person actually has: ask their login shell, never assume. */
+export async function interactivePath(
+  env: { SHELL?: string; PATH?: string },
+  runner: (
+    bin: string,
+    args: string[],
+  ) => Promise<{ code: number; stdout: string; stderr: string }> = run,
+): Promise<string> {
+  const shell = env.SHELL && env.SHELL !== "" ? env.SHELL : "/bin/bash";
+  const fallback = env.PATH ?? "";
+  try {
+    const result = await runner(shell, ["-lic", 'printf %s "$PATH"']);
+    if (result.code !== 0) return fallback;
+    const lines = result.stdout.trim().split("\n").filter((line) =>
+      line !== ""
+    );
+    const candidate = lines[lines.length - 1] ?? "";
+    return candidate.includes("/") ? candidate : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+/** The PATH the installer runs with: the chosen node first, then the shell's. */
+export function installerPath(nodeDir: string, userPath: string): string {
+  const parts = [nodeDir, ...sanitizedPath(userPath).split(":")].filter((
+    entry,
+  ) => entry !== "");
+  return [...new Set(parts)].join(":");
+}
+
 async function writeThemeSetting(
   settingsPath: string,
   theme: string,
@@ -156,6 +299,22 @@ const ThemeArgs = z.object({
 const SelectArgs = z.object({
   theme: z.string().describe("Theme id already present in the agent's themes."),
 }).strict();
+
+/** What every pi-agent method records about the install. */
+const PiOutputSchema = z.object({
+  action: z.string(),
+  piBinary: z.string(),
+  piVersion: z.string(),
+  piManaged: z.boolean(),
+  piLink: z.string(),
+  piLinkTarget: z.string(),
+  piOnPath: z.boolean(),
+  agentDir: z.string(),
+  themeFile: z.string(),
+  themeInstalled: z.boolean(),
+  selectedTheme: z.string(),
+  updatedAt: z.string(),
+});
 
 /** What is here and what would change. Read-only. */
 async function plan(): Promise<void> {
@@ -219,15 +378,23 @@ async function install(args: z.infer<typeof InstallArgs>): Promise<void> {
   const path = join(tmpdir(), "pi-agent-install-" + Date.now() + ".sh");
   await writeFile(path, script, "utf8");
   console.log("running pi's installer from " + path);
+  const userPath = await interactivePath({
+    SHELL: Deno.env.get("SHELL"),
+    PATH: Deno.env.get("PATH"),
+  });
   const env = {
     ...Deno.env.toObject(),
-    PATH: [node.dir, sanitizedPath(Deno.env.get("PATH") ?? "")]
-      .filter((entry) => entry !== "")
-      .join(":"),
+    PATH: installerPath(node.dir, userPath),
   };
+  console.log(
+    "installer PATH: " + node.dir + " first, then your login shell's PATH",
+  );
+  let output = "";
   try {
     const r = await run("sh", [path], env);
+    output = [r.stdout, r.stderr].filter((part) => part !== "").join("\n");
     if (r.stdout) console.log(r.stdout);
+    if (r.stderr) console.log("installer stderr: " + r.stderr);
     if (r.code !== 0) {
       throw new Error(
         "pi installer failed (exit " + r.code + "): " + (r.stderr || r.stdout),
@@ -239,7 +406,11 @@ async function install(args: z.infer<typeof InstallArgs>): Promise<void> {
   const after = await piVersion();
   if (!after) {
     throw new Error(
-      "the installer finished but `pi` does not run here; put pi's bin directory on PATH and retry",
+      "the installer exited 0 but left no pi that runs; searched " +
+        piSearchDirs({ PATH: Deno.env.get("PATH") }).join(", ") +
+        (output === ""
+          ? "; the installer printed nothing at all"
+          : "; the installer said: " + output.slice(-2000)),
     );
   }
   console.log("pi now reports " + after);
@@ -249,7 +420,7 @@ async function install(args: z.infer<typeof InstallArgs>): Promise<void> {
 async function update(): Promise<void> {
   const before = await piVersion();
   if (!before) throw new Error("pi is not installed; run install first");
-  const r = await run(PI, ["update"]);
+  const r = await run(await piBinary(), ["update"], await piEnv());
   if (r.stdout) console.log(r.stdout);
   if (r.code !== 0) {
     throw new Error("pi update failed (exit " + r.code + "): " + r.stderr);
@@ -291,10 +462,57 @@ export async function applyTheme(
   return { wrotePath, selected: true, skippedReason: "" };
 }
 
+/** Where the bundled theme can be: from source, or from a pulled extension. */
+export function themeCandidates(here: string, theme: string): string[] {
+  const dirs: string[] = [];
+  let dir = here;
+  for (let step = 0; step < 8; step += 1) {
+    dirs.push(dir);
+    const parent = dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  const file = theme + ".json";
+  const out: string[] = [];
+  for (const dir of dirs) {
+    out.push(join(dir, "themes", file));
+    out.push(join(dir, "files", "themes", file));
+    out.push(
+      join(
+        dir,
+        "pulled-extensions",
+        "@svendowideit",
+        "pi-agent",
+        "files",
+        "themes",
+        file,
+      ),
+    );
+  }
+  return out;
+}
+
+/** The bundled theme file, found from source or from a swamp bundle. */
+export function bundledThemePath(
+  theme = DEFAULT_THEME,
+  here = dirname(fileURLToPath(import.meta.url)),
+): string {
+  const candidates = themeCandidates(here, theme);
+  for (const candidate of candidates) {
+    if (!existsSync(candidate)) continue;
+    return candidate;
+  }
+  throw new Error(
+    "the bundled theme " + theme + " is not on disk; looked for " +
+      candidates.join(", "),
+  );
+}
+
 /** Write the bundled theme, selecting it only when none is chosen yet. */
 async function installTheme(args: z.infer<typeof ThemeArgs>): Promise<void> {
+  const bundled = dirname(bundledThemePath());
   const result = await applyTheme(
-    { bundled: BUNDLED, themes: THEMES, settings: SETTINGS },
+    { bundled, themes: THEMES, settings: SETTINGS },
     DEFAULT_THEME,
     args.force,
   );
@@ -320,8 +538,24 @@ async function setTheme(args: z.infer<typeof SelectArgs>): Promise<void> {
 async function status(): Promise<void> {
   const version = await piVersion();
   const selected = String((await readJson(SETTINGS))?.theme ?? "");
+  const piFound = await resolvePi(piSearchDirs({ PATH: Deno.env.get("PATH") }));
+  const link = join(homedir(), ".local", "bin", "pi");
+  let linkTarget = "";
+  try {
+    linkTarget = Deno.readLinkSync(link);
+  } catch {
+    linkTarget = existsSync(link) ? "(a real file, not a link)" : "";
+  }
+  const onPath = (await resolvePi(
+    sanitizedPath(Deno.env.get("PATH") ?? "").split(":"),
+  )) !== null;
   const rows: Array<[string, string]> = [
     ["piVersion", version],
+    ["piBinary", piFound?.bin ?? ""],
+    ["piManaged", String(piFound ? piFound.bin.startsWith(AGENT_DIR) : false)],
+    ["piLink", link],
+    ["piLinkTarget", linkTarget],
+    ["piOnPath", String(onPath)],
     ["agentDir", AGENT_DIR],
     ["agentDirExists", String(existsSync(AGENT_DIR))],
     ["themeFile", THEME_FILE],
@@ -334,7 +568,7 @@ async function status(): Promise<void> {
 /** The pi installer, updater and theme manager. */
 export const model = {
   type: "@svendowideit/pi-agent",
-  version: "2026.12.13.3",
+  version: "2026.12.13.10",
   upgrades: [
     {
       toVersion: "2026.12.13.1",
@@ -363,40 +597,129 @@ export const model = {
         "With no usable node it refuses and names every directory searched.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
+    {
+      toVersion: "2026.12.13.4",
+      description: "Finds the pi it installed: ~/.local/bin/pi and " +
+        "~/.pi/agent/install/bin/pi are searched before PATH, so install no " +
+        "longer succeeds and then fails its own version check on a host whose " +
+        "PATH lacks ~/.local/bin. Adds the @svendowideit/pi-agent-install " +
+        "workflow, which runs the nvm extension first so a machine with no " +
+        "usable Node gets nvm and a Node that satisfies pi's 22.19.0 floor; " +
+        "pi-agent itself still never installs Node or nvm.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.13.5",
+      description:
+        "An installer that exits 0 having installed nothing is no longer " +
+        "silent: stdout and stderr are always logged, and a missing pi after " +
+        "a zero exit fails with the directories searched and the tail of what " +
+        "the installer actually said. .4 resolved Node and found pi correctly " +
+        'but could not distinguish "installed" from "did nothing".',
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.13.6",
+      description:
+        "Finds pi where its installer actually puts it. pi installs to " +
+        "~/.pi/agent/bin/pi; this extension searched ~/.local/bin and " +
+        "~/.pi/agent/install/bin but never that directory, so a successful " +
+        "install was reported as 'no pi that runs'. <agent>/bin is searched " +
+        "first now, the older managed layout is still searched, and a test " +
+        "asserts that order.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.13.7",
+      description:
+        "Installs the way a person does. The installer now runs with the " +
+        "login shell's PATH (asked with $SHELL -lic), with the resolved node " +
+        "first and only unusable snap entries removed, instead of the PATH of " +
+        "whatever process swamp runs in. That PATH difference is why pi was " +
+        "installed without a ~/.local/bin/pi link here but with one on a " +
+        "machine where the installer was run by hand. status also reports the " +
+        "binary it found, whether it is the managed install, where the " +
+        "~/.local/bin/pi link points, and whether pi resolves on PATH.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.13.9",
+      description:
+        "Two fixes found by running it on a real host. Verifies pi in an " +
+        "environment that can run it: <agent>/bin/pi is a shell launcher that " +
+        "execs a node-shebang binary, so checking it with the PATH of whatever " +
+        "process swamp runs in fails and looked exactly like 'no pi installed' " +
+        "- resolvePi, piVersion and update now use the resolved node first on " +
+        "PATH. And finds the bundled theme from a bundle: it lived at " +
+        "'themes/' beside the module, which is inside .swamp/bundles/<hash>/ " +
+        "when running bundled, so installTheme never found it. The theme is now " +
+        "resolved from the pulled-extension layout too, and a test reproduces " +
+        "that layout instead of only a temp directory.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.13.10",
+      description:
+        "Every method now records a 'pi' resource (action, piBinary, " +
+        "piVersion, piManaged, piLink, piLinkTarget, piOnPath, agentDir, " +
+        "themeFile, themeInstalled, selectedTheme, updatedAt). A method with " +
+        "no data output cannot be decoded by a remote client - the run " +
+        "succeeded and the client reported 'Cannot read properties of " +
+        "undefined (reading dataHandles)' - so pi could be installed, " +
+        "linked and themed with every step looking like a failure.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
   ],
+  resources: {
+    pi: {
+      description:
+        "The pi install and its theme: the binary that was found, whether it " +
+        "is the managed install, where the ~/.local/bin/pi link points, " +
+        "whether pi resolves on PATH, and the selected theme.",
+      schema: PiOutputSchema,
+      lifetime: "infinite",
+      garbageCollection: 10,
+    },
+  },
   methods: {
     plan: {
       description:
         "Report what install and installTheme would do, touching nothing.",
       arguments: EmptyArgs,
-      execute: () => plan(),
+      execute: (_args: unknown, ctx: PiContext) =>
+        record(ctx, "planned", () => plan()),
     },
     install: {
       description:
         "Install pi with pi's own installer and verify the version it reports.",
       arguments: InstallArgs,
-      execute: (args: z.infer<typeof InstallArgs>) => install(args),
+      execute: (args: z.infer<typeof InstallArgs>, ctx: PiContext) =>
+        record(ctx, "installed", () => install(args)),
     },
     update: {
       description: "Update an installed pi with pi's own updater.",
       arguments: EmptyArgs,
-      execute: () => update(),
+      execute: (_args: unknown, ctx: PiContext) =>
+        record(ctx, "updated", () => update()),
     },
     installTheme: {
       description:
         "Write the bundled theme and select it if no theme is chosen yet.",
       arguments: ThemeArgs,
-      execute: (args: z.infer<typeof ThemeArgs>) => installTheme(args),
+      execute: (args: z.infer<typeof ThemeArgs>, ctx: PiContext) =>
+        record(ctx, "theme", () => installTheme(args)),
     },
     setTheme: {
       description: "Select a theme that is already installed.",
       arguments: SelectArgs,
-      execute: (args: z.infer<typeof SelectArgs>) => setTheme(args),
+      execute: (args: z.infer<typeof SelectArgs>, ctx: PiContext) =>
+        record(ctx, "theme-selected", () => setTheme(args)),
     },
     status: {
       description: "Read-only report of pi, its agent directory and its theme.",
       arguments: EmptyArgs,
-      execute: () => status(),
+      execute: (_args: unknown, ctx: PiContext) =>
+        record(ctx, "reported", () => status()),
     },
   },
 };

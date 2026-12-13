@@ -115,7 +115,7 @@ export function summariseUsage(
 }
 
 /** The extension version; the model, the manifest and the addin must agree. */
-export const EXT_VERSION = "2026.12.13.1";
+export const EXT_VERSION = "2026.12.13.2";
 
 const GlobalArgsSchema = z.object({
   piBin: z.string().default("pi").describe("pi executable."),
@@ -960,7 +960,7 @@ async function set(
 /** The pi plugin installer/gate. */
 export const model = {
   type: "@svendowideit/swamp-ide-pi-plugin",
-  version: "2026.12.13.1",
+  version: "2026.12.13.2",
   globalArguments: GlobalArgsSchema,
   upgrades: [
     {
@@ -1071,6 +1071,14 @@ export const model = {
         "space as unknown. A session with no Herdr space is named " +
         "no-herdr-space instead of a dash, and the receipt text the dialog " +
         "shows now lives in the tested policy module.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.13.2",
+      description:
+        "Names what arrived when a write call has no path: the keys " +
+        "received and the byte size, so an incomplete call is diagnosable " +
+        "instead of looking like a missing argument.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],

@@ -68,6 +68,8 @@ import {
   isShellWrapper,
   leaseAllows,
   lockDetailFromError,
+  misplacedInputKeys,
+  missingReasonProblem,
   nativeToolRefusal,
   normalizeHost,
   normalizeLease,
@@ -135,7 +137,7 @@ const ADDIN_LOADED_AT = new Date().toISOString();
  * labelled onto the terminal as `pi.version` at session start and checked
  * against the model's EXT_VERSION at install time.
  */
-const ADDIN_VERSION = "2026.12.13.1";
+const ADDIN_VERSION = "2026.12.13.2";
 const SERVE_ENABLED = process.env.SWAMP_IDE_SERVE !== "off";
 const SERVE_URL_RAW = (process.env.SWAMP_IDE_SERVE_URL ??
   process.env.SWAMP_SERVE_URL ?? "").trim();
@@ -2190,6 +2192,8 @@ export default function swampIde(pi) {
       }
       const model = params.model ||
         (system === "vim" ? VIM_MODEL : system === "swamp" ? "" : HERDR_MODEL);
+      const misplaced = misplacedInputKeys(params.input);
+      if (misplaced) throw new Error(misplaced);
       const writeProblem = writeInputProblem(
         system,
         params.method,
@@ -2311,10 +2315,7 @@ export default function swampIde(pi) {
         remote,
       });
       if (decision.mutating) {
-        if (
-          !String(params.reason ?? "").trim() ||
-          !String(params.goal ?? "").trim()
-        ) {
+        if (missingReasonProblem(params.reason, params.goal)) {
           const blocked = blockedAuthorization(
             decision.scope,
             null,

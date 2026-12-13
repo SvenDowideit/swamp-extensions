@@ -417,6 +417,30 @@ export function writeReceipt(d: WriteTarget, _place?: unknown): string {
     ", " + described;
 }
 
+const TOP_LEVEL = ["system", "method", "model", "reason", "goal"];
+
+export function missingReasonProblem(
+  reason?: unknown,
+  goal?: unknown,
+): string {
+  const hasReason = String(reason ?? "").trim().length > 0;
+  const hasGoal = String(goal ?? "").trim().length > 0;
+  if (hasReason && hasGoal) return "";
+  if (!hasReason && !hasGoal) {
+    return "a mutation needs a complete reason and goal";
+  }
+  return "a mutation needs a " + (hasReason ? "goal" : "reason");
+}
+
+export function misplacedInputKeys(
+  input: Record<string, unknown> | undefined,
+): string {
+  const wrong = TOP_LEVEL.filter((key) => input?.[key] !== undefined);
+  if (wrong.length === 0) return "";
+  return "these belong at the top level of the tool call, not inside input: " +
+    wrong.join(", ");
+}
+
 const WRITE_METHODS = new Set([
   "file-write",
   "file-edit",
@@ -430,6 +454,10 @@ export function writeInputProblem(
   input: Record<string, unknown> | undefined,
 ): string {
   if (system !== "herdr-core" || !WRITE_METHODS.has(method)) return "";
+  if (input !== undefined && (typeof input !== "object" || input === null)) {
+    return "write methods need an object input; input is " +
+      (Array.isArray(input) ? "array" : typeof input);
+  }
   const hasPath = typeof input?.path === "string" &&
     String(input.path).trim().length > 0;
   const hasPaths = Array.isArray(input?.paths);
@@ -440,7 +468,23 @@ export function writeInputProblem(
     return `write methods take a single \`path\`; \`paths\` is only for file-read/search. Call ${method} once per file.`;
   }
   if (!hasPath) {
-    return `write methods require a single \`path\`; \`paths\` is only for file-read/search`;
+    if (input === undefined) {
+      return 'write methods need an input carrying a `path`; no input arrived';
+    }
+    const bytes = JSON.stringify(input).length;
+    if (!('path' in input)) {
+      return 'write methods need a `path`; received keys=[' +
+        Object.keys(input).join(',') + '] (bytes=' + bytes +
+        ') — if you sent path, the call arrived incomplete';
+    }
+    const value = input.path;
+    if (typeof value !== 'string') {
+      return 'write methods need `path` as a string; path is ' +
+        (Array.isArray(value) ? 'array' : typeof value) +
+        ' (bytes=' + bytes + ')';
+    }
+    return 'write methods need a non-empty `path`; path is empty (bytes=' +
+      bytes + ')';
   }
   return "";
 }

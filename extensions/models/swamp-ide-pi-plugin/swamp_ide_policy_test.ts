@@ -21,6 +21,8 @@ import {
   leaseScopes,
   lockDetailFromError,
   matchingFeature,
+  misplacedInputKeys,
+  missingReasonProblem,
   nativeToolRefusal,
   NO_HERDR_SPACE,
   normalizeLease,
@@ -349,6 +351,72 @@ Deno.test("a remote call is approved by host and space, never a placeholder", ()
   assert(receipt.includes("REMOTE host xeon"));
   assert(receipt.includes("space swamp-project (sp1)"));
   assertEquals(receipt.includes("unknown"), false);
+});
+
+Deno.test("a write with no path says what arrived", () => {
+  assertEquals(
+    writeInputProblem("herdr-core", "file-edit", { path: "/x" }),
+    "",
+  );
+  const msg = writeInputProblem("herdr-core", "file-edit", { edits: [] });
+  assert(msg.includes("keys=[edits]"), msg);
+  assert(msg.includes("bytes="), msg);
+});
+
+Deno.test("the path key is order-independent", () => {
+  assertEquals(
+    writeInputProblem("herdr-core", "file-edit", { path: "/x", edits: [] }),
+    "",
+  );
+  assertEquals(
+    writeInputProblem("herdr-core", "file-edit", { edits: [], path: "/x" }),
+    "",
+  );
+});
+
+Deno.test("a large write with a path is accepted", () => {
+  const big = { path: "/x", content: "y".repeat(7000) };
+  assertEquals(writeInputProblem("herdr-core", "file-write", big), "");
+});
+
+Deno.test("top-level keys sent inside input are named", () => {
+  assertEquals(misplacedInputKeys({ path: "/x" }), "");
+  const msg = misplacedInputKeys({
+    system: "herdr-core",
+    method: "file-write",
+  });
+  assert(msg.includes("system"));
+  assert(msg.includes("method"));
+  assert(msg.includes("top level"));
+});
+
+Deno.test("a bad path says which case it is", () => {
+  const wrongType = writeInputProblem("herdr-core", "file-edit", { path: 5 });
+  assert(wrongType.includes("path is number"), wrongType);
+  const empty = writeInputProblem("herdr-core", "file-edit", { path: "  " });
+  assert(empty.includes("path is empty"), empty);
+  const none = writeInputProblem("herdr-core", "file-edit", {});
+  assert(none.includes("received keys=[]"), none);
+  const noInput = writeInputProblem("herdr-core", "file-edit", undefined);
+  assert(noInput.includes("no input"), noInput);
+});
+
+Deno.test("a non-object input is named, not thrown on", () => {
+  const msg = writeInputProblem(
+    "herdr-core",
+    "file-edit",
+    "junk" as unknown as Record<string, unknown>,
+  );
+  assert(msg.includes("input is string"), msg);
+});
+
+Deno.test("a missing reason or goal is named", () => {
+  assertEquals(missingReasonProblem("because", "to do it"), "");
+  assert(missingReasonProblem("", "to do it").includes("reason"));
+  assert(missingReasonProblem("because", "").includes("goal"));
+  assert(
+    missingReasonProblem(undefined, undefined).includes("reason and goal"),
+  );
 });
 
 Deno.test("legacy path-only scopes never authorise after the identity upgrade", () => {

@@ -71,15 +71,37 @@ footer .ver{color:var(--acc)}
 <h2 class="page-title">Documentation changes — This month</h2>
 <div class="cards">
 <div class="card"><div class="n">89</div><div class="l">FILES CHANGED</div></div>
-<div class="card"><div class="n">182</div><div class="l">CHANGES</div></div>
+<div class="card"><div class="n">185</div><div class="l">CHANGES</div></div>
 <div class="card"><div class="n">14</div><div class="l">WITH MANUAL PAGE</div></div>
 </div>
 <p class="lede">Documentation changed in the This month window, newest first. The activity leaderboard is on the
 <a href="leaderboard.html">Leaderboard</a> page.</p>
 <article class="item doc-item">
-<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/extensions.md" rel="noopener">design/primitives/extensions.md</a></h2>
-<div class="meta"><span>swamp-club/swamp</span><span>3 changes</span><span>updated <time datetime="2026-12-12T08:31:29Z">2026-12-12T08:31:29Z</time></span><span><a href="https://swamp-club.com/manual/reference/extensions" rel="noopener">published manual</a></span></div>
+<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/lifecycles.md" rel="noopener">design/enablers/lifecycles.md</a></h2>
+<div class="meta"><span>swamp-club/swamp</span><span>2 changes</span><span>updated <time datetime="2026-12-12T23:51:22Z">2026-12-12T23:51:22Z</time></span><span><span class="dim">no published page</span></span></div>
 <ul class="doc-changes"><li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-12T23:51:22Z">2026-12-12T23:51:22Z</time></span>
+<span class="doc-title">an extension can attach a lifecycle to a type it does not own, failing closed with lifecycle_invalid (swamp-club#5777) (#4333)</span>
+<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261212.234653.0-sha.db8057f9" rel="noopener">release v20261212.234653.0-sha.db8057f9</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/db8057f9aa80239a1078fb168845b92f7ca10201" rel="noopener">db8057f9</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4333" rel="noopener">#4333</a>𝗔 <a href="https://swamp-club.com/lab/5777" rel="noopener">lab#5777</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-12T00:23:51Z">2026-12-12T00:23:51Z</time></span>
+<span class="doc-title">a lifecycle domain module validates behavior-type state machines and decides each method run, with the lifecycles design doc; nothing uses it yet (swamp-club#5750) (#4320)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/56c3c25de5ba9f4c77f30e2118a5bb03f6ce0a04" rel="noopener">56c3c25d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4320" rel="noopener">#4320</a>𝗔 <a href="https://swamp-club.com/lab/5750" rel="noopener">lab#5750</a></span>
+</li></ul>
+</article>
+<article class="item doc-item">
+<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/extensions.md" rel="noopener">design/primitives/extensions.md</a></h2>
+<div class="meta"><span>swamp-club/swamp</span><span>4 changes</span><span>updated <time datetime="2026-12-12T23:51:22Z">2026-12-12T23:51:22Z</time></span><span><a href="https://swamp-club.com/manual/reference/extensions" rel="noopener">published manual</a></span></div>
+<ul class="doc-changes"><li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-12T23:51:22Z">2026-12-12T23:51:22Z</time></span>
+<span class="doc-title">an extension can attach a lifecycle to a type it does not own, failing closed with lifecycle_invalid (swamp-club#5777) (#4333)</span>
+<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261212.234653.0-sha.db8057f9" rel="noopener">release v20261212.234653.0-sha.db8057f9</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/db8057f9aa80239a1078fb168845b92f7ca10201" rel="noopener">db8057f9</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4333" rel="noopener">#4333</a>𝗔 <a href="https://swamp-club.com/lab/5777" rel="noopener">lab#5777</a></span>
+</li>
+<li class="doc-change">
 <span class="tier A">A</span>
 <span class="doc-date"><time datetime="2026-12-12T08:31:29Z">2026-12-12T08:31:29Z</time></span>
 <span class="doc-title">an extension can declare minSwampVersion, and pull and loading refuse it with swamp_too_old when the running swamp is older (swamp-club#5751) (#4321)</span>
@@ -96,6 +118,22 @@ footer .ver{color:var(--acc)}
 <span class="doc-date"><time datetime="2026-12-02T22:39:55Z">2026-12-02T22:39:55Z</time></span>
 <span class="doc-title">a dynamic import() push refusal names the static-import fix instead of fmt, and archive-project-file names only the lists push filters (swamp-club#4054) (#4127)</span>
 <span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/a6d8c8fcd9dce3cbe7ec2b755dc1634d368875b9" rel="noopener">a6d8c8fc</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4127" rel="noopener">#4127</a></span>
+</li></ul>
+</article>
+<article class="item doc-item">
+<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/expressions.md" rel="noopener">design/enablers/expressions.md</a></h2>
+<div class="meta"><span>swamp-club/swamp</span><span>2 changes</span><span>updated <time datetime="2026-12-12T22:11:22Z">2026-12-12T22:11:22Z</time></span><span><a href="https://swamp-club.com/manual/reference/cel-expressions" rel="noopener">published manual</a></span></div>
+<ul class="doc-changes"><li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-12T22:11:22Z">2026-12-12T22:11:22Z</time></span>
+<span class="doc-title">data.lifecycleState(name) returns a behavior&#39;s lifecycle state in expressions (swamp-club#5770) (#4328)</span>
+<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261212.220626.0-sha.7711a62d" rel="noopener">release v20261212.220626.0-sha.7711a62d</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/7711a62d0694f4e26ed7c6955582038e54285edf" rel="noopener">7711a62d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4328" rel="noopener">#4328</a>𝗔 <a href="https://swamp-club.com/lab/5770" rel="noopener">lab#5770</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-07T16:20:29Z">2026-12-07T16:20:29Z</time></span>
+<span class="doc-title">behavior validate fails a definition missing a required global argument, and create warns about one (swamp-club#5445) (#4189)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/97d5b771e465e4ff7fdd34fc37cb44b18ab3b926" rel="noopener">97d5b771</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4189" rel="noopener">#4189</a>𝗔 <a href="https://swamp-club.com/lab/5445" rel="noopener">lab#5445</a></span>
 </li></ul>
 </article>
 <article class="item doc-item">
@@ -118,16 +156,6 @@ footer .ver{color:var(--acc)}
 <span class="doc-date"><time datetime="2026-12-04T22:17:12Z">2026-12-04T22:17:12Z</time></span>
 <span class="doc-title">cross-workspace search reads through the BehaviorIndex (swamp-club#5413) (#4162)</span>
 <span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/925d4e2f99a20817b6e8d131687833578dcda0b9" rel="noopener">925d4e2f</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4162" rel="noopener">#4162</a>𝗔 <a href="https://swamp-club.com/lab/5413" rel="noopener">lab#5413</a></span>
-</li></ul>
-</article>
-<article class="item doc-item">
-<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/lifecycles.md" rel="noopener">design/enablers/lifecycles.md</a></h2>
-<div class="meta"><span>swamp-club/swamp</span><span>1 change</span><span>updated <time datetime="2026-12-12T00:23:51Z">2026-12-12T00:23:51Z</time></span><span><span class="dim">no published page</span></span></div>
-<ul class="doc-changes"><li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-12T00:23:51Z">2026-12-12T00:23:51Z</time></span>
-<span class="doc-title">a lifecycle domain module validates behavior-type state machines and decides each method run, with the lifecycles design doc; nothing uses it yet (swamp-club#5750) (#4320)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/56c3c25de5ba9f4c77f30e2118a5bb03f6ce0a04" rel="noopener">56c3c25d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4320" rel="noopener">#4320</a>𝗔 <a href="https://swamp-club.com/lab/5750" rel="noopener">lab#5750</a></span>
 </li></ul>
 </article>
 <article class="item doc-item">
@@ -1107,16 +1135,6 @@ footer .ver{color:var(--acc)}
 </li></ul>
 </article>
 <article class="item doc-item">
-<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/expressions.md" rel="noopener">design/enablers/expressions.md</a></h2>
-<div class="meta"><span>swamp-club/swamp</span><span>1 change</span><span>updated <time datetime="2026-12-07T16:20:29Z">2026-12-07T16:20:29Z</time></span><span><a href="https://swamp-club.com/manual/reference/cel-expressions" rel="noopener">published manual</a></span></div>
-<ul class="doc-changes"><li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-07T16:20:29Z">2026-12-07T16:20:29Z</time></span>
-<span class="doc-title">behavior validate fails a definition missing a required global argument, and create warns about one (swamp-club#5445) (#4189)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/97d5b771e465e4ff7fdd34fc37cb44b18ab3b926" rel="noopener">97d5b771</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4189" rel="noopener">#4189</a>𝗔 <a href="https://swamp-club.com/lab/5445" rel="noopener">lab#5445</a></span>
-</li></ul>
-</article>
-<article class="item doc-item">
 <h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/run-tracker.md" rel="noopener">design/enablers/run-tracker.md</a></h2>
 <div class="meta"><span>swamp-club/swamp</span><span>2 changes</span><span>updated <time datetime="2026-12-05T12:49:25Z">2026-12-05T12:49:25Z</time></span><span><a href="https://swamp-club.com/manual/explanation/the-run-tracker" rel="noopener">published manual</a></span></div>
 <ul class="doc-changes"><li class="doc-change">
@@ -1526,7 +1544,7 @@ footer .ver{color:var(--acc)}
 </article>
 </main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-13T01:01:29.711Z">2026-12-13T01:01:29.711Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-13T02:07:12.614Z">2026-12-13T02:07:12.614Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

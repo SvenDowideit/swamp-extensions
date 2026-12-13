@@ -67,8 +67,166 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html" class="active">Releases</a><a href="issues.html">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261212-174540-0-sha-aa9ebbc6"><span class="tier A">A</span>swamp behavior lifecycle set repairs a behavior&#39;s lifecycle </a><a href="#release-swamp-club-swamp-v20261212-154859-0-sha-a2d99a91"><span class="tier A">A</span>behavior get and type describe show a lifecycle&#39;s state and </a><a href="#release-swamp-club-swamp-v20261212-150727-0-sha-722e8502"><span class="tier A">A</span>a successful method run records its lifecycle transition as </a><a href="#release-swamp-club-swamp-v20261212-103035-0-sha-d5fce724"><span class="tier A">A</span>swamp refuses a mutating method run from the wrong state of </a><a href="#release-swamp-club-swamp-v20261212-083808-0-sha-707f122e"><span class="tier A">A</span>a behavior type can declare a lifecycle, validated at regist</a><a href="#release-swamp-club-swamp-v20261212-083146-0-sha-24a9d86b"><span class="tier A">A</span>an extension can declare minSwampVersion, and pull and loadi</a><a href="#release-swamp-club-swamp-v20261212-002407-0-sha-56c3c25d"><span class="tier A">A</span>a lifecycle domain module validates behavior-type state mach</a><a href="#release-swamp-club-swamp-v20261211-233322-0-sha-066a3ba0"><span class="tier A">A</span>doctor audit names the swamp-club account check when it bloc</a><a href="#release-swamp-club-swamp-v20261211-232544-0-sha-9245c8c7"><span class="tier A">A</span>with SWAMP_EXPERIMENTAL_SERVE_VIA_HOST=1, serve host runs an</a><a href="#release-swamp-club-swamp-v20261211-222816-0-sha-0ccc218e"><span class="tier A">A</span>a read without a version follows the catalog&#39;s latest when t</a><a href="#release-swamp-club-swamp-v20261211-214701-0-sha-67d99549"><span class="tier A">A</span>with SWAMP_EXPERIMENTAL_SERVE_VIA_HOST=1, serve host writes </a><a href="#release-swamp-club-swamp-v20261211-214118-0-sha-7eb5222e"><span class="tier A">A</span>the embedded Deno download extracts its zip with swamp&#39;s own</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261212-234653-0-sha-db8057f9"><span class="tier A">A</span>an extension can attach a lifecycle to a type it does not ow</a><a href="#release-swamp-club-swamp-v20261212-234032-0-sha-604ea907"><span class="tier A">A</span>lifecycle refusals report their own code on behavior run --j</a><a href="#release-swamp-club-swamp-v20261212-224319-0-sha-c12bf75d"><span class="tier A">A</span>behavior lifecycle set and the _lifecycle reservation load a</a><a href="#release-swamp-club-swamp-v20261212-223032-0-sha-3b343b5f"><span class="tier A">A</span>a null, empty or blank minSwampVersion means no minimum, as </a><a href="#release-swamp-club-swamp-v20261212-220626-0-sha-7711a62d"><span class="tier A">A</span>data.lifecycleState(name) returns a behavior&#39;s lifecycle sta</a><a href="#release-swamp-club-swamp-v20261212-193601-0-sha-94284538"><span class="tier A">A</span>behavior lifecycle set works through serve as model.lifecycl</a><a href="#release-swamp-club-swamp-v20261212-174540-0-sha-aa9ebbc6"><span class="tier A">A</span>swamp behavior lifecycle set repairs a behavior&#39;s lifecycle </a><a href="#release-swamp-club-swamp-v20261212-154859-0-sha-a2d99a91"><span class="tier A">A</span>behavior get and type describe show a lifecycle&#39;s state and </a><a href="#release-swamp-club-swamp-v20261212-150727-0-sha-722e8502"><span class="tier A">A</span>a successful method run records its lifecycle transition as </a><a href="#release-swamp-club-swamp-v20261212-103035-0-sha-d5fce724"><span class="tier A">A</span>swamp refuses a mutating method run from the wrong state of </a><a href="#release-swamp-club-swamp-v20261212-083808-0-sha-707f122e"><span class="tier A">A</span>a behavior type can declare a lifecycle, validated at regist</a><a href="#release-swamp-club-swamp-v20261212-083146-0-sha-24a9d86b"><span class="tier A">A</span>an extension can declare minSwampVersion, and pull and loadi</a></aside><div>
 
+<article class="item" id="release-swamp-club-swamp-v20261212-234653-0-sha-db8057f9">
+<h2><span class="tier A">A</span>an extension can attach a lifecycle to a type it does not own, failing closed with lifecycle_invalid (swamp-club#5777) (#4333)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-12T23:51:22Z">2026-12-12T23:51:22Z</time></span><span>models</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(models): an extension can attach a lifecycle to a type it does not own, failing closed with lifecycle_invalid (swamp-club#5777) (#4333)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>An extension can attach a lifecycle to a behavior type it does not own, through the existing <code>export const extension</code>, behind <code>SWAMP_EXPERIMENTAL_LIFECYCLES</code> (swamp-club#5777).</p>
+<ul>
+<li><code>export const extension</code> accepts <code>lifecycle</code>; <code>methods</code> is optional, so an extension can attach only a lifecycle.</li>
+<li>The owner of an attached lifecycle is the pulled extension&#39;s name, else the repo-relative source path (forward slashes).</li>
+<li>A type&#39;s own lifecycle always wins, with a load warning naming both.</li>
+<li>Fail closed, never ungated: two attachers, the flag off, an invalid lifecycle, or an attacher the catalog knows of that failed to load (<code>minSwampVersion</code>, import or build failure) each refuse the target&#39;s mutating methods with <code>lifecycle_invalid</code>. Read and list methods still run. <code>behavior get</code>, <code>type describe</code>, <code>data.lifecycleState</code> and <code>behavior lifecycle set</code> report the reason, never &quot;no lifecycle&quot;.</li>
+<li>The extension catalog records attaching add-ons in two additive <code>bundle_types</code> columns (<code>attaches_lifecycle</code>, <code>lifecycle_fingerprint</code>). The flag is trusted only while its fingerprint matches <code>source_fingerprint</code>; <code>upsert</code> never names the columns, so an older binary sharing the checkout is unaffected, and the same reconcile backfills existing catalogs idempotently and resumes after an interrupted pass. A failed flag write is</li>
+</ul></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/lifecycles.md" rel="noopener">design/enablers/lifecycles.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/extensions.md" rel="noopener">design/primitives/extensions.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261212.234653.0-sha.db8057f9" rel="noopener">release v20261212.234653.0-sha.db8057f9</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/db8057f9aa80239a1078fb168845b92f7ca10201" rel="noopener">db8057f9</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4333" rel="noopener">#4333</a>𝗔 <a href="https://swamp-club.com/lab/5777" rel="noopener">lab#5777</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261212-234032-0-sha-604ea907">
+<h2><span class="tier A">A</span>lifecycle refusals report their own code on behavior run --json, serve&#39;s run events and stored output records instead of method_execution_failed (swamp-club#5778) (#4332)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-12T23:45:27Z">2026-12-12T23:45:27Z</time></span><span>models</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(models): lifecycle refusals report their own code on behavior run --json, serve&#39;s run events and stored output records instead of method_execution_failed (swamp-club#5778) (#4332)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Lifecycle refusals now report their own code instead of <code>method_execution_failed</code> (swamp-club#5778). The codes are <code>wrong_state</code>, <code>lifecycle_changed</code>, <code>lifecycle_invalid</code>, <code>lifecycle_transition_lost</code> and <code>lifecycle_remote_unsupported</code>.</p>
+<p>Where the code now appears:</p>
+<ul>
+<li><code>swamp behavior run --json</code>: the error envelope&#39;s <code>code</code>.</li>
+<li>Serve&#39;s <code>model.method.run</code> error event, for both synchronous and detached runs.</li>
+<li>The stored method output record: <code>error.code</code>, shown by <code>model output get</code> and as <code>errorCode</code> on <code>model output search</code> items.</li>
+<li><code>behavior run --help</code> lists the five codes.</li>
+</ul>
+<p>Every other failure keeps <code>method_execution_failed</code> exactly as before, and other failures store no code.</p>
+<p>How:</p>
+<ul>
+<li><strong>Helper:</strong> a new domain function <code>lifecycleRefusalCode</code> (<code>src/domain/models/lifecycle_refusal_code.ts</code>) walks an error and its causes for the five codes.</li>
+<li><strong>Run errors:</strong> libswamp&#39;s <code>methodExecutionFailed</code>, which every behavior run surface reports, now checks it after secret refusals and before datastore outages.</li>
+<li><strong>Stored records:</strong> <code>executionErrorFrom</code> records the code on failed output records. The code travels through <code>OutputSummary</code> and its index rows to the search item, and the client protocol&#39;s <code>ModelOutputSearchItem</code> gains <code>errorCode</code>.</li>
+<li><strong>The gate is untouched,</strong> so 5</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261212.234032.0-sha.604ea907" rel="noopener">release v20261212.234032.0-sha.604ea907</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/604ea907d3c4babc7049e87cd7e99390cd57366a" rel="noopener">604ea907</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4332" rel="noopener">#4332</a>𝗔 <a href="https://swamp-club.com/lab/5778" rel="noopener">lab#5778</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261212-224319-0-sha-c12bf75d">
+<h2><span class="tier A">A</span>behavior lifecycle set and the _lifecycle reservation load a repo extension type before reading its lifecycle (swamp-club#5776) (#4331)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-12T22:47:44Z">2026-12-12T22:47:44Z</time></span><span>models</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(models): behavior lifecycle set and the _lifecycle reservation load a repo extension type before reading its lifecycle (swamp-club#5776) (#4331)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Two pieces of lifecycle code looked a type up with <code>modelRegistry.ensureTypeLoaded(type)</code> then <code>get(type)</code>. For a lifecycle type shipped the normal way, as a repo extension in <code>extensions/models/</code>, that returns nothing until every extension has loaded, so the type read as having no lifecycle:</p>
+<ul>
+<li><strong><code>swamp behavior lifecycle set</code></strong> (CLI and serve <code>model.lifecycle.set</code>) refused with <code>lifecycle_absent</code>. After a lost transition, the refusal tells the user to run this exact command, so the behavior was stuck from the CLI.</li>
+<li><strong>The <code>_lifecycle</code> / <code>_lifecycle_intent</code> reservation</strong> behind <code>data delete</code> and <code>data rename</code> failed open. In a real-binary repro, <code>swamp data delete v2 _lifecycle --yes</code> deleted a shipped release&#39;s whole history, and the behavior read as <code>draft</code> again.</li>
+</ul>
+<p><code>behavior get</code> and <code>behavior run</code> were never affected, because they load extensions first.</p>
+<h4 class="body-h">Change</h4>
+<ul>
+<li><code>src/domain/models/lifecycle.ts</code>: a new <code>lifecycleTypeDefinition(type)</code> built on <code>modelRegistry.getOrLoad</code>. It tries the lazy index first and loads every extension only when the type is still unknown, the same pattern 5770 uses. <code>typeReservesLifecycleName</code> keeps its early return, so an ordinary data name never loads extensions, then uses the helper.</li>
+<li><code>src/libswamp/models/lifecycle_set.ts</code>: resolves the type through the helper.</li>
+</ul>
+<p>-</p></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261212.224319.0-sha.c12bf75d" rel="noopener">release v20261212.224319.0-sha.c12bf75d</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/c12bf75d7de12055f287c20aaf0285aeb719e8b2" rel="noopener">c12bf75d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4331" rel="noopener">#4331</a>𝗔 <a href="https://swamp-club.com/lab/5776" rel="noopener">lab#5776</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261212-223032-0-sha-3b343b5f">
+<h2><span class="tier A">A</span>a null, empty or blank minSwampVersion means no minimum, as on the registry (swamp-club#5775) (#4330)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-12T22:34:49Z">2026-12-12T22:34:49Z</time></span><span>extensions</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(extensions): a null, empty or blank minSwampVersion means no minimum, as on the registry (swamp-club#5775) (#4330)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>A <code>minSwampVersion</code> of <code>null</code>, <code>&quot;&quot;</code> or a blank string in an extension manifest now means &quot;no minimum&quot;, as it already does on the registry (swamp-club#5775). Before, swamp refused those manifests at push, pull and load.</p>
+<ul>
+<li><code>extension_manifest.ts</code> turns <code>null</code>, empty and whitespace-only values into &quot;absent&quot; before validation. Push, pull and load all parse through <code>parseExtensionManifest</code>, so all three now treat these values exactly like a missing field.</li>
+<li>A non-empty malformed value is still refused, and a valid one is still enforced.</li>
+</ul>
+<p><strong>Intended test change:</strong> the existing manifest test asserted that <code>&quot;&quot;</code> and <code>null</code> throw. It now asserts that <code>null</code>, <code>&quot;&quot;</code> and <code>&quot;  &quot;</code> parse the same as a missing field, and those two values are gone from the refusal list.</p>
+<h4 class="body-h">Test Plan</h4>
+<ul>
+<li><strong>Manifest test:</strong> each blank form parses exactly like a missing field.</li>
+<li><strong>New pull and loader tests:</strong> a swamp release below any minimum pulls and loads each of the four blank forms.</li>
+<li><strong>Red-check:</strong> against main&#39;s schema, the pull tests fail. The loader tests pass either way, because the loader already swallows manifest parse errors.</li>
+<li><strong>Suites:</strong> the extension suites and architecture rules pass (3,880 tests).</li>
+<li><strong>Verification:</strong> verify-build, verify-reviews and verify-skills pass on 662d67b5, with no review findings.</li>
+</ul>
+<h4 class="body-h">Notes</h4>
+<p>Older swamp releases that incl</p></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261212.223032.0-sha.3b343b5f" rel="noopener">release v20261212.223032.0-sha.3b343b5f</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/3b343b5fc3672b7b59c1bb056bc125f90f72eb97" rel="noopener">3b343b5f</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4330" rel="noopener">#4330</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4321" rel="noopener">#4321</a>𝗔 <a href="https://swamp-club.com/lab/5775" rel="noopener">lab#5775</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261212-220626-0-sha-7711a62d">
+<h2><span class="tier A">A</span>data.lifecycleState(name) returns a behavior&#39;s lifecycle state in expressions (swamp-club#5770) (#4328)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-12T22:11:22Z">2026-12-12T22:11:22Z</time></span><span>expressions</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(expressions): data.lifecycleState(name) returns a behavior&#39;s lifecycle state in expressions (swamp-club#5770) (#4328)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Adds <code>data.lifecycleState(name)</code> to CEL expressions (swamp-club#5770). It returns the lifecycle state of the behavior named <code>name</code>. Behind the experimental flag.</p>
+<p>It takes the name of a behavior definition in this repository. Behaviors made by direct type execution count; control-plane behaviors don&#39;t. It returns:</p>
+<ul>
+<li>the recorded state, or the lifecycle&#39;s initial state when there is no record yet;</li>
+<li><code>null</code> when the behavior&#39;s type declares no lifecycle.</li>
+</ul>
+<p>It is an error for:</p>
+<ul>
+<li>an unknown name, an id, or a <code>namespace:</code> name;</li>
+<li>a record that can&#39;t be read (<code>lifecycle_state_unreadable</code>, which suggests <code>swamp behavior lifecycle set</code>);</li>
+<li>a type that can&#39;t be loaded (<code>lifecycle_type_unloaded</code>, naming the behavior and the type);</li>
+<li>a recorded state the lifecycle no longer declares, or a record from another owner. These raise the gate&#39;s own <code>lifecycle_changed</code>, through <code>decideTransition</code> and <code>lifecycleRefusal</code>.</li>
+</ul>
+<p>A name shared by behaviors of different types resolves to the first match, as the gate and <code>behavior get</code> do.</p>
+<p>How it works:</p>
+<ul>
+<li><strong>Reads:</strong> one <code>_lifecycle</code> read per call, made only when an expression calls it. Building either expression context reads nothing more, and nothing is cached across calls.</li>
+<li><strong>Async:</strong> it is asynchronous like <code>data.latest</code>, so the sync evaluator (for example <code>forEach.in</code>) refuses it.</li>
+<li>**Analysis</li>
+</ul></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/expressions.md" rel="noopener">design/enablers/expressions.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261212.220626.0-sha.7711a62d" rel="noopener">release v20261212.220626.0-sha.7711a62d</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/7711a62d0694f4e26ed7c6955582038e54285edf" rel="noopener">7711a62d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4328" rel="noopener">#4328</a>𝗔 <a href="https://swamp-club.com/lab/5770" rel="noopener">lab#5770</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261212-193601-0-sha-94284538">
+<h2><span class="tier A">A</span>behavior lifecycle set works through serve as model.lifecycle.set, authorized by write on the behavior (swamp-club#5771) (#4327)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-12T19:39:49Z">2026-12-12T19:39:49Z</time></span><span>serve</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(serve): behavior lifecycle set works through serve as model.lifecycle.set, authorized by write on the behavior (swamp-club#5771) (#4327)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>This is the seventh piece of the lifecycles work (swamp-club#5771). It follows #4326, which added the local <code>swamp behavior lifecycle set</code>. Everything stays behind <code>SWAMP_EXPERIMENTAL_LIFECYCLES</code>.</p>
+<h4 class="body-h">The serve message</h4>
+<ul>
+<li>A new serve message, <code>model.lifecycle.set</code>:</li>
+<li><strong>Authorization:</strong> <code>write</code> on the resolved behavior, through <code>resolveModelTarget</code>, <code>restrictedModelAuthorization</code> and <code>authorizeResolved</code>. Restricted and control-plane types need <code>admin</code>, as <code>model.delete</code> does. <code>run</code> never implies it, and an integration&#39;s ceiling never allows it.</li>
+<li><strong>Lock:</strong> it takes the same model lock <code>model.method.run</code> takes (<code>acquireModelLocks</code> with <code>withRunSyncGate</code>). It runs <code>modelLifecycleSet</code> under <code>runUnderModelLocks</code>, in a root unit of work whose flush is the lock&#39;s push.</li>
+<li><strong>Write handling:</strong> it is a confirmed write (<code>CONFIRMED_WRITE_REQUESTS</code>), so a follower forwards it to the leader. It is <strong>not</strong> in <code>SYNC_GATED_REQUESTS</code>, because the lock&#39;s own sync gate is not reentrant, as with <code>model.method.run</code>.</li>
+<li><strong>Audit:</strong> category <code>admin</code>, the same <code>model.edit</code> and <code>model.delete</code> pass for behavior writes.</li>
+<li>The CLI&#39;s <code>--server</code> and <code>SWAMP_SERVE_URL</code> path sends the message instead of refusing.</li>
+</ul>
+<h4 class="body-h">Definition identity</h4>
+<ul>
+<li>An id can repeat across types, so <code>modelLifecycleSet</code> now requires the <code>modelType</code> and `model</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261212.193601.0-sha.94284538" rel="noopener">release v20261212.193601.0-sha.94284538</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/9428453824f589cda2faf2b8b4f9955b5c6d25fe" rel="noopener">94284538</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4327" rel="noopener">#4327</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4326" rel="noopener">#4326</a>𝗔 <a href="https://swamp-club.com/lab/5771" rel="noopener">lab#5771</a></div>
+</article>
 <article class="item" id="release-swamp-club-swamp-v20261212-174540-0-sha-aa9ebbc6">
 <h2><span class="tier A">A</span>swamp behavior lifecycle set repairs a behavior&#39;s lifecycle state and clears a lost transition, replacing the interim intent delete (swamp-club#5769) (#4326)</h2>
 <p class="lede">`feat` change · swamp-club/swamp</p>
@@ -232,7 +390,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261212.083146.0-sha.24a9d86b" rel="noopener">release v20261212.083146.0-sha.24a9d86b</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/24a9d86be94f9550070ebb7f7e762e3a6b6a251e" rel="noopener">24a9d86b</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4321" rel="noopener">#4321</a>𝗔 <a href="https://swamp-club.com/lab/5751" rel="noopener">lab#5751</a></div>
 </article>
-<article class="item" id="release-swamp-club-swamp-v20261212-002407-0-sha-56c3c25d">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261212-002407-0-sha-56c3c25d">
 <h2><span class="tier A">A</span>a lifecycle domain module validates behavior-type state machines and decides each method run, with the lifecycles design doc; nothing uses it yet (swamp-club#5750) (#4320)</h2>
 <p class="lede">`feat` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-12T00:28:59Z">2026-12-12T00:28:59Z</time></span><span>models</span><span>feat</span></div>
@@ -341,34 +499,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.214701.0-sha.67d99549" rel="noopener">release v20261211.214701.0-sha.67d99549</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/67d99549ee89db37d51ab7fa439804bb8768b045" rel="noopener">67d99549</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4315" rel="noopener">#4315</a>𝗔 <a href="https://swamp-club.com/lab/5696" rel="noopener">lab#5696</a></div>
 </article>
-<article class="item" id="release-swamp-club-swamp-v20261211-214118-0-sha-7eb5222e">
-<h2><span class="tier A">A</span>the embedded Deno download extracts its zip with swamp&#39;s own reader, so compile works on Windows runners without unzip (swamp-club#5739) (#4316)</h2>
-<p class="lede">`fix` change · swamp-club/swamp</p>
-<div class="meta"><span><time datetime="2026-12-11T21:45:08Z">2026-12-11T21:45:08Z</time></span><span>build</span><span>fix</span></div>
-<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
-<ul>
-<li>fix(build): the embedded Deno download extracts its zip with swamp&#39;s own reader, so compile works on Windows runners without unzip (swamp-club#5739) (#4316)</li>
-</ul>
-<h4 class="body-h">Summary</h4>
-<p>Fixes swamp-club#5739. With Windows tests passing again (#5708, #5715), Windows CI reached the <strong>Compile binary</strong> step for the first time, and it failed there: <code>scripts/download_deno.ts</code> spawns <code>unzip</code> to extract the Deno binary it embeds, and Windows runners have no <code>unzip</code> (&quot;Failed to spawn &#39;unzip&#39;: entity not found&quot;).</p>
-<p>The script now extracts the binary with <code>extractZipEntry</code> from <code>src/infrastructure/archive/zip_archive.ts</code>, the zip reader <code>swamp update</code> already uses on every platform. No external tool is needed.</p>
-<h4 class="body-h">Test Plan</h4>
-<ul>
-<li><strong>On macOS through the new path:</strong> downloaded and extracted the <strong>Windows</strong> Deno archive (<code>deno-x86_64-pc-windows-msvc.zip</code> → a valid PE32+ x86-64 <code>deno.exe</code>) and the native one (<code>deno 2.9.9</code> runs).</li>
-<li><code>verify-build</code> (which compiles), <code>verify-reviews</code> and <code>verify-skills</code> pass at 18bc75856.</li>
-<li><strong>Windows CI on this branch:</strong> run 48852844280 is still in its test step, so it hasn&#39;t reached Compile yet. It&#39;s the check that Compile and the smoke test pass on a Windows runner.</li>
-</ul>
-<p>🤖 Generated with <a href="https://claude.com/claude-code" rel="noopener">Claude Code</a></p>
-<p>---</p>
-<h4 class="body-h">Installation</h4>
-<p><strong>macOS (Apple Silicon):</strong></p>
-<p>```bash</p>
-<p>curl -L <a href="https://github.com/swamp-club/swamp/releases/download/v20261211.214118.0-sha.7eb5222e/swamp-darwin-aarch64" rel="noopener">https://github.com/swamp-club/swamp/releases/download/v20261211.214118.0-sha.7eb5222e/swamp-darwin-aarch64</a> -o swamp</p>
-<p>chmod +x swamp &amp;&amp; sudo mv swamp /usr/local/bin/</p></div>
-
-<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.214118.0-sha.7eb5222e" rel="noopener">release v20261211.214118.0-sha.7eb5222e</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/7eb5222e1fcc0ec393790a79f77fb3f264cd8f5e" rel="noopener">7eb5222e</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4316" rel="noopener">#4316</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5708" rel="noopener">#5708</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5715" rel="noopener">#5715</a></div>
-</article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261211-201212-0-sha-c7c28e50">
+<article class="item" id="release-swamp-club-swamp-v20261211-201212-0-sha-c7c28e50">
 <h2><span class="tier A">A</span>migrate-v3&#39;s process scan no longer counts an unrelated deno main.ts program as swamp (swamp-club#5738) (#4314)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-11T20:16:57Z">2026-12-11T20:16:57Z</time></span><span>datastore</span><span>fix</span></div>
@@ -5571,7 +5702,34 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261203.170456.0-sha.e4eadb55" rel="noopener">release v20261203.170456.0-sha.e4eadb55</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/e4eadb55e0a618889fa18f82784b57b9b7de1d06" rel="noopener">e4eadb55</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4133" rel="noopener">#4133</a>𝗔 <a href="https://swamp-club.com/lab/5342" rel="noopener">lab#5342</a></div>
 </article></section>
-<section class="tail"><h2>Tooling</h2><article class="item" id="release-swamp-club-swamp-v20261202-091946-0-sha-9ce1fcd8">
+<section class="tail"><h2>Tooling</h2><article class="item" id="release-swamp-club-swamp-v20261211-214118-0-sha-7eb5222e">
+<h2><span class="tier A">A</span>the embedded Deno download extracts its zip with swamp&#39;s own reader, so compile works on Windows runners without unzip (swamp-club#5739) (#4316)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-11T21:45:08Z">2026-12-11T21:45:08Z</time></span><span>build</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(build): the embedded Deno download extracts its zip with swamp&#39;s own reader, so compile works on Windows runners without unzip (swamp-club#5739) (#4316)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Fixes swamp-club#5739. With Windows tests passing again (#5708, #5715), Windows CI reached the <strong>Compile binary</strong> step for the first time, and it failed there: <code>scripts/download_deno.ts</code> spawns <code>unzip</code> to extract the Deno binary it embeds, and Windows runners have no <code>unzip</code> (&quot;Failed to spawn &#39;unzip&#39;: entity not found&quot;).</p>
+<p>The script now extracts the binary with <code>extractZipEntry</code> from <code>src/infrastructure/archive/zip_archive.ts</code>, the zip reader <code>swamp update</code> already uses on every platform. No external tool is needed.</p>
+<h4 class="body-h">Test Plan</h4>
+<ul>
+<li><strong>On macOS through the new path:</strong> downloaded and extracted the <strong>Windows</strong> Deno archive (<code>deno-x86_64-pc-windows-msvc.zip</code> → a valid PE32+ x86-64 <code>deno.exe</code>) and the native one (<code>deno 2.9.9</code> runs).</li>
+<li><code>verify-build</code> (which compiles), <code>verify-reviews</code> and <code>verify-skills</code> pass at 18bc75856.</li>
+<li><strong>Windows CI on this branch:</strong> run 48852844280 is still in its test step, so it hasn&#39;t reached Compile yet. It&#39;s the check that Compile and the smoke test pass on a Windows runner.</li>
+</ul>
+<p>🤖 Generated with <a href="https://claude.com/claude-code" rel="noopener">Claude Code</a></p>
+<p>---</p>
+<h4 class="body-h">Installation</h4>
+<p><strong>macOS (Apple Silicon):</strong></p>
+<p>```bash</p>
+<p>curl -L <a href="https://github.com/swamp-club/swamp/releases/download/v20261211.214118.0-sha.7eb5222e/swamp-darwin-aarch64" rel="noopener">https://github.com/swamp-club/swamp/releases/download/v20261211.214118.0-sha.7eb5222e/swamp-darwin-aarch64</a> -o swamp</p>
+<p>chmod +x swamp &amp;&amp; sudo mv swamp /usr/local/bin/</p></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.214118.0-sha.7eb5222e" rel="noopener">release v20261211.214118.0-sha.7eb5222e</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/7eb5222e1fcc0ec393790a79f77fb3f264cd8f5e" rel="noopener">7eb5222e</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4316" rel="noopener">#4316</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5708" rel="noopener">#5708</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5715" rel="noopener">#5715</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261202-091946-0-sha-9ce1fcd8">
 <h2><span class="tier A">A</span>the Windows test suite passes: the test step is back on pwsh, and tests no longer assume POSIX behaviour Windows does not have (swamp-club#5315) (#4106)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-02T09:24:51Z">2026-12-02T09:24:51Z</time></span><span>ci</span><span>fix</span></div>
@@ -5659,31 +5817,28 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/contributing/startup-benchmarks.md" rel="noopener">contributing/startup-benchmarks.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261201.225246.0-sha.958c8108" rel="noopener">release v20261201.225246.0-sha.958c8108</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/958c81080154e72c02a74f2e9ee0269020596d2f" rel="noopener">958c8108</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4094" rel="noopener">#4094</a>𝗔 <a href="https://swamp-club.com/lab/5254" rel="noopener">lab#5254</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261212-193601-0-sha-94284538">
-<h2><span class="tier C">C</span>swamp 20261212.193601.0-sha.94284538</h2>
-<p class="lede">Change (untyped) · swamp-club/swamp</p>
-<div class="meta"><span><time datetime="2026-12-12T19:39:49Z">2026-12-12T19:39:49Z</time></span></div>
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261212-222123-0-sha-de9bf467">
+<h2><span class="tier C">C</span>end-to-end journeys for type-declared lifecycles: run, nested drivers, workflows, serve, recovery and adopter rules (swamp-club#5774) (#4329)</h2>
+<p class="lede">`test` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-12T22:26:14Z">2026-12-12T22:26:14Z</time></span><span>models</span><span>test</span></div>
 <div class="body"><h4 class="body-h">What&#39;s Changed</h4>
 <ul>
-<li>feat(serve): behavior lifecycle set works through serve as model.lifecycle.set, authorized by write on the behavior (swamp-club#5771) (#4327)</li>
+<li>test(models): end-to-end journeys for type-declared lifecycles: run, nested drivers, workflows, serve, recovery and adopter rules (swamp-club#5774) (#4329)</li>
 </ul>
 <h4 class="body-h">Summary</h4>
-<p>This is the seventh piece of the lifecycles work (swamp-club#5771). It follows #4326, which added the local <code>swamp behavior lifecycle set</code>. Everything stays behind <code>SWAMP_EXPERIMENTAL_LIFECYCLES</code>.</p>
-<h4 class="body-h">The serve message</h4>
+<p>An integration suite that proves type-declared lifecycles end to end. It uses a purpose-built fixture type (draft → review → approved → shipped) and only public entry points. No production code changes, and no existing test is modified.</p>
+<p>New files:</p>
 <ul>
-<li>A new serve message, <code>model.lifecycle.set</code>:</li>
-<li><strong>Authorization:</strong> <code>write</code> on the resolved behavior, through <code>resolveModelTarget</code>, <code>restrictedModelAuthorization</code> and <code>authorizeResolved</code>. Restricted and control-plane types need <code>admin</code>, as <code>model.delete</code> does. <code>run</code> never implies it, and an integration&#39;s ceiling never allows it.</li>
-<li><strong>Lock:</strong> it takes the same model lock <code>model.method.run</code> takes (<code>acquireModelLocks</code> with <code>withRunSyncGate</code>). It runs <code>modelLifecycleSet</code> under <code>runUnderModelLocks</code>, in a root unit of work whose flush is the lock&#39;s push.</li>
-<li><strong>Write handling:</strong> it is a confirmed write (<code>CONFIRMED_WRITE_REQUESTS</code>), so a follower forwards it to the leader. It is <strong>not</strong> in <code>SYNC_GATED_REQUESTS</code>, because the lock&#39;s own sync gate is not reentrant, as with <code>model.method.run</code>.</li>
-<li><strong>Audit:</strong> category <code>admin</code>, the same <code>model.edit</code> and <code>model.delete</code> pass for behavior writes.</li>
-<li>The CLI&#39;s <code>--server</code> and <code>SWAMP_SERVE_URL</code> path sends the message instead of refusing.</li>
+<li><code>integration/lifecycle_journey_fixture.ts</code>: the fixture types, repos made by libswamp <code>repoInit</code> at datastore format 2 or 3, an in-process CLI helper, and a workflow-file writer.</li>
+<li><code>integration/lifecycle_journeys_test.ts</code>: journeys 1, 2, 3 and 5 on both datastore formats, plus journey 6.</li>
+<li><code>integration/lifecycle_journeys_serve_test.ts</code>: journey 4 through serve.</li>
 </ul>
-<h4 class="body-h">Definition identity</h4>
-<ul>
-<li>An id can repeat across types, so <code>modelLifecycleSet</code> now requires the <code>modelType</code> and `model</li>
-</ul></div>
+<p>Journeys:</p>
+<p>1. <strong>Happy path:</strong> <code>behavior run</code> from draft to shipped, through a review loop. <code>behavior get</code> shows exactly the allowed methods at each step. Each transition leaves one <code>_lifecycle</code> version (read through <code>data versions</code> / <code>data get</code>) with the right <code>previousState</code>, method and run id. A read-only method writes no record.</p>
+<p>2. <strong>Driver pattern:</strong> an outer method with no <code>to</code> drives submit, approve and ship on its own behavior through <code>runModel</code>, and each nested transition is recorded. When a later nested step fails, the earlier transitions survive and the next run is gated on the state they left.</p>
+<p>3. <strong>Workflow:</strong> a <code>manual_approval</code> gate before a transitioning step: run, approve</p></div>
 
-<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261212.193601.0-sha.94284538" rel="noopener">release v20261212.193601.0-sha.94284538</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/94284538" rel="noopener">94284538</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4327" rel="noopener">#4327</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4326" rel="noopener">#4326</a>𝗔 <a href="https://swamp-club.com/lab/5771" rel="noopener">lab#5771</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261212.222123.0-sha.de9bf467" rel="noopener">release v20261212.222123.0-sha.de9bf467</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/de9bf467ba21ad2e00bf9b40ede5db164c304fb2" rel="noopener">de9bf467</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4329" rel="noopener">#4329</a>𝗔 <a href="https://swamp-club.com/lab/5774" rel="noopener">lab#5774</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261211-121600-0-sha-69cee40d">
 <h2><span class="tier C">C</span>the bundled swamp skill guides agents through migrate-v3 (swamp-club#5710) (#4300)</h2>
@@ -5898,13 +6053,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261202.215009.0-sha.1af75aef" rel="noopener">release v20261202.215009.0-sha.1af75aef</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5341" rel="noopener">#5341</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5342" rel="noopener">#5342</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>245 items across 1 source(s) in this window:
-0 critical, 230 notable, 6 routine,
+<p>251 items across 1 source(s) in this window:
+0 critical, 236 notable, 6 routine,
 9 minor.</p>
-<ul><li><strong>fix</strong> — 136</li><li><strong>feat</strong> — 94</li><li><strong>docs</strong> — 7</li><li><strong>perf</strong> — 5</li><li><strong>refactor</strong> — 1</li><li><strong>changes</strong> — 1</li></ul></section>
+<ul><li><strong>fix</strong> — 139</li><li><strong>feat</strong> — 97</li><li><strong>docs</strong> — 7</li><li><strong>perf</strong> — 5</li><li><strong>test</strong> — 2</li><li><strong>refactor</strong> — 1</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-13T01:01:29.711Z">2026-12-13T01:01:29.711Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-13T02:07:12.614Z">2026-12-13T02:07:12.614Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

@@ -1,0 +1,160 @@
+manifestVersion: 1
+name: "@svendowideit/nvm"
+version: "2026.12.13.1"
+description: >
+  Install nvm, then keep exactly the Node.js versions you declare installed and
+  current — on Linux, macOS and Windows, from one model.
+
+  WHAT IT DOES
+
+    Node.js version management is two projects: nvm for Linux/macOS and the
+    fully rewritten NVM for Windows v2. This extension drives both behind one
+    surface, so one workflow covers every machine: it installs and upgrades the
+    manager, then installs a declared set of Node.js versions and keeps them
+    current — `lts` is today's LTS and the newer one next month, `22` tracks the
+    newest 22.x, `lts/iron` one LTS line, `v22.22.2` exactly one release.
+    `sync` does the whole set in one fan-out run — one lock, one record, one
+    state snapshot — and never re-downloads a version that is already there.
+    Pruning is opt-in and never removes the default version; `dryRun` reports
+    the plan without changing anything. Prefer it over `curl | bash` recipes
+    and hand-run `nvm install` lines when the versions a machine has should be
+    declared, repeatable and queryable afterwards with `swamp data`.
+
+  INSTALL
+
+      swamp extension pull @svendowideit/nvm
+
+  DEPENDENCIES
+
+    None other than what the platform already needs. On Linux/macOS the nvm
+    checkout comes from `git`, and nvm is a shell function, so the model runs
+    it in `bash` (`shellPath` is configurable). On Windows the NVM for Windows
+    v2 community installer is downloaded from GitHub and run silently with
+    `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`; it needs no administrator and
+    sets its own environment. Network access is needed for the Node.js release
+    index (`https://nodejs.org/dist/index.json`, cached under `cacheDir`) and,
+    on Windows, for the installer. The releases API is rate limited
+    anonymously, so set `githubToken` / `GITHUB_TOKEN` or run `gh auth login`
+    for scheduled runs.
+
+  RUN
+
+      # Install or upgrade nvm and make `lts` the installed, current default.
+      # This is the whole loop on a new machine, and a no-op where it already
+      # holds; safe to run on a schedule.
+      swamp workflow run @svendowideit/nvm-install
+
+      # Track two series at once: the newest LTS and the newest 22.x, and make
+      # the LTS the default. Re-running later upgrades each series in place.
+      swamp workflow run @svendowideit/nvm-install \
+        --input 'specs:json=["lts","22"]' --input defaultSpec=lts
+
+      # See what a run would do without changing the machine (specs resolved,
+      # versions compared, prune candidates listed).
+      swamp workflow run @svendowideit/nvm-install \
+        --input 'specs:json=["lts","20"]' --input dryRun=true
+
+      # Ask the machine what it has, and what is available upstream.
+      swamp behavior run nvm status --input refreshRemote=true
+
+      # Drop a series you no longer want, keeping only what specs cover. The
+      # default version is never pruned.
+      swamp workflow run @svendowideit/nvm-install \
+        --input 'specs:json=["lts"]' --input prune=true
+
+      # Switch the default to a specific release (installs it if needed).
+      swamp behavior run nvm use --input spec=22
+
+      # Resolve specs without touching the machine at all.
+      swamp behavior run nvm resolve \
+        --input 'specs:json=["lts","lts/iron","22.5"]'
+
+      # Remove an exact version (versions only — a series cannot be removed
+      # by accident). Add --input force=true to remove the default.
+      swamp behavior run nvm uninstall \
+        --input 'versions:json=["18.20.8"]'
+
+      # Rewrite the marked nvm block in the shell rc file (idempotent), or
+      # preview it with --input apply=false.
+      swamp behavior run nvm shell
+
+  CONFIGURE
+
+    Specs are resolved against the Node.js release index before nvm is called,
+    so a series means the same thing on every platform, each run reports the LTS
+    codename and release date, an upgrade is a version comparison instead of a
+    guess about what an alias points at today, and a typo fails before anything
+    is downloaded.
+
+    Workflow inputs (all optional, with defaults):
+
+      specs          Node.js versions to keep current    (default [lts]; on
+                                                         the command line pass
+                                                         specs:json=["lts","22"])
+      defaultSpec    Spec to make the default            (default lts; empty
+                                                         leaves it alone)
+      prune          Uninstall what specs do not cover   (default false)
+      force          Reinstall / re-upgrade anyway       (default false)
+      dryRun         Report only, change nothing         (default false)
+      nvmDir         Where nvm lives                     (default: $NVM_DIR or
+                                                         ~/.nvm; on Windows
+                                                         %LOCALAPPDATA%\Author
+                                                         Software\nvm)
+      nvmVersion     nvm version to install (POSIX)      (default newest tag)
+      windowsVersion NVM for Windows version             (default newest
+                                                         release)
+
+    Model global arguments (set at creation with `--global-arg`, or override
+    per call): `os` (inspect another platform's plan), `shellPath`,
+    `writeShellConfig`, `profileFiles`, `nvmRepo`, `officialNode`
+    (adopt|drop, what the Windows installer does with an official Node.js
+    install), `allowDegradedAcls`, `indexUrl`, `indexTtlMinutes`, `cacheDir`,
+    `githubToken`.
+
+  WHAT IT INSTALLS
+
+    On Linux/macOS: a pinned git checkout of nvm-sh/nvm at `nvmDir` (default
+    `~/.nvm`), and one marked block
+    (`# >>> swamp-nvm >>>` … `# <<< swamp-nvm <<<`) in the shell rc file —
+    `~/.zshrc` for zsh, `~/.bashrc` otherwise — so a new shell finds nvm on
+    PATH. The block is replaced in place on later runs, never duplicated, and
+    anything else in the file is left alone. Node.js builds land where nvm
+    puts them (`<nvmDir>/versions/node/v<version>`). On Windows: NVM for
+    Windows v2 under `%LOCALAPPDATA%\Author Software\nvm`, which also sets
+    `NVM_HOME` / `NVM_SYMLINK` and PATH for the user; Node.js versions land in
+    its install root. Downloaded installers and the cached release index live
+    under `cacheDir` (default `~/.swamp/nvm`). Nothing else is written: no
+    services, no daemons, no cron triggers. Inspect the result at any time
+    with `nvm ls` (Linux/macOS) or `nvm list` (Windows), or read the swamp
+    data this extension records.
+
+repository: https://github.com/svendowideit/swamp-extensions
+
+license: MIT
+
+paths:
+  base: manifest
+
+models:
+  - nvm.ts
+  - nvm_shared.ts
+
+workflows:
+  - nvm-install.yaml
+
+dependencies: []
+
+additionalFiles:
+  - README.md
+  - LICENSE.txt
+  - nvm_methods_test.ts
+  - nvm_shared_test.ts
+  - nvm_test.ts
+
+platforms:
+  - linux-x86_64
+  - linux-aarch64
+  - darwin-x86_64
+  - darwin-aarch64
+  - windows-x86_64
+

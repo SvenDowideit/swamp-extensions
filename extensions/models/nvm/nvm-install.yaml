@@ -1,0 +1,169 @@
+id: 3f6d0f56-9a1c-4e0b-8f27-6f0c2db1a7c4
+name: '@svendowideit/nvm-install'
+description: |
+  Install nvm, then install and keep current a declared set of Node.js
+  versions — on Linux, macOS and Windows.
+
+  Steps:
+    install -> sync -> verify
+
+  install puts the manager in place and keeps it current: on Linux/macOS a
+  pinned git checkout of nvm-sh/nvm plus a marked block in the shell rc file,
+  on Windows the signed NVM for Windows v2 community installer run silently.
+  It is idempotent, so running this workflow on a machine that already has nvm
+  only upgrades it when a newer release is available.
+
+  sync resolves every spec against the Node.js release index and installs a
+  concrete version of each: `lts` installs today's LTS and, on a later run, the
+  newer LTS; `22` tracks the newest 22.x; `lts/iron` tracks one LTS line;
+  `v22.22.2` pins exactly. It can also set the default version and prune
+  versions the specs no longer cover. verify finishes the run log with what is
+  now on the machine.
+
+  Run it on any machine to make Node.js present and current:
+
+      swamp workflow run @svendowideit/nvm-install \
+        --input 'specs:json=["lts","22"]' --input defaultSpec=lts
+
+  Pin an exact version instead of a series:
+
+      swamp workflow run @svendowideit/nvm-install \
+        --input 'specs:json=["v22.22.2"]'
+
+tags: {}
+inputs:
+  properties:
+    specs:
+      type: array
+      items:
+        type: string
+      default: [lts]
+      description: >-
+        Node.js versions to install and keep current: lts, lts/<name>, latest,
+        a major (22), a major.minor (22.5) or an exact version (v22.22.2).
+        Each is resolved to a concrete release first, so a series upgrades to
+        the newest release in it on the next run.
+    defaultSpec:
+      type: string
+      default: lts
+      description: >-
+        Spec to make the default version after syncing. Empty leaves the
+        current default alone.
+    prune:
+      type: boolean
+      default: false
+      description: >-
+        Also uninstall installed Node.js versions the specs no longer cover.
+        The default version is never pruned.
+    force:
+      type: boolean
+      default: false
+      description: >-
+        Reinstall versions that are already present, and upgrade nvm even when
+        the wanted version is already installed.
+    dryRun:
+      type: boolean
+      default: false
+      description: >-
+        Resolve and report what would be installed, upgraded or pruned without
+        running nvm.
+    writeShellConfig:
+      type: boolean
+      default: true
+      description: >-
+        Maintain the marked nvm block in the shell rc file(s) on Linux/macOS.
+        Set false when another tool owns those files.
+    nvmDir:
+      type: string
+      default: ''
+      description: >-
+        Directory nvm lives in. Empty uses the platform default: $NVM_DIR or
+        ~/.nvm on Linux/macOS, %LOCALAPPDATA%\\Author Software\\nvm on Windows.
+    nvmVersion:
+      type: string
+      default: ''
+      description: >-
+        nvm version to install on Linux/macOS. Empty uses the newest release.
+    windowsVersion:
+      type: string
+      default: ''
+      description: >-
+        NVM for Windows version to install on Windows. Empty uses the newest
+        release.
+  required: []
+jobs:
+  - name: main
+    description: >-
+      Put the platform's manager in place, install and update every requested
+      Node.js version in one fan-out run, then report the result.
+    steps:
+      - name: install
+        description: >-
+          Install or upgrade nvm (Linux/macOS) or NVM for Windows (Windows) and
+          maintain the shell rc block on POSIX. Idempotent: an already-current
+          manager is reported as unchanged, not reinstalled.
+        task:
+          type: model_method
+          modelType: '@svendowideit/nvm'
+          modelName: nvm
+          methodName: install
+          globalArgs:
+            nvmDir: ${{ inputs.nvmDir }}
+            nvmVersion: ${{ inputs.nvmVersion }}
+            windowsVersion: ${{ inputs.windowsVersion }}
+          inputs:
+            force: ${{ inputs.force }}
+            writeShellConfig: ${{ inputs.writeShellConfig }}
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+      - name: sync
+        description: >-
+          Resolve every spec and install the missing or newer Node.js versions
+          in one call, then set the default when asked and prune what is no
+          longer wanted. One lock, one record, one state snapshot.
+        task:
+          type: model_method
+          modelType: '@svendowideit/nvm'
+          modelName: nvm
+          methodName: sync
+          globalArgs:
+            nvmDir: ${{ inputs.nvmDir }}
+            nvmVersion: ${{ inputs.nvmVersion }}
+            windowsVersion: ${{ inputs.windowsVersion }}
+          inputs:
+            specs: ${{ inputs.specs }}
+            setDefault: ${{ inputs.defaultSpec }}
+            prune: ${{ inputs.prune }}
+            force: ${{ inputs.force }}
+            dryRun: ${{ inputs.dryRun }}
+        dependsOn:
+          - step: install
+            condition:
+              type: succeeded
+        weight: 0
+        allowFailure: false
+      - name: verify
+        description: >-
+          Report what the machine now has: the manager version, every installed
+          Node.js version, the default, and the newest nvm and Node.js LTS
+          available — so the run log ends with the answer, not the steps.
+        task:
+          type: model_method
+          modelType: '@svendowideit/nvm'
+          modelName: nvm
+          methodName: status
+          globalArgs:
+            nvmDir: ${{ inputs.nvmDir }}
+          inputs:
+            refreshRemote: true
+        dependsOn:
+          - step: sync
+            condition:
+              type: always
+        weight: 0
+        allowFailure: true
+    dependsOn: []
+    weight: 0
+version: 1
+

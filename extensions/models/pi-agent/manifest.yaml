@@ -1,0 +1,102 @@
+manifestVersion: 1
+name: "@svendowideit/pi-agent"
+version: "2026.12.13.1"
+description: >
+  Install, update and theme the pi coding agent — one idempotent command per job,
+  on whichever machine swamp is running on.
+
+  WHAT IT DOES
+
+    pi is a terminal coding agent distributed as an npm package with its own
+    installer, and its look is a theme JSON in its agent directory. Keeping
+    that current by hand means remembering the installer URL, running it again
+    for every upgrade, and hand-editing settings.json to change a theme — on
+    every machine you use pi from. This extension makes each of those a swamp
+    method with a report: `plan` says what would change without touching
+    anything, `install` runs pi's own installer and then verifies the version
+    pi reports rather than trusting the exit code, `update` moves an installed
+    pi with pi's own updater, and `installTheme` writes the Borland Modern Blue
+    theme into the agent directory and selects it only when no theme is chosen
+    yet. Prefer it over a curl-pipe-shell: the installer is fetched to a file,
+    sanity-checked, and executed as one argv, so the exact command is visible in
+    the run report, and the theme never overwrites a choice you already made.
+
+  INSTALL
+
+      swamp extension pull @svendowideit/pi-agent
+
+  DEPENDENCIES
+
+    None beyond the swamp binary and the host's `sh` — pi's installer downloads
+    the pinned node runtime pi needs, which matters on a host whose PATH node is
+    older than pi's minimum. The theme travels inside this extension as
+    `themes/borland-modern-blue.json`; no other extension is required.
+
+  RUN
+
+      # What is here, and what would a run change? Read-only, safe first.
+      swamp behavior run pi-agent plan
+
+      # Install pi, then verify the version pi reports. Idempotent: an
+      # installed pi reports its version and nothing is downloaded.
+      swamp behavior run pi-agent install
+
+      # Move an existing pi to the newest release using pi's own updater.
+      swamp behavior run pi-agent update
+
+      # Install the bundled theme. Selects it only when no theme is set, so a
+      # theme you chose is left alone (force=true to switch).
+      swamp behavior run pi-agent installTheme
+
+      # Report what is installed without changing anything.
+      swamp behavior run pi-agent status
+
+  CONFIGURE
+
+    Global arguments (set with --global-arg at create, or per call with --input):
+
+      piBin          pi executable to run and verify          (pi)
+      agentDir       pi agent directory                       (~/.pi/agent)
+      installerUrl   pi's own installer                       (https://pi.dev/install.sh)
+      theme          bundled theme id                         (borland-modern-blue)
+
+    Method arguments: `install` takes force, piBin, agentDir and installerUrl;
+    `installTheme` and `setTheme` take theme, force and agentDir; `update` takes
+    piBin and agentDir; `plan` and `status` take nothing of their own.
+
+  WHAT IT INSTALLS
+
+    Whatever pi's own installer installs (the pi CLI and its pinned node runtime,
+    under ~/.pi/agent/install with the command linked into the host's bin
+    directory), plus one theme file at <agentDir>/themes/<theme>.json and — only
+    when no theme is selected — the `theme` key in <agentDir>/settings.json,
+    preserving every other key. It starts no service, daemon, cron trigger or
+    webhook.
+repository: 'https://github.com/svendowideit/swamp-extensions'
+
+license: MIT
+
+paths:
+  base: manifest
+
+models:
+  - pi_agent.ts
+
+dependencies: []
+
+platforms:
+  - linux-x86_64
+  - linux-aarch64
+  - darwin-x86_64
+  - darwin-aarch64
+labels:
+  - pi
+  - agent
+  - installer
+  - theme
+additionalFiles:
+  - README.md
+  - LICENSE.txt
+  - themes/borland-modern-blue.json
+  - pi_agent_test.ts
+

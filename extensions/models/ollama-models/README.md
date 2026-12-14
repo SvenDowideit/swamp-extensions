@@ -52,7 +52,7 @@ Run it after creating the model, or when `host` changes.
 ```sh
 # Probe the server and persist config. Point host at a LAN GPU box to drive
 # another machine.
-swamp model @svendowideit/ollama-models method run setup om \
+swamp behavior run @svendowideit/ollama-models setup om \
   --input host=127.0.0.1:11434
 ```
 
@@ -61,34 +61,34 @@ swamp model @svendowideit/ollama-models method run setup om \
 ```sh
 # A Modelfile customised to this host: derive num_ctx/num_gpu from the GGUF
 # size and the VRAM/RAM budget, attaching the chat template and instructions.
-swamp model @svendowideit/ollama-models method run renderModelfile om \
+swamp behavior run @svendowideit/ollama-models renderModelfile om \
   --input modelName=coder:latest --input from=/models/coder-Q4_K_M.gguf \
   --input template="{{ .Prompt }}" --input system="You are a coding assistant." \
   --input sizeBytes=4683071232 --input contextLength=32768 \
   --input vramMiB=24564 --input ramMiB=128000 --input outputPath=Modelfile
 
 # Build the model from the last rendered Modelfile.
-swamp model @svendowideit/ollama-models method run create om \
+swamp behavior run @svendowideit/ollama-models create om \
   --input model=coder:latest
 
 # Prove it runs and loaded on the GPU (fails when size_vram is 0).
-swamp model @svendowideit/ollama-models method run verify om \
+swamp behavior run @svendowideit/ollama-models verify om \
   --input model=coder:latest
 
 # Push the built model to your namespace on ollama.com (or a registry).
-swamp model @svendowideit/ollama-models method run push om \
+swamp behavior run @svendowideit/ollama-models push om \
   --input model=coder:latest --input target=sven/coder:latest
 
 # See what is loaded right now and how much VRAM it is using.
-swamp model @svendowideit/ollama-models method run ps om
+swamp behavior run @svendowideit/ollama-models ps om
 
 # List the local models, or pull one from a registry.
-swamp model @svendowideit/ollama-models method run list om
-swamp model @svendowideit/ollama-models method run pull om \
+swamp behavior run @svendowideit/ollama-models list om
+swamp behavior run @svendowideit/ollama-models pull om \
   --input model=qwen2.5-coder:7b
 
 # Unload a model to free VRAM without deleting it.
-swamp model @svendowideit/ollama-models method run unload om \
+swamp behavior run @svendowideit/ollama-models unload om \
   --input model=coder:latest
 ```
 
@@ -102,7 +102,7 @@ and `create` to rebuild them with new settings.
 ```sh
 # Pull the newest published version, then re-probe the server.
 swamp extension update @svendowideit/ollama-models
-swamp model @svendowideit/ollama-models method run setup om
+swamp behavior run @svendowideit/ollama-models setup om
 ```
 
 ## Details

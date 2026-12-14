@@ -393,6 +393,7 @@ async function isLocalFile(path: string): Promise<boolean> {
 /** The Ollama blob digest (`sha256:<hex>`) for a local file, or "" if unavailable. */
 async function fileDigest(path: string): Promise<string> {
   try {
+    // swamp-quality-ignore deno-command: the blob digest Ollama requires for the GGUF the caller named; argv array, no shell, fixed command.
     const out = await new Deno.Command("sha256sum", {
       args: [path],
       stdout: "piped",
@@ -491,8 +492,8 @@ async function serverVersion(
 
 /** A model that drives the Ollama HTTP API. */
 export const model = {
-  type: OLLAMA_MODELS_TYPE,
-  version: "2026.10.16.9",
+  type: "@svendowideit/ollama-models",
+  version: "2026.12.14.1",
   globalArguments: GlobalArgsSchema,
 
   upgrades: [
@@ -506,6 +507,16 @@ export const model = {
         "OLLAMA_HOST so it can build models on any host in the fleet. Ships the " +
         "`@svendowideit/ollama-model-factory` workflow that chains gpu-facts, " +
         "huggingface and these methods end to end.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.14.1",
+      description:
+        "Documentation-only: the README and manifest RUN examples used " +
+        "`swamp model @<type> method run <method> <name>`, which the CLI " +
+        'rejects ("@<type> is not a subcommand of model"). All sixteen now ' +
+        "use the accepted spelling, `swamp behavior run @<type> <method> " +
+        "<name>`. No method, schema, resource or workflow behaviour changed.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],
@@ -890,6 +901,17 @@ export const model = {
       },
     },
 
+    // TODO(ollama-models): let a Modelfile change an EXISTING model's
+    // settings, particularly context (num_ctx), without the GGUF path.
+    // Today renderModelfile is a builder: it requires `from` and is aimed at a
+    // new model, so adjusting the context of a model that was already pulled
+    // means fetching its GGUF again. Ollama supports the cheaper form: `create`
+    // with FROM an existing model plus PARAMETER num_ctx N derives a model from
+    // it, and `show` already returns the current parameters to start from, so
+    // the change is a diff of one line rather than a rebuild from bytes.
+    // Needed so a host can raise or lower context without re-downloading, and so
+    // @figy/pi-agent can pin the contextWindow a provider advertises to what the
+    // host can actually serve.
     renderModelfile: {
       description:
         "Render a Modelfile customised to this host: derive `num_ctx`/`num_gpu` " +

@@ -29,7 +29,7 @@ import {
 /** The model type. */
 export const EXT_TYPE = "@svendowideit/herdr-core";
 /** The extension version; keep in step with manifest.yaml. */
-export const EXT_VERSION = "2026.12.14.1";
+export const EXT_VERSION = "2026.12.14.2";
 /** The herdr-core binary used when `herdrBin` is not set. */
 export const DEFAULT_BIN = "herdr-core";
 
@@ -1610,7 +1610,7 @@ async function runHc(
 }
 
 /** Run a herdr-core command that must return JSON. */
-async function hcJson<T = Record<string, unknown>>(
+export async function hcJson<T = Record<string, unknown>>(
   bin: string,
   args: string[],
   stdin?: string,
@@ -2603,7 +2603,7 @@ async function otelStatusMethod(
 /** A persistent herdr-core session, exposed as swamp data and methods. */
 export const model = {
   type: "@svendowideit/herdr-core",
-  version: "2026.12.14.1",
+  version: "2026.12.14.2",
   globalArguments: GlobalArgsSchema,
   upgrades: [
     {
@@ -2634,6 +2634,12 @@ export const model = {
       toVersion: "2026.12.14.1",
       description:
         "Resolves the herdr-core binary through the user's own shells instead of the PATH of whatever process runs swamp: a bare herdrBin is looked up with `sh -lc` then `$SHELL -lic`, cached per process, and an explicit path is used as given. A systemd unit, a cron job or a nested exec has a different PATH from the terminal a person types in, and on Debian the binary lives in ~/.local/bin which only the login shell adds, so every method would have failed with a bare name there. A missing binary now fails naming the herdrBin argument.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.14.2",
+      description:
+        "Exports hcJson and adds the test the previous release lacked: that hcJson resolves its binary through resolveBin before running it, and that an explicit path bypasses resolution. The resolver was tested, the wiring was not - so a future method calling hcJson could have regressed the fix silently.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],

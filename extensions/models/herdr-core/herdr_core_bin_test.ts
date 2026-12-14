@@ -5,7 +5,7 @@
  * on a command line is resolved through the user's shells, not through the PATH
  * of whatever process happens to run swamp.
  */
-import { DEFAULT_BIN, resolveBin } from "./herdr_core.ts";
+import { DEFAULT_BIN, hcJson, resolveBin } from "./herdr_core.ts";
 
 function assertEquals(actual: unknown, expected: unknown, what = "") {
   const a = JSON.stringify(actual);
@@ -61,4 +61,27 @@ Deno.test("a missing binary fails naming the argument that fixes it", async () =
 
 Deno.test("the default binary name is still the herdr-core CLI", () => {
   assertEquals(DEFAULT_BIN, "herdr-core", "default");
+});
+
+Deno.test("hcJson resolves the binary before running it", async () => {
+  // The wiring, not the resolver: a bare name that cannot be found must fail
+  // with resolveBin's message, which proves hcJson went through it.
+  let message = "";
+  try {
+    await hcJson("swamp-no-such-binary-xyz", ["status"]);
+  } catch (error) {
+    message = error instanceof Error ? error.message : String(error);
+  }
+  assertEquals(message.includes("herdrBin"), true, "resolveBin spoke");
+});
+
+Deno.test("hcJson runs an explicit path without resolving it", async () => {
+  let message = "";
+  try {
+    await hcJson("/nonexistent/herdr-core", ["status"]);
+  } catch (error) {
+    message = error instanceof Error ? error.message : String(error);
+  }
+  // A path bypasses resolveBin, so the failure comes from running it.
+  assertEquals(message.includes("herdrBin must be"), false, "not a name error");
 });

@@ -71,7 +71,7 @@ footer .ver{color:var(--acc)}
 <h2 class="page-title">Documentation changes — This month</h2>
 <div class="cards">
 <div class="card"><div class="n">91</div><div class="l">FILES CHANGED</div></div>
-<div class="card"><div class="n">188</div><div class="l">CHANGES</div></div>
+<div class="card"><div class="n">185</div><div class="l">CHANGES</div></div>
 <div class="card"><div class="n">14</div><div class="l">WITH MANUAL PAGE</div></div>
 </div>
 <p class="lede">Documentation changed in the This month window, newest first. The activity leaderboard is on the
@@ -137,15 +137,25 @@ footer .ver{color:var(--acc)}
 </li></ul>
 </article>
 <article class="item doc-item">
-<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/extensions.md" rel="noopener">design/primitives/extensions.md</a></h2>
-<div class="meta"><span>swamp-club/swamp</span><span>4 changes</span><span>updated <time datetime="2026-12-12T23:51:22Z">2026-12-12T23:51:22Z</time></span><span><a href="https://swamp-club.com/manual/reference/extensions" rel="noopener">published manual</a></span></div>
+<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/expressions.md" rel="noopener">design/enablers/expressions.md</a></h2>
+<div class="meta"><span>swamp-club/swamp</span><span>2 changes</span><span>updated <time datetime="2026-12-12T22:11:22Z">2026-12-12T22:11:22Z</time></span><span><a href="https://swamp-club.com/manual/reference/cel-expressions" rel="noopener">published manual</a></span></div>
 <ul class="doc-changes"><li class="doc-change">
 <span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-12T23:51:22Z">2026-12-12T23:51:22Z</time></span>
-<span class="doc-title">an extension can attach a lifecycle to a type it does not own, failing closed with lifecycle_invalid (swamp-club#5777) (#4333)</span>
-<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261212.234653.0-sha.db8057f9" rel="noopener">release v20261212.234653.0-sha.db8057f9</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/db8057f9aa80239a1078fb168845b92f7ca10201" rel="noopener">db8057f9</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4333" rel="noopener">#4333</a>𝗔 <a href="https://swamp-club.com/lab/5777" rel="noopener">lab#5777</a></span>
+<span class="doc-date"><time datetime="2026-12-12T22:11:22Z">2026-12-12T22:11:22Z</time></span>
+<span class="doc-title">data.lifecycleState(name) returns a behavior&#39;s lifecycle state in expressions (swamp-club#5770) (#4328)</span>
+<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261212.220626.0-sha.7711a62d" rel="noopener">release v20261212.220626.0-sha.7711a62d</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/7711a62d0694f4e26ed7c6955582038e54285edf" rel="noopener">7711a62d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4328" rel="noopener">#4328</a>𝗔 <a href="https://swamp-club.com/lab/5770" rel="noopener">lab#5770</a></span>
 </li>
 <li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-07T16:20:29Z">2026-12-07T16:20:29Z</time></span>
+<span class="doc-title">behavior validate fails a definition missing a required global argument, and create warns about one (swamp-club#5445) (#4189)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/97d5b771e465e4ff7fdd34fc37cb44b18ab3b926" rel="noopener">97d5b771</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4189" rel="noopener">#4189</a>𝗔 <a href="https://swamp-club.com/lab/5445" rel="noopener">lab#5445</a></span>
+</li></ul>
+</article>
+<article class="item doc-item">
+<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/extensions.md" rel="noopener">design/primitives/extensions.md</a></h2>
+<div class="meta"><span>swamp-club/swamp</span><span>3 changes</span><span>updated <time datetime="2026-12-12T08:31:29Z">2026-12-12T08:31:29Z</time></span><span><a href="https://swamp-club.com/manual/reference/extensions" rel="noopener">published manual</a></span></div>
+<ul class="doc-changes"><li class="doc-change">
 <span class="tier A">A</span>
 <span class="doc-date"><time datetime="2026-12-12T08:31:29Z">2026-12-12T08:31:29Z</time></span>
 <span class="doc-title">an extension can declare minSwampVersion, and pull and loading refuse it with swamp_too_old when the running swamp is older (swamp-club#5751) (#4321)</span>
@@ -162,22 +172,6 @@ footer .ver{color:var(--acc)}
 <span class="doc-date"><time datetime="2026-12-02T22:39:55Z">2026-12-02T22:39:55Z</time></span>
 <span class="doc-title">a dynamic import() push refusal names the static-import fix instead of fmt, and archive-project-file names only the lists push filters (swamp-club#4054) (#4127)</span>
 <span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/a6d8c8fcd9dce3cbe7ec2b755dc1634d368875b9" rel="noopener">a6d8c8fc</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4127" rel="noopener">#4127</a></span>
-</li></ul>
-</article>
-<article class="item doc-item">
-<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/expressions.md" rel="noopener">design/enablers/expressions.md</a></h2>
-<div class="meta"><span>swamp-club/swamp</span><span>2 changes</span><span>updated <time datetime="2026-12-12T22:11:22Z">2026-12-12T22:11:22Z</time></span><span><a href="https://swamp-club.com/manual/reference/cel-expressions" rel="noopener">published manual</a></span></div>
-<ul class="doc-changes"><li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-12T22:11:22Z">2026-12-12T22:11:22Z</time></span>
-<span class="doc-title">data.lifecycleState(name) returns a behavior&#39;s lifecycle state in expressions (swamp-club#5770) (#4328)</span>
-<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261212.220626.0-sha.7711a62d" rel="noopener">release v20261212.220626.0-sha.7711a62d</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/7711a62d0694f4e26ed7c6955582038e54285edf" rel="noopener">7711a62d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4328" rel="noopener">#4328</a>𝗔 <a href="https://swamp-club.com/lab/5770" rel="noopener">lab#5770</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-07T16:20:29Z">2026-12-07T16:20:29Z</time></span>
-<span class="doc-title">behavior validate fails a definition missing a required global argument, and create warns about one (swamp-club#5445) (#4189)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/97d5b771e465e4ff7fdd34fc37cb44b18ab3b926" rel="noopener">97d5b771</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4189" rel="noopener">#4189</a>𝗔 <a href="https://swamp-club.com/lab/5445" rel="noopener">lab#5445</a></span>
 </li></ul>
 </article>
 <article class="item doc-item">
@@ -214,50 +208,6 @@ footer .ver{color:var(--acc)}
 <span class="doc-date"><time datetime="2026-12-11T23:37:34Z">2026-12-11T23:37:34Z</time></span>
 <span class="doc-title">doctor audit names the swamp-club account check when it blocks audit hooks, instead of blaming normalizer drift (swamp-club#5731) (#4319)</span>
 <span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.233322.0-sha.066a3ba0" rel="noopener">release v20261211.233322.0-sha.066a3ba0</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/066a3ba0f3fda25fbda2d0c8c906b2d9968fce9c" rel="noopener">066a3ba0</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4319" rel="noopener">#4319</a>𝗔 <a href="https://swamp-club.com/lab/5753" rel="noopener">lab#5753</a></span>
-</li></ul>
-</article>
-<article class="item doc-item">
-<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-via-host.md" rel="noopener">design/surfaces/serve-via-host.md</a></h2>
-<div class="meta"><span>swamp-club/swamp</span><span>2 changes</span><span>updated <time datetime="2026-12-11T23:29:51Z">2026-12-11T23:29:51Z</time></span><span><span class="dim">no published page</span></span></div>
-<ul class="doc-changes"><li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-11T23:29:51Z">2026-12-11T23:29:51Z</time></span>
-<span class="doc-title">with SWAMP_EXPERIMENTAL_SERVE_VIA_HOST=1, serve host runs an attached workspace only while its owner lock is held, with the owner&#39;s environment file (swamp-club#5697) (#4318)</span>
-<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.232544.0-sha.9245c8c7" rel="noopener">release v20261211.232544.0-sha.9245c8c7</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/9245c8c71f115d822d5d66efb251cec198a9c64a" rel="noopener">9245c8c7</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4318" rel="noopener">#4318</a>𝗔 <a href="https://swamp-club.com/lab/5697" rel="noopener">lab#5697</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-03T00:33:20Z">2026-12-03T00:33:20Z</time></span>
-<span class="doc-title">--trust-proxy keys rate limits and audit on the rightmost X-Forwarded-For entry, so a client cannot pick its own address (swamp-club#3871) (#4132)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1440c0666af11425c939c0b2d277d9c6f344731a" rel="noopener">1440c066</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4132" rel="noopener">#4132</a></span>
-</li></ul>
-</article>
-<article class="item doc-item">
-<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-workspaces.md" rel="noopener">design/surfaces/serve-workspaces.md</a></h2>
-<div class="meta"><span>swamp-club/swamp</span><span>4 changes</span><span>updated <time datetime="2026-12-11T23:29:51Z">2026-12-11T23:29:51Z</time></span><span><span class="dim">no published page</span></span></div>
-<ul class="doc-changes"><li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-11T23:29:51Z">2026-12-11T23:29:51Z</time></span>
-<span class="doc-title">with SWAMP_EXPERIMENTAL_SERVE_VIA_HOST=1, serve host runs an attached workspace only while its owner lock is held, with the owner&#39;s environment file (swamp-club#5697) (#4318)</span>
-<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.232544.0-sha.9245c8c7" rel="noopener">release v20261211.232544.0-sha.9245c8c7</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/9245c8c71f115d822d5d66efb251cec198a9c64a" rel="noopener">9245c8c7</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4318" rel="noopener">#4318</a>𝗔 <a href="https://swamp-club.com/lab/5697" rel="noopener">lab#5697</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-09T16:04:41Z">2026-12-09T16:04:41Z</time></span>
-<span class="doc-title">each workspace on a serve host can set its own environment variables in .swamp/serve.env (swamp-club#4843) (#4263)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/656c6ce3e6728831560d4681328bc2a175ddf63e" rel="noopener">656c6ce3</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4263" rel="noopener">#4263</a>𝗔 <a href="https://swamp-club.com/lab/4843" rel="noopener">lab#4843</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-07T16:31:37Z">2026-12-07T16:31:37Z</time></span>
-<span class="doc-title">/mcp behavior_run_get drops a failed run&#39;s stack and names a running run&#39;s method, data_search gets its own truncation hint, and workspace ceiling vectors are pinned (swamp-club#5469) (#4191)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/d3c9e81f5d2fc0be797ba0548197a986c76bc7cb" rel="noopener">d3c9e81f</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4191" rel="noopener">#4191</a>𝗔 <a href="https://swamp-club.com/lab/5469" rel="noopener">lab#5469</a></span>
-</li>
-<li class="doc-change">
-<span class="tier B">B</span>
-<span class="doc-date"><time datetime="2026-12-03T17:04:10Z">2026-12-03T17:04:10Z</time></span>
-<span class="doc-title">a serve host can start from an in-memory HostConfig, not only from host.yaml (swamp-club#5342) (#4133)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/e4eadb55e0a618889fa18f82784b57b9b7de1d06" rel="noopener">e4eadb55</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4133" rel="noopener">#4133</a>𝗔 <a href="https://swamp-club.com/lab/5342" rel="noopener">lab#5342</a></span>
 </li></ul>
 </article>
 <article class="item doc-item">
@@ -857,6 +807,28 @@ footer .ver{color:var(--acc)}
 </li></ul>
 </article>
 <article class="item doc-item">
+<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-workspaces.md" rel="noopener">design/surfaces/serve-workspaces.md</a></h2>
+<div class="meta"><span>swamp-club/swamp</span><span>3 changes</span><span>updated <time datetime="2026-12-09T16:04:41Z">2026-12-09T16:04:41Z</time></span><span><span class="dim">no published page</span></span></div>
+<ul class="doc-changes"><li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-09T16:04:41Z">2026-12-09T16:04:41Z</time></span>
+<span class="doc-title">each workspace on a serve host can set its own environment variables in .swamp/serve.env (swamp-club#4843) (#4263)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/656c6ce3e6728831560d4681328bc2a175ddf63e" rel="noopener">656c6ce3</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4263" rel="noopener">#4263</a>𝗔 <a href="https://swamp-club.com/lab/4843" rel="noopener">lab#4843</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-07T16:31:37Z">2026-12-07T16:31:37Z</time></span>
+<span class="doc-title">/mcp behavior_run_get drops a failed run&#39;s stack and names a running run&#39;s method, data_search gets its own truncation hint, and workspace ceiling vectors are pinned (swamp-club#5469) (#4191)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/d3c9e81f5d2fc0be797ba0548197a986c76bc7cb" rel="noopener">d3c9e81f</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4191" rel="noopener">#4191</a>𝗔 <a href="https://swamp-club.com/lab/5469" rel="noopener">lab#5469</a></span>
+</li>
+<li class="doc-change">
+<span class="tier B">B</span>
+<span class="doc-date"><time datetime="2026-12-03T17:04:10Z">2026-12-03T17:04:10Z</time></span>
+<span class="doc-title">a serve host can start from an in-memory HostConfig, not only from host.yaml (swamp-club#5342) (#4133)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/e4eadb55e0a618889fa18f82784b57b9b7de1d06" rel="noopener">e4eadb55</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4133" rel="noopener">#4133</a>𝗔 <a href="https://swamp-club.com/lab/5342" rel="noopener">lab#5342</a></span>
+</li></ul>
+</article>
+<article class="item doc-item">
 <h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/cross-workspace-behavior-search.md" rel="noopener">design/enablers/cross-workspace-behavior-search.md</a></h2>
 <div class="meta"><span>swamp-club/swamp</span><span>5 changes</span><span>updated <time datetime="2026-12-09T15:16:49Z">2026-12-09T15:16:49Z</time></span><span><span class="dim">no published page</span></span></div>
 <ul class="doc-changes"><li class="doc-change">
@@ -1257,6 +1229,16 @@ footer .ver{color:var(--acc)}
 </li></ul>
 </article>
 <article class="item doc-item">
+<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-via-host.md" rel="noopener">design/surfaces/serve-via-host.md</a></h2>
+<div class="meta"><span>swamp-club/swamp</span><span>1 change</span><span>updated <time datetime="2026-12-03T00:33:20Z">2026-12-03T00:33:20Z</time></span><span><span class="dim">no published page</span></span></div>
+<ul class="doc-changes"><li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-03T00:33:20Z">2026-12-03T00:33:20Z</time></span>
+<span class="doc-title">--trust-proxy keys rate limits and audit on the rightmost X-Forwarded-For entry, so a client cannot pick its own address (swamp-club#3871) (#4132)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1440c0666af11425c939c0b2d277d9c6f344731a" rel="noopener">1440c066</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4132" rel="noopener">#4132</a></span>
+</li></ul>
+</article>
+<article class="item doc-item">
 <h2><a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension/references/model/troubleshooting.md" rel="noopener">.claude/skills/swamp/references/extension/references/model/troubleshooting.md</a></h2>
 <div class="meta"><span>swamp-club/swamp</span><span>2 changes</span><span>updated <time datetime="2026-12-02T22:45:55Z">2026-12-02T22:45:55Z</time></span><span><span class="dim">no published page</span></span></div>
 <ul class="doc-changes"><li class="doc-change">
@@ -1570,7 +1552,7 @@ footer .ver{color:var(--acc)}
 </article>
 </main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-14T15:02:12.756Z">2026-12-14T15:02:12.756Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-14T16:02:25.169Z">2026-12-14T16:02:25.169Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

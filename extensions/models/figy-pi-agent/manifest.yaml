@@ -1,6 +1,6 @@
 manifestVersion: 1
 name: "@figy/pi-agent"
-version: "2026.12.14.1"
+version: "2026.12.14.2"
 description: >
   Keep every machine's pi configuration identical: install and upgrade pi with
   @svendowideit/pi-agent, sync the theme, and union the models and providers
@@ -71,8 +71,9 @@ description: >
     Per-call arguments: machines (names, default []), allMachines (default false;
     the local host is always included), install (default true; install pi through
     pi-agent on a host that has swamp but no pi), repos (per-machine repository
-    directory when they differ), themes (default true), dryRun (sync only,
-    default false).
+    directory when they differ), themes (default true), verify (default true;
+    after writing, call every provider once and report which answered), dryRun
+    (sync only, default false).
 
   WHAT IT INSTALLS
 

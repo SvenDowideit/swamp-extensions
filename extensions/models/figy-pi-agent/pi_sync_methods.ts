@@ -59,6 +59,9 @@ const SyncArgsSchema = PlanArgsSchema.extend({
   dryRun: z.boolean().default(false).describe(
     "Report what would be written and write nothing.",
   ),
+  verify: z.boolean().default(true).describe(
+    "After writing, call every configured provider once through pi and report which answered.",
+  ),
   install: z.boolean().default(true).describe(
     "Install pi through pi-agent on a host that has swamp but no pi.",
   ),
@@ -668,6 +671,16 @@ const SyncSchema = PlanSchema.extend({
   failed: z.number(),
   wouldWrite: z.number().default(0),
   installed: z.number().default(0),
+  providersPassed: z.number().default(0),
+  providersFailed: z.number().default(0),
+  providers: z.array(z.object({
+    provider: z.string(),
+    model: z.string(),
+    ok: z.boolean(),
+    ms: z.number().default(0),
+    timedOut: z.boolean().default(false),
+    error: z.string().default(""),
+  })).default([]),
 });
 
 const InstallSchema = z.object({
@@ -1161,7 +1174,57 @@ async function sync(
     failed,
     wouldWrite,
     installed,
+    providersPassed: 0,
+    providersFailed: 0,
+    providers: [] as Array<Record<string, unknown>>,
   };
+
+  // A provider is only proven by a call. This runs where pi runs - this host -
+  // and reports every provider's verdict and the message pi gave. A host that
+  // is not this one has to be verified there, which is why the sync report says
+  // so rather than implying the config was proven on every machine.
+  if (args.verify && ctx.runModel && ctx.readModelData) {
+    try {
+      const pi = await modelName(ctx, PI_TYPE, ctx.globalArgs.piModel);
+      const run = await ctx.runModel({
+        modelType: PI_TYPE,
+        name: pi,
+        method: "verifyProviders",
+        arguments: {},
+      });
+      if (!run.ok) {
+        ctx.logger?.warn(
+          `provider verification did not run: ${run.error.message}`,
+        );
+      } else {
+        const records = await ctx.readModelData(pi, "providers");
+        const newest = [...records].sort((a, b) =>
+          (b.version ?? 0) - (a.version ?? 0)
+        )[0];
+        const content = newest?.content as Record<string, unknown> | undefined;
+        const results = Array.isArray(content?.results)
+          ? content.results as Array<Record<string, unknown>>
+          : [];
+        data.providers = results;
+        data.providersPassed = results.filter((row) => row.ok === true).length;
+        data.providersFailed = results.filter((row) => row.ok !== true).length;
+      }
+    } catch (error) {
+      ctx.logger?.warn(
+        `provider verification failed to report: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
+  }
+  for (const row of data.providers) {
+    ctx.logger?.info(
+      `provider ${row.provider}/${row.model}: ${
+        row.ok === true ? "pass" : "fail"
+      }` +
+        (row.ok === true ? "" : ` - ${String(row.error ?? "")}`),
+    );
+  }
   ctx.logger?.info(
     args.dryRun
       ? `pi config sync (dry run): ${wouldWrite} host(s) would be written, ` +
@@ -1255,7 +1318,7 @@ async function install(
 /** The extension's model. */
 export const model = {
   type: "@figy/pi-agent",
-  version: "2026.12.14.1",
+  version: "2026.12.14.2",
   globalArguments: GlobalArgsSchema,
   upgrades: [
     {
@@ -1268,6 +1331,12 @@ export const model = {
       toVersion: "2026.12.14.1",
       description:
         "Fixes the cross-host calls: runModel now receives the herdr-core and pi-agent modelType, and the instance name is resolved at run time (newest instance of the type unless a global argument pins one) instead of assuming a fixed name. Adds the regression tests for that resolver.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.14.2",
+      description:
+        "sync now proves the configuration it writes: after the files are in place it calls @svendowideit/pi-agent's verifyProviders, records providersPassed, providersFailed and one row per provider with pi's own message, and logs a pass or fail line each. A configured provider is not a working one, so the report no longer implies success from files alone. The check runs where pi runs, and a host that is not this one is verified there rather than reported as proven.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],

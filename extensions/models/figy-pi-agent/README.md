@@ -60,6 +60,7 @@ Per-call arguments:
 | `install` | sync | `true` | install pi through `pi-agent` on a host that has swamp but no pi |
 | `repos` | sync | `{}` | per-machine swamp repository, when they differ |
 | `themes` | sync | `true` | copy the theme file and its settings key |
+| `verify` | sync | `true` | after writing, call every provider once and report which answered |
 | `dryRun` | sync | `false` | report what would be written |
 | `update` | install | `false` | upgrade an installed pi instead of installing |
 | `force` | install | `false` | reinstall even when already current |
@@ -178,6 +179,18 @@ carries it per machine and `remoteRepo` is the fallback for all of them. With
 neither set the install fails with a message naming the fix rather than guessing
 a path. A host with no swamp at all is out of scope: that is a decision for the
 operator, not for this extension.
+
+### A synced config proves nothing until a provider answers
+
+`sync` finishes by calling every provider in the union once, through
+`@svendowideit/pi-agent`'s `verifyProviders`, and records `providersPassed`,
+`providersFailed` and one row per provider with pi's own message for any that
+fail. That check runs where pi runs — this host — because a call made anywhere
+else would report a credential it cannot see as missing. A remote host is
+verified there, and the report does not imply otherwise.
+
+Set `verify=false` for a run that only edits files, or `timeoutMs` on the
+pi-agent method when a model has to load before it answers.
 
 ### What it will not do
 

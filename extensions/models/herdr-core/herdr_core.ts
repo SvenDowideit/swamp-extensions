@@ -8,8 +8,9 @@
  *
  * Methods are intentionally small and fan out internally:
  *   status, terminals, read, run, send, keys, interrupt, kill, rm, put,
- *   wait, exec, file-read, file-write, file-edit, search,
- *   machines, machine-add, machine-remove, otel-status.
+ *   wait, exec, file-read, file-write, file-edit, file-edit-lines, search,
+ *   machines, machine-add, machine-remove, otel-status, label, pi-sessions,
+ *   pi-resume, reload-sessions.
  *
  * Every method emits one OTLP span (when OTEL is configured) with
  * `swamp.route=herdr-core`; see `herdr_core_otel.ts`.
@@ -28,9 +29,64 @@ import {
 /** The model type. */
 export const EXT_TYPE = "@svendowideit/herdr-core";
 /** The extension version; keep in step with manifest.yaml. */
-export const EXT_VERSION = "2026.11.28.1";
+export const EXT_VERSION = "2026.12.14.1";
 /** The herdr-core binary used when `herdrBin` is not set. */
 export const DEFAULT_BIN = "herdr-core";
+
+/** Resolved binaries, so the shell is asked once per name per process. */
+const binCache = new Map<string, string>();
+
+/**
+ * Where the herdr-core binary actually is.
+ *
+ * A bare name is resolved through the user's own shells, never through the PATH
+ * this process happens to carry: a systemd unit, a cron job or a `swamp exec`
+ * has a different PATH from the terminal a person types in, and on Debian the
+ * binary usually lives in ~/.local/bin which only the login shell adds. An
+ * explicit path is used as given.
+ */
+export async function resolveBin(name: string): Promise<string> {
+  // An explicit path is used as given, but only when it looks like a path: the
+  // previous version checked for "/" first, so a value carrying a separator
+  // and a command ("sh; rm -rf /") took the path shortcut and skipped this.
+  const isName = /^[A-Za-z0-9._-]+$/.test(name);
+  const isPath = /^\/[A-Za-z0-9._/-]+$/.test(name);
+  if (!isName && !isPath) {
+    throw new Error(
+      `herdrBin must be a plain command name or an absolute path, not "${name}"; ` +
+        `quote nothing in it and set the full path if the binary is named oddly`,
+    );
+  }
+  if (isPath) return name;
+  const cached = binCache.get(name);
+  if (cached) return cached;
+  const lookups: string[][] = [
+    ["/bin/sh", "-lc", `command -v ${name}`],
+    ["/bin/sh", "-c", `exec "$SHELL" -lic 'command -v ${name}'`],
+  ];
+  for (const argv of lookups) {
+    try {
+      const out = await new Deno.Command(argv[0], {
+        args: argv.slice(1),
+        stdout: "piped",
+        stderr: "null",
+      }).output();
+      const text = new TextDecoder().decode(out.stdout).trim();
+      const last = text.split("\n").map((line) => line.trim()).filter(Boolean)
+        .pop() ?? "";
+      if (last) {
+        binCache.set(name, last);
+        return last;
+      }
+    } catch {
+      // try the next shell
+    }
+  }
+  throw new Error(
+    `could not find ${name} through a login or interactive shell; set the ` +
+      `herdrBin global argument to its full path`,
+  );
+}
 
 // ---------------------------------------------------------------------------
 // Global and method arguments
@@ -77,6 +133,14 @@ export const PI_SESSION_LABEL = "pi.session";
 export const PI_STATE_LABEL = "pi.state";
 /** The label holding why a session that exited was left. */
 export const PI_END_LABEL = "pi.end";
+/**
+ * The label holding the addin version a session loaded.
+ *
+ * The addin writes it on session start next to `pi.session`, so "which addin
+ * does this running session have?" is a label read, not a guess from a file
+ * mtime. `reload-sessions` reloads the sessions whose version is behind.
+ */
+export const PI_VERSION_LABEL = "pi.version";
 
 const LabelArgsSchema = z.object({
   target: z.string().describe("Terminal address (`t7`) or name."),
@@ -109,6 +173,244 @@ const PiResumeArgsSchema = PiSessionsArgsSchema.extend({
   ),
 });
 
+const ReloadSessionsArgsSchema = z.object({
+  agents: z.array(z.string()).min(1).default(["pi"]).describe(
+    "Agents to reload: a terminal is left alone unless its agent is listed.",
+  ),
+  all: z.boolean().default(true).describe(
+    "Include finished terminals; each is reported as finished and left alone.",
+  ),
+  machine: z.string().default("").describe(
+    "Only terminals on this machine (default: every machine).",
+  ),
+  dryRun: z.boolean().default(false).describe(
+    "Report the plan and type nothing.",
+  ),
+  skipSelf: z.boolean().default(true).describe(
+    "Never reload the terminal this call runs in (HC_TERMINAL_ID).",
+  ),
+  self: z.string().default("").describe(
+    "Address of the terminal running this call; empty reads HC_TERMINAL_ID. " +
+      "Pass it when the call runs under `swamp serve`, whose environment is " +
+      "not the caller's, so skipSelf can still protect the caller.",
+  ),
+});
+
+/** One process as `ps` reports it: average cpu and memory held now. */
+export interface PsRow {
+  pid: number;
+  cpuPercent: number;
+  rssBytes: number;
+  vszBytes: number;
+  elapsedSeconds: number;
+  threads: number;
+}
+
+/**
+ * Parse `ps -o pid=,pcpu=,rss=,vsz=,etime= -p <pids>` into one row per process.
+ *
+ * `pcpu` is the average cpu since the process started (total cpu time divided
+ * by elapsed time), which is the "avg-ish" number a person wants; `rss` and
+ * `vsz` are KiB. Pure, so the arithmetic is tested without a process table.
+ */
+export function parsePsRows(output: string): Map<number, PsRow> {
+  const rows = new Map<number, PsRow>();
+  for (const line of output.split(/\r?\n/)) {
+    const parts = line.trim().split(/\s+/);
+    if (parts.length < 5) continue;
+    const pid = Number(parts[0]);
+    if (!isFinite(pid) || pid <= 0) continue;
+    const cpu = Number(parts[1]);
+    const rss = Number(parts[2]);
+    const vsz = Number(parts[3]);
+    rows.set(pid, {
+      pid,
+      cpuPercent: isFinite(cpu) ? cpu : 0,
+      rssBytes: (isFinite(rss) ? rss : 0) * 1024,
+      vszBytes: (isFinite(vsz) ? vsz : 0) * 1024,
+      elapsedSeconds: parseElapsedSeconds(parts[4]),
+      threads: Number(parts[5] ?? 0) || 0,
+    });
+  }
+  return rows;
+}
+
+/**
+ * Parse `ps`'s `etime` — `[[dd-]hh:]mm:ss` — into seconds.
+ *
+ * Linux and BSD `ps` both print this shape; a value that does not parse is 0,
+ * so a caller can tell "no elapsed time" from a made-up one.
+ */
+export function parseElapsedSeconds(text: string): number {
+  const value = String(text ?? "").trim();
+  if (!value) return 0;
+  let days = 0;
+  let rest = value;
+  const dash = rest.indexOf("-");
+  if (dash > 0) {
+    days = Number(rest.slice(0, dash));
+    rest = rest.slice(dash + 1);
+  }
+  const parts = rest.split(":").map((part) => Number(part));
+  if (parts.some((part) => !isFinite(part))) return 0;
+  let seconds = 0;
+  for (const part of parts) seconds = seconds * 60 + part;
+  return (isFinite(days) ? days : 0) * 86_400 + seconds;
+}
+
+/** Bytes this process has asked the kernel to read and write, cumulative. */
+export interface ProcIo {
+  readBytes: number;
+  writeBytes: number;
+}
+
+/**
+ * Parse `/proc/<pid>/io`, one file per pid, as
+ * `awk '{print FILENAME, $1, $2}' /proc/<pid>/io …` prints it.
+ *
+ * A machine without `/proc` (macOS) produces nothing, which the caller reports
+ * as an unknown rather than a zero.
+ */
+export function parseProcIo(output: string): Map<number, ProcIo> {
+  const rows = new Map<number, ProcIo>();
+  for (const line of output.split(/\r?\n/)) {
+    const parts = line.trim().split(/\s+/);
+    if (parts.length < 3) continue;
+    const match = parts[0].match(/\/proc\/(\d+)\/io$/);
+    if (!match) continue;
+    const pid = Number(match[1]);
+    const key = parts[1].replace(":", "");
+    const value = Number(parts[2]);
+    if (!isFinite(pid) || !isFinite(value)) continue;
+    const row = rows.get(pid) ?? { readBytes: 0, writeBytes: 0 };
+    if (key === "read_bytes") row.readBytes = value;
+    if (key === "write_bytes") row.writeBytes = value;
+    rows.set(pid, row);
+  }
+  return rows;
+}
+
+/** Why a terminal counts as unusually hot, or "" when it does not. */
+export function hotReason(
+  sample: {
+    cpuPercent: number | null;
+    rssBytes: number | null;
+    ioBytesPerSecond: number | null;
+  },
+  limits: {
+    cpuPercent: number;
+    rssBytes: number;
+    ioBytesPerSecond: number;
+  },
+): string {
+  const reasons: string[] = [];
+  if (sample.cpuPercent !== null && sample.cpuPercent >= limits.cpuPercent) {
+    reasons.push(`cpu ${sample.cpuPercent.toFixed(0)}%`);
+  }
+  if (sample.rssBytes !== null && sample.rssBytes >= limits.rssBytes) {
+    reasons.push(`memory ${(sample.rssBytes / 1_073_741_824).toFixed(1)} GiB`);
+  }
+  if (
+    sample.ioBytesPerSecond !== null &&
+    sample.ioBytesPerSecond >= limits.ioBytesPerSecond
+  ) {
+    reasons.push(
+      `io ${(sample.ioBytesPerSecond / 1_048_576).toFixed(1)} MiB/s`,
+    );
+  }
+  return reasons.join(", ");
+}
+
+/** What this method cannot measure, said plainly instead of zeroed. */
+export const SAMPLE_UNKNOWNS = [
+  "io on a machine without /proc (macOS): the kernel keeps no per-process byte counter there, so io is unknown",
+  "a finished terminal: its process is gone, so cpu, memory and io are unknown, not zero",
+  "io as an average since the process started is what the kernel counters give; a burst that ended is invisible",
+  "cpu is the average since the process started (ps pcpu), not an instantaneous sample",
+];
+
+const ReloadedSchema = z.object({
+  terminal: z.string(),
+  machine: z.string().default(""),
+  sessionId: z.string().default(""),
+  agent: z.string().default(""),
+  liveState: z.string().default(""),
+  status: z.string().default(""),
+  turn: z.number().default(0),
+  piVersion: z.string().default(""),
+  action: z.enum(["reloaded", "skipped", "planned"]),
+  why: z.string().default(""),
+  sent: z.boolean().default(false),
+  error: z.string().default(""),
+});
+
+const ReloadSessionsResourceSchema = z.object({
+  dryRun: z.boolean(),
+  agents: z.array(z.string()),
+  self: z.string().default(""),
+  count: z.number(),
+  reloadedCount: z.number(),
+  skippedCount: z.number(),
+  plannedCount: z.number(),
+  byReason: z.record(z.string(), z.number()),
+  results: z.array(ReloadedSchema),
+  capturedAt: z.string(),
+});
+
+const SampleArgsSchema = z.object({
+  all: z.boolean().default(true).describe(
+    "Include finished terminals; their pids are gone, so they are reported unsampled.",
+  ),
+  machine: z.string().default("").describe(
+    "Only terminals on this machine (default: every machine).",
+  ),
+  hotCpuPercent: z.number().positive().default(50).describe(
+    "Flag a terminal hot when its average cpu, in percent of one core, is at least this.",
+  ),
+  hotRssBytes: z.number().positive().default(1_073_741_824).describe(
+    "Flag a terminal hot when its resident memory is at least this many bytes (1 GiB).",
+  ),
+  hotIoBytesPerSecond: z.number().positive().default(5_242_880).describe(
+    "Flag a terminal hot when its average io (read+write) is at least this many bytes per second (5 MiB/s).",
+  ),
+});
+
+const TerminalSampleSchema = z.object({
+  terminal: z.string(),
+  machine: z.string().default(""),
+  agent: z.string().default(""),
+  where: z.string().default(""),
+  state: z.string().default(""),
+  status: z.string().default(""),
+  pid: z.number().nullable().default(null),
+  sampled: z.boolean().default(false),
+  cpuPercent: z.number().nullable().default(null),
+  rssBytes: z.number().nullable().default(null),
+  vszBytes: z.number().nullable().default(null),
+  threads: z.number().nullable().default(null),
+  elapsedSeconds: z.number().nullable().default(null),
+  ioReadBytes: z.number().nullable().default(null),
+  ioWriteBytes: z.number().nullable().default(null),
+  ioBytesPerSecond: z.number().nullable().default(null),
+  hot: z.string().default(""),
+  why: z.string().default(""),
+});
+
+const SamplesResourceSchema = z.object({
+  count: z.number(),
+  sampledCount: z.number(),
+  hotCount: z.number(),
+  machines: z.array(z.string()),
+  limits: z.object({
+    cpuPercent: z.number(),
+    rssBytes: z.number(),
+    ioBytesPerSecond: z.number(),
+  }),
+  rows: z.array(TerminalSampleSchema),
+  unknown: z.array(z.string()),
+  capturedAt: z.string(),
+});
+
 const PiSessionResourceSchema = z.object({
   terminal: z.string(),
   machine: z.string().default(""),
@@ -122,6 +424,8 @@ const PiSessionResourceSchema = z.object({
   liveState: z.string().default(""),
   herdrReason: z.string().default(""),
   piState: z.string().default(""),
+  piVersion: z.string().default(""),
+  pid: z.number().nullable().default(null),
   createdAt: z.string().default(""),
   decision: z.string().default(""),
   why: z.string().default(""),
@@ -228,6 +532,58 @@ export function decidePiResume(
   return { decision: "resume", why: "program lost when the host restarted" };
 }
 
+/**
+ * The statuses that mean the agent is waiting and can take a typed line.
+ *
+ * `hc ls` reports `idle` at a prompt, `done` after it finished a turn and
+ * `working` mid-turn; `hc get` reports no status at all, so the list row is the
+ * only source for this word.
+ */
+const READY_STATUS = new Set(["idle", "done"]);
+
+/** Whether a terminal may be sent `/reload`, or why it is left alone. */
+export type ReloadVerdict =
+  | { reload: true; why: "" }
+  | { reload: false; why: string };
+
+/**
+ * Decide whether a terminal may be sent `/reload`.
+ *
+ * A reload restarts the agent in the terminal, so it is only safe where the
+ * address is not the caller's own, the agent is the one asked for, the
+ * terminal is still live and the agent is waiting for input. The checks run
+ * safest-first, and every refusal names the fact that applied: `is the
+ * caller`, `not a pi session`, `finished`, `working`.
+ *
+ * Pure, so every branch is tested without a running herdr-core.
+ */
+export function decideReload(
+  terminal: {
+    address: string;
+    agent: string;
+    liveState: string;
+    status: string;
+  },
+  options: { agents: string[]; selfAddress: string; skipSelf: boolean },
+): ReloadVerdict {
+  if (
+    options.skipSelf && options.selfAddress &&
+    terminal.address === options.selfAddress
+  ) {
+    return { reload: false, why: "is the caller" };
+  }
+  if (!options.agents.includes(terminal.agent)) {
+    return { reload: false, why: "not a pi session" };
+  }
+  if ((terminal.liveState || "live") !== "live") {
+    return { reload: false, why: "finished" };
+  }
+  if (!READY_STATUS.has(terminal.status)) {
+    return { reload: false, why: "working" };
+  }
+  return { reload: true, why: "" };
+}
+
 /** One tab of one space, as herdr-app reports it. */
 type HerdrTab = { id: string; name: string; terminals: string[] };
 /** One space, as herdr-app reports it. */
@@ -299,10 +655,38 @@ function whereByTerminal(spaces: HerdrSpace[]): Map<string, HerdrWhere> {
 }
 
 /**
- * Every terminal as `hc get` describes it.
+ * Merge an `hc ls` row with the `hc get` detail for the same terminal.
  *
- * `hc ls` leaves out labels and created_ms, and the record is a label, so the
- * list is only used for addresses and each one is fetched in full.
+ * The two views answer different questions and neither is complete: `hc ls`
+ * names the `agent`, the `status` word and the `where`, while `hc get` has the
+ * `pid`, `created_ms` and `labels` the record is built from. `hc get` reports
+ * no agent at all and answers `status` with an object, so the list owns those
+ * words: without that, every terminal looked agentless and unreadable, and a
+ * live pi session looked like one the host had lost.
+ */
+export function mergeTerminalRow(
+  listed: Record<string, unknown>,
+  detail: Record<string, unknown>,
+): Record<string, unknown> {
+  /** `hc ls` says "nothing here" with a null or an empty string. */
+  const known = (value: unknown): boolean =>
+    value !== null && value !== undefined && value !== "";
+  const merged: Record<string, unknown> = { ...listed, ...detail };
+  // These belong to the list. `hc get` answers `status` with an object such as
+  // `{"app":"pi","state":"done"}`, a zero `turn` and no `agent` at all, so
+  // letting a detail value win would replace the one word the reload rule reads.
+  for (const key of ["agent", "status", "state", "turn", "where", "name"]) {
+    if (known(listed[key])) merged[key] = listed[key];
+  }
+  return merged;
+}
+
+/**
+ * Every terminal as `hc get` describes it, with what only `hc ls` knows.
+ *
+ * `hc ls` leaves out labels and created_ms, and the pi record is a label, so
+ * the list supplies the addresses and the agent/status words and each one is
+ * fetched in full.
  */
 async function piRows(
   bin: string,
@@ -316,7 +700,7 @@ async function piRows(
   for (const item of listed) {
     const address = String(item.address ?? "");
     if (!address) continue;
-    rows.push(await hcJson(bin, ["get", address]));
+    rows.push(mergeTerminalRow(item, await hcJson(bin, ["get", address])));
   }
   return rows;
 }
@@ -351,6 +735,8 @@ function piRow(
       liveState: String(row.state ?? ""),
       herdrReason: String(row.reason ?? ""),
       piState: String(labels[PI_STATE_LABEL] ?? ""),
+      piVersion: String(labels[PI_VERSION_LABEL] ?? ""),
+      pid: typeof row.pid === "number" ? row.pid as number : null,
       createdAt: created,
       decision: "",
       why: "",
@@ -392,7 +778,7 @@ async function piSessions(
   const byDecision: Record<string, number> = {};
   for (const row of rows) {
     const { address, record } = piRow(row, machine, where);
-    if (!record.sessionId) continue;
+    if (!record.sessionId && record.agent !== "pi") continue;
     if (machine && record.machine !== machine) continue;
     const createdAtMs = typeof row.created_ms === "number"
       ? row.created_ms as number
@@ -415,7 +801,7 @@ async function piSessions(
     record.why = verdict.why;
     byDecision[verdict.decision] = (byDecision[verdict.decision] ?? 0) + 1;
     sessions.push(record);
-    handles.push(await save(ctx, "pi-session", address, record));
+    handles.push(await save(ctx, "pi-session", `pi-${address}`, record));
   }
   const fleet: z.infer<typeof PiSessionsResourceSchema> = {
     count: sessions.length,
@@ -536,6 +922,262 @@ async function piResume(
     capturedAt: now(),
   };
   return { dataHandles: [await save(ctx, "pi-resume", "current", plan)] };
+}
+
+/** The terminal this process runs in, when Herdr set it; empty when it did not. */
+function selfAddress(): string {
+  try {
+    return (Deno.env.get("HC_TERMINAL_ID") ?? "").trim();
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * Send `/reload` to every terminal that is a live, waiting session of an agent
+ * asked for, and report every terminal as reloaded, planned or skipped.
+ *
+ * One call, one lock: the fleet is read once and every decision comes from that
+ * one read, so a reload cannot chase a terminal that moved between two lists.
+ * `hc send --if idle` is the second guard: a status that changed after the read
+ * is refused by herdr-core instead of being typed into a working agent, and a
+ * refusal is reported as a skip with the reason `send failed` and herdr-core's
+ * own words, never as a reload.
+ */
+async function reloadSessions(
+  args: z.infer<typeof ReloadSessionsArgsSchema>,
+  ctx: MethodContext,
+): Promise<{ dataHandles: Array<{ name: string }> }> {
+  const g = ctx.globalArgs;
+  const machine = args.machine || g.defaultMachine;
+  const self = (args.self || selfAddress()).trim();
+  const rows = await piRows(g.herdrBin, args.all);
+  const results: Array<z.infer<typeof ReloadedSchema>> = [];
+  const byReason: Record<string, number> = {};
+  const countReason = (why: string): void => {
+    byReason[why] = (byReason[why] ?? 0) + 1;
+  };
+  for (const row of rows) {
+    const address = String(row.address ?? "");
+    const labels: Record<string, string> =
+      typeof row.labels === "object" && row.labels !== null
+        ? row.labels as Record<string, string>
+        : {};
+    const here = machineOf(address, machine);
+    if (machine && here !== machine) continue;
+    const record: z.infer<typeof ReloadedSchema> = {
+      terminal: address,
+      machine: here,
+      sessionId: String(labels[PI_SESSION_LABEL] ?? ""),
+      agent: String(row.agent ?? ""),
+      liveState: String(row.state ?? ""),
+      status: typeof row.status === "string" ? row.status : "",
+      turn: typeof row.turn === "number" ? row.turn as number : 0,
+      piVersion: String(labels[PI_VERSION_LABEL] ?? ""),
+      action: "skipped",
+      why: "",
+      sent: false,
+      error: "",
+    };
+    const verdict = decideReload(
+      {
+        address,
+        agent: record.agent,
+        liveState: record.liveState,
+        status: record.status,
+      },
+      { agents: args.agents, selfAddress: self, skipSelf: args.skipSelf },
+    );
+    if (!verdict.reload) {
+      record.why = verdict.why;
+      countReason(verdict.why);
+      results.push(record);
+      continue;
+    }
+    if (args.dryRun) {
+      record.action = "planned";
+      results.push(record);
+      continue;
+    }
+    try {
+      await hcJson(g.herdrBin, [
+        "send",
+        "--if",
+        "idle",
+        "--",
+        address,
+        "/reload",
+      ]);
+      record.action = "reloaded";
+      record.sent = true;
+    } catch (error) {
+      record.why = "send failed";
+      record.error = error instanceof Error ? error.message : String(error);
+      countReason(record.why);
+    }
+    results.push(record);
+  }
+  const plan: z.infer<typeof ReloadSessionsResourceSchema> = {
+    dryRun: args.dryRun,
+    agents: args.agents,
+    self,
+    count: results.length,
+    reloadedCount: results.filter((r) => r.action === "reloaded").length,
+    skippedCount: results.filter((r) => r.action === "skipped").length,
+    plannedCount: results.filter((r) => r.action === "planned").length,
+    byReason,
+    results,
+    capturedAt: now(),
+  };
+  const handles: Array<{ name: string }> = [];
+  for (const record of results) {
+    handles.push(
+      await save(ctx, "reload-session", `reload-${record.terminal}`, record),
+    );
+  }
+  handles.push(await save(ctx, "reload-sessions", "current", plan));
+  return { dataHandles: handles };
+}
+
+/** Run one program through `hc exec` on a machine and return its stdout. */
+async function hcExecStdout(
+  bin: string,
+  machine: string,
+  argv: string[],
+): Promise<string> {
+  const hcArgs = ["exec"];
+  if (machine) hcArgs.push("--on", machine);
+  hcArgs.push("--", ...argv);
+  const raw = await hcJson<Record<string, unknown>>(bin, hcArgs);
+  return decodeBase64(String(raw.stdout ?? ""));
+}
+
+/**
+ * Sample every terminal's process: average cpu, the memory it holds now, the
+ * io the kernel counted for it, on the machine the terminal actually runs on.
+ *
+ * The pid is the one `hc get` reports, so this is the only place that can turn
+ * it into numbers. Two reads per machine, not per terminal: one `ps` for every
+ * pid and one `awk` over `/proc/<pid>/io` for the kernels that have it. A number
+ * that cannot be read stays null with a reason, so nothing here is invented.
+ */
+async function sampleTerminals(
+  args: z.infer<typeof SampleArgsSchema>,
+  ctx: MethodContext,
+): Promise<{ dataHandles: Array<{ name: string }> }> {
+  const g = ctx.globalArgs;
+  const machine = args.machine || g.defaultMachine;
+  const rows = await piRows(g.herdrBin, args.all);
+  const limits = {
+    cpuPercent: args.hotCpuPercent,
+    rssBytes: args.hotRssBytes,
+    ioBytesPerSecond: args.hotIoBytesPerSecond,
+  };
+  const pidsByMachine = new Map<string, number[]>();
+  for (const row of rows) {
+    const address = String(row.address ?? "");
+    const here = machineOf(address, machine);
+    if (machine && here !== machine) continue;
+    const pid = typeof row.pid === "number" ? row.pid as number : 0;
+    if (pid <= 0) continue;
+    const list = pidsByMachine.get(here) ?? [];
+    list.push(pid);
+    pidsByMachine.set(here, list);
+  }
+  const ps = new Map<string, Map<number, PsRow>>();
+  const io = new Map<string, Map<number, ProcIo>>();
+  for (const [here, pids] of pidsByMachine) {
+    try {
+      ps.set(
+        here,
+        parsePsRows(
+          await hcExecStdout(g.herdrBin, here, [
+            "ps",
+            "-o",
+            "pid=,pcpu=,rss=,vsz=,etime=,nlwp=",
+            "-p",
+            pids.join(","),
+          ]),
+        ),
+      );
+    } catch {
+      // A machine that refuses ps leaves cpu and memory unknown, not zero.
+    }
+    // Read io only for the pids ps confirmed: awk stops at the first
+    // unreadable file, so one dead pid would blank every later terminal's io.
+    const live = [...(ps.get(here)?.keys() ?? [])];
+    if (live.length === 0) continue;
+    try {
+      io.set(
+        here,
+        parseProcIo(
+          await hcExecStdout(g.herdrBin, here, [
+            "awk",
+            "/^(read_bytes|write_bytes):/ {print FILENAME, $1, $2}",
+            ...live.map((pid) => `/proc/${pid}/io`),
+          ]),
+        ),
+      );
+    } catch {
+      // No /proc here (macOS) means no io counter to read.
+    }
+  }
+  const results: Array<z.infer<typeof TerminalSampleSchema>> = [];
+  const machines: string[] = [];
+  for (const row of rows) {
+    const address = String(row.address ?? "");
+    const here = machineOf(address, machine);
+    if (machine && here !== machine) continue;
+    const label = here || "local";
+    if (!machines.includes(label)) machines.push(label);
+    const pid = typeof row.pid === "number" ? row.pid as number : 0;
+    const psRow = ps.get(here)?.get(pid);
+    const ioRow = io.get(here)?.get(pid);
+    const elapsed = psRow?.elapsedSeconds ?? 0;
+    const ioTotal = ioRow ? ioRow.readBytes + ioRow.writeBytes : null;
+    const sample: z.infer<typeof TerminalSampleSchema> = {
+      terminal: address,
+      machine: here,
+      agent: String(row.agent ?? ""),
+      where: String(row.where ?? ""),
+      state: String(row.state ?? ""),
+      status: typeof row.status === "string" ? row.status : "",
+      pid: pid > 0 ? pid : null,
+      sampled: psRow !== undefined,
+      cpuPercent: psRow ? psRow.cpuPercent : null,
+      rssBytes: psRow ? psRow.rssBytes : null,
+      vszBytes: psRow ? psRow.vszBytes : null,
+      threads: psRow && psRow.threads > 0 ? psRow.threads : null,
+      elapsedSeconds: psRow ? psRow.elapsedSeconds : null,
+      ioReadBytes: ioRow ? ioRow.readBytes : null,
+      ioWriteBytes: ioRow ? ioRow.writeBytes : null,
+      ioBytesPerSecond: ioTotal !== null && elapsed > 0
+        ? ioTotal / elapsed
+        : null,
+      hot: "",
+      why: "",
+    };
+    sample.hot = hotReason(sample, limits);
+    if (sample.pid === null) sample.why = "no pid recorded (terminal finished)";
+    else if (!psRow) sample.why = "ps did not report this pid";
+    results.push(sample);
+  }
+  const rollup: z.infer<typeof SamplesResourceSchema> = {
+    count: results.length,
+    sampledCount: results.filter((row) => row.sampled).length,
+    hotCount: results.filter((row) => row.hot !== "").length,
+    machines,
+    limits,
+    rows: results,
+    unknown: SAMPLE_UNKNOWNS,
+    capturedAt: now(),
+  };
+  const handles: Array<{ name: string }> = [];
+  for (const row of results) {
+    handles.push(await save(ctx, "terminal-sample", row.terminal, row));
+  }
+  handles.push(await save(ctx, "samples", "current", rollup));
+  return { dataHandles: handles };
 }
 
 const StatusArgsSchema = z.object({});
@@ -979,7 +1621,7 @@ async function hcJson<T = Record<string, unknown>>(
   const withJson = separator === -1
     ? [...args, "--json"]
     : [...args.slice(0, separator), "--json", ...args.slice(separator)];
-  const result = await runHc(bin, withJson, stdin);
+  const result = await runHc(await resolveBin(bin), withJson, stdin);
   if (result.code !== 0) {
     throw new Error(
       `herdr-core ${args.join(" ")} failed (${result.code}): ` +
@@ -1960,8 +2602,8 @@ async function otelStatusMethod(
 
 /** A persistent herdr-core session, exposed as swamp data and methods. */
 export const model = {
-  type: EXT_TYPE,
-  version: EXT_VERSION,
+  type: "@svendowideit/herdr-core",
+  version: "2026.12.14.1",
   globalArguments: GlobalArgsSchema,
   upgrades: [
     {
@@ -1974,6 +2616,24 @@ export const model = {
       toVersion: "2026.11.28.1",
       description:
         "Adds label, pi-sessions and pi-resume, so a restart can put each lost pi session back in the tab it was lost from and leave the ones a person quit alone.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.11.29.1",
+      description:
+        "Adds reload-sessions: one fan-out call sends /reload to every live, waiting pi session and reports each terminal as reloaded or skipped with a reason (working, is the caller, not a pi session, finished), guarded by the pure decideReload rule and `hc send --if idle`. pi-session records now carry pi.version and the pid, and a terminal row keeps the agent and status only `hc ls` reports - without that merge a live pi session looked like one the host had lost, so pi-resume would have restarted it and killed the terminal it was running in.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.11.29.2",
+      description:
+        "Adds sample: one read per machine of ps and /proc/<pid>/io, keyed by the pid hc get reports for each terminal, writing one terminal-sample per terminal plus a samples roll-up with average cpu, rss/vsz, io bytes and per-second io, and a hot flag driven by configurable thresholds (50 percent cpu, 1 GiB rss, 5 MiB/s io by default). Numbers that cannot be read are null with a reason, so a report never shows a measured-looking zero.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.14.1",
+      description:
+        "Resolves the herdr-core binary through the user's own shells instead of the PATH of whatever process runs swamp: a bare herdrBin is looked up with `sh -lc` then `$SHELL -lic`, cached per process, and an explicit path is used as given. A systemd unit, a cron job or a nested exec has a different PATH from the terminal a person types in, and on Debian the binary lives in ~/.local/bin which only the login shell adds, so every method would have failed with a bare name there. A missing binary now fails naming the herdrBin argument.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],
@@ -2009,6 +2669,34 @@ export const model = {
       description:
         "What a resume did: sessions started, and why others stayed down.",
       schema: PiResumeResourceSchema,
+      lifetime: "infinite",
+      garbageCollection: 10,
+    },
+    "reload-session": {
+      description:
+        "One terminal's /reload outcome: reloaded, planned, or skipped and why.",
+      schema: ReloadedSchema,
+      lifetime: "infinite",
+      garbageCollection: 10,
+    },
+    "reload-sessions": {
+      description:
+        "Every terminal's /reload outcome, with counts per skip reason.",
+      schema: ReloadSessionsResourceSchema,
+      lifetime: "infinite",
+      garbageCollection: 10,
+    },
+    "terminal-sample": {
+      description:
+        "One terminal's process: average cpu, memory, io and whether it is unusually hot.",
+      schema: TerminalSampleSchema,
+      lifetime: "infinite",
+      garbageCollection: 10,
+    },
+    samples: {
+      description:
+        "Every terminal's process sample, the hot thresholds and what stays unknown.",
+      schema: SamplesResourceSchema,
       lifetime: "infinite",
       garbageCollection: 10,
     },
@@ -2497,6 +3185,46 @@ export const model = {
             attributes: { "swamp.dry_run": args.dryRun },
           }),
           () => piResume(args, ctx),
+        ),
+    },
+    "reload-sessions": {
+      description:
+        "Send /reload to every live, waiting session of the agents asked for, " +
+        "and report every terminal as reloaded or skipped with a reason " +
+        "(working, is the caller, not a pi session, finished). dryRun plans.",
+      arguments: ReloadSessionsArgsSchema,
+      execute: (
+        args: z.infer<typeof ReloadSessionsArgsSchema>,
+        ctx: MethodContext,
+      ) =>
+        withOtelSpan(
+          ctx,
+          otelConfig(ctx.globalArgs),
+          spanInput("reload-sessions", args, {
+            machine: args.machine || ctx.globalArgs.defaultMachine,
+            attributes: {
+              "swamp.dry_run": args.dryRun,
+              "swamp.agent_count": args.agents.length,
+            },
+          }),
+          () => reloadSessions(args, ctx),
+        ),
+    },
+    sample: {
+      description:
+        "Sample every terminal's process by the pid hc get reports: average " +
+        "cpu, memory held now, io counted so far and whether it is unusually " +
+        "hot. Nothing is estimated; an unreadable number is null with a reason.",
+      arguments: SampleArgsSchema,
+      execute: (args: z.infer<typeof SampleArgsSchema>, ctx: MethodContext) =>
+        withOtelSpan(
+          ctx,
+          otelConfig(ctx.globalArgs),
+          spanInput("sample", args, {
+            machine: args.machine || ctx.globalArgs.defaultMachine,
+            attributes: { "swamp.hot_cpu_percent": args.hotCpuPercent },
+          }),
+          () => sampleTerminals(args, ctx),
         ),
     },
   },

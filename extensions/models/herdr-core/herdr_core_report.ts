@@ -319,6 +319,38 @@ export function formatTerminalSession(
     );
   }
 
+  const reload = by.get("reload-sessions")?.[0];
+  if (reload) {
+    rendered++;
+    const results = Array.isArray(reload.results) ? reload.results : [];
+    lines.push(
+      "## Reload",
+      "",
+      `**${reload.reloadedCount}** reloaded, ` +
+        `**${reload.plannedCount}** planned, ` +
+        `**${reload.skippedCount}** skipped` +
+        (reload.dryRun ? " (dry run)" : "") +
+        (reload.self ? ` — caller ${reload.self}` : ""),
+      "",
+      table(
+        ["terminal", "agent", "status", "action", "reason"],
+        results.map((r) => {
+          const row = r as Json;
+          const why = String(row.why ?? "");
+          const error = String(row.error ?? "");
+          return [
+            row.terminal,
+            row.agent || "—",
+            row.status || "—",
+            row.action,
+            why || (error ? error.slice(0, 80) : "—"),
+          ];
+        }),
+      ),
+      "",
+    );
+  }
+
   const otel = by.get("otel-status")?.[0];
   if (otel) {
     rendered++;

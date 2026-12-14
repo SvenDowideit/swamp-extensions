@@ -1,6 +1,6 @@
 manifestVersion: 1
 name: "@svendowideit/herdr-core"
-version: "2026.11.28.1"
+version: "2026.12.14.1"
 description: >
   Give an agent hands and eyes in a herdr-core session that stays running:
   terminals, files, commands, search, and the whole machine fleet, as swamp
@@ -20,7 +20,10 @@ description: >
     handles many targets and takes the swamp lock once. It also keeps the
     record of which pi session runs in which tab of which space, so a reboot
     can bring each one back where it was — and leave the ones a person quit
-    alone, because a quit is an event and a host kill is an absence. Prefer it
+    alone, because a quit is an event and a host kill is an absence. Each
+    session also records the addin version it loaded as `pi.version`, and
+    `reload-sessions` sends `/reload` to every live, waiting pi session in one
+    fan-out call, skipping the terminal it is called from. Prefer it
     to `cat`,
     `sed`, `rg`, `ssh` or a terminal-scraping wrapper: the result is typed
     swamp data, the target can be another machine with `--on`, and the same
@@ -85,6 +88,21 @@ description: >
       swamp behavior run herdr-core pi-resume \
         --input only=tinygo
 
+      # Pick up a new addin without touching the session you are typing in.
+      # Every terminal is reported as reloaded or skipped with a reason:
+      # working, is the caller, not a pi session, finished. dryRun plans it.
+      swamp behavior run herdr-core reload-sessions \
+        --input dryRun=true
+      swamp behavior run herdr-core reload-sessions \
+        --input machine=xeon --input agents:json='["pi"]'
+
+      # What is each terminal costing? `sample` reads ps and /proc/<pid>/io on
+      # each machine for the pid `hc get` reports, and flags a terminal whose
+      # average cpu, memory or io crosses a threshold. Read-only.
+      swamp behavior run herdr-core sample
+      swamp behavior run herdr-core sample \
+        --input hotCpuPercent=80 --input hotRssBytes=2147483648
+
       # Mark a terminal as a pi session by hand, which is what the addin does
       # on session start: the labels are the record a restart reads.
       swamp behavior run herdr-core label \
@@ -146,6 +164,7 @@ optionalDependencies:
 additionalFiles:
   - README.md
   - LICENSE.txt
+  - herdr_core_bin_test.ts
   - herdr_core_test.ts
   - herdr_core_otel_test.ts
   - herdr_core_report.ts
@@ -162,6 +181,7 @@ labels:
   - herdr
   - herdr-core
   - terminals
+  - sessions
   - agents
   - files
   - search

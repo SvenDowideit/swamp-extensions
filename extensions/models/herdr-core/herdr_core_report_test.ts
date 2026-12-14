@@ -69,6 +69,49 @@ Deno.test("terminal-session report renders the method data", () => {
   assertEquals(out.json.method, "exec");
 });
 
+Deno.test("terminal-session report shows every reload outcome", () => {
+  const out = formatTerminalSession(
+    "reload-sessions",
+    new Map<string, Array<Record<string, unknown>>>([
+      ["reload-sessions", [{
+        dryRun: false,
+        self: "t3w",
+        count: 3,
+        reloadedCount: 1,
+        plannedCount: 0,
+        skippedCount: 2,
+        byReason: { working: 1, finished: 1 },
+        results: [
+          { terminal: "t1c", agent: "pi", status: "idle", action: "reloaded" },
+          {
+            terminal: "t3w",
+            agent: "pi",
+            status: "working",
+            action: "skipped",
+            why: "is the caller",
+          },
+          {
+            terminal: "t1n",
+            agent: "pi",
+            status: "idle",
+            action: "skipped",
+            why: "finished",
+          },
+        ],
+      }]],
+    ]),
+  );
+  assertStringIncludes(out.markdown, "## Reload");
+  assertStringIncludes(out.markdown, "**1** reloaded");
+  assertStringIncludes(out.markdown, "caller t3w");
+  assertStringIncludes(out.markdown, "is the caller");
+  assertStringIncludes(out.markdown, "finished");
+  const results =
+    (out.json["reload-sessions"] as Array<Record<string, unknown>>)[0]
+      .results as Array<Record<string, unknown>>;
+  assertEquals(results.length, 3);
+});
+
 Deno.test("terminal-session report renders failures", () => {
   const out = formatTerminalSession("run", new Map(), "boom");
   assertStringIncludes(out.markdown, "**Failed:** boom");

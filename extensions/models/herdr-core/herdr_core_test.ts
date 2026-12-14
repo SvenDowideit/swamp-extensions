@@ -11,10 +11,17 @@ import { assert, assertEquals } from "jsr:@std/assert@1";
 import {
   applyLineEdits,
   decidePiResume,
+  decideReload,
   decodeBase64,
   EXT_TYPE,
   EXT_VERSION,
+  hotReason,
+  mergeTerminalRow,
   model,
+  parseElapsedSeconds,
+  parseProcIo,
+  parsePsRows,
+  SAMPLE_UNKNOWNS,
   sha256Hex,
   splitTextLines,
 } from "./herdr_core.ts";
@@ -132,6 +139,221 @@ Deno.test("decidePiResume keeps a session inside the age window", () => {
   assertEquals(verdict.decision, "resume");
 });
 
+Deno.test("decideReload reloads a live, waiting pi session", () => {
+  const verdict = decideReload(
+    { address: "t13", agent: "pi", liveState: "live", status: "idle" },
+    { agents: ["pi"], selfAddress: "t3w", skipSelf: true },
+  );
+  assertEquals(verdict, { reload: true, why: "" });
+});
+
+Deno.test("decideReload accepts a session that finished its turn", () => {
+  const verdict = decideReload(
+    { address: "t1x", agent: "pi", liveState: "live", status: "done" },
+    { agents: ["pi"], selfAddress: "", skipSelf: true },
+  );
+  assertEquals(verdict.reload, true);
+});
+
+Deno.test("decideReload never reloads the terminal the caller runs in", () => {
+  const verdict = decideReload(
+    { address: "t3w", agent: "pi", liveState: "live", status: "working" },
+    { agents: ["pi"], selfAddress: "t3w", skipSelf: true },
+  );
+  assertEquals(verdict, { reload: false, why: "is the caller" });
+});
+
+Deno.test("decideReload reloads the caller's own address only when asked", () => {
+  const verdict = decideReload(
+    { address: "t3w", agent: "pi", liveState: "live", status: "idle" },
+    { agents: ["pi"], selfAddress: "t3w", skipSelf: false },
+  );
+  assertEquals(verdict.reload, true);
+});
+
+Deno.test("decideReload leaves a shell alone with no caller to protect", () => {
+  const verdict = decideReload(
+    { address: "t2f", agent: "bash", liveState: "live", status: "" },
+    { agents: ["pi"], selfAddress: "", skipSelf: true },
+  );
+  assertEquals(verdict, { reload: false, why: "not a pi session" });
+});
+
+Deno.test("decideReload leaves a finished terminal alone", () => {
+  const verdict = decideReload(
+    {
+      address: "t1n",
+      agent: "pi",
+      liveState: "finished",
+      status: "idle",
+    },
+    { agents: ["pi"], selfAddress: "", skipSelf: true },
+  );
+  assertEquals(verdict, { reload: false, why: "finished" });
+});
+
+Deno.test("decideReload never types into a working agent", () => {
+  const verdict = decideReload(
+    { address: "t22", agent: "pi", liveState: "live", status: "working" },
+    { agents: ["pi"], selfAddress: "", skipSelf: true },
+  );
+  assertEquals(verdict, { reload: false, why: "working" });
+});
+
+Deno.test("decideReload reads an unknown status as working", () => {
+  for (const status of ["", "starting", "error"]) {
+    const verdict = decideReload(
+      { address: "t1c", agent: "pi", liveState: "live", status },
+      { agents: ["pi"], selfAddress: "", skipSelf: true },
+    );
+    assertEquals(verdict, { reload: false, why: "working" }, status);
+  }
+});
+
+Deno.test("decideReload treats a missing liveState as live", () => {
+  const verdict = decideReload(
+    { address: "t1c", agent: "pi", liveState: "", status: "idle" },
+    { agents: ["pi"], selfAddress: "", skipSelf: true },
+  );
+  assertEquals(verdict.reload, true);
+});
+
+Deno.test("decideReload honours a wider agent list", () => {
+  const verdict = decideReload(
+    { address: "t7", agent: "bash", liveState: "live", status: "idle" },
+    { agents: ["pi", "bash"], selfAddress: "", skipSelf: true },
+  );
+  assertEquals(verdict.reload, true);
+});
+
+Deno.test("decideReload matches the caller by exact address only", () => {
+  const verdict = decideReload(
+    { address: "xeon/t3w", agent: "pi", liveState: "live", status: "idle" },
+    { agents: ["pi"], selfAddress: "t3w", skipSelf: true },
+  );
+  assertEquals(verdict.reload, true);
+});
+
+Deno.test("mergeTerminalRow keeps the agent and status hc get lacks", () => {
+  const merged = mergeTerminalRow(
+    { address: "t3w", agent: "pi", state: "live", status: "idle", turn: 4 },
+    {
+      address: "t3w",
+      state: "live",
+      status: null,
+      turn: 0,
+      pid: 4242,
+      labels: { "pi.session": "abc" },
+    },
+  );
+  assertEquals(merged.agent, "pi");
+  assertEquals(merged.status, "idle");
+  assertEquals(merged.turn, 4);
+  assertEquals(merged.pid, 4242);
+  assertEquals(merged.labels, { "pi.session": "abc" });
+});
+
+Deno.test("mergeTerminalRow keeps the list word over hc get's status object", () => {
+  const merged = mergeTerminalRow(
+    { address: "t13", agent: "pi", status: "done", turn: 89 },
+    {
+      address: "t13",
+      status: { app: "pi", state: "done" },
+      turn: 0,
+      pid: 7638,
+    },
+  );
+  assertEquals(merged.status, "done");
+  assertEquals(merged.turn, 89);
+  assertEquals(merged.pid, 7638);
+});
+
+Deno.test("parseElapsedSeconds reads ps etime in every shape", () => {
+  assertEquals(parseElapsedSeconds("04"), 4);
+  assertEquals(parseElapsedSeconds("03:04"), 184);
+  assertEquals(parseElapsedSeconds("02:03:04"), 7384);
+  assertEquals(parseElapsedSeconds("1-02:03:04"), 93_784);
+  assertEquals(parseElapsedSeconds("not-a-time"), 0);
+  assertEquals(parseElapsedSeconds(""), 0);
+});
+
+Deno.test("parsePsRows reads avg cpu, memory in bytes and threads", () => {
+  const rows = parsePsRows(
+    "  1234  7.5 10240 204800 01:02:03 4\n" +
+      "  5678  0.0  1024   2048 12:00 1\n" +
+      "garbage line\n" +
+      "    0  1.0     1      1 00:01 1\n",
+  );
+  assertEquals(rows.size, 2);
+  const first = rows.get(1234)!;
+  assertEquals(first.cpuPercent, 7.5);
+  assertEquals(first.rssBytes, 10240 * 1024);
+  assertEquals(first.vszBytes, 204800 * 1024);
+  assertEquals(first.elapsedSeconds, 3723);
+  assertEquals(first.threads, 4);
+  assertEquals(rows.get(5678)!.elapsedSeconds, 720);
+});
+
+Deno.test("parseProcIo reads the two kernel counters per pid", () => {
+  const io = parseProcIo(
+    "/proc/1234/io rchar: 999\n" +
+      "/proc/1234/io read_bytes: 4096\n" +
+      "/proc/1234/io write_bytes: 8192\n" +
+      "/proc/5678/io read_bytes: 10\n" +
+      "/proc/5678/io write_bytes: 20\n",
+  );
+  assertEquals(io.get(1234), { readBytes: 4096, writeBytes: 8192 });
+  assertEquals(io.get(5678), { readBytes: 10, writeBytes: 20 });
+  assertEquals(parseProcIo("io: not readable").size, 0);
+});
+
+Deno.test("hotReason names every threshold a terminal crosses", () => {
+  const limits = {
+    cpuPercent: 50,
+    rssBytes: 1024 * 1024 * 1024,
+    ioBytesPerSecond: 5 * 1024 * 1024,
+  };
+  assertEquals(
+    hotReason(
+      { cpuPercent: 10, rssBytes: 1024, ioBytesPerSecond: 1024 },
+      limits,
+    ),
+    "",
+  );
+  assertEquals(
+    hotReason(
+      { cpuPercent: 87, rssBytes: null, ioBytesPerSecond: null },
+      limits,
+    ),
+    "cpu 87%",
+  );
+  assertEquals(
+    hotReason(
+      {
+        cpuPercent: 51,
+        rssBytes: 2 * limits.rssBytes,
+        ioBytesPerSecond: 6 * 1024 * 1024,
+      },
+      limits,
+    ),
+    "cpu 51%, memory 2.0 GiB, io 6.0 MiB/s",
+  );
+  assertEquals(
+    hotReason(
+      { cpuPercent: null, rssBytes: null, ioBytesPerSecond: null },
+      limits,
+    ),
+    "",
+  );
+});
+
+Deno.test("the sample unknown list says what cannot be measured", () => {
+  const joined = SAMPLE_UNKNOWNS.join(" ");
+  for (const word of ["proc", "finished terminal", "average since"]) {
+    assert(joined.includes(word), `missing ${word}`);
+  }
+});
+
 Deno.test("model exposes the herdr-core type and a stable version", () => {
   assertEquals(model.type, EXT_TYPE);
   assertEquals(model.version, EXT_VERSION);
@@ -216,8 +438,10 @@ Deno.test("model has the phase-one methods", () => {
       "otel-status",
       "put",
       "read",
+      "reload-sessions",
       "rm",
       "run",
+      "sample",
       "search",
       "send",
       "status",
@@ -238,10 +462,14 @@ Deno.test("model declares the data the methods write", () => {
       "machines",
       "otel-status",
       "read-result",
+      "reload-session",
+      "reload-sessions",
       "run-result",
+      "samples",
       "search-result",
       "status",
       "terminal",
+      "terminal-sample",
     ]
   ) {
     assert(resources.includes(expected), `missing resource ${expected}`);

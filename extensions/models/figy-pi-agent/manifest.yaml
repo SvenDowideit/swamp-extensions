@@ -1,0 +1,122 @@
+manifestVersion: 1
+name: "@figy/pi-agent"
+version: "2026.12.14.1"
+description: >
+  Keep every machine's pi configuration identical: install and upgrade pi with
+  @svendowideit/pi-agent, sync the theme, and union the models and providers
+  that any pi in the fleet has configured so one experiment reaches all of them.
+
+  WHAT IT DOES
+
+  pi keeps providers and custom models in <agentDir>/models.json, credentials in
+  auth.json, and the theme choice in settings.json. Experimenting on one machine
+  - a new endpoint, a renamed model, a different baseUrl - leaves every other
+  machine behind, and copying the file by hand is how two machines quietly end up
+  with different models. This extension reads models.json from every host it can
+  reach, unions the providers, the models inside each provider and the model
+  overrides, and writes the result to every host whose file differs, keeping the
+  previous file as models.json.bak. The newest definition wins a conflict and
+  every conflict is reported instead of merged silently. Credentials are never
+  copied or stored as data: auth.json is read only to list which providers a host
+  can use, and a literal apiKey is redacted.
+
+  Every host row says which of four states it is in - models, pi-no-models,
+  no-pi, unreachable - and presence is read from pi's own install marker rather
+  than inferred from models.json, so "nothing to sync" is never ambiguous.
+
+  A host that has swamp but no pi is not skipped: sync asks that host's own
+  swamp to pull @svendowideit/pi-agent and run its install workflow, then writes
+  the configuration, so one command ends with pi working there.
+
+  INSTALL
+
+      swamp extension pull @figy/pi-agent
+
+  DEPENDENCIES
+
+    @svendowideit/pi-agent
+      install, update and installTheme, driven through context.runModel, so this
+      extension does not reimplement pi's installer or the theme file.
+
+    @svendowideit/herdr-core
+      file-read and file-write, the only way this extension reaches another
+      machine. Without it only the local host is reachable and the extension says
+      so, rather than behaving as if the fleet were one machine.
+
+  RUN
+
+      # What does each host have, and what differs from the union? Read-only.
+      swamp behavior run pi-config survey --input allMachines=true
+
+      # The change set: which providers and models each host is missing.
+      swamp behavior run pi-config plan --input allMachines=true
+
+      # Write the union to every host that differs, backing up first, and
+      # install pi through pi-agent where it is missing.
+      swamp behavior run pi-config sync --input allMachines=true \
+        --input 'repos:json={"xeon":"/home/sven/src/swamp-club"}'
+
+      # Install or upgrade pi itself on this host, then install the theme.
+      swamp behavior run pi-config install --input update=true
+
+  CONFIGURE
+
+    Global arguments: herdrModel (behaviour instance of @svendowideit/herdr-core;
+    empty means the newest instance of that type), piModel (instance of
+    @svendowideit/pi-agent; empty means the newest), agentDir (default
+    ~/.pi/agent), remoteRepo (swamp repository on the other hosts; empty refuses
+    a remote install), channel (release channel for that pull, default beta),
+    swampBin (swamp executable there, default swamp).
+
+    Per-call arguments: machines (names, default []), allMachines (default false;
+    the local host is always included), install (default true; install pi through
+    pi-agent on a host that has swamp but no pi), repos (per-machine repository
+    directory when they differ), themes (default true), dryRun (sync only,
+    default false).
+
+  WHAT IT INSTALLS
+
+    On each synced host: <agentDir>/models.json rewritten from the union, with the
+    previous file kept as models.json.bak; when themes is on, the selected theme
+    file under <agentDir>/themes and only the theme key in settings.json, leaving
+    every other setting alone. It never writes auth.json, and starts no service,
+    daemon or cron trigger.
+
+repository: 'https://github.com/svendowideit/swamp-extensions'
+
+license: MIT
+
+paths:
+  base: manifest
+
+models:
+  - pi_sync.ts
+  - pi_sync_methods.ts
+
+dependencies:
+  - '@svendowideit/pi-agent'
+
+optionalDependencies:
+  - '@svendowideit/herdr-core'
+
+additionalFiles:
+  - README.md
+  - LICENSE.txt
+  - pi_sync_test.ts
+  - pi_sync_methods_test.ts
+
+platforms:
+  - linux-x86_64
+  - linux-aarch64
+  - darwin-x86_64
+  - darwin-aarch64
+  - windows-x86_64
+
+labels:
+  - pi
+  - config
+  - models
+  - providers
+  - fleet
+  - sync
+

@@ -1,0 +1,134 @@
+manifestVersion: 1
+name: "@svendowideit/gb10-stability"
+version: "2026.12.14.1"
+description: >
+  Mitigates NVIDIA open-gpu-kernel-modules issue 1358 - the silent whole-host
+  wedge on GB10 that this exists for:
+
+  https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1358
+
+  Related, and the mechanism behind the allocator failure it logs
+  (NV_ERR_NO_MEMORY) - order-9 block starvation:
+
+  https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1561
+
+  Diagnose a GB10 unified-memory host's GPU freezes, name the failure class,
+  and report the mitigations it is missing.
+
+  WHAT IT DOES
+
+    A GB10 host can wedge so hard that the kernel never panics, the OOM killer
+    never fires, and the machine needs a physical power cycle. Faults that look
+    identical from outside need different fixes, so "the GPU froze" is not a
+    diagnosis. This model reads the current boot and the one before it, names
+    the failure class, reports which protections the host is missing, applies
+    the ones with evidence behind them, and composes an upstream report.
+
+    It reads the current boot AND the one before it, because a wedge ends the
+    journal: the evidence lives at the end of the previous boot. It then
+    reports which protections are missing, ranked, and the exact commands to
+    add them.
+
+  INSTALL
+
+      swamp extension pull @svendowideit/gb10-stability
+
+  DEPENDENCIES
+
+    None to pull. At run time it shells out to journalctl, nvidia-smi and
+    systemctl, which ship with DGX OS, and to the gh CLI for the issue watch.
+    Applying needs an elevation route for @svendowideit/sudo; if none is
+    granted it fails with that extension's own explanation rather than
+    half-installing anything.
+
+  RUN
+
+      # Classify this host. Writes diagnosis: the failure class, the NVRM and
+      # Xid evidence behind it, and the ranked list of missing protections.
+      swamp behavior run gb10 diagnose
+
+      # Re-run it later and compare against the stored diagnosis. Writes
+      # status with a verdict of baseline, improved, regressed or unchanged,
+      # so you can tell whether a mitigation actually helped.
+      swamp behavior run gb10 status
+
+      # Apply the clock cap and the PSI watchdog, and start them at boot.
+      # The method stages on the host; the workflow's sudo step installs, so
+      # this is the one command you need. Idempotent.
+      swamp workflow run @svendowideit/gb10-stability-apply
+
+      # Undo it, including resetting the GPU clock range.
+      swamp workflow run @svendowideit/gb10-stability-rollback
+
+      # Check NVIDIA issues 1358 and 1561 for new comments or a state change
+      # since the last watch. Writes issues; a verdict of new-information
+      # means there is something to read.
+      swamp behavior run gb10 watch
+
+      # Compose a comment for the issue out of the diagnosis you just took.
+      # It writes the draft resource; posting stays your decision.
+      swamp behavior run gb10 draftIssueUpdate
+
+  CONFIGURE
+
+    Global arguments (set at creation with --global-arg key=value):
+
+      clockCapMhz      Cap to apply; 0 derives 70 percent    (default 0)
+                       of clocks.max.sm
+      clockCapUnit     systemd unit name for the cap       (default gb10-clock-cap)
+      psiUnit          systemd unit name for the watchdog  (default gb10-psi-watchdog)
+      psiThresholdPercent  PSI full avg10 that counts as   (default 10)
+                       a stall
+      psiSustainSec    Seconds of stall before acting      (default 300)
+      alertModel       Notify model to call; empty means   (default empty)
+                       alerts are a no-op
+      issueRepo        Repository to watch                (default NVIDIA/open-gpu-kernel-modules)
+      issueNumbers     Issues to watch                     (default [1358, 1561])
+      sudoModel        Model used for privileged writes    (default sudo-default)
+      dryRun           Plan rather than apply              (default false)
+
+  UPGRADE
+
+    Update the extension, then run the upgrade workflow. The same command
+    installs when nothing is on the host and upgrades when it is: it re-renders
+    both units, reinstalls them and restarts the services. It is idempotent, it
+    asks nothing, and a host that is already current is a no-op.
+
+        swamp extension update @svendowideit/gb10-stability
+        swamp workflow run @svendowideit/gb10-stability-upgrade
+
+  WHAT IT INSTALLS
+
+    Two systemd units and one script, only when mitigate runs:
+    /etc/systemd/system/gb10-clock-cap.service, /etc/systemd/system/
+    gb10-psi-watchdog.service and /usr/local/lib/gb10-stability/
+    psi-watchdog.sh. All three are written through @svendowideit/sudo.
+    diagnose, status and watch write no files and change no setting.
+
+repository: https://github.com/svendowideit/swamp-extensions
+
+license: MIT
+
+paths:
+  base: manifest
+
+models:
+  - gb10_stability.ts
+
+workflows:
+  - gb10-stability-apply.yaml
+  - gb10-stability-rollback.yaml
+  - gb10-stability-upgrade.yaml
+
+dependencies:
+  - '@svendowideit/sudo'
+
+additionalFiles:
+  - README.md
+  - LICENSE.txt
+  - test-factory.yaml
+
+platforms:
+  - linux-aarch64
+  - linux-x86_64
+

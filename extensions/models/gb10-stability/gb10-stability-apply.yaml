@@ -1,0 +1,57 @@
+id: 7d2f1c44-3a8b-4e21-9c6d-5b0e8f2a1d93
+name: "@svendowideit/gb10-stability-apply"
+description: |
+  Install and start the GB10 clock cap and memory-PSI recovery watchdog.
+
+  Two halves on purpose: `mitigate` stages the units on the host, because a
+  model method cannot elevate under worker remote execution, and this workflow
+  runs the staged install script through @svendowideit/sudo - the only place
+  elevation may happen.
+
+      swamp workflow run @svendowideit/gb10-stability-apply
+
+  The model instance is `gb10`; create it with `swamp model create` first. The
+  job carries no placement, so it runs where you run it - add target/affinity
+  to place it on a worker. Idempotent. Undo with
+  @svendowideit/gb10-stability-rollback.
+
+tags:
+  swamp: gb10-stability
+  kind: apply
+jobs:
+  - name: apply
+    description: Stage on the target host, then install and start both units.
+    steps:
+      - name: stage
+        description: Render the units and write them, plus the install script, to the staging dir on this host.
+        task:
+          type: model_method
+          modelType: '@svendowideit/gb10-stability'
+          modelName: gb10
+          methodName: mitigate
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+      - name: install
+        description: Run the staged install script as root through the sudo ladder, then enable and start both units.
+        task:
+          type: model_method
+          modelType: '@svendowideit/sudo'
+          modelName: sudo-default
+          methodName: run
+          inputs:
+            operation: runScript
+            allowedOperations:
+              - runScript
+            args:
+              script: /tmp/gb10-stability-staging/install.sh
+        dependsOn:
+          - step: stage
+            condition:
+              type: succeeded
+        weight: 0
+        allowFailure: false
+    dependsOn: []
+    weight: 0
+version: 1
+

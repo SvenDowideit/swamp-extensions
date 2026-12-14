@@ -1,0 +1,53 @@
+id: 3b9e6a12-8c47-4d90-a1f5-6e2d7b4c8f06
+name: "@svendowideit/gb10-stability-rollback"
+description: |
+  Remove the GB10 clock cap and memory-PSI recovery watchdog.
+
+  Stops and disables both units, removes both unit files and the watchdog
+  script, and reloads systemd. Stage first on the host, then elevate - the same
+  split as the apply workflow, for the same reason.
+
+      swamp workflow run @svendowideit/gb10-stability-rollback
+
+  Use it when the upstream bug is fixed, or to undo an experiment.
+
+tags:
+  swamp: gb10-stability
+  kind: rollback
+jobs:
+  - name: rollback
+    description: Stage the teardown script on the host, then run it as root.
+    steps:
+      - name: stage
+        description: Rewrite the units and the teardown script into the staging dir on this host.
+        task:
+          type: model_method
+          modelType: '@svendowideit/gb10-stability'
+          modelName: gb10
+          methodName: rollback
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+      - name: remove
+        description: Run the staged teardown script as root through the sudo ladder.
+        task:
+          type: model_method
+          modelType: '@svendowideit/sudo'
+          modelName: sudo-default
+          methodName: run
+          inputs:
+            operation: runScript
+            allowedOperations:
+              - runScript
+            args:
+              script: /tmp/gb10-stability-staging/uninstall.sh
+        dependsOn:
+          - step: stage
+            condition:
+              type: succeeded
+        weight: 0
+        allowFailure: false
+    dependsOn: []
+    weight: 0
+version: 1
+

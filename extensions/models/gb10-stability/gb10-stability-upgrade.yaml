@@ -1,0 +1,35 @@
+id: 9c4d1e77-2a58-4b13-8f60-3d7e5a91c204
+name: "@svendowideit/gb10-stability-upgrade"
+description: |
+  Bring an existing gb10-stability install onto the units this version renders.
+
+  Upgrading is two steps, and this is the second one. Update the extension
+  first, then run this: it re-renders both units and runs the same install as
+  apply, so the on-host units match the installed version. Nothing is
+  uninstalled in between, so a host that is already current is a no-op.
+
+      swamp extension update @svendowideit/gb10-stability
+      swamp workflow run @svendowideit/gb10-stability-upgrade
+
+  It is apply under a name that says what you mean, so there is one upgrade
+  command to remember rather than a procedure.
+
+tags:
+  swamp: gb10-stability
+  kind: upgrade
+jobs:
+  - name: upgrade
+    description: Re-render and reinstall both units through the apply workflow.
+    steps:
+      - name: apply
+        description: The install path, reused so an upgrade cannot drift from it.
+        task:
+          type: workflow
+          workflowIdOrName: '@svendowideit/gb10-stability-apply'
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+    dependsOn: []
+    weight: 0
+version: 1
+

@@ -1,6 +1,6 @@
 manifestVersion: 1
 name: "@figy/pi-agent"
-version: "2026.12.14.2"
+version: "2026.12.14.3"
 description: >
   Keep every machine's pi configuration identical: install and upgrade pi with
   @svendowideit/pi-agent, sync the theme, and union the models and providers
@@ -59,6 +59,14 @@ description: >
       # Install or upgrade pi itself on this host, then install the theme.
       swamp behavior run pi-config install --input update=true
 
+      # Enforce a declared state on this host, which the union must not undo:
+      # move a model onto the provider it belongs on, and set provider fields.
+      # A model nobody carries is reported, never deleted; a destination no
+      # provider declares is refused. dryRun=true reports without writing.
+      swamp behavior run pi-config configure \
+        --input 'desired:json={"placements":[{"model":"ornith:latest","provider":"ollama-eieio"}]}' \
+        --input dryRun=true
+
   CONFIGURE
 
     Global arguments: herdrModel (behaviour instance of @svendowideit/herdr-core;
@@ -73,7 +81,8 @@ description: >
     pi-agent on a host that has swamp but no pi), repos (per-machine repository
     directory when they differ), themes (default true), verify (default true;
     after writing, call every provider once and report which answered), dryRun
-    (sync only, default false).
+    (sync only, default false). `configure` takes `desired` (JSON of providers
+    and placements) and `dryRun`.
 
   WHAT IT INSTALLS
 
@@ -93,6 +102,7 @@ paths:
 models:
   - pi_sync.ts
   - pi_sync_methods.ts
+  - pi_desired.ts
 
 dependencies:
   - '@svendowideit/pi-agent'
@@ -105,6 +115,7 @@ additionalFiles:
   - LICENSE.txt
   - pi_sync_test.ts
   - pi_sync_methods_test.ts
+  - pi_desired_test.ts
 
 platforms:
   - linux-x86_64

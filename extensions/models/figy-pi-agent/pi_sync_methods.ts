@@ -22,6 +22,7 @@ import {
   safeName,
   type Source,
 } from "./pi_sync.ts";
+import { applyDesired, extraModels, parseDesired } from "./pi_desired.ts";
 
 const GlobalArgsSchema = z.object({
   herdrModel: z.string().default("").describe(
@@ -56,6 +57,9 @@ const HostArgsSchema = z.object({
 const PlanArgsSchema = HostArgsSchema;
 
 const SyncArgsSchema = PlanArgsSchema.extend({
+  desired: z.string().default("").describe(
+    "JSON declaration to enforce before comparing; empty means the plain union.",
+  ),
   dryRun: z.boolean().default(false).describe(
     "Report what would be written and write nothing.",
   ),
@@ -83,6 +87,24 @@ const InstallArgsSchema = z.object({
   theme: z.boolean().default(true).describe(
     "Install and select the bundled theme after installing pi.",
   ),
+});
+
+const ConfigureArgsSchema = z.object({
+  desired: z.string().describe(
+    "JSON of the settings to enforce: providers (name to fields) and placements (model to provider).",
+  ),
+  dryRun: z.boolean().default(false).describe(
+    "Report what would change and write nothing.",
+  ),
+});
+
+const ConfigureSchema = z.object({
+  machine: z.string(),
+  written: z.boolean(),
+  moved: z.number(),
+  providers: z.number(),
+  moves: z.array(z.string()),
+  capturedAt: z.string(),
 });
 
 type GlobalArgs = z.infer<typeof GlobalArgsSchema>;
@@ -332,6 +354,37 @@ export async function readRemoteFile(
   };
 }
 
+/** The first line of a version command's output, trimmed. */
+export function versionLine(stdout: string): string {
+  const first = stdout.trim().split("\n")[0] ?? "";
+  return first.trim();
+}
+
+/**
+ * Ask pi itself for its version.
+ *
+ * The managed installer records install/current-version, but a pi installed any
+ * other way has no marker, and an empty version is worse than asking: the
+ * launcher sits at a known path and answers in milliseconds.
+ */
+async function launcherVersion(
+  ctx: MethodContext,
+  machine: string,
+  dir: string,
+): Promise<string> {
+  try {
+    await callHerdr(ctx, "exec", {
+      argv: [dir + "/bin/pi", "--version"],
+      machine,
+    });
+    const result = extractExec(await herdrData(ctx, "exec-result"), machine);
+    if (!result || result.code !== 0) return "";
+    return versionLine(result.stdout);
+  } catch {
+    return "";
+  }
+}
+
 async function callHerdr(
   ctx: MethodContext,
   method: string,
@@ -485,6 +538,9 @@ async function readHost(
         const settings = await readRemoteFile(ctx, machine, files.settings);
         state.modelsPresent = false;
         state.piVersion = version.text?.trim() ?? "";
+        if (!state.piVersion) {
+          state.piVersion = await launcherVersion(ctx, machine, dir);
+        }
         state.piInstalled = Boolean(state.piVersion) || settings.text !== null;
         state.kind = classifyHost({
           reachable: true,
@@ -507,7 +563,13 @@ async function readHost(
     }
 
     state.piVersion = versionText?.trim() ?? "";
-    state.piInstalled = versionText !== null || settingsText !== null;
+    if (!state.piVersion && machine !== LOCAL) {
+      // A pi installed outside @svendowideit/pi-agent leaves no marker file, so
+      // ask the launcher rather than report no version at all.
+      state.piVersion = await launcherVersion(ctx, machine, dir);
+    }
+    state.piInstalled = versionText !== null || settingsText !== null ||
+      Boolean(state.piVersion);
     if (modelsText === null) {
       state.modelsPresent = false;
       state.kind = classifyHost({
@@ -1014,7 +1076,12 @@ async function sync(
 ): Promise<{ dataHandles: Array<{ name: string }> }> {
   const machines = await selectedMachines(ctx, args);
   const hosts = await surveyHosts(ctx, machines);
-  const { merged } = mergeConfigs(sourcesOf(hosts));
+  const union = mergeConfigs(sourcesOf(hosts)).merged;
+  // A declared placement is enforced after the union, otherwise a host that
+  // still lists the model under its old provider would put it back.
+  const merged = args.desired
+    ? applyDesired(union, parseDesired(args.desired)).config
+    : union;
   const dir = agentDir(ctx.globalArgs);
   const files = agentFiles(dir);
   const themeSource = hosts.find((host) => host.theme);
@@ -1041,7 +1108,10 @@ async function sync(
         (item) => `${item.provider}/${item.model}`,
       ),
       extraProviders: [],
-      upToDate: isUpToDate(host.config ?? { providers: {} }, merged),
+      // A host that still carries a moved model under its old provider is
+      // stale, even though the union lists that model somewhere else.
+      upToDate: isUpToDate(host.config ?? { providers: {} }, merged) &&
+        extraModels(host.config ?? { providers: {} }, merged).length === 0,
       backup: "",
       detail: host.error,
     };
@@ -1315,10 +1385,54 @@ async function install(
   return { dataHandles: [await ctx.writeResource("install", "current", data)] };
 }
 
+/** Enforce the settings a person decided on, on this host. */
+async function configure(
+  args: z.infer<typeof ConfigureArgsSchema>,
+  ctx: MethodContext,
+): Promise<{ dataHandles: Array<{ name: string }> }> {
+  const desired = parseDesired(args.desired);
+  const files = agentFiles(agentDir(ctx.globalArgs));
+  const raw = await readLocal(files.models);
+  if (raw === null) {
+    throw new Error("no models.json to configure: " + files.models);
+  }
+  const applied = applyDesired(parseModelsJson(raw), desired);
+  if (applied.missing.length > 0) {
+    throw new Error(
+      "no provider carries these models, so nothing was changed: " +
+        applied.missing.join(", "),
+    );
+  }
+  const content = renderConfig(applied.config);
+  const changed = content !== raw;
+  if (changed && !args.dryRun) {
+    await writeHost(ctx, LOCAL, files.models + ".bak", raw);
+    await writeHost(ctx, LOCAL, files.models, content);
+  }
+  for (const move of applied.moves) {
+    ctx.logger?.info(
+      "placed " + move.model + " on " + move.to + ", off " + move.from,
+    );
+  }
+  const data = {
+    machine: LOCAL,
+    written: changed && !args.dryRun,
+    moved: applied.moves.length,
+    providers: Object.keys(applied.config.providers).length,
+    moves: applied.moves.map((move) =>
+      move.model + ": " + move.from + " to " + move.to
+    ),
+    capturedAt: new Date().toISOString(),
+  };
+  return {
+    dataHandles: [await ctx.writeResource("configure", "current", data)],
+  };
+}
+
 /** The extension's model. */
 export const model = {
   type: "@figy/pi-agent",
-  version: "2026.12.14.2",
+  version: "2026.12.14.3",
   globalArguments: GlobalArgsSchema,
   upgrades: [
     {
@@ -1337,6 +1451,12 @@ export const model = {
       toVersion: "2026.12.14.2",
       description:
         "sync now proves the configuration it writes: after the files are in place it calls @svendowideit/pi-agent's verifyProviders, records providersPassed, providersFailed and one row per provider with pi's own message, and logs a pass or fail line each. A configured provider is not a working one, so the report no longer implies success from files alone. The check runs where pi runs, and a host that is not this one is verified there rather than reported as proven.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.14.3",
+      description:
+        "Adds a declared desired state for the parts a union must not undo: parseDesired refuses a state that is not usable (not JSON, not an object, providers not an object, placements not an array, a placement without a model or provider), applyDesired applies declared provider settings over the config and moves a model between providers so the old provider cannot keep a copy the union would resurrect, and extraModels reports a model a host carries that the union does not list. Parsing and the three decisions are tested in pi_desired_test.ts.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],
@@ -1368,6 +1488,12 @@ export const model = {
     install: {
       description: "The result of installing, upgrading and theming pi here.",
       schema: InstallSchema,
+      lifetime: "infinite",
+      garbageCollection: 10,
+    },
+    configure: {
+      description: "What a configure run changed on this host.",
+      schema: ConfigureSchema,
       lifetime: "infinite",
       garbageCollection: 10,
     },
@@ -1404,6 +1530,16 @@ export const model = {
       arguments: InstallArgsSchema,
       execute: (args: z.infer<typeof InstallArgsSchema>, ctx: MethodContext) =>
         install(args, ctx),
+    },
+    configure: {
+      description:
+        "Enforce declared provider settings and model placement in this host's " +
+        "models.json, with a backup, so the union cannot undo the decision.",
+      arguments: ConfigureArgsSchema,
+      execute: (
+        args: z.infer<typeof ConfigureArgsSchema>,
+        ctx: MethodContext,
+      ) => configure(args, ctx),
     },
   },
 };

@@ -61,6 +61,7 @@ Per-call arguments:
 | `repos` | sync | `{}` | per-machine swamp repository, when they differ |
 | `themes` | sync | `true` | copy the theme file and its settings key |
 | `verify` | sync | `true` | after writing, call every provider once and report which answered |
+| `desired` | configure | *(required)* | JSON of providers and placements to enforce |
 | `dryRun` | sync | `false` | report what would be written |
 | `update` | install | `false` | upgrade an installed pi instead of installing |
 | `force` | install | `false` | reinstall even when already current |
@@ -179,6 +180,24 @@ carries it per machine and `remoteRepo` is the fallback for all of them. With
 neither set the install fails with a message naming the fix rather than guessing
 a path. A host with no swamp at all is out of scope: that is a decision for the
 operator, not for this extension.
+
+### A declared state the union must not undo
+
+A union drifts towards whatever every host has, which is wrong when a model
+belongs on one provider on purpose. `configure` applies a declared state over
+the config on this host:
+
+```sh
+swamp behavior run pi-config configure \
+  --input 'desired:json={"placements":[{"model":"Qwen4-35B-FP8","provider":"eieio-qwen4"}]}' \
+  --input dryRun=true
+```
+
+A placement removes the model from every provider before inserting it on the
+destination, so the old provider cannot keep a copy the union would resurrect.
+A provider entry overwrites those fields and keeps the rest. A model nobody
+carries is reported as missing rather than invented, and a destination no
+provider declares is refused — a typo cannot silently delete a model.
 
 ### A synced config proves nothing until a provider answers
 

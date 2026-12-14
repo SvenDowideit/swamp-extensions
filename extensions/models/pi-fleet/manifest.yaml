@@ -1,0 +1,145 @@
+manifestVersion: 1
+name: "@svendowideit/pi-fleet"
+version: "2026.12.14.1"
+description: >
+  Report a fleet of terminals as it really is: every terminal in every tab of
+  every space on every machine, which are running, which ones the host killed,
+  whether each is on the addin version installed now, and what each costs in
+  cpu, memory and io - joined from records the fleet already writes, with every
+  number no owner can produce named as unknown instead of guessed.
+
+  WHAT IT DOES
+
+    A herdr-core fleet already knows where every terminal and every pi session
+    runs and how it ended, herdr-core can turn each terminal's pid into cpu,
+    memory and io, and the pi addin already counts each session's turns, tokens
+    and cost. Nothing joined them, so "what is running, what did the machine
+    kill, what is eating cpu, and is anything still on an old addin?" could only
+    be answered by reading terminal after terminal. This extension is that join,
+    and nothing else: one read-only `snapshot` method reads herdr-core's
+    `terminal`, `terminal-sample` and `pi-session` records and the addin's
+    `usage` record, writes one row per terminal plus a fleet roll-up, and prints
+    a report. Prefer it to reading the terminals yourself: the result is typed
+    swamp data you can query, and the report says what is unknown rather than
+    printing a zero.
+
+  INSTALL
+
+      swamp extension pull @svendowideit/pi-fleet
+
+  DEPENDENCIES
+
+    The records it joins, from the two extensions that own them:
+
+      @svendowideit/herdr-core            terminals and samples: where each
+                                        terminal sits and what it costs
+      @svendowideit/swamp-ide-pi-plugin   usage: turns, tokens and cost
+
+    Both are optional at run time: without them the snapshot writes an empty
+    fleet and says which record is missing, rather than failing.
+
+  RUN
+
+      # Create the definition once. `pi-fleet` matches the type, and `fleet`
+      # is already taken by @svendowideit/fleet-inventory in this repo.
+      swamp behavior create @svendowideit/pi-fleet pi-fleet
+
+      # Join the two records and print the report: what is running, what died
+      # unexpectedly, who ended what, the addin version match, and the token
+      # and cost totals.
+      swamp behavior run pi-fleet snapshot
+
+      # The records are snapshots, so refresh them first when the picture must
+      # be current. All are read-only and safe to run at any time.
+      swamp behavior run herdr-core terminals --input all=true
+      swamp behavior run herdr-core sample
+      swamp behavior run herdr-core pi-sessions
+      swamp behavior run @svendowideit/swamp-ide-pi-plugin usage ide-pi
+
+      # Read the report again later without re-running anything: it is stored
+      # with the run, so a review can happen after the fact.
+      swamp report get @svendowideit/pi-fleet-report \
+        --model pi-fleet --markdown
+
+      # Ask the JSON for the machine-readable answer to one question: which
+      # sessions the host killed.
+      swamp data query 'name == "current" && modelName == "pi-fleet"' \
+        --select content
+
+  CONFIGURE
+
+    Global arguments, set on the definition:
+
+      herdrType     behavior type that owns the pi-sessions record
+                    (@svendowideit/herdr-core)
+      addinType     behavior type that owns the addin usage record
+                    (@svendowideit/swamp-ide-pi-plugin)
+
+    Per-call arguments: `snapshot` takes none. Point the global arguments at
+    another type when your fleet records under a different name.
+
+  What a row says about a terminal: `running` while it is live; `died
+  unexpectedly` when the host ended it (`host_shutdown`, `server_stop`,
+  `holder_lost`, `signaled`, `stopped_by_restart`); `ended by a person` when it
+  was `exited` or `killed` or carries `pi.state=exited`. Each pi session's
+  `pi.version` is compared with the addin version installed now, and a session
+  with no label at all is counted separately rather than hidden.
+
+  UPGRADE
+
+    Nothing is installed on the host, so upgrading this extension is a refresh
+    and a re-run. One workflow does both - it refreshes the four records it
+    joins and then snapshots them:
+
+        swamp workflow run @svendowideit/pi-fleet-upgrade
+
+    The extension's own code is upgraded separately:
+
+        swamp extension update @svendowideit/pi-fleet
+
+  WHAT IT INSTALLS
+
+    Nothing on the host - no services, cron triggers, daemons or webhooks. It
+    reads existing swamp data and writes swamp resources and one report.
+
+repository: 'https://github.com/svendowideit/swamp-extensions'
+
+license: MIT
+
+paths:
+  base: manifest
+
+models:
+  - pi_fleet.ts
+
+reports:
+  - pi_fleet_report.ts
+
+workflows:
+  - pi-fleet-upgrade.yaml
+
+dependencies: []
+
+optionalDependencies:
+  - '@svendowideit/herdr-core'
+  - '@svendowideit/swamp-ide-pi-plugin'
+
+additionalFiles:
+  - README.md
+  - LICENSE.txt
+  - pi_fleet_test.ts
+  - pi_fleet_report_test.ts
+
+platforms:
+  - linux-x86_64
+  - linux-aarch64
+  - darwin-x86_64
+  - darwin-aarch64
+  - windows-x86_64
+
+labels:
+  - pi
+  - fleet
+  - sessions
+  - report
+  - herdr-core

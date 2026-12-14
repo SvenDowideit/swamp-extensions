@@ -1,0 +1,109 @@
+name: '@svendowideit/pi-fleet-upgrade'
+id: 6b1c2f83-9a47-4d05-b1e6-0c7f5a2d9e18
+description: >-
+  Refresh everything the fleet report joins, then report. The extension installs
+  nothing, so upgrading it means re-reading the records its owners write and
+  snapshotting them again - one command instead of five.
+
+inputs:
+  herdrModel:
+    type: string
+    default: ''
+    description: >-
+      Behaviour instance of @svendowideit/herdr-core whose terminals, samples and
+      pi-sessions are refreshed. There is no safe default: instances are named
+      per session, so pass the one the dashboard uses.
+  addinModel:
+    type: string
+    default: ide-pi
+    description: Behaviour instance of the pi addin that owns the usage record.
+  fleetModel:
+    type: string
+    default: pi-fleet
+    description: Behaviour instance of @svendowideit/pi-fleet that reports.
+
+jobs:
+  - name: main
+    description: >-
+      The three herdr-core steps run in order on purpose: they drive one
+      instance, and calling it concurrently would contend on its lock.
+    steps:
+      - name: terminals
+        description: >-
+          Re-read which terminals exist, where they sit and how they ended, so
+          the report is not describing yesterday's tabs.
+        task:
+          type: model_method
+          modelType: '@svendowideit/herdr-core'
+          modelName: ${{ inputs.herdrModel }}
+          methodName: terminals
+          inputs:
+            all: true
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+      - name: sample
+        description: >-
+          Sample each terminal's pid for cpu, memory and io. Sequential after
+          terminals because it samples the pids that step just recorded.
+        task:
+          type: model_method
+          modelType: '@svendowideit/herdr-core'
+          modelName: ${{ inputs.herdrModel }}
+          methodName: sample
+          inputs: {}
+        dependsOn:
+          - step: terminals
+            condition:
+              type: succeeded
+        weight: 0
+        allowFailure: false
+      - name: sessions
+        description: >-
+          Re-read which pi session runs where, and on which addin version. Same
+          instance as the two steps above, so it waits for them.
+        task:
+          type: model_method
+          modelType: '@svendowideit/herdr-core'
+          modelName: ${{ inputs.herdrModel }}
+          methodName: pi-sessions
+          inputs: {}
+        dependsOn:
+          - step: sample
+            condition:
+              type: succeeded
+        weight: 0
+        allowFailure: false
+      - name: usage
+        description: >-
+          Re-fold the pi addin's activity log so turns, tokens and cost are
+          current rather than from the last time someone asked.
+        task:
+          type: model_method
+          modelType: '@svendowideit/swamp-ide-pi-plugin'
+          modelName: ${{ inputs.addinModel }}
+          methodName: usage
+          inputs: {}
+        dependsOn:
+          - step: sessions
+            condition:
+              type: succeeded
+        weight: 0
+        allowFailure: false
+      - name: snapshot
+        description: >-
+          Join the refreshed records into one row per terminal plus a roll-up,
+          and print the report.
+        task:
+          type: model_method
+          modelType: '@svendowideit/pi-fleet'
+          modelName: ${{ inputs.fleetModel }}
+          methodName: snapshot
+          inputs: {}
+        dependsOn:
+          - step: usage
+            condition:
+              type: succeeded
+        weight: 0
+        allowFailure: false
+

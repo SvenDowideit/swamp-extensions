@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5797"><span class="tier A">A</span>manual: lifecycles general availability docs edit — remove e</a><a href="#issue-5795"><span class="tier A">A</span>uat: lifecycle targeting journey (list targets, select by ta</a><a href="#issue-5793"><span class="tier A">A</span>lifecycles: stop re-scanning bundle_types and re-probing its</a><a href="#issue-5755"><span class="tier A">A</span>Registry: write-parity harness proves Mongo can&#39;t tell wheth</a><a href="#issue-5790"><span class="tier A">A</span>manual: document swamp behavior lifecycles (explanation, tut</a><a href="#issue-5794"><span class="tier A">A</span>lifecycles: behavior lifecycle set reports a cleared lost tr</a><a href="#issue-5788"><span class="tier A">A</span>lifecycles: measure type-loading performance before vs after</a><a href="#issue-5789"><span class="tier A">A</span>lifecycles: data delete/rename and extension pull refusals c</a><a href="#issue-5786"><span class="tier A">A</span>uat: user-facing journeys for swamp behavior lifecycles agai</a><a href="#issue-5785"><span class="tier A">A</span>lifecycles: on v3, the transition intent commits before the </a><a href="#issue-5780"><span class="tier A">A</span>lifecycles: an attached lifecycle can target a list of types</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5800"><span class="tier A">A</span>lifecycles: design timers (transition after time in a state)</a><a href="#issue-5797"><span class="tier A">A</span>manual: lifecycles general availability docs edit — remove e</a><a href="#issue-5795"><span class="tier A">A</span>uat: lifecycle targeting journey (list targets, select by ta</a><a href="#issue-5793"><span class="tier A">A</span>lifecycles: stop re-scanning bundle_types and re-probing its</a><a href="#issue-5755"><span class="tier A">A</span>Registry: write-parity harness proves Mongo can&#39;t tell wheth</a><a href="#issue-5790"><span class="tier A">A</span>manual: document swamp behavior lifecycles (explanation, tut</a><a href="#issue-5794"><span class="tier A">A</span>lifecycles: behavior lifecycle set reports a cleared lost tr</a><a href="#issue-5788"><span class="tier A">A</span>lifecycles: measure type-loading performance before vs after</a><a href="#issue-5789"><span class="tier A">A</span>lifecycles: data delete/rename and extension pull refusals c</a><a href="#issue-5786"><span class="tier A">A</span>uat: user-facing journeys for swamp behavior lifecycles agai</a><a href="#issue-5785"><span class="tier A">A</span>lifecycles: on v3, the transition intent commits before the </a></aside><div>
 
 <article class="item" id="issue-4845">
 <h2><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-stream builds rated check-vendor instead of vulnerable</h2>
@@ -76,6 +76,14 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-5800">
+<h2><span class="tier A">A</span>lifecycles: design timers (transition after time in a state) and declared triggers (external events run methods)</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-14T14:20:06.712Z">2026-12-14T14:20:06.712Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5800" rel="noopener">lab#5800</a></div>
 </article>
 <article class="item" id="issue-5797">
 <h2><span class="tier A">A</span>manual: lifecycles general availability docs edit — remove experimental notes, GA example version</h2>
@@ -157,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5785" rel="noopener">lab#5785</a></div>
 </article>
-<article class="item" id="issue-5780">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5780">
 <h2><span class="tier A">A</span>lifecycles: an attached lifecycle can target a list of types and select definitions by name or tag</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-13T12:19:43.062Z">2026-12-13T12:19:43.062Z</time></span></div>
@@ -165,7 +173,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5780" rel="noopener">lab#5780</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5779">
+<article class="item" id="issue-5779">
 <h2><span class="tier A">A</span>lifecycles: an optional adopt function gives behaviors that existed before their type&#39;s lifecycle their real starting state</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-13T09:51:23.809Z">2026-12-13T09:51:23.809Z</time></span></div>
@@ -2750,29 +2758,45 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-5800">
-<h2><span class="tier B">B</span>lifecycles: design timers (transition after time in a state) and declared triggers (external events run methods)</h2>
+<article class="item" id="issue-5699">
+<h2><span class="tier B">B</span>serve host: swamp serve host status and swamp serve host stop through a stop request</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-14T13:57:18.326Z">2026-12-14T13:57:18.326Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-14T14:56:56.319Z">2026-12-14T14:56:56.319Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5800" rel="noopener">lab#5800</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5699" rel="noopener">lab#5699</a></div>
 </article>
-<article class="item" id="issue-5802">
-<h2><span class="tier B">B</span>lifecycles: output polish — doctor summary counts refusals, attached owner marked, data versions before first record, wording batch</h2>
+<article class="item" id="issue-5801">
+<h2><span class="tier B">B</span>extensions: swamp extension info shows an extension&#39;s minimum swamp version; design doc notes blank means no minimum</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-14T13:56:06.502Z">2026-12-14T13:56:06.502Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-14T14:42:03.694Z">2026-12-14T14:42:03.694Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5802" rel="noopener">lab#5802</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5801" rel="noopener">lab#5801</a></div>
 </article>
 <article class="item" id="issue-5783">
 <h2><span class="tier B">B</span>writeResource silently overwrites data of a different spec that shares an instance name</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-14T13:52:04.422Z">2026-12-14T13:52:04.422Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-14T14:33:38.532Z">2026-12-14T14:33:38.532Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5783" rel="noopener">lab#5783</a></div>
+</article>
+<article class="item" id="issue-5802">
+<h2><span class="tier B">B</span>lifecycles: output polish — doctor summary counts refusals, attached owner marked, data versions before first record, wording batch</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-14T14:33:25.466Z">2026-12-14T14:33:25.466Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5802" rel="noopener">lab#5802</a></div>
+</article>
+<article class="item" id="issue-5805">
+<h2><span class="tier B">B</span>Dashboard · View latest on a step report can silently switch to a different method</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-14T14:13:11.350Z">2026-12-14T14:13:11.350Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5805" rel="noopener">lab#5805</a></div>
 </article>
 <article class="item" id="issue-5814">
 <h2><span class="tier B">B</span>Dashboard · Workflow summary can linger on “Loading report” after a successful run</h2>
@@ -2789,22 +2813,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5806" rel="noopener">lab#5806</a></div>
-</article>
-<article class="item" id="issue-5805">
-<h2><span class="tier B">B</span>Dashboard · View latest on a step report can silently switch to a different method</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-14T13:31:07.868Z">2026-12-14T13:31:07.868Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5805" rel="noopener">lab#5805</a></div>
-</article>
-<article class="item" id="issue-5801">
-<h2><span class="tier B">B</span>extensions: swamp extension info shows an extension&#39;s minimum swamp version; design doc notes blank means no minimum</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-14T01:00:50.832Z">2026-12-14T01:00:50.832Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5801" rel="noopener">lab#5801</a></div>
 </article>
 <article class="item" id="issue-5746">
 <h2><span class="tier B">B</span>stagecraft: per-driver next record for drive, plus drive edge cases</h2>
@@ -2829,14 +2837,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5726" rel="noopener">lab#5726</a></div>
-</article>
-<article class="item" id="issue-5699">
-<h2><span class="tier B">B</span>serve host: swamp serve host status and swamp serve host stop through a stop request</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-11T22:45:01.855Z">2026-12-11T22:45:01.855Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5699" rel="noopener">lab#5699</a></div>
 </article>
 <article class="item" id="issue-5618">
 <h2><span class="tier B">B</span>Design: one OAuth approval for a serve host covers every workspace it runs</h2>
@@ -2910,7 +2910,15 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5816">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5817">
+<h2><span class="tier C">C</span>lifecycles: final and initial become optional (default [] and the first state); every field with a natural default is optional</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-14T14:18:24.208Z">2026-12-14T14:18:24.208Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5817" rel="noopener">lab#5817</a></div>
+</article>
+<article class="item" id="issue-5816">
 <h2><span class="tier C">C</span>Docs: data reference should cover the cross-run spec refusal for duplicate instance names</h2>
 <p class="lede">Open issue</p>
 <div class="meta"><span><time datetime="2026-12-14T13:51:56.041Z">2026-12-14T13:51:56.041Z</time></span></div>
@@ -4015,13 +4023,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>493 items across 1 source(s) in this window:
-1 critical, 334 notable, 20 routine,
-138 minor.</p>
-<ul><li><strong>issues</strong> — 493</li></ul></section>
+<p>494 items across 1 source(s) in this window:
+1 critical, 335 notable, 19 routine,
+139 minor.</p>
+<ul><li><strong>issues</strong> — 494</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-14T14:01:33.044Z">2026-12-14T14:01:33.044Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-14T15:02:12.756Z">2026-12-14T15:02:12.756Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

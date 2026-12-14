@@ -1,0 +1,87 @@
+name: '@figy/pi-agent-upgrade'
+id: 3d9a1f60-7c2b-4e51-8ab4-9f0c1d5e7a24
+description: >-
+  Upgrade a fleet in one run: read every host, move pi itself to the newest
+  release where the installer owns it, then write the union of providers and
+  models and prove each provider answers. Idempotent, so it is also the command
+  to re-run after anything changes on any machine.
+
+inputs:
+  piModel:
+    type: string
+    default: pi-config
+    description: Behaviour instance of @figy/pi-agent to drive.
+  allMachines:
+    type: boolean
+    default: true
+    description: >-
+      Include every machine herdr-core knows. The local host is always included.
+  update:
+    type: boolean
+    default: true
+    description: >-
+      Move pi to the newest release on this host. Set false on a fleet that pins
+      its own versions and only wants the configuration re-unioned.
+  verify:
+    type: boolean
+    default: true
+    description: >-
+      After writing, call every configured provider once and report which
+      answered, so a sync is not reported as done on files alone.
+
+jobs:
+  - name: main
+    description: Read, upgrade, then write and prove.
+    steps:
+      - name: survey
+        description: >-
+          Read models.json from every host before changing anything, so the
+          upgrade is applied to what is really there.
+        task:
+          type: model_method
+          modelType: '@figy/pi-agent'
+          modelName: ${{ inputs.piModel }}
+          methodName: survey
+          inputs:
+            allMachines: ${{ inputs.allMachines }}
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+      - name: install
+        description: >-
+          Move pi itself to the newest release through @svendowideit/pi-agent,
+          then install and select the bundled theme. Skipped when update=false.
+        guard: ${{ inputs.update == false }}
+        task:
+          type: model_method
+          modelType: '@figy/pi-agent'
+          modelName: ${{ inputs.piModel }}
+          methodName: install
+          inputs:
+            update: true
+        dependsOn:
+          - step: survey
+            condition:
+              type: succeeded
+        weight: 0
+        allowFailure: false
+      - name: sync
+        description: >-
+          Write the union to every host whose models.json differs, keeping a
+          backup, then call each provider once so a configured provider is not
+          mistaken for a working one.
+        task:
+          type: model_method
+          modelType: '@figy/pi-agent'
+          modelName: ${{ inputs.piModel }}
+          methodName: sync
+          inputs:
+            allMachines: ${{ inputs.allMachines }}
+            verify: ${{ inputs.verify }}
+        dependsOn:
+          - step: survey
+            condition:
+              type: succeeded
+        weight: 0
+        allowFailure: false
+

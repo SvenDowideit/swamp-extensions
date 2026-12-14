@@ -10,6 +10,7 @@ import {
   configView,
   dedupeConflicts,
   diffConfig,
+  endpointsOf,
   hashText,
   isUpToDate,
   mergeConfigs,
@@ -73,6 +74,30 @@ Deno.test("providerModels keys by id and skips entries without one", () => {
     models: [{ id: "a" }, { id: "b" }, { name: "nameless" }],
   });
   assertEquals(Object.keys(models), ["a", "b"], "ids");
+});
+
+Deno.test("endpointsOf lists one endpoint per provider, sorted", () => {
+  const rows = endpointsOf({
+    providers: {
+      zeta: {
+        baseUrl: "http://zeta:11434/v1",
+        api: "openai-completions",
+        models: [{ id: "one" }],
+      },
+      alpha: { models: [{ id: "two" }, { id: "three" }] },
+    },
+  });
+  assertEquals(rows.length, 2);
+  assertEquals(rows[0].provider, "alpha");
+  assertEquals(
+    rows[0].baseUrl,
+    "",
+    "a provider with no baseUrl must report empty, not undefined",
+  );
+  assertEquals(rows[0].models, 2);
+  assertEquals(rows[1].provider, "zeta");
+  assertEquals(rows[1].baseUrl, "http://zeta:11434/v1");
+  assertEquals(rows[1].api, "openai-completions");
 });
 
 Deno.test("configView counts providers, models and overrides", () => {

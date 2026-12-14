@@ -1,0 +1,9 @@
+name: "@figy/pi-fleet"
+title: "pi fleet"
+entry: dist/index.html
+bridge: 1
+platform: "1.12"
+capabilities: [data:read, workers:read]
+run: []
+methods: []
+

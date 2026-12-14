@@ -13,6 +13,7 @@ import {
   authProviders,
   configView,
   diffConfig,
+  endpointsOf,
   hashText,
   isUpToDate,
   mergeConfigs,
@@ -23,6 +24,11 @@ import {
   type Source,
 } from "./pi_sync.ts";
 import { applyDesired, extraModels, parseDesired } from "./pi_desired.ts";
+
+// meta-factory-ignore config-lifecycle: there is no local configuration of this
+// extension's own to set up. The values it manages live in each host's
+// models.json, and every run reads them back from the hosts (survey) before it
+// writes (sync), so a `setup` method would have nothing of its own to persist.
 
 const GlobalArgsSchema = z.object({
   herdrModel: z.string().default("").describe(
@@ -654,6 +660,7 @@ function sourcesOf(hosts: HostState[]): Source[] {
 
 function hostRow(host: HostState): Record<string, unknown> {
   const view = host.config ? configView(host.config) : null;
+  const endpoints = host.config ? endpointsOf(host.config) : [];
   return {
     machine: host.machine,
     reachable: host.reachable,
@@ -663,6 +670,7 @@ function hostRow(host: HostState): Record<string, unknown> {
     modelsPresent: host.modelsPresent,
     providers: view?.providers.join(", ") ?? "",
     providerCount: view?.providers.length ?? 0,
+    endpoints,
     modelCount: view?.models ?? 0,
     overrides: view?.overrides ?? 0,
     theme: host.theme,
@@ -683,6 +691,12 @@ const HostSchema = z.object({
   modelsPresent: z.boolean(),
   providers: z.string().default(""),
   providerCount: z.number().default(0),
+  endpoints: z.array(z.object({
+    provider: z.string(),
+    baseUrl: z.string().default(""),
+    api: z.string().default(""),
+    models: z.number().default(0),
+  })).default([]),
   modelCount: z.number().default(0),
   overrides: z.number().default(0),
   theme: z.string().default(""),
@@ -1432,7 +1446,7 @@ async function configure(
 /** The extension's model. */
 export const model = {
   type: "@figy/pi-agent",
-  version: "2026.12.14.3",
+  version: "2026.12.14.4",
   globalArguments: GlobalArgsSchema,
   upgrades: [
     {
@@ -1457,6 +1471,12 @@ export const model = {
       toVersion: "2026.12.14.3",
       description:
         "Adds a declared desired state for the parts a union must not undo: parseDesired refuses a state that is not usable (not JSON, not an object, providers not an object, placements not an array, a placement without a model or provider), applyDesired applies declared provider settings over the config and moves a model between providers so the old provider cannot keep a copy the union would resurrect, and extraModels reports a model a host carries that the union does not list. Parsing and the three decisions are tested in pi_desired_test.ts.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.14.4",
+      description:
+        "Records what each host talks to, not just which providers it names. endpointsOf derives one row per provider - the baseUrl pi sends requests to, the API style and how many models sit behind it - and the survey writes them into every host row as `endpoints`, so one provider name resolving to two different servers on two machines is visible instead of looking like a match. The extension version constant no longer disagrees with the model version.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],

@@ -19,7 +19,7 @@
 /** The model type. */
 export const EXT_TYPE = "@figy/pi-agent";
 /** The extension version; keep in step with manifest.yaml. */
-export const EXT_VERSION = "2026.12.14.1";
+export const EXT_VERSION = "2026.12.14.4";
 
 /** A provider entry as pi writes it in models.json. */
 export interface ProviderConfig {
@@ -107,6 +107,36 @@ export function configView(config: ModelsConfig): {
     ? Object.keys(config.modelOverrides).length
     : 0;
   return { providers, models, overrides };
+}
+
+/** One provider endpoint a host's pi would call. */
+export interface ProviderEndpoint {
+  provider: string;
+  baseUrl: string;
+  api: string;
+  models: number;
+}
+
+/**
+ * Every endpoint a host's pi would call, one row per provider.
+ *
+ * `baseUrl` is the address pi actually sends requests to, so this list is the
+ * fleet's communication surface. Two hosts that name the same provider but
+ * point it at different URLs are talking to different servers, and a report
+ * that showed only the provider names would call them a match.
+ */
+export function endpointsOf(config: ModelsConfig): ProviderEndpoint[] {
+  const rows: ProviderEndpoint[] = [];
+  for (const name of Object.keys(config.providers).sort()) {
+    const provider = config.providers[name];
+    rows.push({
+      provider: name,
+      baseUrl: text(provider.baseUrl),
+      api: text(provider.api),
+      models: Object.keys(providerModels(provider)).length,
+    });
+  }
+  return rows;
 }
 
 /** Redact a credential, keeping the references pi resolves at request time. */

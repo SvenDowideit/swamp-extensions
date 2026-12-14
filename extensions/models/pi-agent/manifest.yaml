@@ -1,6 +1,6 @@
 manifestVersion: 1
 name: "@svendowideit/pi-agent"
-version: "2026.12.14.1"
+version: "2026.12.14.2"
 description: >
   Install, update and theme the pi coding agent — one idempotent command per job,
   on whichever machine swamp is running on.

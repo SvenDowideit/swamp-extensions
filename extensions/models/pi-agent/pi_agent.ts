@@ -927,7 +927,7 @@ async function status(): Promise<void> {
 /** The pi installer, updater and theme manager. */
 export const model = {
   type: "@svendowideit/pi-agent",
-  version: "2026.12.14.1",
+  version: "2026.12.14.2",
   upgrades: [
     {
       toVersion: "2026.12.13.1",
@@ -1083,6 +1083,12 @@ export const model = {
       toVersion: "2026.12.14.1",
       description:
         "Adds verifyProviders: one real request per provider in models.json, run with the shell's whole environment (a credential exported in the shell is invisible to the swamp process, so taking only PATH reported a working provider as No API key found), with its own kill deadline, timedOut distinguished from a refusal, and a per-provider model override. Completion is the answer arriving, not the process exiting: measured in a terminal, pi prints its answer and then stays alive, so waiting for exit turned a working provider into a timeout.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.14.2",
+      description:
+        "Refines verifyProviders with the behaviour measured against pi 1.10.0: the call is run with the shell's whole environment rather than only its PATH (a credential exported in the shell is invisible to the swamp process, which reported a working provider as No API key found), completion is the answer arriving rather than the process exiting (pi prints its answer and then stays alive), the kill deadline distinguishes timedOut from a refusal, and a models map names the model under test instead of a provider's first entry.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],

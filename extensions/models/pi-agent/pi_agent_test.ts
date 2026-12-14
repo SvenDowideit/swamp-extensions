@@ -23,7 +23,7 @@ import {
 
 Deno.test("the model declares its type and version", () => {
   assertEquals(model.type, "@svendowideit/pi-agent");
-  assertEquals(model.version, "2026.12.14.1");
+  assertEquals(model.version, "2026.12.14.2");
 });
 
 Deno.test("the upgrade chain ends at the model own version", () => {

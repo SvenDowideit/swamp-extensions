@@ -1,6 +1,6 @@
 manifestVersion: 1
 name: "@svendowideit/pi-agent"
-version: "2026.12.13.14"
+version: "2026.12.14.1"
 description: >
   Install, update and theme the pi coding agent — one idempotent command per job,
   on whichever machine swamp is running on.
@@ -57,11 +57,18 @@ description: >
       # Report what is installed without changing anything.
       swamp behavior run pi-agent status
 
+      # Prove every configured provider by calling it: one real request each,
+      # with the message pi gave for any that fail. A set credential variable
+      # proves nothing; only the call does.
+      swamp behavior run pi-agent verifyProviders
+
   CONFIGURE
 
     Nothing. There are no global arguments: `install` takes `force`, `setTheme`
-    takes the theme id to select, `installTheme` takes `force`, and plan, update
-    and status take nothing. pi installs itself where it installs itself, into
+    takes the theme id to select, `installTheme` takes `force`, `verifyProviders`
+    takes `providers` (only these), `models` (provider to model id, so a verdict
+    names a model you trust) and `timeoutMs`, and plan, update and status take
+    nothing. pi installs itself where it installs itself, into
     pi's own agent directory, and the theme is the one bundled here.
 
   WHAT IT INSTALLS

@@ -23,7 +23,7 @@ import {
 
 Deno.test("the model declares its type and version", () => {
   assertEquals(model.type, "@svendowideit/pi-agent");
-  assertEquals(model.version, "2026.12.13.14");
+  assertEquals(model.version, "2026.12.14.1");
 });
 
 Deno.test("the upgrade chain ends at the model own version", () => {
@@ -44,6 +44,7 @@ Deno.test("the installer, updater and theme methods are exposed", () => {
     "setTheme",
     "status",
     "update",
+    "verifyProviders",
   ]);
 });
 
@@ -532,6 +533,7 @@ Deno.test("every method records data a remote client can decode", () => {
     "setTheme",
     "status",
     "update",
+    "verifyProviders",
   ]);
   for (const [name, method] of Object.entries(methods)) {
     assertEquals(
@@ -542,7 +544,7 @@ Deno.test("every method records data a remote client can decode", () => {
   }
   assertEquals(
     Object.keys(model.resources as Record<string, unknown>),
-    ["pi"],
+    ["pi", "providers"],
     "the pi resource is declared, or the data has nowhere to go",
   );
   assert(typeof ctx.writeResource === "function");

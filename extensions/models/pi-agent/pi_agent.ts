@@ -97,6 +97,44 @@ export async function ensurePiRuntime(
   await Deno.symlink(target, runtime);
   return runtime;
 }
+/**
+ * The environment a person's own shell has, not the one swamp happens to run
+ * with.
+ *
+ * Taking only PATH from the login shell was not enough: a credential exported
+ * in the shell's rc file is absent from the process that runs swamp, so a real
+ * call made from here reported "No API key found" on a machine where the person
+ * uses that provider every day. The shell is asked for its whole environment
+ * and that is what pi is given. The values are passed to the child and never
+ * logged or recorded.
+ */
+export async function interactiveEnv(): Promise<Record<string, string>> {
+  const shell = Deno.env.get("SHELL") ?? "/bin/sh";
+  for (
+    const argv of [[shell, "-lic", "env -0"], ["/bin/sh", "-lc", "env -0"]]
+  ) {
+    try {
+      // swamp-quality-ignore deno-command
+      const out = await new Deno.Command(argv[0], {
+        args: argv.slice(1),
+        stdout: "piped",
+        stderr: "null",
+      }).output();
+      if (out.code !== 0) continue;
+      const parsed: Record<string, string> = {};
+      for (const entry of new TextDecoder().decode(out.stdout).split("\0")) {
+        const eq = entry.indexOf("=");
+        if (eq <= 0) continue;
+        parsed[entry.slice(0, eq)] = entry.slice(eq + 1);
+      }
+      if (Object.keys(parsed).length > 0) return parsed;
+    } catch {
+      // try the next shell
+    }
+  }
+  return Deno.env.toObject();
+}
+
 export async function piEnv(
   env: { SHELL?: string; PATH?: string; HOME?: string } = {
     SHELL: Deno.env.get("SHELL"),
@@ -104,8 +142,234 @@ export async function piEnv(
     HOME: Deno.env.get("HOME"),
   },
 ): Promise<Record<string, string>> {
-  const userPath = await interactivePath(env);
-  return { ...Deno.env.toObject(), PATH: sanitizedPath(userPath) };
+  const shellEnv = await interactiveEnv();
+  const userPath = await interactivePath({
+    SHELL: env.SHELL ?? shellEnv.SHELL,
+    PATH: shellEnv.PATH ?? env.PATH,
+    HOME: env.HOME ?? shellEnv.HOME,
+  });
+  return { ...shellEnv, PATH: sanitizedPath(userPath) };
+}
+
+/** One provider's verdict from a real request. */
+const ProviderResultSchema = z.object({
+  provider: z.string(),
+  model: z.string(),
+  ok: z.boolean(),
+  ms: z.number(),
+  timedOut: z.boolean().default(false),
+  answer: z.string().default(""),
+  error: z.string().default(""),
+});
+
+const ProvidersOutputSchema = z.object({
+  action: z.string(),
+  checkedAt: z.string(),
+  passed: z.number(),
+  failed: z.number(),
+  results: z.array(ProviderResultSchema),
+});
+
+const VerifyArgs = z.object({
+  providers: z.array(z.string()).default([]).describe(
+    "Only these providers; empty means every provider in models.json.",
+  ),
+  models: z.record(z.string(), z.string()).default({}).describe(
+    "Provider to model id to call instead of that provider's first model, so " +
+      "a verdict can name the model the person actually uses.",
+  ),
+  timeoutMs: z.number().int().positive().default(60_000).describe(
+    "Milliseconds before one provider's call is killed and marked timed out. " +
+      "Measured here: a healthy local call answered in 4s and ollama-cloud in " +
+      "38s, while a host that is down takes the whole deadline - 180s each " +
+      "turned a three-provider fleet check into six minutes. Raise it for a " +
+      "model that has to load first.",
+  ),
+});
+
+/**
+ * Run a command with its own deadline, killing it if it overstays.
+ *
+ * A provider with no credential does not exit: it prints its reason and waits,
+ * so a test without a kill would hang the whole run. Measured, not assumed.
+ */
+async function runTimed(
+  bin: string,
+  args: string[],
+  env: Record<string, string> | undefined,
+  timeoutMs: number,
+): Promise<
+  { code: number; stdout: string; stderr: string; timedOut: boolean }
+> {
+  const decoder = new TextDecoder();
+  let timedOut = false;
+  // swamp-quality-ignore deno-command
+  const child = new Deno.Command(bin, {
+    args,
+    env,
+    stdin: "null",
+    stdout: "piped",
+    stderr: "piped",
+  }).spawn();
+  // Read while it runs, so a process that never exits still yields whatever it
+  // printed. Waiting only for exit lost the reason it was waiting.
+  const outChunks: Uint8Array[] = [];
+  const errChunks: Uint8Array[] = [];
+  const drain = async (
+    stream: ReadableStream<Uint8Array>,
+    sink: Uint8Array[],
+  ) => {
+    const reader = stream.getReader();
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) sink.push(value);
+      }
+    } catch {
+      // stream closed under us when the child was killed
+    }
+  };
+  const draining = Promise.all([
+    drain(child.stdout, outChunks),
+    drain(child.stderr, errChunks),
+  ]);
+  // pi prints its answer and then stays alive; measured in a terminal: "ok"
+  // appeared in 4s and only ctrl-c ended the process. So the answer arriving is
+  // completion, and waiting for exit turns a working provider into a timeout.
+  let answered = false;
+  const settle = async () => {
+    while (!answered && !timedOut) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      const text = outChunks.map((chunk) => decoder.decode(chunk)).join("")
+        .trim();
+      if (text !== "") {
+        answered = true;
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        try {
+          child.kill("SIGKILL");
+        } catch {
+          // already gone
+        }
+        return;
+      }
+    }
+  };
+  void settle();
+  const timer = setTimeout(() => {
+    timedOut = true;
+    try {
+      child.kill("SIGKILL");
+    } catch {
+      // already gone
+    }
+  }, timeoutMs);
+  try {
+    const status = await child.status;
+    await draining;
+    const join = (chunks: Uint8Array[]) =>
+      chunks.map((chunk) => decoder.decode(chunk)).join("").trim();
+    return {
+      code: status.code,
+      stdout: join(outChunks),
+      stderr: join(errChunks),
+      timedOut,
+    };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return { code: 127, stdout: "", stderr: message, timedOut };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** The providers in models.json, each with the first model to call. */
+export function providersIn(
+  models: Record<string, unknown>,
+): Array<{ provider: string; model: string }> {
+  const out: Array<{ provider: string; model: string }> = [];
+  const providers = (models.providers ?? {}) as Record<
+    string,
+    Record<string, unknown>
+  >;
+  for (const [provider, config] of Object.entries(providers)) {
+    const list = Array.isArray(config?.models)
+      ? config.models as Array<Record<string, unknown>>
+      : [];
+    const first = list.find((model) => typeof model?.id === "string");
+    if (first) out.push({ provider, model: String(first.id) });
+  }
+  return out;
+}
+
+/**
+ * Call every configured provider once and report what came back.
+ *
+ * The only honest test of a provider is a request through pi itself: a set
+ * environment variable, an apiKey reference or a line in auth.json proves
+ * nothing about whether the credential works. The call runs in pi's own
+ * environment (piEnv inherits this process and the login shell's PATH), which
+ * is why a run from a stripped environment reports a missing key that the
+ * person's own shell does not have.
+ */
+async function verifyProviders(
+  args: z.infer<typeof VerifyArgs>,
+): Promise<Record<string, unknown>> {
+  const raw = await Deno.readTextFile(join(AGENT_DIR, "models.json"));
+  const parsed = JSON.parse(raw) as Record<string, unknown>;
+  const targets = providersIn(parsed).filter((entry) =>
+    args.providers.length === 0 || args.providers.includes(entry.provider)
+  );
+  const env = await piEnv();
+  const bin = await piBinary();
+  const results: Array<z.infer<typeof ProviderResultSchema>> = [];
+  for (const target of targets) {
+    const model = args.models[target.provider] ?? target.model;
+    const started = Date.now();
+    const call = await runTimed(
+      bin,
+      [
+        "-p",
+        "--no-session",
+        "--no-tools",
+        // Startup network (catalog refresh, update checks) can hang under a
+        // proxy; the provider call itself is all this method needs.
+        "--offline",
+        // A working directory with project files makes pi ask to trust them;
+        // with no stdin that prompt waits forever.
+        "--no-approve",
+        "--provider",
+        target.provider,
+        "--model",
+        `${target.provider}/${model}`,
+        "Reply with the single word ok",
+      ],
+      env,
+      args.timeoutMs,
+    );
+    const ok = call.stdout.trim() !== "";
+    const elapsed = Date.now() - started;
+    results.push({
+      provider: target.provider,
+      model,
+      ok,
+      ms: elapsed,
+      timedOut: call.timedOut,
+      answer: ok ? call.stdout.slice(0, 200) : "",
+      error: ok
+        ? ""
+        : call.timedOut
+        ? `no answer within ${args.timeoutMs}ms, so the call was killed; raise timeoutMs if the model loads slowly`
+        : (call.stderr || `exit ${call.code}`).slice(0, 500),
+    });
+  }
+  return {
+    action: "verified",
+    checkedAt: new Date().toISOString(),
+    passed: results.filter((row) => row.ok).length,
+    failed: results.filter((row) => !row.ok).length,
+    results,
+  };
 }
 
 /** The pi executable, wherever it landed, and the version it reports. */
@@ -663,7 +927,7 @@ async function status(): Promise<void> {
 /** The pi installer, updater and theme manager. */
 export const model = {
   type: "@svendowideit/pi-agent",
-  version: "2026.12.13.14",
+  version: "2026.12.14.1",
   upgrades: [
     {
       toVersion: "2026.12.13.1",
@@ -815,6 +1079,12 @@ export const model = {
         "entry the way a shell would.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
+    {
+      toVersion: "2026.12.14.1",
+      description:
+        "Adds verifyProviders: one real request per provider in models.json, run with the shell's whole environment (a credential exported in the shell is invisible to the swamp process, so taking only PATH reported a working provider as No API key found), with its own kill deadline, timedOut distinguished from a refusal, and a per-provider model override. Completion is the answer arriving, not the process exiting: measured in a terminal, pi prints its answer and then stays alive, so waiting for exit turned a working provider into a timeout.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
   ],
   resources: {
     pi: {
@@ -823,6 +1093,14 @@ export const model = {
         "is the managed install, where the ~/.local/bin/pi link points, " +
         "whether pi resolves on PATH, and the selected theme.",
       schema: PiOutputSchema,
+      lifetime: "infinite",
+      garbageCollection: 10,
+    },
+    providers: {
+      description:
+        "One real request per configured provider: which answered, which did " +
+        "not, and the message pi gave for each failure.",
+      schema: ProvidersOutputSchema,
       lifetime: "infinite",
       garbageCollection: 10,
     },
@@ -866,6 +1144,21 @@ export const model = {
       arguments: EmptyArgs,
       execute: (_args: unknown, ctx: PiContext) =>
         record(ctx, "reported", () => status()),
+    },
+    verifyProviders: {
+      description:
+        "Call every configured provider once through pi and report which " +
+        "answered. A set credential variable proves nothing; only the request does.",
+      arguments: VerifyArgs,
+      execute: async (args: z.infer<typeof VerifyArgs>, ctx: PiContext) => ({
+        dataHandles: [
+          await ctx.writeResource(
+            "providers",
+            "current",
+            await verifyProviders(args),
+          ),
+        ],
+      }),
     },
   },
 };

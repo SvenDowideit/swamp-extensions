@@ -5,6 +5,24 @@ whichever machine swamp is running on.
 
 ## What it does
 
+| Method | What it does |
+| --- | --- |
+| `plan` | read-only: what install and installTheme would do |
+| `install` | run pi's own installer, then verify the version pi reports |
+| `update` | move an installed pi with pi's own updater |
+| `installTheme` | write the bundled theme and select it if none is chosen |
+| `setTheme` | select a theme that is already installed |
+| `status` | read-only report of pi, its agent directory and its theme |
+| `verifyProviders` | **call every configured provider once** and report which answered, with the message pi gave for each failure |
+
+`verifyProviders` exists because a configured provider is not a working one. It
+reads `models.json`, makes one real request per provider through pi, and passes a
+provider only when an answer arrives. It never inspects a credential variable: a
+set variable proves nothing, only the call does. Every provider gets its own
+deadline, `timedOut` is reported separately from a refusal, and a `models` map
+lets a run name the model you actually use instead of a provider's first entry.
+
+
 - `plan` — read-only. Reports which pi is installed and its version, whether the
   agent directory exists, which theme is selected, and exactly what `install`
   and `installTheme` would change.

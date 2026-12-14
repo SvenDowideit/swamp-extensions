@@ -115,7 +115,7 @@ export function summariseUsage(
 }
 
 /** The extension version; the model, the manifest and the addin must agree. */
-export const EXT_VERSION = "2026.12.13.3";
+export const EXT_VERSION = "2026.12.14.1";
 
 const GlobalArgsSchema = z.object({
   piBin: z.string().default("pi").describe("pi executable."),
@@ -1016,7 +1016,7 @@ async function set(
 /** The pi plugin installer/gate. */
 export const model = {
   type: "@svendowideit/swamp-ide-pi-plugin",
-  version: "2026.12.13.3",
+  version: "2026.12.14.1",
   globalArguments: GlobalArgsSchema,
   upgrades: [
     {
@@ -1147,6 +1147,21 @@ export const model = {
         "from running pi. It now tries <agent>/bin/pi, then ~/.local/bin/pi, " +
         "then piBin, and runs whichever exists with node on PATH, because " +
         "pi's launcher execs a node-shebang binary.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.14.1",
+      description:
+        "The lease is now pruned and size-capped on every read and write. " +
+        "Every approval appended a feature and a scope that nothing ever " +
+        "removed, so lease.json grew with the number of approvals ever made " +
+        "and reached 1048501 bytes - past the 1 MiB Herdr allows a text file - " +
+        "whereupon every approve, revoke and auto grant failed with 'Text file " +
+        "exceeds 1 MiB' and the file could never shrink, because shrinking " +
+        "needs a write. Expired grants are dropped, live and until-revoked " +
+        "grants are kept, and a lease that is still large has its " +
+        "soonest-expiring grants trimmed so it always fits. The approval " +
+        "dialog's error log is capped the same way.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],

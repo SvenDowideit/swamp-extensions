@@ -1,6 +1,6 @@
 manifestVersion: 1
 name: "@svendowideit/swamp-ide-pi-plugin"
-version: "2026.12.13.3"
+version: "2026.12.14.1"
 description: >
   Install, enable and disable the pi addin that routes tool calls through
   @svendowideit/swamp-ide, and record every routed and bypassed call.
@@ -74,6 +74,13 @@ description: >
     protected-file request; it writes a `dir:<absolute directory>` lease
     covering every file below that directory. Protected directories are
     available and carry HIGH risk; the filesystem root is not.
+
+    A lease expires, and an expired grant authorises nothing. Expired grants
+    are pruned from the lease file on every read and write, and the lease is
+    rewritten under a 256 KiB cap, because Herdr refuses a text file over
+    1 MiB: a lease that reached that size could be neither approved nor
+    revoked, and could never shrink, since shrinking needs a write. Live and
+    until-revoked grants are never pruned.
 
   INSTALL
 

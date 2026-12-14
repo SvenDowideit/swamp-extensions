@@ -1,5 +1,6 @@
 /** Tests for the swamp-ide capability policy. */
 import { assert, assertEquals } from "jsr:@std/assert@1";
+import type { Lease } from "./pi/swamp-ide-policy.ts";
 import {
   activitySummary,
   activityTarget,
@@ -17,6 +18,7 @@ import {
   isProtectedPath,
   isShellWrapper,
   leasableScope,
+  LEASE_SIZE_LIMIT,
   leaseAllows,
   leaseScopes,
   lockDetailFromError,
@@ -27,6 +29,7 @@ import {
   NO_HERDR_SPACE,
   normalizeLease,
   notRequiredAuthorization,
+  pruneLease,
   scopeCovers,
   scopeIsSpecific,
   scopePlace,
@@ -1025,4 +1028,146 @@ Deno.test("lockDetailFromError names what was contended and who held it", () => 
   // A non-lock failure is not dressed up as one.
   assertEquals(lockDetailFromError("old text not found"), null);
   assertEquals(lockDetailFromError(""), null);
+});
+
+Deno.test("normalizeLease drops expired grants so a lease cannot grow forever", () => {
+  // The regression: every approval appended a feature and a scope that nothing
+  // ever removed. At 1048501 bytes the approval dialog refused every write with
+  // "Text file exceeds 1 MiB", so no approve, revoke or auto grant could land.
+  const now = Date.parse("2026-12-14T12:00:00.000Z");
+  const features: NonNullable<Lease["features"]> = {};
+  const scopes: string[] = [];
+  const scopeExpiry: Record<string, string> = {};
+  for (let i = 0; i < 1500; i++) {
+    const scope = `exec:${WHO}:dead${i}`;
+    features[`approval:dead${i}`] = {
+      scopes: [scope],
+      expiresAt: "2026-12-02T04:43:03.426Z",
+      session: "s1",
+      purpose: "an approval that has long since lapsed",
+    };
+    scopes.push(scope);
+    scopeExpiry[scope] = "2026-12-02T04:43:03.426Z";
+  }
+  const live = `file:${WHO}:/tmp/keep`;
+  features["approval:live"] = {
+    scopes: [live],
+    expiresAt: "2026-12-14T12:10:00.000Z",
+    session: "s1",
+  };
+  scopeExpiry[live] = "2026-12-14T12:10:00.000Z";
+  scopes.push(live);
+  const normalized = normalizeLease(
+    { session: "s1", features, scopes, scopeExpiry },
+    now,
+  );
+  assert(normalized);
+  assertEquals(Object.keys(normalized.features ?? {}), ["approval:live"]);
+  assertEquals(normalized.scopes, [live]);
+  assertEquals(leaseScopes(normalized), [live]);
+  assert(
+    JSON.stringify(normalized, null, 2).length < LEASE_SIZE_LIMIT,
+    "a pruned lease must stay well inside the 1 MiB text-file limit",
+  );
+  // The surviving grant still authorises the call it was made for.
+  assertEquals(leaseAllows(normalized, live, "s1", now), true);
+});
+
+Deno.test("pruneLease never drops a live or until-revoked grant", () => {
+  const now = Date.parse("2026-12-14T12:00:00.000Z");
+  const untilRevoked = `vim:${WHO}`;
+  const lease = {
+    features: {
+      forever: { scopes: [untilRevoked], untilRevoked: true },
+      future: {
+        scopes: [`dir:${WHO}:/tmp/a`],
+        expiresAt: "2026-12-14T12:30:00.000Z",
+      },
+      past: {
+        scopes: [`dir:${WHO}:/tmp/b`],
+        expiresAt: "2026-12-14T11:30:00.000Z",
+      },
+    },
+    scopes: [untilRevoked, `dir:${WHO}:/tmp/a`, `dir:${WHO}:/tmp/b`],
+    scopeExpiry: {
+      [untilRevoked]: "2099-01-01T00:00:00.000Z",
+      [`dir:${WHO}:/tmp/a`]: "2026-12-14T12:30:00.000Z",
+      [`dir:${WHO}:/tmp/b`]: "2026-12-14T11:30:00.000Z",
+    },
+  };
+  const pruned = pruneLease(lease, now);
+  assertEquals(Object.keys(pruned.features ?? {}), ["forever", "future"]);
+  assertEquals(pruned.scopes, [untilRevoked, `dir:${WHO}:/tmp/a`]);
+  assertEquals(
+    Object.keys(pruned.scopeExpiry ?? {}).sort(),
+    [
+      untilRevoked,
+      `dir:${WHO}:/tmp/a`,
+    ].sort(),
+  );
+});
+
+Deno.test("pruneLease keeps a lease with no expiries at all", () => {
+  // An older lease may carry no expiry; it must never be pruned by accident.
+  const lease = { scopes: [`file:${WHO}:/tmp/x`] };
+  assertEquals(pruneLease(lease, Date.now()).scopes, [
+    `file:${WHO}:/tmp/x`,
+  ]);
+});
+
+Deno.test("a lease of hundreds of live grants is trimmed under the write limit", () => {
+  const now = Date.parse("2026-12-14T12:00:00.000Z");
+  const features: NonNullable<Lease["features"]> = {};
+  const scopes: string[] = [];
+  const scopeExpiry: Record<string, string> = {};
+  for (let i = 0; i < 2000; i++) {
+    const scope = `exec:${WHO}:live${i}`;
+    const expiresAt = new Date(now + (i + 1) * 60_000).toISOString();
+    features[`approval:live${i}`] = { scopes: [scope], expiresAt };
+    scopes.push(scope);
+    scopeExpiry[scope] = expiresAt;
+  }
+  const normalized = normalizeLease(
+    { session: "s1", features, scopes, scopeExpiry },
+    now,
+  );
+  assert(normalized);
+  const bytes = JSON.stringify(normalized, null, 2).length;
+  assert(
+    bytes < LEASE_SIZE_LIMIT,
+    `a lease Herdr could not write authorises nothing (${bytes} bytes)`,
+  );
+  // The latest-expiring grants are the ones kept.
+  assert(leaseAllows(normalized, `exec:${WHO}:live1999`, "s1", now));
+});
+
+Deno.test("the Herdr lease writers cap and prune the lease like the policy", async () => {
+  // The mods cannot import this module, so pruneLease/trimLease and the size
+  // cap are copied into both main.js files. Three copies drifted apart before:
+  // none of them pruned, and every writer failed once the lease passed 1 MiB.
+  const herdr = new URL("../swamp-ide/herdr/", import.meta.url);
+  const expected = `const LEASE_SIZE_LIMIT = ${
+    LEASE_SIZE_LIMIT / 1024
+  } * 1024;`;
+  // The sibling extension only exists in this repo; a pulled copy has none.
+  try {
+    await Deno.stat(herdr);
+  } catch {
+    return;
+  }
+  for (const file of ["swamp-ide-approval/main.js", "swamp-ide/main.js"]) {
+    const source = await Deno.readTextFile(new URL(file, herdr));
+    assert(
+      source.includes("function pruneLease("),
+      `${file} must prune expired grants before writing the lease`,
+    );
+    assert(
+      source.includes("function trimLease("),
+      `${file} must keep the lease inside the write limit`,
+    );
+    assert(
+      source.includes(expected),
+      `${file} must cap the lease at ${LEASE_SIZE_LIMIT} bytes`,
+    );
+  }
 });

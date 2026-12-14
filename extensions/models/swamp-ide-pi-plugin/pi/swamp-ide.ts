@@ -74,6 +74,7 @@ import {
   normalizeHost,
   normalizeLease,
   notRequiredAuthorization,
+  pruneLease,
   scopePlace,
   sessionInstanceName,
   VIM_CONTROLLER_TYPE,
@@ -137,7 +138,7 @@ const ADDIN_LOADED_AT = new Date().toISOString();
  * labelled onto the terminal as `pi.version` at session start and checked
  * against the model's EXT_VERSION at install time.
  */
-const ADDIN_VERSION = "2026.12.13.3";
+const ADDIN_VERSION = "2026.12.14.1";
 const SERVE_ENABLED = process.env.SWAMP_IDE_SERVE !== "off";
 const SERVE_URL_RAW = (process.env.SWAMP_IDE_SERVE_URL ??
   process.env.SWAMP_SERVE_URL ?? "").trim();
@@ -215,7 +216,10 @@ function sessionEnabled() {
 
 async function readLease() {
   try {
-    return JSON.parse(await readFile(LEASE_PATH, "utf8"));
+    // Prune on read as well as on write: a lease written by an older addin can
+    // still hold every grant ever approved, and nothing reads it faster by
+    // carrying them.
+    return pruneLease(JSON.parse(await readFile(LEASE_PATH, "utf8")));
   } catch {
     return null;
   }

@@ -170,6 +170,37 @@ extension sources. Read-only calls (`status`, `file-read`, `search`, `read`,
 `terminals`, `machines`, `vim:read`, etc.) do not need a lease. Missing,
 expired, wrong-session or wrong-scope leases fail closed.
 
+### How the lease file is kept bounded
+
+`~/.local/state/swamp-agent-ide/lease.json` is rewritten in full by every
+writer: the addin, the approval dialog and the Leases panel. Herdr refuses a
+text file over 1 MiB, and a lease past that limit can be neither approved nor
+revoked — and can never shrink, because shrinking needs a write. On 2026-12-14
+it reached 1 048 501 bytes because every approval used to append a feature and
+a scope that nothing removed, and every approve, revoke and auto grant failed
+with `Text file exceeds 1 MiB`.
+
+So every writer now prunes and caps:
+
+- `pruneLease()` drops grants whose expiry has passed. Live grants are kept, a
+  `untilRevoked` feature is never dropped, and a lease with no expiry at all is
+  treated as live so an older file is not pruned by accident.
+- `trimLease()` keeps the serialised lease under `LEASE_SIZE_LIMIT`
+  (256 KiB), dropping the soonest-expiring grants first. Only hundreds of
+  *live* grants reach it.
+- `normalizeLease(lease, now)` runs both, and the addin's `readLease()` prunes
+  too, so a lease written by an older version is never carried around whole.
+- The dialog's `approval-error.txt` keeps only its last 100 lines, for the same
+  reason: an error that repeats every poll must not fill the file it records
+  itself in.
+
+The Herdr mods cannot import the policy module, so `pruneLease`/`trimLease` and
+the limit are copied into `herdr/swamp-ide/main.js` and
+`herdr/swamp-ide-approval/main.js`. Change all three together:
+`swamp_ide_policy_test.ts` fails when a copy loses a helper or the limit
+constant, and it reads the sibling `extensions/models/swamp-ide/herdr/` files
+directly.
+
 ## Configuration
 
 | Global argument | Default   | Meaning                                                          |

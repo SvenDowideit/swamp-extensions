@@ -138,13 +138,153 @@ export function leasableScope(scope: unknown): boolean {
 }
 
 /**
+ * The largest lease a writer may produce.
+ *
+ * Herdr's mod runtime reads and writes text files up to 1 MiB, so a lease that
+ * crosses that line stops being readable *and* writable by the approval dialog
+ * and the Leases panel: every approve, every revoke and every auto grant then
+ * fails, and the file can never shrink because shrinking needs a write. The
+ * limit here sits a quarter of the way in, so a lease can always be rewritten
+ * with room to spare.
+ */
+export const LEASE_SIZE_LIMIT = 256 * 1024;
+
+/** Milliseconds for an expiry string, or Infinity when it cannot be read: an
+ * old lease without expiries must never be pruned by accident. */
+function expiryMs(value: unknown): number {
+  const at = Date.parse(String(value ?? ""));
+  return Number.isFinite(at) ? at : Infinity;
+}
+
+function featureLive(
+  feature: NonNullable<Lease["features"]>[string] | undefined,
+  now: number,
+): boolean {
+  if (feature?.untilRevoked === true) return true;
+  const scopes = Array.isArray(feature?.scopes) ? feature.scopes : [];
+  if (scopes.length === 0) return false;
+  if (feature?.expiresAt === undefined) return true;
+  return expiryMs(feature.expiresAt) > now;
+}
+
+/**
+ * Drop every grant that can no longer authorise anything.
+ *
+ * A lease is rewritten on every approval, and each approval used to add one
+ * feature and one scope that nothing ever removed. Left unpruned it grows with
+ * the number of approvals ever made, not the number still usable, until it
+ * passes Herdr's text-file limit and every write is refused.
+ */
+export function pruneLease(lease: Lease | null, now = Date.now()): Lease {
+  const features: NonNullable<Lease["features"]> = {};
+  const covered = new Set<string>();
+  for (const [name, feature] of Object.entries(lease?.features ?? {})) {
+    if (!featureLive(feature, now)) continue;
+    const scopes = Array.isArray(feature?.scopes)
+      ? feature.scopes.map((scope) => String(scope))
+      : [];
+    if (scopes.length === 0) continue;
+    features[name] = { ...feature, scopes };
+    for (const scope of scopes) covered.add(scope);
+  }
+  const fallback = String(lease?.expiresAt ?? "");
+  const scopeExpiry: Record<string, string> = {
+    ...(lease?.scopeExpiry ?? {}),
+  };
+  const purposes: NonNullable<Lease["purposes"]> = {
+    ...(lease?.purposes ?? {}),
+  };
+  // A scope is live while a live feature covers it, or while its own expiry
+  // has not passed.
+  const live = (scope: string): boolean =>
+    covered.has(scope) ||
+    expiryMs(scopeExpiry[scope] ?? fallback) > now;
+  const scopes = (Array.isArray(lease?.scopes) ? lease.scopes : [])
+    .map((scope) => String(scope))
+    .filter(live);
+  for (const scope of Object.keys(scopeExpiry)) {
+    if (!live(scope)) delete scopeExpiry[scope];
+  }
+  for (const scope of Object.keys(purposes)) {
+    if (!live(scope)) delete purposes[scope];
+  }
+  return { ...lease, features, scopes, scopeExpiry, purposes };
+}
+
+/**
+ * Keep a lease under the size a Herdr text file allows, dropping the grants
+ * that expire soonest first. Only a lease with hundreds of *live* grants ever
+ * reaches this, and a lease nobody can rewrite authorises nothing anyway.
+ */
+export function trimLease(
+  lease: Lease,
+  limit = LEASE_SIZE_LIMIT,
+): Lease {
+  const size = (value: Lease): number =>
+    JSON.stringify(value, null, 2).length;
+  if (size(lease) <= limit) return lease;
+  const fallback = String(lease.expiresAt ?? "");
+  const expiry = (scope: string): number =>
+    expiryMs(lease.scopeExpiry?.[scope] ?? fallback);
+  // Latest-expiring first: the grants most likely to still be wanted survive.
+  const ordered = (Array.isArray(lease.scopes) ? lease.scopes : [])
+    .map((scope) => String(scope))
+    .sort((a, b) => expiry(b) - expiry(a));
+  const keepFirst = (count: number): Lease => {
+    const keep = new Set(ordered.slice(0, count));
+    const inKeep = (value: unknown): boolean => keep.has(String(value));
+    const features: NonNullable<Lease["features"]> = {};
+    for (const [name, feature] of Object.entries(lease.features ?? {})) {
+      const scopes = (Array.isArray(feature?.scopes) ? feature.scopes : [])
+        .filter(inKeep);
+      if (scopes.length === 0) continue;
+      features[name] = { ...feature, scopes };
+    }
+    const scopeExpiry: Record<string, string> = {};
+    for (const [scope, at] of Object.entries(lease.scopeExpiry ?? {})) {
+      if (inKeep(scope)) scopeExpiry[scope] = at;
+    }
+    const purposes: NonNullable<Lease["purposes"]> = {};
+    for (const [scope, purpose] of Object.entries(lease.purposes ?? {})) {
+      if (inKeep(scope)) purposes[scope] = purpose;
+    }
+    return {
+      ...lease,
+      features,
+      scopes: ordered.slice(0, count),
+      scopeExpiry,
+      purposes,
+    };
+  };
+  let low = 0;
+  let high = ordered.length;
+  let best = keepFirst(0);
+  while (low <= high) {
+    const mid = Math.floor((low + high) / 2);
+    const candidate = keepFirst(mid);
+    if (size(candidate) <= limit) {
+      best = candidate;
+      low = mid + 1;
+    } else {
+      high = mid - 1;
+    }
+  }
+  return best;
+}
+
+/**
  * Normalise a lease so every scope it carries is reachable by the Leases panel:
  * `scopes` becomes the union of every scope source, and `scopeExpiry` and
- * `purposes` hold no key outside it. Returns null when a scope could not be
- * displayed — the caller must refuse the write rather than persist a lease
- * nobody can see or revoke.
+ * `purposes` hold no key outside it. Expired grants are pruned and the result
+ * is kept under the size a Herdr text file allows. Returns null when a scope
+ * could not be displayed — the caller must refuse the write rather than persist
+ * a lease nobody can see or revoke.
  */
-export function normalizeLease(lease: Lease | null): Lease | null {
+export function normalizeLease(
+  lease: Lease | null,
+  now = Date.now(),
+): Lease | null {
+  lease = trimLease(pruneLease(lease, now));
   const features: NonNullable<Lease["features"]> = {};
   for (const [name, feature] of Object.entries(lease?.features ?? {})) {
     const scopes = Array.isArray(feature?.scopes)
@@ -169,7 +309,7 @@ export function normalizeLease(lease: Lease | null): Lease | null {
   for (const scope of Object.keys(purposes)) {
     if (!scopes.includes(scope)) delete purposes[scope];
   }
-  return { ...lease, features, scopes, scopeExpiry, purposes };
+  return trimLease({ ...lease, features, scopes, scopeExpiry, purposes });
 }
 
 const SHELL_WRAPPERS = new Set(["sh", "bash", "zsh", "dash", "ksh"]);

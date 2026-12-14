@@ -67,8 +67,34 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html" class="active">Releases</a><a href="issues.html">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261213-200634-0-sha-514fa5a6"><span class="tier A">A</span>catalog SQL per command back below baseline, and concurrent </a><a href="#release-swamp-club-swamp-v20261213-192701-0-sha-6d74bf9e"><span class="tier A">A</span>behavior lifecycle set reports a cleared lost transition onl</a><a href="#release-swamp-club-swamp-v20261213-140045-0-sha-f777b805"><span class="tier A">A</span>lifecycle refusals carry their --json code, and doctor exten</a><a href="#release-swamp-club-swamp-v20261213-130942-0-sha-3c9a9376"><span class="tier A">A</span>serve re-attaches every listed type of a pulled list attache</a><a href="#release-swamp-club-swamp-v20261213-124210-0-sha-21ca0e12"><span class="tier A">A</span>on v3 a transitioning run&#39;s intent commits on its own before</a><a href="#release-swamp-club-swamp-v20261213-121929-0-sha-e7bb80b3"><span class="tier A">A</span>an attached lifecycle can target a list of types and select </a><a href="#release-swamp-club-swamp-v20261213-095023-0-sha-2fe79527"><span class="tier A">A</span>an optional adopt function gives a behavior with no lifecycl</a><a href="#release-swamp-club-swamp-v20261212-234653-0-sha-db8057f9"><span class="tier A">A</span>an extension can attach a lifecycle to a type it does not ow</a><a href="#release-swamp-club-swamp-v20261212-234032-0-sha-604ea907"><span class="tier A">A</span>lifecycle refusals report their own code on behavior run --j</a><a href="#release-swamp-club-swamp-v20261212-224319-0-sha-c12bf75d"><span class="tier A">A</span>behavior lifecycle set and the _lifecycle reservation load a</a><a href="#release-swamp-club-swamp-v20261212-223032-0-sha-3b343b5f"><span class="tier A">A</span>a null, empty or blank minSwampVersion means no minimum, as </a><a href="#release-swamp-club-swamp-v20261212-220626-0-sha-7711a62d"><span class="tier A">A</span>data.lifecycleState(name) returns a behavior&#39;s lifecycle sta</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261213-225510-0-sha-9320de7f"><span class="tier A">A</span>lifecycles are generally available: no experimental flag, be</a><a href="#release-swamp-club-swamp-v20261213-200634-0-sha-514fa5a6"><span class="tier A">A</span>catalog SQL per command back below baseline, and concurrent </a><a href="#release-swamp-club-swamp-v20261213-192701-0-sha-6d74bf9e"><span class="tier A">A</span>behavior lifecycle set reports a cleared lost transition onl</a><a href="#release-swamp-club-swamp-v20261213-140045-0-sha-f777b805"><span class="tier A">A</span>lifecycle refusals carry their --json code, and doctor exten</a><a href="#release-swamp-club-swamp-v20261213-130942-0-sha-3c9a9376"><span class="tier A">A</span>serve re-attaches every listed type of a pulled list attache</a><a href="#release-swamp-club-swamp-v20261213-124210-0-sha-21ca0e12"><span class="tier A">A</span>on v3 a transitioning run&#39;s intent commits on its own before</a><a href="#release-swamp-club-swamp-v20261213-121929-0-sha-e7bb80b3"><span class="tier A">A</span>an attached lifecycle can target a list of types and select </a><a href="#release-swamp-club-swamp-v20261213-095023-0-sha-2fe79527"><span class="tier A">A</span>an optional adopt function gives a behavior with no lifecycl</a><a href="#release-swamp-club-swamp-v20261212-234653-0-sha-db8057f9"><span class="tier A">A</span>an extension can attach a lifecycle to a type it does not ow</a><a href="#release-swamp-club-swamp-v20261212-234032-0-sha-604ea907"><span class="tier A">A</span>lifecycle refusals report their own code on behavior run --j</a><a href="#release-swamp-club-swamp-v20261212-224319-0-sha-c12bf75d"><span class="tier A">A</span>behavior lifecycle set and the _lifecycle reservation load a</a><a href="#release-swamp-club-swamp-v20261212-223032-0-sha-3b343b5f"><span class="tier A">A</span>a null, empty or blank minSwampVersion means no minimum, as </a></aside><div>
 
+<article class="item" id="release-swamp-club-swamp-v20261213-225510-0-sha-9320de7f">
+<h2><span class="tier A">A</span>lifecycles are generally available: no experimental flag, behavior lifecycle set is shown, and the swamp skill covers lifecycles (swamp-club#5791) (#4341)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-13T22:59:36Z">2026-12-13T22:59:36Z</time></span><span>models</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(models): lifecycles are generally available: no experimental flag, behavior lifecycle set is shown, and the swamp skill covers lifecycles (swamp-club#5791) (#4341)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Lifecycles are generally available (swamp-club#5791).</p>
+<ul>
+<li>The <code>SWAMP_EXPERIMENTAL_LIFECYCLES</code> flag and its checks are removed from registration and attachment. A declared or attached lifecycle is always honoured, and an invalid one is refused. One test proves the variable no longer matters, whether unset, <code>0</code> or <code>1</code>.</li>
+<li><code>swamp behavior lifecycle set</code> (and <code>swamp model lifecycle set</code>) are no longer hidden. The CLI golden files change only in the lifecycle subtree and the parent listings.</li>
+<li>The bundled swamp skill gains <code>references/behavior/lifecycles.md</code>. It is linked from one SKILL.md routing row and added to <code>BUNDLED_SKILLS</code>, so <code>repo init</code> and <code>repo upgrade</code> install it.</li>
+<li><code>design/enablers/lifecycles.md</code> is marked shipped, notes the reserved <code>lifecycle</code> property, and states fully what <code>final</code> means.</li>
+<li><code>minSwampVersion</code> stays a generic, optional manifest field, with no lifecycle-specific advice.</li>
+</ul>
+<h4 class="body-h">Release notes</h4>
+<ul>
+<li>Lifecycles are generally available. <code>SWAMP_EXPERIMENTAL_LIFECYCLES</code> is no longer read, and setting it has no effect. <code>swamp behavior lifecycle set</code> (and <code>swamp model lifecycle set</code>) now appear in help.</li>
+<li><code>lifecycle</code> is a reserved property on model, behavior and extension exports.</li>
+<li>Lifecycle refusals carry one of eleven codes: <code>wrong_state</code>, <code>lifecycle_changed</code>, `lif</li>
+</ul></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/SKILL.md" rel="noopener">.claude/skills/swamp/SKILL.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/behavior/lifecycles.md" rel="noopener">.claude/skills/swamp/references/behavior/lifecycles.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/lifecycles.md" rel="noopener">design/enablers/lifecycles.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261213.225510.0-sha.9320de7f" rel="noopener">release v20261213.225510.0-sha.9320de7f</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/9320de7fe708116d3af4904f0a18862ec5ccdf2d" rel="noopener">9320de7f</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4341" rel="noopener">#4341</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5793" rel="noopener">#5793</a>𝗔 <a href="https://swamp-club.com/lab/5792" rel="noopener">lab#5792</a></div>
+</article>
 <article class="item" id="release-swamp-club-swamp-v20261213-200634-0-sha-514fa5a6">
 <h2><span class="tier A">A</span>catalog SQL per command back below baseline, and concurrent first opens of an old catalog no longer fail on duplicate columns (swamp-club#5793) (#4340)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
@@ -323,7 +349,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261212.223032.0-sha.3b343b5f" rel="noopener">release v20261212.223032.0-sha.3b343b5f</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/3b343b5fc3672b7b59c1bb056bc125f90f72eb97" rel="noopener">3b343b5f</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4330" rel="noopener">#4330</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4321" rel="noopener">#4321</a>𝗔 <a href="https://swamp-club.com/lab/5775" rel="noopener">lab#5775</a></div>
 </article>
-<article class="item" id="release-swamp-club-swamp-v20261212-220626-0-sha-7711a62d">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261212-220626-0-sha-7711a62d">
 <h2><span class="tier A">A</span>data.lifecycleState(name) returns a behavior&#39;s lifecycle state in expressions (swamp-club#5770) (#4328)</h2>
 <p class="lede">`feat` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-12T22:11:22Z">2026-12-12T22:11:22Z</time></span><span>expressions</span><span>feat</span></div>
@@ -355,7 +381,7 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/expressions.md" rel="noopener">design/enablers/expressions.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261212.220626.0-sha.7711a62d" rel="noopener">release v20261212.220626.0-sha.7711a62d</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/7711a62d0694f4e26ed7c6955582038e54285edf" rel="noopener">7711a62d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4328" rel="noopener">#4328</a>𝗔 <a href="https://swamp-club.com/lab/5770" rel="noopener">lab#5770</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261212-193601-0-sha-94284538">
+<article class="item" id="release-swamp-club-swamp-v20261212-193601-0-sha-94284538">
 <h2><span class="tier A">A</span>behavior lifecycle set works through serve as model.lifecycle.set, authorized by write on the behavior (swamp-club#5771) (#4327)</h2>
 <p class="lede">`feat` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-12T19:39:49Z">2026-12-12T19:39:49Z</time></span><span>serve</span><span>feat</span></div>
@@ -6207,13 +6233,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261202.215009.0-sha.1af75aef" rel="noopener">release v20261202.215009.0-sha.1af75aef</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5341" rel="noopener">#5341</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5342" rel="noopener">#5342</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>258 items across 1 source(s) in this window:
-0 critical, 243 notable, 6 routine,
+<p>259 items across 1 source(s) in this window:
+0 critical, 244 notable, 6 routine,
 9 minor.</p>
-<ul><li><strong>fix</strong> — 144</li><li><strong>feat</strong> — 99</li><li><strong>docs</strong> — 7</li><li><strong>perf</strong> — 5</li><li><strong>test</strong> — 2</li><li><strong>refactor</strong> — 1</li></ul></section>
+<ul><li><strong>fix</strong> — 144</li><li><strong>feat</strong> — 100</li><li><strong>docs</strong> — 7</li><li><strong>perf</strong> — 5</li><li><strong>test</strong> — 2</li><li><strong>refactor</strong> — 1</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-14T01:01:43.179Z">2026-12-14T01:01:43.179Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-14T02:02:25.927Z">2026-12-14T02:02:25.927Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

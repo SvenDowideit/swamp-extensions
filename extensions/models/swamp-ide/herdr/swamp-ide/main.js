@@ -57,6 +57,108 @@ function parseObject(text) {
   }
 }
 
+/**
+ * The largest lease this panel may write. Herdr reads and writes text files up
+ * to 1 MiB; a lease past that line can neither be shown nor revoked, and it
+ * cannot shrink because shrinking needs a write. Mirrors LEASE_SIZE_LIMIT in
+ * swamp-ide-policy.ts.
+ */
+const LEASE_SIZE_LIMIT = 256 * 1024;
+
+/** Milliseconds for an expiry string, or Infinity when it cannot be read. */
+function expiryMs(value) {
+  const at = Date.parse(String(value ?? ""));
+  return isFinite(at) ? at : Infinity;
+}
+
+/**
+ * Drop every grant that can no longer authorise anything, then keep the result
+ * inside the size a Herdr text file allows. Mirrors pruneLease()/trimLease() in
+ * swamp-ide-policy.ts: the lease is rewritten on every approve, extend and
+ * revoke, so without this it grows with the number of approvals ever made until
+ * every write is refused for being too large.
+ */
+function pruneLease(lease, now = Date.now()) {
+  const features = {};
+  const covered = new Set();
+  for (const [name, feature] of Object.entries(lease?.features ?? {})) {
+    const scopes = Array.isArray(feature?.scopes)
+      ? feature.scopes.map((scope) => String(scope))
+      : [];
+    if (scopes.length === 0) continue;
+    if (
+      feature?.untilRevoked !== true && feature?.expiresAt !== undefined &&
+      expiryMs(feature.expiresAt) <= now
+    ) continue;
+    features[name] = { ...feature, scopes };
+    for (const scope of scopes) covered.add(scope);
+  }
+  const fallback = String(lease?.expiresAt ?? "");
+  const scopeExpiry = { ...(lease?.scopeExpiry ?? {}) };
+  const purposes = { ...(lease?.purposes ?? {}) };
+  const live = (scope) =>
+    covered.has(scope) || expiryMs(scopeExpiry[scope] ?? fallback) > now;
+  const scopes = (lease?.scopes ?? []).map((scope) => String(scope)).filter(
+    live,
+  );
+  for (const scope of Object.keys(scopeExpiry)) {
+    if (!live(scope)) delete scopeExpiry[scope];
+  }
+  for (const scope of Object.keys(purposes)) {
+    if (!live(scope)) delete purposes[scope];
+  }
+  return trimLease({ ...lease, features, scopes, scopeExpiry, purposes });
+}
+
+function trimLease(lease, limit = LEASE_SIZE_LIMIT) {
+  const size = (value) => JSON.stringify(value, null, 2).length;
+  if (size(lease) <= limit) return lease;
+  const fallback = String(lease.expiresAt ?? "");
+  const expiry = (scope) => expiryMs(lease.scopeExpiry?.[scope] ?? fallback);
+  // Latest-expiring first: the grants most likely to still be wanted survive.
+  const ordered = (lease.scopes ?? []).map((scope) => String(scope))
+    .sort((a, b) => expiry(b) - expiry(a));
+  const keepFirst = (count) => {
+    const keep = new Set(ordered.slice(0, count));
+    const inKeep = (value) => keep.has(String(value));
+    const features = {};
+    for (const [name, feature] of Object.entries(lease.features ?? {})) {
+      const scopes = (feature?.scopes ?? []).filter(inKeep);
+      if (scopes.length === 0) continue;
+      features[name] = { ...feature, scopes };
+    }
+    const scopeExpiry = {};
+    for (const [scope, at] of Object.entries(lease.scopeExpiry ?? {})) {
+      if (inKeep(scope)) scopeExpiry[scope] = at;
+    }
+    const purposes = {};
+    for (const [scope, purpose] of Object.entries(lease.purposes ?? {})) {
+      if (inKeep(scope)) purposes[scope] = purpose;
+    }
+    return {
+      ...lease,
+      features,
+      scopes: ordered.slice(0, count),
+      scopeExpiry,
+      purposes,
+    };
+  };
+  let low = 0;
+  let high = ordered.length;
+  let best = keepFirst(0);
+  while (low <= high) {
+    const mid = Math.floor((low + high) / 2);
+    const candidate = keepFirst(mid);
+    if (size(candidate) <= limit) {
+      best = candidate;
+      low = mid + 1;
+    } else {
+      high = mid - 1;
+    }
+  }
+  return best;
+}
+
 function heartbeatFresh(health) {
   return Boolean(
     health && health.updatedAt &&
@@ -1323,6 +1425,7 @@ export default class SwampIde extends View {
   }
 
   async writeLease(lease, cx) {
+    lease = pruneLease(lease);
     lease.updatedAt = new Date().toISOString();
     lease.updatedBy = "swamp-ide-panel";
     this.leaseError = "";
@@ -1348,7 +1451,9 @@ export default class SwampIde extends View {
     for (let attempt = 0; attempt < 8; attempt++) {
       const currentText = await readTextFile(LEASE).catch(() => null);
       const current = parseObject(currentText) ?? {};
-      const next = mutate(JSON.parse(JSON.stringify(current)));
+      const next = pruneLease(
+        mutate(JSON.parse(JSON.stringify(current))),
+      );
       try {
         await writeTextFile(
           LEASE,

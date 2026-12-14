@@ -1,6 +1,6 @@
 manifestVersion: 1
 name: "@svendowideit/swamp-ide"
-version: "2026.12.13.1"
+version: "2026.12.14.1"
 description: >
   The single front door for the agent IDE: install, enable and disable the
   herdr-core/vim-controller routing, the pi addin and the resizable Herdr
@@ -51,6 +51,13 @@ description: >
     directory and a **Grant directory** button; that writes a
     `dir:<absolute directory>` lease for every file below it. Protected
     directories are available and carry HIGH risk; the filesystem root is not.
+
+    A lease expires, and an expired grant authorises nothing. The approval
+    dialog and the Leases section prune expired grants before they write, and
+    keep the file under 256 KiB, because Herdr refuses a text file over 1 MiB:
+    a lease at that size can be neither extended nor revoked, and can never
+    shrink, since shrinking needs a write. Live and until-revoked grants are
+    never pruned.
 
   INSTALL
 

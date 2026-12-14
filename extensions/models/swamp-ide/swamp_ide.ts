@@ -570,7 +570,7 @@ async function ensureVim(
 /** The swamp-ide setup model. */
 export const model = {
   type: "@svendowideit/swamp-ide",
-  version: "2026.12.13.1",
+  version: "2026.12.14.1",
   globalArguments: GlobalArgsSchema,
   upgrades: [
     {
@@ -633,6 +633,17 @@ export const model = {
         "mode is also restricted to this machine: a request whose host is " +
         "remote, or is not this host's name, always opens the dialog, so a " +
         "grant that lands on another machine is never issued unattended.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.14.1",
+      description:
+        "The Leases panel prunes expired grants before it writes the lease, " +
+        "and caps the result well inside the 1 MiB a Herdr text file allows. " +
+        "Every approval appended a feature and a scope that nothing removed, " +
+        "so lease.json grew past that limit and then every approve, extend " +
+        "and revoke failed with 'Text file exceeds 1 MiB' - including the " +
+        "revoke that would have shrunk it.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],

@@ -146,6 +146,17 @@ the agent cannot operate those controls. Each lease shows its recorded purpose
 and risk on hover, and its row summarises the target file(s) or command; the
 detail area has its own scrollbar when the scope list is long.
 
+The panel writes the lease back whenever a lease is extended or revoked, and
+`lease.json` is capped at 256 KiB by `pruneLease()`/`trimLease()` in its
+`main.js`: expired grants are dropped before the write, and only the
+latest-expiring live grants survive if the file would still exceed the cap.
+Herdr refuses a text file over 1 MiB, and a lease past that limit can be
+neither extended nor revoked (nor shrunk, since shrinking needs a write), so
+the cap is what keeps the panel able to write at all. The same helpers are
+copied into `herdr/swamp-ide-approval/main.js` and, in
+`@svendowideit/swamp-ide-pi-plugin`, `pi/swamp-ide-policy.ts`; change all three
+together, because the Herdr mods cannot import the policy module.
+
 The approval mod watches `~/.local/state/swamp-agent-ide/pending-approval.json`
 and opens a modal dialog. It starts with a plain-language "You are granting"
 summary and an explicit Target: the exact protected file, exact command,

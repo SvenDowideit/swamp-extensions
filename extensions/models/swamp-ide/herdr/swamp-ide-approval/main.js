@@ -59,7 +59,12 @@ async function logError(message) {
   try {
     const current = await readTextFile(LAST_ERROR).catch(() => null);
     const line = `${new Date().toISOString()} ${message}\n`;
-    await writeTextFile(LAST_ERROR, `${current ?? ""}${line}`, current);
+    // Keep the tail only: Herdr refuses a text file over 1 MiB, and an error
+    // that repeats every poll would otherwise fill the file and stop the
+    // errors being recorded at all.
+    const lines = `${current ?? ""}${line}`.split(/\r?\n/).filter(Boolean)
+      .slice(-100);
+    await writeTextFile(LAST_ERROR, lines.join("\n") + "\n", current);
   } catch {
     // best effort
   }
@@ -327,12 +332,117 @@ function leasableScope(scope) {
 }
 
 /**
+ * The largest lease this mod may write. Herdr reads and writes text files up
+ * to 1 MiB; a lease past that line can neither be shown nor revoked, and it
+ * cannot shrink because shrinking needs a write. Mirrors LEASE_SIZE_LIMIT in
+ * swamp-ide-policy.ts, kept well inside the limit so a lease is always
+ * rewritable.
+ */
+const LEASE_SIZE_LIMIT = 256 * 1024;
+
+/** Milliseconds for an expiry string, or Infinity when it cannot be read. */
+function expiryMs(value) {
+  const at = Date.parse(String(value ?? ""));
+  return isFinite(at) ? at : Infinity;
+}
+
+/**
+ * Drop every grant that can no longer authorise anything. Mirrors pruneLease()
+ * in swamp-ide-policy.ts: a lease is rewritten on every approval, so without
+ * this it grows with the number of approvals ever made until every write is
+ * refused for being too large.
+ */
+function pruneLease(lease, now = Date.now()) {
+  const features = {};
+  const covered = new Set();
+  for (const [name, feature] of Object.entries(lease?.features ?? {})) {
+    const scopes = Array.isArray(feature?.scopes)
+      ? feature.scopes.map((scope) => String(scope))
+      : [];
+    if (scopes.length === 0) continue;
+    if (feature?.untilRevoked !== true) {
+      if (feature?.expiresAt !== undefined && expiryMs(feature.expiresAt) <= now) {
+        continue;
+      }
+    }
+    features[name] = { ...feature, scopes };
+    for (const scope of scopes) covered.add(scope);
+  }
+  const fallback = String(lease?.expiresAt ?? "");
+  const scopeExpiry = { ...(lease?.scopeExpiry ?? {}) };
+  const purposes = { ...(lease?.purposes ?? {}) };
+  const live = (scope) =>
+    covered.has(scope) || expiryMs(scopeExpiry[scope] ?? fallback) > now;
+  const scopes = (lease?.scopes ?? []).map((scope) => String(scope)).filter(
+    live,
+  );
+  for (const scope of Object.keys(scopeExpiry)) {
+    if (!live(scope)) delete scopeExpiry[scope];
+  }
+  for (const scope of Object.keys(purposes)) {
+    if (!live(scope)) delete purposes[scope];
+  }
+  return { ...lease, features, scopes, scopeExpiry, purposes };
+}
+
+function trimLease(lease, limit = LEASE_SIZE_LIMIT) {
+  const size = (value) => JSON.stringify(value, null, 2).length;
+  if (size(lease) <= limit) return lease;
+  const fallback = String(lease.expiresAt ?? "");
+  const expiry = (scope) => expiryMs(lease.scopeExpiry?.[scope] ?? fallback);
+  // Latest-expiring first: the grants most likely to still be wanted survive.
+  const ordered = (lease.scopes ?? []).map((scope) => String(scope))
+    .sort((a, b) => expiry(b) - expiry(a));
+  const keepFirst = (count) => {
+    const keep = new Set(ordered.slice(0, count));
+    const inKeep = (value) => keep.has(String(value));
+    const features = {};
+    for (const [name, feature] of Object.entries(lease.features ?? {})) {
+      const scopes = (feature?.scopes ?? []).filter(inKeep);
+      if (scopes.length === 0) continue;
+      features[name] = { ...feature, scopes };
+    }
+    const scopeExpiry = {};
+    for (const [scope, at] of Object.entries(lease.scopeExpiry ?? {})) {
+      if (inKeep(scope)) scopeExpiry[scope] = at;
+    }
+    const purposes = {};
+    for (const [scope, purpose] of Object.entries(lease.purposes ?? {})) {
+      if (inKeep(scope)) purposes[scope] = purpose;
+    }
+    return {
+      ...lease,
+      features,
+      scopes: ordered.slice(0, count),
+      scopeExpiry,
+      purposes,
+    };
+  };
+  let low = 0;
+  let high = ordered.length;
+  let best = keepFirst(0);
+  while (low <= high) {
+    const mid = Math.floor((low + high) / 2);
+    const candidate = keepFirst(mid);
+    if (size(candidate) <= limit) {
+      best = candidate;
+      low = mid + 1;
+    } else {
+      high = mid - 1;
+    }
+  }
+  return best;
+}
+
+/**
  * Fold every scope source into `scopes` so the Leases panel can reach it, or
  * return null when a scope could not be rendered. Mirrors normalizeLease() in
  * swamp-ide-policy.ts: a lease the panel cannot show must never be written,
- * because it could not be revoked.
+ * because it could not be revoked. Expired grants are pruned first, so the
+ * file cannot grow with every approval ever made.
  */
-function normalizeLease(lease) {
+function normalizeLease(lease, now = Date.now()) {
+  lease = trimLease(pruneLease(lease, now));
   const features = {};
   for (const [name, feature] of Object.entries(lease?.features ?? {})) {
     const scopes = Array.isArray(feature?.scopes)
@@ -362,7 +472,7 @@ function normalizeLease(lease) {
   for (const scope of Object.keys(purposes)) {
     if (!scopes.includes(scope)) delete purposes[scope];
   }
-  return { ...lease, features, scopes, scopeExpiry, purposes };
+  return trimLease({ ...lease, features, scopes, scopeExpiry, purposes });
 }
 
 let thisHost = null;

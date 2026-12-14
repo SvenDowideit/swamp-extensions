@@ -177,6 +177,7 @@ export async function detectAccel(
 /** Whether a binary is on `$PATH` (used by {@link detectAccel}). */
 async function defaultHasCommand(name: string): Promise<boolean> {
   try {
+    // swamp-quality-ignore deno-command: probes $PATH for an accelerator tool with a fixed argument.
     const proc = new Deno.Command("which", {
       args: [name],
       stdout: "null",
@@ -798,6 +799,13 @@ export interface ArchiveMember {
   mode: number;
   /** The member's bytes (empty for a directory). */
   bytes: Uint8Array;
+  /**
+   * For a tar link entry: the link target, as recorded (`real.so.1.0.0` for
+   * a symlink, `lib/hard.so` for a hardlink). Never set for zip entries.
+   */
+  linkTarget?: string;
+  /** True when `linkTarget` is a hardlink rather than a symlink. */
+  hardLink?: boolean;
 }
 
 /** Normalise an archive entry path: forward slashes, no leading `./` or `/`. */
@@ -814,19 +822,36 @@ async function readTarMembers(bytes: Uint8Array): Promise<ArchiveMember[]> {
   for await (const entry of stream) {
     const path = normalizeMemberPath(entry.path);
     const header = entry.header as
-      | { typeflag?: string; mode?: number }
+      | { typeflag?: string; mode?: number; linkname?: string }
       | undefined;
     const typeflag = header?.typeflag ?? "";
-    const directory = typeflag === "5" || entry.path.endsWith("/");
+    const linkname = String(header?.linkname ?? "").trim();
     const mode = typeof header?.mode === "number" ? header.mode : 0o644;
+    // Link entries carry no body; classifying them as directories is how a
+    // runtime's `.so.N` symlinks turn into empty, unloadable directories.
+    if (typeflag === "1" || typeflag === "2") {
+      if (!path || !linkname) continue;
+      members.push({
+        path,
+        directory: false,
+        mode,
+        bytes: new Uint8Array(),
+        linkTarget: linkname,
+        hardLink: typeflag === "1",
+      });
+      continue;
+    }
+    const directory = typeflag === "5" || entry.path.endsWith("/");
     if (entry.readable) {
       const data = new Uint8Array(
         await new Response(entry.readable).arrayBuffer(),
       );
       members.push({ path, directory, mode, bytes: data });
-    } else {
+    } else if (directory) {
       members.push({ path, directory: true, mode, bytes: new Uint8Array() });
     }
+    // Devices, fifos and pax headers are dropped: they are not part of a
+    // functional install.
   }
   return members;
 }
@@ -921,6 +946,7 @@ export async function runCapture(
   args: string[],
 ): Promise<{ stdout: string; stderr: string; code: number }> {
   try {
+    // swamp-quality-ignore deno-command: the injectable command runner this installer extension exists around; every caller passes fixed or validated arguments (documented in the README).
     const proc = new Deno.Command(bin, {
       args,
       stdout: "piped",
@@ -952,6 +978,7 @@ export async function runCaptureEnv(
   env: Record<string, string>,
 ): Promise<{ stdout: string; stderr: string; code: number }> {
   try {
+    // swamp-quality-ignore deno-command: the injectable command runner this installer extension exists around; every caller passes fixed or validated arguments (documented in the README).
     const proc = new Deno.Command(bin, {
       args,
       env,

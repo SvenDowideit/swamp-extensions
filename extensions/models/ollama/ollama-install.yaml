@@ -456,12 +456,44 @@ jobs:
               type: succeeded
         weight: 0
         allowFailure: false
+      - name: clean-lib
+        description: >-
+          Remove the existing lib/ollama runtime directory as root before the
+          new tree is copied over it. cp -a cannot overwrite a directory entry
+          with a symlink, and an older release of this extension wrote an
+          empty directory in place of each runtime symlink (leaving
+          llama-server unloadable with "cannot read file data: Error 21"), so
+          the target is cleared first — the same replace-wholesale semantics
+          the install method applies directly. Idempotent: removing a missing
+          directory is a no-op. Guarded like place-lib.
+        guard: >-
+          ${{ inputs.uninstall == true
+          || inputs.installScript == true
+          || (inputs.force == false
+          && steps.assess.outputs.?updateAvailable.orValue(true) == false)
+          || steps.stage.outputs.?libDir.orValue("") == "" }}
+        task:
+          type: workflow
+          workflowIdOrName: "@svendowideit/sudo-run"
+          inputs:
+            instanceKey: ${{ inputs.sudoInstanceKey }}
+            allowedOperations: ${{ inputs.sudoAllowedOperations }}
+            operation: removePath
+            args:
+              path: ${{ steps.plan.outputs.?libDir.orValue("") }}
+        dependsOn:
+          - step: place-binary
+            condition:
+              type: succeeded
+        weight: 0
+        allowFailure: true
       - name: place-lib
         description: >-
-          Place the staged lib/ollama runtime next to the binary as root:
-          create the target directory, then copy the staged tree over it.
-          Skipped when the archive carried no runtime directory (then the
-          binary alone suffices). Runs only when an update was staged.
+          Place the staged lib/ollama runtime next to the binary as root: the
+          clean-lib step has just cleared the target, so the staged tree
+          (symlinks included) is copied onto a clean directory. Skipped when
+          the archive carried no runtime directory (then the binary alone
+          suffices). Runs only when an update was staged.
         guard: >-
           ${{ inputs.uninstall == true
           || inputs.installScript == true
@@ -479,11 +511,11 @@ jobs:
               src: ${{ steps.stage.outputs.?libDir.orValue("") }}
               dest: ${{ steps.plan.outputs.?libDir.orValue("") }}
         dependsOn:
-          - step: place-binary
+          - step: clean-lib
             condition:
               type: succeeded
         weight: 0
-        allowFailure: true
+        allowFailure: false
       - name: create-user
         description: >-
           Create the unprivileged run-as user for the system service when it
@@ -661,8 +693,7 @@ jobs:
           workflowIdOrName: "@svendowideit/sudo-run"
           inputs:
             instanceKey: ${{ inputs.sudoInstanceKey }}
-            allowedOperations:json: >-
-              ${{ inputs.sudoAllowedOperations + ["runScript"] }}
+            allowedOperations: ${{ inputs.sudoAllowedOperations + ["runScript"] }}
             containerNetwork: host
             operation: runScript
             args:

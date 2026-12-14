@@ -1,6 +1,6 @@
 manifestVersion: 1
 name: "@svendowideit/ollama"
-version: "2026.11.27.1"
+version: "2026.12.14.1"
 description: >
   Install, upgrade and configure Ollama on a machine with systemd — the whole
   loop from "which version is installed" to "the daemon is running the new
@@ -71,12 +71,12 @@ description: >
       # Ask for the three-way report: the local binary's version (OLLAMA_HOST
       # scrubbed), the server's version when one is configured and differs,
       # and the latest release an install would bring.
-      swamp model @svendowideit/ollama method run sync ollama
-      swamp model @svendowideit/ollama method run status ollama
+      swamp behavior run @svendowideit/ollama sync ollama
+      swamp behavior run @svendowideit/ollama status ollama
 
       # See which elevation route the sudo ladder proves on this host before
       # trusting a scheduled run.
-      swamp model @svendowideit/sudo method run probe sudo-ollama
+      swamp behavior run @svendowideit/sudo probe sudo-ollama
 
       # Change just the service settings later, without reinstalling.
       swamp workflow run @svendowideit/ollama-install \
@@ -146,6 +146,15 @@ description: >
     used automatically), or export `GITHUB_TOKEN=$(gh auth token)`. The release
     workflow resolves and downloads once; install consumes the verified archive
     it produced, so a normal run spends one API request.
+
+    Installs are verified functional, not just version-matched: extraction
+    preserves the runtime's `.so.N` symlink aliases and hardlinks exactly as
+    the release ships them (an earlier release flattened symlinks into empty
+    directories, which left `llama-server` unloadable), and after placing the
+    tree `install` runs `llama-server --version` and records
+    `runtimeVerified`. A version that already matches skips only when that
+    probe passes; a broken runtime is reinstalled, so re-running the install
+    workflow repairs a corrupted install without `force`.
 
   WHAT IT INSTALLS
 

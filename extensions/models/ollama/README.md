@@ -115,7 +115,7 @@ these names.
 | `privilege` | *(none)* |
 | `sync` | `path` |
 | `assess` | `latestVersion` |
-| `install` | `version`, `archivePath`, `archiveName`, `checksum`, `verifyArchive` (default `true`), `installDir`, `serviceScope`, `force` |
+| `install` | `version`, `archivePath`, `archiveName`, `checksum`, `verifyArchive` (default `true`), `installDir`, `serviceScope`, `force`. After placing the tree, `install` proves the runtime loads by running `llama-server --version` (`runtimeVerified`/`runtimeError` in the `install` resource); a runtime that fails to load fails the run. When the target version is already installed, the runtime is probed first: a healthy runtime skips, a broken one is reinstalled without needing `force`. |
 | `stage` | `version`, `archivePath`, `archiveName`, `checksum`, `verifyArchive` (default `true`) |
 | `prepareService` | `serviceName`, `serviceScope`, `binaryPath`, `host`, `environment`, `extraArgs`, `restart`, `restartSec`, `createIfMissing` (default `true`) |
 | `uninstall` | `path`, `installDir`, `serviceName`, `serviceScope`, `purge` (default `false`) |
@@ -197,23 +197,23 @@ swamp workflow run @svendowideit/ollama-install --input manageService=true
 # The three-way version report: the local binary's version (OLLAMA_HOST
 # scrubbed), the server's version at the configured OLLAMA_HOST when it
 # differs, and the latest release an install would bring.
-swamp model @svendowideit/ollama method run sync ollama
-swamp model @svendowideit/ollama method run print ollama
+swamp behavior run @svendowideit/ollama sync ollama
+swamp behavior run @svendowideit/ollama print ollama
 
 # Check the service: its scope, unit path and active/enabled state.
-swamp model @svendowideit/ollama method run status ollama
+swamp behavior run @svendowideit/ollama status ollama
 
 # See which elevation route the sudo ladder proves on this host before you
 # trust a scheduled run (read-only; proves routes with a uid-0 probe).
-swamp model @svendowideit/sudo method run probe sudo-ollama
+swamp behavior run @svendowideit/sudo probe sudo-ollama
 
 # See what this machine would install, and whether a system unit already
 # exists — without downloading anything. `plan` writes the plan resource.
-swamp model @svendowideit/ollama method run plan ollama
+swamp behavior run @svendowideit/ollama plan ollama
 
 # Change only the service settings later, without reinstalling the binary —
 # configureService writes the drop-in and restarts the daemon.
-swamp model @svendowideit/ollama method run configureService ollama \
+swamp behavior run @svendowideit/ollama configureService ollama \
   --input host=0.0.0.0:11434 --input restartService=true
 
 # Alternative installer: run Ollama's official install.sh as root through the
@@ -314,7 +314,7 @@ operations).
   through `@svendowideit/sudo`, whose ladder covers sudo, doas, polkit, pkexec,
   systemd-run, capabilities, containers, ssh and k8s — but if *none* is granted
   the run fails with the full ladder report. Probe first with
-  `swamp model @svendowideit/sudo method run probe sudo-ollama`. The direct
+  `swamp behavior run @svendowideit/sudo probe sudo-ollama`. The direct
   methods (`install`, `createService`, …) keep the older passwordless-sudo path
   and print copy-paste `manualCommands` when they cannot escalate.
 - **Allowlist the operations.** The sudo model only runs operations listed in
@@ -331,6 +331,15 @@ operations).
   (the `runScript` operation, which must be allowlisted). Prefer the default
   checksum-verified flow; use the script mode only when you specifically want
   Ollama's own installer behaviour.
+- **Runtime symlinks are preserved, not flattened.** Ollama's Linux runtime
+  ships versioned libraries with `.so.N` symlink aliases. Extraction creates
+  real symlinks (targets are checked against escaping the extraction root),
+  hardlinks duplicate the member they name regardless of tar entry order, and
+  `copyDir` preserves symlinks when placing the tree. Older versions of this
+  extension wrote an empty directory in place of each symlink, which left
+  `llama-server` unloadable with `cannot read file data: Error 21`; re-running
+  `install` (the workflow's install step) now detects that state via the runtime
+  probe and repairs it without `force`.
 - **GitHub rate limits.** The releases API allows 60 anonymous requests/hour.
   Run `gh auth login` once (its token is used automatically), or set
   `GITHUB_TOKEN`.

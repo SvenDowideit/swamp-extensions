@@ -26,7 +26,9 @@ import {
   model,
   parseClientVersions,
   resetPrivilegeCache,
+  resolveMemberLink,
   resolveOllamaHost,
+  verifyRuntime,
 } from "./ollama.ts";
 import { OLLAMA_ASSET_PATTERN } from "./ollama_shared.ts";
 
@@ -187,8 +189,25 @@ async function buildOllamaTarZst(): Promise<{ path: string; dir: string }> {
     "#!/bin/sh\necho 'ollama version is 0.35.0'\n",
   );
   await Deno.chmod(`${dir}/bin/ollama`, 0o755);
-  await Deno.writeTextFile(`${dir}/lib/ollama/libggml.so`, "LIBRARY");
+  // The real layout: a versioned library with `.so.N` symlink aliases, a
+  // runnable llama-server, and a hardlinked copy of it.
+  await Deno.writeTextFile(`${dir}/lib/ollama/libggml.so.1.0.0`, "LIBRARY");
+  await Deno.symlink(
+    "libggml.so.1.0.0",
+    `${dir}/lib/ollama/libggml.so.1`,
+  );
+  await Deno.symlink("libggml.so.1", `${dir}/lib/ollama/libggml.so`);
+  await Deno.writeTextFile(
+    `${dir}/lib/ollama/llama-server`,
+    "#!/bin/sh\necho 'llama-server version 0.35.0'\n",
+  );
+  await Deno.chmod(`${dir}/lib/ollama/llama-server`, 0o755);
+  await Deno.link(
+    `${dir}/lib/ollama/llama-server`,
+    `${dir}/lib/ollama/ollama_llama_server`,
+  );
   const out = `${dir}/ollama-linux-amd64.tar.zst`;
+  // swamp-quality-ignore deno-command: builds the test fixture archive with fixed paths in a temp dir.
   const cmd = new Deno.Command("tar", {
     args: ["--zstd", "-cf", out, "-C", dir, "bin", "lib"],
     stdout: "null",
@@ -519,11 +538,29 @@ Deno.test("install extracts a verified tar.zst into the install dir", async () =
     assertEquals(d.path, `${installDir}/ollama`);
     const content = await Deno.readTextFile(`${installDir}/ollama`);
     assertStringIncludes(content, "ollama version is 0.35.0");
-    // The runtime lib is installed alongside the binary.
+    // The runtime lib is installed alongside the binary, with its symlink
+    // aliases preserved as symlinks — not flattened into directories or files.
+    const libDir = `${installDir}/../lib/ollama`;
     assertStringIncludes(
-      await Deno.readTextFile(`${installDir}/../lib/ollama/libggml.so`),
+      await Deno.readTextFile(`${libDir}/libggml.so`),
       "LIBRARY",
     );
+    assertEquals(
+      await Deno.readLink(`${libDir}/libggml.so.1`),
+      "libggml.so.1.0.0",
+    );
+    assertEquals(
+      await Deno.readLink(`${libDir}/libggml.so`),
+      "libggml.so.1",
+    );
+    // The hardlinked runtime binary is present with the same content.
+    assertStringIncludes(
+      await Deno.readTextFile(`${libDir}/ollama_llama_server`),
+      "llama-server version 0.35.0",
+    );
+    // A placed tree is verified: llama-server runs.
+    assertEquals(d.runtimeVerified, true);
+    assertEquals(d.runtimeError, null);
   } finally {
     await Deno.remove(installDir, { recursive: true });
     await Deno.remove(fixture.dir, { recursive: true });
@@ -623,6 +660,196 @@ Deno.test("install skips when the target version is already installed", async ()
   }
 });
 
+Deno.test("resolveMemberLink resolves within the archive and refuses escapes", () => {
+  assertEquals(resolveMemberLink("lib/a.so.1", "a.so.1.0.0"), "lib/a.so.1.0.0");
+  assertEquals(
+    resolveMemberLink("lib/a.so.1", "./a.so.1.0.0"),
+    "lib/a.so.1.0.0",
+  );
+  assertEquals(resolveMemberLink("x", "dir/y"), "dir/y");
+  assertEquals(resolveMemberLink("lib/a", "../b"), "b");
+  assertEquals(resolveMemberLink("lib/a", "../../b"), null);
+  assertEquals(resolveMemberLink("lib/a", "/abs/b"), null);
+  assertEquals(resolveMemberLink("lib/a", ""), null);
+});
+
+Deno.test("verifyRuntime proves llama-server loads, and reports a broken tree", async () => {
+  const dir = await Deno.makeTempDir();
+  try {
+    // Null: no lib dir at all (binary-only archive).
+    assertEquals(await verifyRuntime(null), { verified: null, error: null });
+    // Null: a lib dir without llama-server (nothing to verify).
+    await Deno.mkdir(dir, { recursive: true });
+    assertEquals(await verifyRuntime(dir), { verified: null, error: null });
+    // True: a runnable llama-server.
+    const good = `${dir}/llama-server`;
+    await Deno.writeTextFile(good, "#!/bin/sh\necho 'llama-server 1.0'\n");
+    await Deno.chmod(good, 0o755);
+    assertEquals(await verifyRuntime(dir), { verified: true, error: null });
+    // False: exactly eieio's corruption — a directory where the loader
+    // expects the library symlink, so the binary cannot even start.
+    const brokenDir = await Deno.makeTempDir();
+    const broken = `${brokenDir}/llama-server`;
+    await Deno.writeTextFile(
+      broken,
+      "#!/bin/sh\nexec /nonexistent-loader\n",
+    );
+    await Deno.chmod(broken, 0o755);
+    const probe = await verifyRuntime(brokenDir);
+    assertEquals(probe.verified, false);
+    assertStringIncludes(probe.error ?? "", "exit");
+  } finally {
+    await Deno.remove(dir, { recursive: true });
+  }
+});
+
+Deno.test("install reinstalls instead of skipping when the runtime is broken", async () => {
+  const fixture = await buildOllamaTarZst();
+  // Own both sides of the layout: installDir/bin and installDir/lib, so the
+  // runtime lands beside the binary inside this test's tree alone.
+  const parent = await Deno.makeTempDir();
+  const installDir = `${parent}/bin`;
+  await Deno.mkdir(installDir);
+  try {
+    // A matching binary version — but the runtime beside it is corrupted the
+    // way a previous release's extraction left eieio: an empty directory
+    // where the `libggml.so.1` symlink belongs, and an unloadable
+    // llama-server.
+    const libDir = `${installDir}/../lib/ollama`;
+    await Deno.mkdir(libDir, { recursive: true });
+    await Deno.mkdir(`${libDir}/libggml.so.1`, { recursive: true });
+    await Deno.writeTextFile(
+      `${libDir}/llama-server`,
+      "#!/bin/sh\nexit 127\n",
+    );
+    await Deno.chmod(`${libDir}/llama-server`, 0o755);
+    await Deno.writeTextFile(
+      `${installDir}/ollama`,
+      "#!/bin/sh\necho 'ollama version is 0.35.0'\n",
+    );
+    await Deno.chmod(`${installDir}/ollama`, 0o755);
+    const { ctx } = await runMethod("install", {
+      raw: true,
+      globalArgs: { installDir, serviceScope: "user", unitDir: installDir },
+      args: {
+        archivePath: fixture.path,
+        archiveName: "ollama-linux-amd64.tar.zst",
+        version: "0.35.0",
+        verifyArchive: false,
+      },
+    });
+    const install = ctx.getWrittenResources().find(
+      (r) => r.specName === "install",
+    )!;
+    const d = install.data as Record<string, unknown>;
+    // Not a skip: the broken runtime forced a reinstall.
+    assertEquals(d.skipped, false);
+    assertEquals(d.installed, true);
+    assertEquals(d.runtimeVerified, true);
+    // The corrupted directory was replaced by a real symlink.
+    const stat = await Deno.lstat(`${libDir}/libggml.so.1`);
+    assertEquals(stat.isSymlink, true);
+    assertEquals(
+      await Deno.readLink(`${libDir}/libggml.so.1`),
+      "libggml.so.1.0.0",
+    );
+  } finally {
+    await Deno.remove(parent, { recursive: true });
+    await Deno.remove(fixture.dir, { recursive: true });
+  }
+});
+
+Deno.test("install skips when the version matches and the runtime is healthy", async () => {
+  const fixture = await buildOllamaTarZst();
+  const parent = await Deno.makeTempDir();
+  const installDir = `${parent}/bin`;
+  await Deno.mkdir(installDir);
+  try {
+    const libDir = `${installDir}/../lib/ollama`;
+    await Deno.mkdir(libDir, { recursive: true });
+    await Deno.writeTextFile(
+      `${libDir}/llama-server`,
+      "#!/bin/sh\necho 'llama-server version 0.35.0'\n",
+    );
+    await Deno.chmod(`${libDir}/llama-server`, 0o755);
+    await Deno.writeTextFile(
+      `${installDir}/ollama`,
+      "#!/bin/sh\necho 'ollama version is 0.35.0'\n",
+    );
+    await Deno.chmod(`${installDir}/ollama`, 0o755);
+    const { ctx } = await runMethod("install", {
+      raw: true,
+      globalArgs: { installDir, serviceScope: "user", unitDir: installDir },
+      args: {
+        archivePath: fixture.path,
+        archiveName: "ollama-linux-amd64.tar.zst",
+        version: "0.35.0",
+        verifyArchive: false,
+      },
+    });
+    const install = ctx.getWrittenResources().find(
+      (r) => r.specName === "install",
+    )!;
+    const d = install.data as Record<string, unknown>;
+    assertEquals(d.skipped, true);
+    assertEquals(d.installed, false);
+    assertEquals(d.runtimeVerified, true);
+  } finally {
+    await Deno.remove(parent, { recursive: true });
+    await Deno.remove(fixture.dir, { recursive: true });
+  }
+});
+
+Deno.test("install refuses an archive with an escaping symlink target", async () => {
+  const dir = await Deno.makeTempDir();
+  const installDir = await Deno.makeTempDir();
+  try {
+    await Deno.mkdir(`${dir}/lib/ollama`, { recursive: true });
+    await Deno.writeTextFile(
+      `${dir}/bin-placeholder`,
+      "",
+    );
+    await Deno.mkdir(`${dir}/bin`, { recursive: true });
+    await Deno.writeTextFile(
+      `${dir}/bin/ollama`,
+      "#!/bin/sh\necho 'ollama version is 0.99.0'\n",
+    );
+    await Deno.chmod(`${dir}/bin/ollama`, 0o755);
+    await Deno.symlink(
+      "../../../etc/passwd",
+      `${dir}/lib/ollama/evil.so`,
+    );
+    const out = `${dir}/ollama-linux-amd64.tar.zst`;
+    assertEquals(
+      // swamp-quality-ignore deno-command: builds the escaping-symlink fixture archive with fixed paths in a temp dir.
+      (await new Deno.Command("tar", {
+        args: ["--zstd", "-cf", out, "-C", dir, "bin", "lib"],
+        stdout: "null",
+        stderr: "null",
+      }).output()).code,
+      0,
+    );
+    await assertRejects(
+      () =>
+        runMethod("install", {
+          raw: true,
+          globalArgs: { installDir, serviceScope: "user", unitDir: installDir },
+          args: {
+            archivePath: out,
+            archiveName: "ollama-linux-amd64.tar.zst",
+            version: "0.99.0",
+            verifyArchive: false,
+          },
+        }),
+      Error,
+      "unsafe symlink target",
+    );
+  } finally {
+    await Deno.remove(dir, { recursive: true });
+    await Deno.remove(installDir, { recursive: true });
+  }
+});
+
 Deno.test("install extracts a macOS tgz (binary at the archive root)", async () => {
   const dir = await Deno.makeTempDir();
   const installDir = await Deno.makeTempDir();
@@ -634,6 +861,7 @@ Deno.test("install extracts a macOS tgz (binary at the archive root)", async () 
     await Deno.chmod(`${dir}/ollama`, 0o755);
     const archivePath = `${dir}/ollama-darwin.tgz`;
     assertEquals(
+      // swamp-quality-ignore deno-command: builds the macOS tgz fixture with a fixed path in a temp dir.
       (await new Deno.Command("tar", {
         args: ["-czf", archivePath, "-C", dir, "ollama"],
         stdout: "null",

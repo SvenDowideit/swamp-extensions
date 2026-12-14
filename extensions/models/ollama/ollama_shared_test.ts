@@ -396,7 +396,14 @@ async function buildTarGzFixture(): Promise<Uint8Array> {
     await Deno.mkdir(`${dir}/lib/ollama`, { recursive: true });
     await Deno.writeTextFile(`${dir}/bin/ollama`, "BINARY");
     await Deno.writeTextFile(`${dir}/lib/ollama/libggml.so`, "LIB");
+    // A link entry so the reader's classification is exercised: the `.so.1`
+    // alias must come back as a link member, not a directory.
+    await Deno.symlink(
+      "libggml.so",
+      `${dir}/lib/ollama/libggml.so.1`,
+    );
     const out = `${dir}/a.tgz`;
+    // swamp-quality-ignore deno-command: builds the test fixture archive with fixed paths in a temp dir.
     const cmd = new Deno.Command("tar", {
       args: ["-czf", out, "-C", dir, "bin", "lib"],
       stdout: "null",
@@ -416,6 +423,13 @@ Deno.test("extractArchive reads a tar.gz into members", async () => {
   const binary = findBinaryMember(members, "Linux");
   assertEquals(new TextDecoder().decode(binary!.bytes), "BINARY");
   assertEquals(members.some((m) => isLibMember(m)), true);
+  // Link entries keep their identity: the symlink is a member with a target,
+  // never a directory.
+  const link = members.find((m) => m.path === "lib/ollama/libggml.so.1");
+  assertEquals(link !== undefined, true);
+  assertEquals(link!.directory, false);
+  assertEquals(link!.linkTarget, "libggml.so");
+  assertEquals(link!.hardLink, false);
 });
 
 Deno.test("extractArchive reads a zip into members", async () => {

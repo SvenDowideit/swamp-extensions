@@ -500,6 +500,15 @@ const InstallResultSchema = z.object({
   requiresRoot: z.boolean(),
   manualCommands: z.array(z.string()),
   manualInstructions: z.string(),
+  runtimeVerified: z.boolean().nullable().describe(
+    "True when the installed runtime's llama-server runs; false when it " +
+      "fails; null when there is no runtime to verify (binary-only archive). " +
+      "A failed runtime check fails the install — a version match alone is " +
+      "not a working install.",
+  ),
+  runtimeError: z.string().nullable().describe(
+    "The failure detail when runtimeVerified is false.",
+  ),
 });
 
 const UninstallResultSchema = z.object({
@@ -1225,15 +1234,52 @@ async function resolveScope(
 // ---------------------------------------------------------------------------
 
 /**
+ * Resolve a link target, refusing anything that escapes the extraction root.
+ * Pass the member path for a **symlink** (its target is relative to the
+ * member's directory) or `""` for a **hardlink** (its target is an
+ * archive-root-relative member path). Returns the member path the link
+ * points at, or `null` when the target is unsafe.
+ */
+export function resolveMemberLink(
+  memberPath: string,
+  target: string,
+): string | null {
+  const want = target.trim();
+  if (!want || want.startsWith("/")) return null;
+  const dir = memberPath.includes("/")
+    ? memberPath.slice(0, memberPath.lastIndexOf("/"))
+    : "";
+  const stack: string[] = [];
+  for (const part of `${dir}/${want}`.split("/")) {
+    if (part === "" || part === ".") continue;
+    if (part === "..") {
+      if (stack.length === 0) return null;
+      stack.pop();
+      continue;
+    }
+    stack.push(part);
+  }
+  return stack.join("/") || null;
+}
+
+/**
  * Stream a tar payload into `destDir`, writing each member. Rejects
  * path-traversal members. Directory entries create their directory; file
  * entries get their recorded mode (executables keep the +x bit).
+ *
+ * Link entries are materialised, not skipped: a tar **symlink** (typeflag 2)
+ * becomes a real symlink, and a **hardlink** (typeflag 1) copies the member
+ * it names. Anything else without a body (devices, fifos, pax headers) is
+ * skipped. Treating a body-less entry as a directory is how a previous
+ * version turned Ollama's `libggml.so.1` symlinks into empty directories,
+ * which made `llama-server` unloadable (`cannot read file data: Error 21`).
  */
 async function extractTarStream(
   stream: ReadableStream<Uint8Array>,
   destDir: string,
 ): Promise<{ fileCount: number }> {
   let fileCount = 0;
+  const pendingHardlinks: Array<{ path: string; resolved: string }> = [];
   for await (const entry of stream.pipeThrough(new UntarStream())) {
     const path = entry.path.replace(/\\/g, "/").replace(/^\.?\//, "").replace(
       /\/+$/,
@@ -1245,14 +1291,46 @@ async function extractTarStream(
         `Refusing archive member '${entry.path}': path traversal outside the extraction directory`,
       );
     }
-    const isDir = entry.path.endsWith("/") || !entry.readable;
-    if (isDir) {
+    const header = entry.header as
+      | { mode?: number; typeflag?: string; linkname?: string }
+      | undefined;
+    const typeflag = header?.typeflag ?? "";
+    const linkname = String(header?.linkname ?? "").trim();
+
+    if (typeflag === "5" || (!typeflag && entry.path.endsWith("/"))) {
       await Deno.mkdir(`${destDir}/${path}`, { recursive: true });
       continue;
     }
-    const body = entry.readable;
-    if (!body) continue;
-    const header = entry.header as { mode?: number } | undefined;
+    if (typeflag === "2") { // symlink: store the target verbatim
+      if (!resolveMemberLink(path, linkname)) {
+        throw new Error(
+          `Refusing archive member '${entry.path}': unsafe symlink target '${linkname}'`,
+        );
+      }
+      await Deno.mkdir(dirnameOf(`${destDir}/${path}`), { recursive: true });
+      await Deno.symlink(linkname, `${destDir}/${path}`);
+      fileCount++;
+      continue;
+    }
+    if (typeflag === "1") { // hardlink: duplicate the named member
+      // A hardlink's linkname is an archive-root-relative member path (GNU
+      // tar), not a target relative to this member's directory like a symlink.
+      const resolved = resolveMemberLink("", linkname);
+      if (!resolved) {
+        throw new Error(
+          `Refusing archive member '${entry.path}': unsafe hardlink target '${linkname}'`,
+        );
+      }
+      // Tar entry order is arbitrary: GNU tar may emit the hardlink before
+      // the member carrying the data, so defer until every member is written.
+      pendingHardlinks.push({ path, resolved });
+      continue;
+    }
+    if (!entry.readable) {
+      // char/block devices, fifos, pax/global headers: not part of a
+      // functional install, and never a directory.
+      continue;
+    }
     const mode = typeof header?.mode === "number" ? header.mode : 0o644;
     await Deno.mkdir(dirnameOf(`${destDir}/${path}`), { recursive: true });
     const file = await Deno.open(`${destDir}/${path}`, {
@@ -1261,7 +1339,18 @@ async function extractTarStream(
       truncate: true,
       mode,
     });
-    await body.pipeTo(file.writable);
+    await entry.readable.pipeTo(file.writable);
+    fileCount++;
+  }
+  for (const link of pendingHardlinks) {
+    const source = `${destDir}/${link.resolved}`;
+    if (!(await existingFile(source))) {
+      throw new Error(
+        `Archive member '${link.path}' hardlinks '${link.resolved}', which the archive does not contain`,
+      );
+    }
+    await Deno.mkdir(dirnameOf(`${destDir}/${link.path}`), { recursive: true });
+    await Deno.copyFile(source, `${destDir}/${link.path}`);
     fileCount++;
   }
   return { fileCount };
@@ -1289,6 +1378,7 @@ async function extractToDir(
           "Fedora: dnf install zstd; Arch: pacman -S zstd) and re-run.",
       );
     }
+    // swamp-quality-ignore deno-command: streams the verified release archive through zstd (documented in the README caveats); the path is a checksum-verified download, arguments are fixed.
     const child = new Deno.Command("zstd", {
       args: ["-dc", archivePath],
       stdout: "piped",
@@ -1336,6 +1426,22 @@ async function extractToDir(
     }
     if (member.directory) {
       await Deno.mkdir(`${destDir}/${path}`, { recursive: true });
+      continue;
+    }
+    if (member.linkTarget) {
+      await Deno.mkdir(dirnameOf(`${destDir}/${path}`), { recursive: true });
+      if (member.hardLink) {
+        const source = `${destDir}/${member.linkTarget}`;
+        if (!(await existingFile(source))) {
+          throw new Error(
+            `Archive member '${path}' hardlinks '${member.linkTarget}', which was not extracted first`,
+          );
+        }
+        await Deno.copyFile(source, `${destDir}/${path}`);
+      } else {
+        await Deno.symlink(member.linkTarget, `${destDir}/${path}`);
+      }
+      fileCount++;
       continue;
     }
     await Deno.mkdir(dirnameOf(`${destDir}/${path}`), { recursive: true });
@@ -1450,7 +1556,18 @@ async function installTree(
     await Deno.mkdir(installDir, { recursive: true });
     await installFile(binSrc, `${installDir}/${exe}`, 0o755);
     let count = 1;
-    if (libDir) count += await copyDir(`${stagingDir}/lib/ollama`, libDir);
+    if (libDir) {
+      // Replace the existing runtime wholesale — the same semantics as the
+      // privileged `rm -rf` below — so a corrupted tree (for example the
+      // empty directories an old version wrote in place of symlinks) cannot
+      // survive a reinstall.
+      try {
+        await Deno.remove(libDir, { recursive: true });
+      } catch {
+        // nothing to replace
+      }
+      count += await copyDir(`${stagingDir}/lib/ollama`, libDir);
+    }
     return { path: `${installDir}/${exe}`, libDir, fileCount: count };
   }
 
@@ -1530,6 +1647,11 @@ async function installFile(
   }
 }
 
+/**
+ * Copy a tree, preserving symlinks as symlinks (their targets are stored
+ * verbatim, exactly as `cp -a` does for the privileged path). Hardlinked
+ * files are copied as separate files, which is functionally equivalent.
+ */
 async function copyDir(src: string, dest: string): Promise<number> {
   let count = 0;
   await Deno.mkdir(dest, { recursive: true });
@@ -1538,8 +1660,23 @@ async function copyDir(src: string, dest: string): Promise<number> {
     const to = `${dest}/${entry.name}`;
     if (entry.isDirectory) {
       count += await copyDir(from, to);
+    } else if (entry.isSymlink) {
+      // A previous install could have left a directory here; replace it so
+      // the symlink (not an empty dir) lands.
+      try {
+        await Deno.remove(to, { recursive: true });
+      } catch {
+        // nothing to replace
+      }
+      await Deno.symlink(await Deno.readLink(from), to);
+      count++;
     } else if (entry.isFile) {
       const stat = await Deno.stat(from);
+      try {
+        await Deno.remove(to, { recursive: true });
+      } catch {
+        // not present
+      }
       await Deno.copyFile(from, to);
       await Deno.chmod(to, (stat.mode ?? 0o644) & 0o777);
       count++;
@@ -1554,12 +1691,46 @@ async function countDir(src: string): Promise<number> {
     for await (const entry of Deno.readDir(src)) {
       const full = `${src}/${entry.name}`;
       if (entry.isDirectory) count += await countDir(full);
-      else if (entry.isFile) count++;
+      else if (entry.isFile || entry.isSymlink) count++;
     }
   } catch {
     // best effort
   }
   return count;
+}
+
+/** A runtime probe result: `null` means there was nothing to verify. */
+export interface RuntimeProbe {
+  verified: boolean | null;
+  error: string | null;
+}
+
+/**
+ * Prove the installed runtime actually loads: run `llama-server --version`.
+ *
+ * This is the exact binary that breaks when a runtime tree is corrupted (an
+ * empty directory where a `.so.N` symlink belongs fails with
+ * `cannot read file data: Error 21`), so probing it turns "the version
+ * string matches" into "the install works". Archives without a
+ * `lib/ollama/llama-server` (binary-only, or a different platform layout)
+ * return `null` — nothing to verify, not a failure.
+ */
+export async function verifyRuntime(
+  libDir: string | null,
+  runner: Runner = runCapture,
+): Promise<RuntimeProbe> {
+  if (!libDir) return { verified: null, error: null };
+  const server = `${libDir}/llama-server`;
+  if (!(await existingFile(server))) return { verified: null, error: null };
+  const result = await runner(server, ["--version"]);
+  if (result.code === 0) return { verified: true, error: null };
+  const detail = (result.stderr || result.stdout || "").trim().slice(0, 400);
+  return {
+    verified: false,
+    error: `llama-server --version failed (exit ${result.code}): ${
+      detail || "no output"
+    }`,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -1795,7 +1966,7 @@ async function ensureUserGroup(
 /** Installs and manages Ollama and its systemd service on this machine. */
 export const model = {
   type: "@svendowideit/ollama",
-  version: "2026.11.27.1",
+  version: "2026.12.14.1",
   globalArguments: GlobalArgsSchema,
   upgrades: [
     {
@@ -1822,6 +1993,40 @@ export const model = {
         "dropped when the workflow runs as a nested child — the operation " +
         "received `args: {}` and failed on missing src/dest. No model behaviour " +
         "changed; the workflow now does what its documentation says.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.02.1",
+      description:
+        "Fix tar extraction so Ollama installs stay functional. Link entries " +
+        "were treated as directories (anything without a readable body was " +
+        "mkdir'd), which turned the runtime's `libggml.so.1`-style symlinks " +
+        "into empty directories and made `llama-server` unloadable (`cannot " +
+        "read file data: Error 21`). Symlinks are now created as real " +
+        "symlinks with traversal-checked targets, hardlinks duplicate the " +
+        "member they name (order-independent, deferred to end of stream), and " +
+        "device/fifo/pax entries are skipped. `copyDir` preserves symlinks " +
+        "and replaces stale entries; the unprivileged install replaces an " +
+        "existing lib/ollama tree wholesale like the privileged path. `install` " +
+        "now proves the placed runtime loads by running `llama-server " +
+        "--version` (recorded as runtimeVerified/runtimeError, and the run " +
+        "fails when it does not load), and an install that would skip because " +
+        "the version matches instead reinstalls when the runtime probe fails " +
+        "— so re-running install repairs a corrupted runtime without force. " +
+        "No global arguments changed; install gains the recorded " +
+        "runtimeVerified/runtimeError output fields.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.14.1",
+      description:
+        "Documentation-only: every RUN example now uses the argv the CLI " +
+        "accepts — `swamp behavior run @<type> <method> <name>` — because " +
+        '`swamp model @<type> method run <method> <name>` fails with "@<type> ' +
+        'is not a subcommand of model". The manualCommands fallback printed ' +
+        "when a run cannot escalate carried the same wrong form and is fixed " +
+        "too, so the copy-paste it offers now runs. No method, schema, " +
+        "resource, workflow or install behaviour changed.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],
@@ -2015,7 +2220,7 @@ export const model = {
                 },
                 {
                   command:
-                    "swamp model @svendowideit/ollama method run install ollama --input serviceScope=system",
+                    "swamp behavior run @svendowideit/ollama install ollama --input serviceScope=system",
                   reason:
                     "or run the install step once where a real terminal can answer the sudo password prompt (sudoNonInteractive=false)",
                 },
@@ -2538,36 +2743,57 @@ export const model = {
           versionsEqual(previousVersion, version) &&
           !args.force
         ) {
-          const message =
-            `Ollama ${previousVersion} is already installed at ${existing}; ` +
-            `pass force=true to reinstall.`;
-          context.logger.info(message);
-          const handle = await context.writeResource("install", "install", {
-            installed: false,
-            skipped: true,
-            version: previousVersion,
-            previousVersion,
-            path: existing,
-            installDir,
-            libDir: libDirFor(installDir),
-            archiveName: args.archiveName || null,
-            archivePath,
-            checksumVerified: null,
-            accel: parsed?.accel ?? null,
-            os: parsed?.os ?? null,
-            arch: parsed?.arch || null,
-            bytes: null,
-            fileCount: 0,
-            installedAt: new Date().toISOString(),
-            message,
-            versionCommand: `${existing} --version`,
-            serviceStatusCommand: serviceStatusCommandFor(g.serviceName, scope),
-            requiresRoot: false,
-            manualCommands: [],
-            manualInstructions: "",
-          });
-          await performSync(context, existing ?? "");
-          return { dataHandles: [handle] };
+          // A matching version string is not a working install: probe the
+          // runtime before skipping. A broken runtime (the empty-directory
+          // corruption an older release wrote in place of the `.so.N`
+          // symlinks) falls through to a reinstall instead of reporting
+          // "already installed".
+          const libProbe = await verifyRuntime(
+            libDirFor(installDir),
+            runner,
+          );
+          if (libProbe.verified !== false) {
+            const message =
+              `Ollama ${previousVersion} is already installed at ${existing}; ` +
+              `pass force=true to reinstall.`;
+            context.logger.info(message);
+            const handle = await context.writeResource("install", "install", {
+              installed: false,
+              skipped: true,
+              version: previousVersion,
+              previousVersion,
+              path: existing,
+              installDir,
+              libDir: libDirFor(installDir),
+              archiveName: args.archiveName || null,
+              archivePath,
+              checksumVerified: null,
+              accel: parsed?.accel ?? null,
+              os: parsed?.os ?? null,
+              arch: parsed?.arch || null,
+              bytes: null,
+              fileCount: 0,
+              installedAt: new Date().toISOString(),
+              message,
+              versionCommand: `${existing} --version`,
+              serviceStatusCommand: serviceStatusCommandFor(
+                g.serviceName,
+                scope,
+              ),
+              requiresRoot: false,
+              manualCommands: [],
+              manualInstructions: "",
+              runtimeVerified: libProbe.verified,
+              runtimeError: libProbe.error,
+            });
+            await performSync(context, existing ?? "");
+            return { dataHandles: [handle] };
+          }
+          context.logger.warn?.(
+            "Ollama {version} is installed but its runtime is broken — " +
+              "reinstalling instead of skipping: {error}",
+            { version: previousVersion, error: libProbe.error },
+          );
         }
 
         // Detect up front whether the install into this dir needs root and
@@ -2630,6 +2856,8 @@ export const model = {
             requiresRoot: true,
             manualCommands: manualCommands.map((c) => c.command),
             manualInstructions: message,
+            runtimeVerified: null,
+            runtimeError: null,
           });
           return { dataHandles: [handle] };
         }
@@ -2689,7 +2917,48 @@ export const model = {
           path: installResult.path,
           prev: previousVersion ? ` (was ${previousVersion})` : "",
         });
+
+        // A placed tree is not a working install: prove the runtime loads
+        // before reporting success, so a corrupted layout fails here instead
+        // of at the first model load.
+        const runtimeProbe = await verifyRuntime(installResult.libDir, runner);
         const statusCommand = serviceStatusCommandFor(g.serviceName, scope);
+        if (runtimeProbe.verified === false) {
+          const failure =
+            `Installed Ollama ${
+              version || archiveLabel
+            } to ${installResult.path}, but its runtime does not load: ${runtimeProbe.error} ` +
+            `Re-run install (force=true if needed) to replace the runtime tree.`;
+          context.logger.warn?.(failure);
+          await context.writeResource("install", "install", {
+            installed: true,
+            skipped: false,
+            version: version || null,
+            previousVersion,
+            path: installResult.path,
+            installDir,
+            libDir: installResult.libDir,
+            archiveName: args.archiveName || null,
+            archivePath,
+            checksumVerified,
+            accel: parsed?.accel ?? null,
+            os: parsed?.os ?? null,
+            arch: parsed?.arch || null,
+            bytes: archiveBytes || null,
+            fileCount: installResult.fileCount,
+            installedAt: new Date().toISOString(),
+            message: failure,
+            versionCommand: `${installResult.path} --version`,
+            serviceStatusCommand: statusCommand,
+            requiresRoot: needsRoot,
+            manualCommands: [],
+            manualInstructions: "",
+            runtimeVerified: false,
+            runtimeError: runtimeProbe.error,
+          });
+          throw new Error(failure);
+        }
+
         const message =
           `Installed Ollama ${
             version || archiveLabel
@@ -2719,6 +2988,8 @@ export const model = {
           requiresRoot: needsRoot,
           manualCommands: [],
           manualInstructions: "",
+          runtimeVerified: runtimeProbe.verified,
+          runtimeError: runtimeProbe.error,
         });
         await performSync(context, installResult.path);
         return { dataHandles: [handle] };

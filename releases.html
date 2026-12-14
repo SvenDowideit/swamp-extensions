@@ -855,7 +855,7 @@ footer .ver{color:var(--acc)}
 <li>The lookup is a new <code>CatalogStore.latestVersion</code>: one <code>MAX(version)</code> query served by <code>idx_catalog_is_latest</code>.</li>
 <li>Format 3 is untouched. A v3 checkout&#39;s catalog can be closed while reads continue, so the helper skips any repository whose hook requires a unit of work. The new <code>requiresUnitOfWork</code> helper detects this, and the write-seams</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/data.md" rel="noopener">design/primitives/data.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.222816.0-sha.0ccc218e" rel="noopener">release v20261211.222816.0-sha.0ccc218e</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/0ccc218efccb1699f09664d9a69be6afbdea8d72" rel="noopener">0ccc218e</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4317" rel="noopener">#4317</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261211-214701-0-sha-67d99549">
@@ -1114,7 +1114,7 @@ footer .ver{color:var(--acc)}
 <li><code>useSwamp()</code> exposes <code>pageUrl</code>. <code>createMockHost</code> takes <code>pageUrl</code> and <code>path</code>, and records accepted moves in <code>navigations</code>.</li>
 <li>Older apps are untouched. A swamp older than 1.11 refuses an app that declares 1.11. On an older dashboard, a link has no <code>href</code> and</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/app/references/patterns.md" rel="noopener">.claude/skills/swamp/references/app/references/patterns.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.150504.0-sha.bd1cf7a0" rel="noopener">release v20261211.150504.0-sha.bd1cf7a0</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/bd1cf7a07657d6ea8580b6cdff72bbbfe4dedf30" rel="noopener">bd1cf7a0</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4304" rel="noopener">#4304</a>𝗔 <a href="https://swamp-club.com/lab/5663" rel="noopener">lab#5663</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261211-142805-0-sha-ec0a9c7e">
@@ -1278,7 +1278,7 @@ footer .ver{color:var(--acc)}
 <li><strong>Restore mode never writes the lockfile.</strong> <code>extensionInstall</code> gains <code>onlyNames</code> and <code>keepLockfileEntries</code>. It opens no managed lockfile transaction, takes neither the global lock nor the writer lease, and refuses (<code>RestoreUnpinnedRefusedError</code>) anything the lockfile does not pin. Every node can restore while another holds the lease, and the shared lockfile stays byte for byte. Partly present or drifted trees are left alone, so local edits on a persistent disk are never overwritten.</li>
 <li><strong>Boot cannot stall on the registry.</strong> Serve does not listen until the restore ends, so a lookup or checksum call unanswered for 20 seconds ends the restore and the remaining extensions fail at once. A registr</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/remote-execution.md" rel="noopener">design/enablers/remote-execution.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/serve.md" rel="noopener">design/primitives/serve.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/remote-execution.md" rel="noopener">design/enablers/remote-execution.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.005349.0-sha.631a5e54" rel="noopener">release v20261211.005349.0-sha.631a5e54</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/631a5e54cba92ae492ad5dd5d75b215b176807e7" rel="noopener">631a5e54</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4296" rel="noopener">#4296</a>𝗔 <a href="https://swamp-club.com/lab/5674" rel="noopener">lab#5674</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261211-002455-0-sha-948400b8">
@@ -1528,7 +1528,7 @@ footer .ver{color:var(--acc)}
 <li><strong>A bug the paging change fixes.</strong> The namespace catalog export yields between pages on the live connection. Under <code>OFFSET</code>, removing a row it had already exported made it silently drop the first row of the next page. Keyset paging cannot skip a row. A row replaced mid-export appears again later, and the import (<code>INSERT OR REPLACE</code>, in order) keeps that newer copy.</li>
 <li><strong><code>pendingRows</code>.</strong> It is called once per behavior by the retention/GC pass. It filtered on <code>is_pending</code> but ordered by rowid, so with no table statistics the planner scanned the whole namespace through <code>idx_namespace</code>: 15 ms warm and 262 ms cold per behavior. Ordered as the partial index <code>idx_catalog_pending</code> is (<code>PENDING_ROWS_SQL</code>), it reads that in</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/data-query.md" rel="noopener">design/enablers/data-query.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261210.162434.0-sha.1220ac95" rel="noopener">release v20261210.162434.0-sha.1220ac95</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1220ac95005f6dd6d6142c1741a6fb0f1dc8d45d" rel="noopener">1220ac95</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4281" rel="noopener">#4281</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5640" rel="noopener">#5640</a>𝗔 <a href="https://swamp-club.com/lab/5639" rel="noopener">lab#5639</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261210-160427-0-sha-f0175317">
@@ -2979,7 +2979,7 @@ footer .ver{color:var(--acc)}
 <li>design docs (<code>behaviors.md</code> Runtime authorization, <code>extensions.md</code>) and the bundled skill&#39;s <code>runModel</code> reference updated</li>
 <li><code>integration/extension_owner_resolution_test.ts</code> keep</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension/references/model/api.md" rel="noopener">.claude/skills/swamp/references/extension/references/model/api.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/behaviors.md" rel="noopener">design/primitives/behaviors.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/behaviors.md" rel="noopener">design/primitives/behaviors.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261208.000217.0-sha.241e5d8a" rel="noopener">release v20261208.000217.0-sha.241e5d8a</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/241e5d8a00873abd761d4acd795e74cbe1dd4c1c" rel="noopener">241e5d8a</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4216" rel="noopener">#4216</a>𝗔 <a href="https://swamp-club.com/lab/5504" rel="noopener">lab#5504</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261207-234938-0-sha-9ae5c7be">
@@ -5163,7 +5163,7 @@ footer .ver{color:var(--acc)}
 <li><strong>Skill:</strong> new <code>references/data/references/joins.md</code> with the warning signs to look for in the expression being written, when a one-off <code>jq</code> answer is enough, and a method-plus-workflow template (read with <code>readModelData</code>, combine in TypeScript, write one typed resource, <code>forEach</code> over it in a later job). It notes that <code>readModelData</code> takes the resource spec name, which can differ from the data name. <code>SKILL.md</code> gains rule 6 and a routing row; the data guide a section, the workflow guide a creation rule, and the expression docs, forEach docs and architecture tree a pointer. The extension guide says a behavior that only combines your own data needs no registry search. <code>joins.md</code> is listed in <code>BUNDLED_SKILLS</code>, so <code>repo init</code> and <code>repo upgrade</code> install it.</li>
 <li><strong>swamp-eval:</strong> an opt-in <code>join</code> task for the turn-cost suite (not in the <code>--tasks</code> default). The fixture adds a people directory, with one person missing so 28 of 93 tickets route only through the proj</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/architecture/guide.md" rel="noopener">.claude/skills/swamp/references/architecture/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/data/guide.md" rel="noopener">.claude/skills/swamp/references/data/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/data/references/expressions.md" rel="noopener">.claude/skills/swamp/references/data/references/expressions.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/data/references/joins.md" rel="noopener">.claude/skills/swamp/references/data/references/joins.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/architecture/guide.md" rel="noopener">.claude/skills/swamp/references/architecture/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/data/references/expressions.md" rel="noopener">.claude/skills/swamp/references/data/references/expressions.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/data/references/joins.md" rel="noopener">.claude/skills/swamp/references/data/references/joins.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261202.030907.0-sha.d34ba10f" rel="noopener">release v20261202.030907.0-sha.d34ba10f</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/d34ba10f20ead30823ed45acf4d507e2135e6b32" rel="noopener">d34ba10f</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4105" rel="noopener">#4105</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261202-022617-0-sha-bc087ed1">
@@ -6482,7 +6482,7 @@ footer .ver{color:var(--acc)}
 <ul><li><strong>fix</strong> — 147</li><li><strong>feat</strong> — 106</li><li><strong>docs</strong> — 9</li><li><strong>perf</strong> — 5</li><li><strong>test</strong> — 2</li><li><strong>refactor</strong> — 1</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-14T19:01:32.034Z">2026-12-14T19:01:32.034Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-14T20:01:32.845Z">2026-12-14T20:01:32.845Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

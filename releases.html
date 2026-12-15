@@ -236,7 +236,7 @@ footer .ver{color:var(--acc)}
 <li><strong>The launcher</strong> (<code>src/serve/host/detached_host_launcher.ts</code>, <code>src/serve/detached_host_process.ts</code>):</li>
 <li>It start</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/serve/host.md" rel="noopener">.claude/skills/swamp/references/serve/host.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261215.145822.0-sha.7e1ffb20" rel="noopener">release v20261215.145822.0-sha.7e1ffb20</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/7e1ffb2013617cc864bf01d82f3d9acc5aef7ea2" rel="noopener">7e1ffb20</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4389" rel="noopener">#4389</a>𝗔 <a href="https://swamp-club.com/lab/5700" rel="noopener">lab#5700</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261215-145258-0-sha-10a2a2ad">
@@ -712,7 +712,7 @@ footer .ver{color:var(--acc)}
 <li><code>server_version_test.ts</code>: reads the name; drops a missing, blank, non-string or over-long one.</li>
 <li>`Sidebar_test.tsx</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/local-dashboard.md" rel="noopener">design/surfaces/local-dashboard.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261214.222538.0-sha.5984bb46" rel="noopener">release v20261214.222538.0-sha.5984bb46</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/5984bb462ac62a627edb59244eaf5c698d33c1b9" rel="noopener">5984bb46</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4372" rel="noopener">#4372</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5841" rel="noopener">#5841</a>𝗔 <a href="https://swamp-club.com/lab/5856" rel="noopener">lab#5856</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261214-221943-0-sha-0a83c3f7">
@@ -2042,7 +2042,7 @@ footer .ver{color:var(--acc)}
 <li><strong>Record.</strong> <code>closedAt</code> is an optional field beside the step, not a new step, so reopening returns the task to where it was. An older swamp still reads the record and shows the task as open. If it rewrites the record, the mark is lost. A malformed <code>closedAt</code> reads as open.</li>
 <li><strong>Domain.</strong> <code>StartSession.close</code> and <code>reopen</code>. Every step change refuses a closed task (<code>StartClosedError</code>, code <code>task_closed</code>), and <code>startResume</code> checks it too. Ids</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/start.md" rel="noopener">design/surfaces/start.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.175611.0-sha.cf67aaba" rel="noopener">release v20261211.175611.0-sha.cf67aaba</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/cf67aabaea775a9f357ed351402e478c18865280" rel="noopener">cf67aaba</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4309" rel="noopener">#4309</a>𝗔 <a href="https://swamp-club.com/lab/5714" rel="noopener">lab#5714</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261211-174146-0-sha-4255ed27">
@@ -7253,7 +7253,7 @@ footer .ver{color:var(--acc)}
 <li><strong>Each credential goes only to its own server.</strong> A login goes only to the server <code>auth.json</code> records. A key goes only to <code>SWAMP_CLUB_URL</code>, else the default server, where the account gate verified it. Serve skips a credential for another provider where <code>check-config</code> refuses one. Servers compare through <code>canonicalServerUrl</code>. A workspace <code>serve.env</code> key replaces both inherited key variables. A workspace that sets only <code>SWAMP_CLUB_URL</code> drops the host&#39;s key.</li>
 <li><strong>A client per workspace.</strong> The host registers no client of its own. <code>host.yaml</code> <code>oauth-client</code> gains an optional <code>provider</code>, so the shared client reaches only workspaces on that</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/access-control.md" rel="noopener">design/enablers/access-control.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-via-host.md" rel="noopener">design/surfaces/serve-via-host.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-workspaces.md" rel="noopener">design/surfaces/serve-workspaces.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/access-control.md" rel="noopener">design/enablers/access-control.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261215.195419.0-sha.806c9b66" rel="noopener">release v20261215.195419.0-sha.806c9b66</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/806c9b66422963f0091dee779b722afc8e9912b0" rel="noopener">806c9b66</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4396" rel="noopener">#4396</a>𝗔 <a href="https://swamp-club.com/lab/5618" rel="noopener">lab#5618</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261214-223241-0-sha-95dbbc74">
@@ -7302,7 +7302,7 @@ footer .ver{color:var(--acc)}
 <li>behaviors without a lifecycle add nothing.</li>
 </ul>
 <p>  The doc states the method so it can be repeated. A known limit: on lazy-hydration datastores, each matched b</p></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/README.md" rel="noopener">design/README.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261214.155431.0-sha.db37450b" rel="noopener">release v20261214.155431.0-sha.db37450b</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/db37450b6b03a06855be028472d01693ed320693" rel="noopener">db37450b</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4347" rel="noopener">#4347</a>𝗔 <a href="https://swamp-club.com/lab/5820" rel="noopener">lab#5820</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261214-141741-0-sha-fcef1183">
@@ -7567,7 +7567,7 @@ footer .ver{color:var(--acc)}
 <ul><li><strong>fix</strong> — 171</li><li><strong>feat</strong> — 123</li><li><strong>docs</strong> — 10</li><li><strong>perf</strong> — 5</li><li><strong>test</strong> — 3</li><li><strong>refactor</strong> — 1</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-15T21:02:22.872Z">2026-12-15T21:02:22.872Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-15T22:06:32.821Z">2026-12-15T22:06:32.821Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

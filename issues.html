@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5746"><span class="tier A">A</span>stagecraft: per-driver next record for drive, plus drive edg</a><a href="#issue-5577"><span class="tier A">A</span>swamp data query: a predicate calling an unknown function re</a><a href="#issue-5835"><span class="tier A">A</span>migrate-v3 rehearse refuses a bucket v2 made by datastore se</a><a href="#issue-5862"><span class="tier A">A</span>Registry: answer 404 on the bare extensions path instead of </a><a href="#issue-5861"><span class="tier A">A</span>migrate-v3 cutover prints that v2 is frozen even when it ref</a><a href="#issue-5851"><span class="tier A">A</span>lifecycle timers T5: surfaces — behavior get next timer, typ</a><a href="#issue-5846"><span class="tier A">A</span>migrate-v3 rehearse does not flag a model whose every versio</a><a href="#issue-5847"><span class="tier A">A</span>A refused migrate-v3 rehearse leaves run.json at state rehea</a><a href="#issue-5832"><span class="tier A">A</span>lifecycle timers T4: LifecycleTimerService in serve (leader-</a><a href="#issue-5698"><span class="tier A">A</span>serve: a gated swamp serve attaches its repo to a running se</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5867"><span class="tier A">A</span>migrate-v3 rehearse sends a cache-held lost object to doctor</a><a href="#issue-5869"><span class="tier A">A</span>serve: --no-lifecycle-timers / --no-lifecycle-triggers (and </a><a href="#issue-5850"><span class="tier A">A</span>lifecycle triggers T6b: trigger firing (schedule, same-type </a><a href="#issue-5746"><span class="tier A">A</span>stagecraft: per-driver next record for drive, plus drive edg</a><a href="#issue-5577"><span class="tier A">A</span>swamp data query: a predicate calling an unknown function re</a><a href="#issue-5835"><span class="tier A">A</span>migrate-v3 rehearse refuses a bucket v2 made by datastore se</a><a href="#issue-5862"><span class="tier A">A</span>Registry: answer 404 on the bare extensions path instead of </a><a href="#issue-5861"><span class="tier A">A</span>migrate-v3 cutover prints that v2 is frozen even when it ref</a><a href="#issue-5851"><span class="tier A">A</span>lifecycle timers T5: surfaces — behavior get next timer, typ</a><a href="#issue-5846"><span class="tier A">A</span>migrate-v3 rehearse does not flag a model whose every versio</a></aside><div>
 
 <article class="item" id="issue-5854">
 <h2><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS security updates reach each release</h2>
@@ -84,6 +84,30 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-5867">
+<h2><span class="tier A">A</span>migrate-v3 rehearse sends a cache-held lost object to doctor datastores --repair, which only keeps it; a cache-held-only state reports as a preview</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-15T01:56:24.765Z">2026-12-15T01:56:24.765Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5867" rel="noopener">lab#5867</a></div>
+</article>
+<article class="item" id="issue-5869">
+<h2><span class="tier A">A</span>serve: --no-lifecycle-timers / --no-lifecycle-triggers (and serve.yaml) stop lifecycle timers and triggers from firing, mirroring --no-schedule</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-15T01:39:48.136Z">2026-12-15T01:39:48.136Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5869" rel="noopener">lab#5869</a></div>
+</article>
+<article class="item" id="issue-5850">
+<h2><span class="tier A">A</span>lifecycle triggers T6b: trigger firing (schedule, same-type and other-type transition), at most once, depth limit, audit, behind the triggers flag</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-15T01:02:55.087Z">2026-12-15T01:02:55.087Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5850" rel="noopener">lab#5850</a></div>
 </article>
 <article class="item" id="issue-5746">
 <h2><span class="tier A">A</span>stagecraft: per-driver next record for drive, plus drive edge cases</h2>
@@ -141,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5846" rel="noopener">lab#5846</a></div>
 </article>
-<article class="item" id="issue-5847">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5847">
 <h2><span class="tier A">A</span>A refused migrate-v3 rehearse leaves run.json at state rehearsed and an earlier damage.json in place</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-14T23:34:33.576Z">2026-12-14T23:34:33.576Z</time></span></div>
@@ -165,7 +189,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5698" rel="noopener">lab#5698</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5859">
+<article class="item" id="issue-5859">
 <h2><span class="tier A">A</span>serve_lock_test.ts fails under load with an uncaught ServeLeaseLapsedRequestError from acquireLock</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-14T22:29:48.122Z">2026-12-14T22:29:48.122Z</time></span></div>
@@ -3142,21 +3166,21 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-5850">
-<h2><span class="tier B">B</span>lifecycle triggers T6b: trigger firing (schedule, same-type and other-type transition), at most once, depth limit, audit, behind the triggers flag</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-15T00:59:52.504Z">2026-12-15T00:59:52.504Z</time></span></div>
+<article class="item" id="issue-5871">
+<h2><span class="tier B">B</span>@swamp/cfgmgmt/pacman: record which packages upgrade changed</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-15T01:59:08.470Z">2026-12-15T01:59:08.470Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5850" rel="noopener">lab#5850</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5871" rel="noopener">lab#5871</a></div>
 </article>
-<article class="item" id="issue-5867">
-<h2><span class="tier B">B</span>migrate-v3 rehearse sends a cache-held lost object to doctor datastores --repair, which only keeps it; a cache-held-only state reports as a preview</h2>
+<article class="item" id="issue-5548">
+<h2><span class="tier B">B</span>stagecraft: repair a work item&#39;s run record that lost an artifact or evidence reference, and check a run record against its payloads</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-15T00:57:10.888Z">2026-12-15T00:57:10.888Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-15T01:11:21.241Z">2026-12-15T01:11:21.241Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5867" rel="noopener">lab#5867</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5548" rel="noopener">lab#5548</a></div>
 </article>
 <article class="item" id="issue-5700">
 <h2><span class="tier B">B</span>serve: a gated swamp serve starts a detached serve host when none runs</h2>
@@ -3165,14 +3189,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5700" rel="noopener">lab#5700</a></div>
-</article>
-<article class="item" id="issue-5548">
-<h2><span class="tier B">B</span>stagecraft: repair a work item&#39;s run record that lost an artifact or evidence reference, and check a run record against its payloads</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-15T00:35:04.394Z">2026-12-15T00:35:04.394Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5548" rel="noopener">lab#5548</a></div>
 </article>
 <article class="item" id="issue-5610">
 <h2><span class="tier B">B</span>serve daemon enable: system-wide Windows Service mode (SCM) for runs with no user signed in</h2>
@@ -3262,7 +3278,15 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5868">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5870">
+<h2><span class="tier C">C</span>lifecycle timers/triggers: live run on compiled serves — restart, leader change, triggers, failure, off switch (pre-GA)</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-15T01:42:46.149Z">2026-12-15T01:42:46.149Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5870" rel="noopener">lab#5870</a></div>
+</article>
+<article class="item" id="issue-5868">
 <h2><span class="tier C">C</span>Docs: doctor datastores --repair v2IndexDamage stage and its statuses in the manual</h2>
 <p class="lede">Open issue</p>
 <div class="meta"><span><time datetime="2026-12-15T00:17:18.562Z">2026-12-15T00:17:18.562Z</time></span></div>
@@ -4383,13 +4407,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>539 items across 1 source(s) in this window:
-2 critical, 382 notable, 15 routine,
-140 minor.</p>
-<ul><li><strong>issues</strong> — 539</li></ul></section>
+<p>542 items across 1 source(s) in this window:
+2 critical, 385 notable, 14 routine,
+141 minor.</p>
+<ul><li><strong>issues</strong> — 542</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-15T01:02:00.491Z">2026-12-15T01:02:00.491Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-15T02:02:01.456Z">2026-12-15T02:02:01.456Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

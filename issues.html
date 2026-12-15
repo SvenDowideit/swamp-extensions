@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5895"><span class="tier A">A</span>doctor extensions shows no lifecycle timer/trigger findings </a><a href="#issue-5894"><span class="tier A">A</span>Registry: a RATE_LIMIT_SCALE setting so 2 pods keep swamp-cl</a><a href="#issue-5887"><span class="tier A">A</span>Registry: traces report service.version &#39;dev&#39;, so releases c</a><a href="#issue-5886"><span class="tier A">A</span>lifecycle timers and triggers are generally available: remov</a><a href="#issue-5700"><span class="tier A">A</span>serve: a gated swamp serve starts a detached serve host when</a><a href="#issue-5882"><span class="tier A">A</span>lifecycle_trigger_service_test fails on any host not in UTC</a><a href="#issue-5610"><span class="tier A">A</span>serve daemon enable: system-wide Windows Service mode (SCM) </a><a href="#issue-5870"><span class="tier A">A</span>lifecycle timers/triggers: live run on compiled serves — res</a><a href="#issue-5548"><span class="tier A">A</span>stagecraft: repair a work item&#39;s run record that lost an art</a><a href="#issue-5803"><span class="tier A">A</span>release stage rebase-equivalence CEL rejects a correct revie</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5857"><span class="tier A">A</span>Lifetime expiry never expires an older spec&#39;s version while </a><a href="#issue-5890"><span class="tier A">A</span>serve: a gated swamp serve starts a detached host that fails</a><a href="#issue-5909"><span class="tier A">A</span>mini-shai-hulud: report says CLEAN when a scanTree run could</a><a href="#issue-5865"><span class="tier A">A</span>Registry: answer 400 on undecodable percent-escapes and stop</a><a href="#issue-5799"><span class="tier A">A</span>mini-shai-hulud: scan every lockfile under a list of directo</a><a href="#issue-5873"><span class="tier A">A</span>Scoped commit method that preserves unrelated staging</a><a href="#issue-5895"><span class="tier A">A</span>doctor extensions shows no lifecycle timer/trigger findings </a><a href="#issue-5894"><span class="tier A">A</span>Registry: a RATE_LIMIT_SCALE setting so 2 pods keep swamp-cl</a><a href="#issue-5887"><span class="tier A">A</span>Registry: traces report service.version &#39;dev&#39;, so releases c</a><a href="#issue-5886"><span class="tier A">A</span>lifecycle timers and triggers are generally available: remov</a></aside><div>
 
 <article class="item" id="issue-5854">
 <h2><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS security updates reach each release</h2>
@@ -84,6 +84,54 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-5857">
+<h2><span class="tier A">A</span>Lifetime expiry never expires an older spec&#39;s version while a newer spec of the same data name is live</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-15T17:53:05.016Z">2026-12-15T17:53:05.016Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5857" rel="noopener">lab#5857</a></div>
+</article>
+<article class="item" id="issue-5890">
+<h2><span class="tier A">A</span>serve: a gated swamp serve starts a detached host that fails the account gate when the user signs in through SWAMP_API_KEY or SWAMP_API_KEY_FILE</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-15T17:50:08.061Z">2026-12-15T17:50:08.061Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5890" rel="noopener">lab#5890</a></div>
+</article>
+<article class="item" id="issue-5909">
+<h2><span class="tier A">A</span>mini-shai-hulud: report says CLEAN when a scanTree run could not check every lockfile</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-15T17:46:04.508Z">2026-12-15T17:46:04.508Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5909" rel="noopener">lab#5909</a></div>
+</article>
+<article class="item" id="issue-5865">
+<h2><span class="tier A">A</span>Registry: answer 400 on undecodable percent-escapes and stop redirecting double slashes (follow-up to 5862)</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-15T17:30:36.658Z">2026-12-15T17:30:36.658Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5865" rel="noopener">lab#5865</a></div>
+</article>
+<article class="item" id="issue-5799">
+<h2><span class="tier A">A</span>mini-shai-hulud: scan every lockfile under a list of directories in one run</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-15T17:20:23.763Z">2026-12-15T17:20:23.763Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5799" rel="noopener">lab#5799</a></div>
+</article>
+<article class="item" id="issue-5873">
+<h2><span class="tier A">A</span>Scoped commit method that preserves unrelated staging</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-15T17:15:16.591Z">2026-12-15T17:15:16.591Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5873" rel="noopener">lab#5873</a></div>
 </article>
 <article class="item" id="issue-5895">
 <h2><span class="tier A">A</span>doctor extensions shows no lifecycle timer/trigger findings for a repo&#39;s own (lazy) extension types</h2>
@@ -117,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5886" rel="noopener">lab#5886</a></div>
 </article>
-<article class="item" id="issue-5700">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5700">
 <h2><span class="tier A">A</span>serve: a gated swamp serve starts a detached serve host when none runs</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-15T14:54:19.151Z">2026-12-15T14:54:19.151Z</time></span></div>
@@ -165,7 +213,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5803" rel="noopener">lab#5803</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5730">
+<article class="item" id="issue-5730">
 <h2><span class="tier A">A</span>#5519 fix (shipped) does not resolve the record_evidence precondition-check symptom on the same binary -- write path and fresh reads disagree on stage/cycle with no sync involved</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-15T03:58:39.663Z">2026-12-15T03:58:39.663Z</time></span></div>
@@ -3270,13 +3318,37 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-5799">
-<h2><span class="tier B">B</span>mini-shai-hulud: scan every lockfile under a list of directories in one run</h2>
+<article class="item" id="issue-5893">
+<h2><span class="tier B">B</span>manual: lifecycle timers and triggers (explanation, how-tos, reference, known limits) from the GA release</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-15T17:06:30.091Z">2026-12-15T17:06:30.091Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-15T18:02:52.712Z">2026-12-15T18:02:52.712Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5799" rel="noopener">lab#5799</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5893" rel="noopener">lab#5893</a></div>
+</article>
+<article class="item" id="issue-5896">
+<h2><span class="tier B">B</span>Scoring worker: score archives for real behind POST /score (scoring move 1 of 5)</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-15T18:01:49.497Z">2026-12-15T18:01:49.497Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5896" rel="noopener">lab#5896</a></div>
+</article>
+<article class="item" id="issue-5618">
+<h2><span class="tier B">B</span>Design: one OAuth approval for a serve host covers every workspace it runs</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-15T17:59:56.763Z">2026-12-15T17:59:56.763Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5618" rel="noopener">lab#5618</a></div>
+</article>
+<article class="item" id="issue-5901">
+<h2><span class="tier B">B</span>retention&#39;s version-limit pass can move a data name&#39;s latest pointer backwards while a write lands, losing the newest version (seen as a lost lifecycle transition)</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-15T17:37:42.590Z">2026-12-15T17:37:42.590Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5901" rel="noopener">lab#5901</a></div>
 </article>
 <article class="item" id="issue-5837">
 <h2><span class="tier B">B</span>Docs: dashboard manual page should cover the run panel&#39;s descriptions, the behavior page&#39;s method and argument details, and the sidebar workspace name</h2>
@@ -3310,14 +3382,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5868" rel="noopener">lab#5868</a></div>
 </article>
-<article class="item" id="issue-5893">
-<h2><span class="tier B">B</span>manual: lifecycle timers and triggers (explanation, how-tos, reference, known limits) from the GA release</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-15T17:04:56.382Z">2026-12-15T17:04:56.382Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5893" rel="noopener">lab#5893</a></div>
-</article>
 <article class="item" id="issue-5864">
 <h2><span class="tier B">B</span>serve: owners of a gated swamp serve restart a dead detached host, and an upgrade restarts an idle one</h2>
 <p class="lede">Issue triaged</p>
@@ -3325,54 +3389,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5864" rel="noopener">lab#5864</a></div>
-</article>
-<article class="item" id="issue-5901">
-<h2><span class="tier B">B</span>retention&#39;s version-limit pass can move a data name&#39;s latest pointer backwards while a write lands, losing the newest version (seen as a lost lifecycle transition)</h2>
-<p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-15T17:04:08.940Z">2026-12-15T17:04:08.940Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5901" rel="noopener">lab#5901</a></div>
-</article>
-<article class="item" id="issue-5873">
-<h2><span class="tier B">B</span>Scoped commit method that preserves unrelated staging</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-15T17:02:52.940Z">2026-12-15T17:02:52.940Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5873" rel="noopener">lab#5873</a></div>
-</article>
-<article class="item" id="issue-5618">
-<h2><span class="tier B">B</span>Design: one OAuth approval for a serve host covers every workspace it runs</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-15T16:58:24.277Z">2026-12-15T16:58:24.277Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5618" rel="noopener">lab#5618</a></div>
-</article>
-<article class="item" id="issue-5896">
-<h2><span class="tier B">B</span>Scoring worker: score archives for real behind POST /score (scoring move 1 of 5)</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-15T16:52:48.883Z">2026-12-15T16:52:48.883Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5896" rel="noopener">lab#5896</a></div>
-</article>
-<article class="item" id="issue-5865">
-<h2><span class="tier B">B</span>Registry: answer 400 on undecodable percent-escapes and stop redirecting double slashes (follow-up to 5862)</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-15T15:52:37.234Z">2026-12-15T15:52:37.234Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5865" rel="noopener">lab#5865</a></div>
-</article>
-<article class="item" id="issue-5890">
-<h2><span class="tier B">B</span>serve: a gated swamp serve starts a detached host that fails the account gate when the user signs in through SWAMP_API_KEY or SWAMP_API_KEY_FILE</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-15T15:42:20.582Z">2026-12-15T15:42:20.582Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5890" rel="noopener">lab#5890</a></div>
 </article>
 <article class="item" id="issue-5344">
 <h2><span class="tier B">B</span>extension manifests declare the minimum swamp version their content needs, and pull refuses an older binary</h2>
@@ -3446,13 +3462,117 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5857">
-<h2><span class="tier C">C</span>Lifetime expiry never expires an older spec&#39;s version while a newer spec of the same data name is live</h2>
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5906">
+<h2><span class="tier C">C</span>a host workspace waiting on a device grant shows needs-approval, with its code only to admins</h2>
 <p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-15T17:06:57.074Z">2026-12-15T17:06:57.074Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-15T17:59:44.981Z">2026-12-15T17:59:44.981Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5857" rel="noopener">lab#5857</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5906" rel="noopener">lab#5906</a></div>
+</article>
+<article class="item" id="issue-5903">
+<h2><span class="tier C">C</span>serve looks names up with the operator&#39;s stored login, at startup, on reload and in grant files, when no collective key is set</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-15T17:59:43.755Z">2026-12-15T17:59:43.755Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5903" rel="noopener">lab#5903</a></div>
+</article>
+<article class="item" id="issue-5905">
+<h2><span class="tier C">C</span>swamp serve host and daemon enable warn when an oauth host has neither a collective key nor a stored login</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-15T17:55:54.414Z">2026-12-15T17:55:54.414Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5905" rel="noopener">lab#5905</a></div>
+</article>
+<article class="item" id="issue-5912">
+<h2><span class="tier C">C</span>Scoring shadow: the registry re-scores delivered versions on the worker and compares with swamp-club, replay first (scoring move between 5899 and 5900)</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-15T17:55:44.141Z">2026-12-15T17:55:44.141Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5912" rel="noopener">lab#5912</a></div>
+</article>
+<article class="item" id="issue-5900">
+<h2><span class="tier C">C</span>Scoring switch: the registry scores through the worker and swamp-club&#39;s watcher stops (scoring move 5 of 5)</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-15T17:55:42.464Z">2026-12-15T17:55:42.464Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5900" rel="noopener">lab#5900</a></div>
+</article>
+<article class="item" id="issue-5898">
+<h2><span class="tier C">C</span>Registry: send scoring to the worker behind SCORING_WORKER_URL (scoring move 3 of 5)</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-15T17:55:41.150Z">2026-12-15T17:55:41.150Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5898" rel="noopener">lab#5898</a></div>
+</article>
+<article class="item" id="issue-5911">
+<h2><span class="tier C">C</span>audit log --action, policy rules and sink filters never match behavior.lifecycle.timer.* and .trigger.* events</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-15T17:51:52.233Z">2026-12-15T17:51:52.233Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5911" rel="noopener">lab#5911</a></div>
+</article>
+<article class="item" id="issue-5732">
+<h2><span class="tier C">C</span>swamp-club: run the Resend contact sync as a cluster singleton</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-15T17:50:42.423Z">2026-12-15T17:50:42.423Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5732" rel="noopener">lab#5732</a></div>
+</article>
+<article class="item" id="issue-5734">
+<h2><span class="tier C">C</span>swamp-club: run the duplicated background scans as cluster singletons</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-15T17:50:35.854Z">2026-12-15T17:50:35.854Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5734" rel="noopener">lab#5734</a></div>
+</article>
+<article class="item" id="issue-5735">
+<h2><span class="tier C">C</span>telemetry: converge withLease onto the cluster singleton pattern</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-15T17:50:30.031Z">2026-12-15T17:50:30.031Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5735" rel="noopener">lab#5735</a></div>
+</article>
+<article class="item" id="issue-5910">
+<h2><span class="tier C">C</span>Registry: TestHelperMemoryLimit times out on GitHub runners, failing the registry gate</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-15T17:26:18.018Z">2026-12-15T17:26:18.018Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5910" rel="noopener">lab#5910</a></div>
+</article>
+<article class="item" id="issue-5908">
+<h2><span class="tier C">C</span>doctor extensions never reports lifecycle timer and trigger findings for a lazily loaded type</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-15T17:22:07.311Z">2026-12-15T17:22:07.311Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5908" rel="noopener">lab#5908</a></div>
+</article>
+<article class="item" id="issue-5907">
+<h2><span class="tier C">C</span>Docs: serve OAuth setup with the operator&#39;s login, daemon enable&#39;s check and needs-approval</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-15T17:08:37.294Z">2026-12-15T17:08:37.294Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5907" rel="noopener">lab#5907</a></div>
+</article>
+<article class="item" id="issue-5904">
+<h2><span class="tier C">C</span>serve registers its OAuth client with the operator&#39;s stored login when no collective key is set</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-15T17:08:34.261Z">2026-12-15T17:08:34.261Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5904" rel="noopener">lab#5904</a></div>
 </article>
 <article class="item" id="issue-5792">
 <h2><span class="tier C">C</span>lifecycles: pre-GA compatibility audit — prove non-lifecycle workflows are unchanged (full UAT, real extensions, differential repo runs, upgrade/downgrade)</h2>
@@ -3502,14 +3622,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5860" rel="noopener">lab#5860</a></div>
 </article>
-<article class="item" id="issue-5900">
-<h2><span class="tier C">C</span>Scoring switch: the registry scores through the worker and swamp-club&#39;s watcher stops (scoring move 5 of 5)</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-15T16:40:16.345Z">2026-12-15T16:40:16.345Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5900" rel="noopener">lab#5900</a></div>
-</article>
 <article class="item" id="issue-5899">
 <h2><span class="tier C">C</span>Registry: set SCORING_WORKER_URL in the registry manifest, scoring still off (scoring move 4 of 5)</h2>
 <p class="lede">Open issue</p>
@@ -3517,14 +3629,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5899" rel="noopener">lab#5899</a></div>
-</article>
-<article class="item" id="issue-5898">
-<h2><span class="tier C">C</span>Registry: send scoring to the worker behind SCORING_WORKER_URL (scoring move 3 of 5)</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-15T16:40:14.434Z">2026-12-15T16:40:14.434Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5898" rel="noopener">lab#5898</a></div>
 </article>
 <article class="item" id="issue-5897">
 <h2><span class="tier C">C</span>Scoring worker: deploy it dark as an internal Cloud Run service with an egress allowlist (scoring move 2 of 5)</h2>
@@ -3846,22 +3950,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5742" rel="noopener">lab#5742</a></div>
 </article>
-<article class="item" id="issue-5735">
-<h2><span class="tier C">C</span>telemetry: converge withLease onto the cluster singleton pattern</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-11T17:43:15.471Z">2026-12-11T17:43:15.471Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5735" rel="noopener">lab#5735</a></div>
-</article>
-<article class="item" id="issue-5734">
-<h2><span class="tier C">C</span>swamp-club: run the duplicated background scans as cluster singletons</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-11T17:43:14.540Z">2026-12-11T17:43:14.540Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5734" rel="noopener">lab#5734</a></div>
-</article>
 <article class="item" id="issue-5733">
 <h2><span class="tier C">C</span>swamp-club: returning-trial and feed-judge queues as cluster singletons with atomic claims</h2>
 <p class="lede">Open issue</p>
@@ -3869,14 +3957,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5733" rel="noopener">lab#5733</a></div>
-</article>
-<article class="item" id="issue-5732">
-<h2><span class="tier C">C</span>swamp-club: run the Resend contact sync as a cluster singleton</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-11T17:43:12.593Z">2026-12-11T17:43:12.593Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5732" rel="noopener">lab#5732</a></div>
 </article>
 <article class="item" id="issue-5728">
 <h2><span class="tier C">C</span>Workflow inputs: mark an input sensitive so its value never lands in run records</h2>
@@ -4623,13 +4703,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>569 items across 1 source(s) in this window:
-2 critical, 398 notable, 22 routine,
-147 minor.</p>
-<ul><li><strong>issues</strong> — 569</li></ul></section>
+<p>579 items across 1 source(s) in this window:
+2 critical, 404 notable, 18 routine,
+155 minor.</p>
+<ul><li><strong>issues</strong> — 579</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-15T17:08:51.610Z">2026-12-15T17:08:51.610Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-15T18:07:04.402Z">2026-12-15T18:07:04.402Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

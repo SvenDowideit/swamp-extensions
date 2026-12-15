@@ -67,8 +67,117 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html" class="active">Releases</a><a href="issues.html">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261215-021118-0-sha-031f935c"><span class="tier A">A</span>setup carries the control plane at the datastore&#39;s push conc</a><a href="#release-swamp-club-swamp-v20261215-015515-0-sha-ad4deb73"><span class="tier A">A</span>a full-read migrate-v3 rehearse sends a lost object the cach</a><a href="#release-swamp-club-swamp-v20261215-013824-0-sha-6a755077"><span class="tier A">A</span>--no-lifecycle-timers and --no-lifecycle-triggers (and serve</a><a href="#release-swamp-club-swamp-v20261215-010205-0-sha-a42fd2f6"><span class="tier A">A</span>other-type lifecycle triggers fire on the definitions their </a><a href="#release-swamp-club-swamp-v20261215-003955-0-sha-bee1afdc"><span class="tier A">A</span>lifecycle schedule and same-type transition triggers fire un</a><a href="#release-swamp-club-swamp-v20261215-003307-0-sha-da430e77"><span class="tier A">A</span>a data query predicate or --select calling a function the qu</a><a href="#release-swamp-club-swamp-v20261215-001939-0-sha-29a5a06f"><span class="tier A">A</span>doctor datastores --repair repairs the v2 index damage migra</a><a href="#release-swamp-club-swamp-v20261215-000229-0-sha-8d865831"><span class="tier A">A</span>the migrate-v3 cut-over start line no longer says v2 is froz</a><a href="#release-swamp-club-swamp-v20261214-233946-0-sha-e7009012"><span class="tier A">A</span>lifecycle timer and trigger surfaces: type describe lists th</a><a href="#release-swamp-club-swamp-v20261214-233344-0-sha-fb4c5695"><span class="tier A">A</span>a refused migrate-v3 rehearse is recorded as refused, and a </a><a href="#release-swamp-club-swamp-v20261214-231020-0-sha-23f859ba"><span class="tier A">A</span>lifecycle timers fire under serve: the leader&#39;s timer servic</a><a href="#release-swamp-club-swamp-v20261214-230416-0-sha-f24f1afe"><span class="tier A">A</span>pin Litestream 0.5.20 so the swamp image and host binaries c</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261215-145258-0-sha-10a2a2ad"><span class="tier A">A</span>lifecycle timers and triggers are generally available: no ex</a><a href="#release-swamp-club-swamp-v20261215-141906-0-sha-cf84c800"><span class="tier A">A</span>serve, serve host and worker daemons run as a system-wide Wi</a><a href="#release-swamp-club-swamp-v20261215-140952-0-sha-0dd760e5"><span class="tier A">A</span>the lifecycle trigger service test builds its schedule insta</a><a href="#release-swamp-club-swamp-v20261215-140337-0-sha-35569f5a"><span class="tier A">A</span>a grants file can name service:lifecycle-timer and service:l</a><a href="#release-swamp-club-swamp-v20261215-021118-0-sha-031f935c"><span class="tier A">A</span>setup carries the control plane at the datastore&#39;s push conc</a><a href="#release-swamp-club-swamp-v20261215-015515-0-sha-ad4deb73"><span class="tier A">A</span>a full-read migrate-v3 rehearse sends a lost object the cach</a><a href="#release-swamp-club-swamp-v20261215-013824-0-sha-6a755077"><span class="tier A">A</span>--no-lifecycle-timers and --no-lifecycle-triggers (and serve</a><a href="#release-swamp-club-swamp-v20261215-010205-0-sha-a42fd2f6"><span class="tier A">A</span>other-type lifecycle triggers fire on the definitions their </a><a href="#release-swamp-club-swamp-v20261215-003955-0-sha-bee1afdc"><span class="tier A">A</span>lifecycle schedule and same-type transition triggers fire un</a><a href="#release-swamp-club-swamp-v20261215-003307-0-sha-da430e77"><span class="tier A">A</span>a data query predicate or --select calling a function the qu</a><a href="#release-swamp-club-swamp-v20261215-001939-0-sha-29a5a06f"><span class="tier A">A</span>doctor datastores --repair repairs the v2 index damage migra</a><a href="#release-swamp-club-swamp-v20261215-000229-0-sha-8d865831"><span class="tier A">A</span>the migrate-v3 cut-over start line no longer says v2 is froz</a></aside><div>
 
+<article class="item" id="release-swamp-club-swamp-v20261215-145258-0-sha-10a2a2ad">
+<h2><span class="tier A">A</span>lifecycle timers and triggers are generally available: no experimental flags, and the swamp skill covers them (swamp-club#5886) (#4390)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-15T14:57:12Z">2026-12-15T14:57:12Z</time></span><span>models</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(models): lifecycle timers and triggers are generally available: no experimental flags, and the swamp skill covers them (swamp-club#5886) (#4390)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Lifecycle timers and triggers are generally available. The experimental environment flags are gone: a lifecycle may declare <code>timers</code> and <code>triggers</code> with no flag, and <code>swamp serve</code> fires them by default. A lifecycle without timers or triggers loads and prints exactly as before.</p>
+<h4 class="body-h">Release notes</h4>
+<p><strong>What they do.</strong> A lifecycle can now act on its own:</p>
+<ul>
+<li><strong>Timers</strong> (<code>timers: [{ in, after, run, maxLate? }]</code>) run a transition when a behavior has stayed in a state for <code>after</code> (at least <code>1m</code>).</li>
+<li><strong>Triggers</strong> run a transition on a schedule (<code>on: { schedule: &quot;&lt;cron&gt;&quot; }</code>), when this behavior reaches a state (<code>on: { transition: { to } }</code>), or when a behavior of another type does (<code>on: { transition: { type, to, target } }</code>).</li>
+</ul>
+<p>Only the serve that leads the datastore fires them. Each firing runs under the behavior lock and is audited. A timer fires at most once per entry into its state, and a trigger at most once per event.</p>
+<p><strong>They run by default.</strong> Under token auth, <code>service:lifecycle-timer</code> and <code>service:lifecycle-trigger</code> may run a behavior&#39;s method with no grant (<code>builtin:lifecycle-timer-default</code>, <code>builtin:lifecycle-trigger-default</code>), except on an admin-only type. After upgrading, a serve starts firing any timers and triggers your types already declare.</p>
+<p><strong>How to stop them:</strong></p>
+<ul>
+<li>`swamp serve --no-lifecycle-t</li>
+</ul></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/SKILL.md" rel="noopener">.claude/skills/swamp/SKILL.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/behavior/lifecycle-timers-triggers.md" rel="noopener">.claude/skills/swamp/references/behavior/lifecycle-timers-triggers.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/behavior/lifecycles.md" rel="noopener">.claude/skills/swamp/references/behavior/lifecycles.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/access-control.md" rel="noopener">design/enablers/access-control.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/lifecycle-timers-triggers.md" rel="noopener">design/enablers/lifecycle-timers-triggers.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/serve-audit.md" rel="noopener">design/enablers/serve-audit.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261215.145258.0-sha.10a2a2ad" rel="noopener">release v20261215.145258.0-sha.10a2a2ad</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/10a2a2add1c70794da0053b93e89230db277de0c" rel="noopener">10a2a2ad</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4390" rel="noopener">#4390</a>𝗔 <a href="https://swamp-club.com/lab/5886" rel="noopener">lab#5886</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261215-141906-0-sha-cf84c800">
+<h2><span class="tier A">A</span>serve, serve host and worker daemons run as a system-wide Windows service, starting at boot with no one signed in (swamp-club#5610) (#4376)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-15T14:24:41Z">2026-12-15T14:24:41Z</time></span><span>daemon</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(daemon): serve, serve host and worker daemons run as a system-wide Windows service, starting at boot with no one signed in (swamp-club#5610) (#4376)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>On Windows, <code>swamp serve daemon</code>, <code>swamp serve host daemon</code> and <code>swamp worker daemon</code> could only install a per-user Task Scheduler task that ran when someone signed in. They can now install a system-wide Windows service that starts at boot with no one signed in, as systemd and launchd system daemons already do (swamp-club#5610).</p>
+<ul>
+<li><strong>Mode by binary owner, as on Unix.</strong> A swamp installed for all users (owned by SYSTEM, Administrators or TrustedInstaller) installs the service; a swamp the user owns installs the sign-in task; <code>--user</code> forces the task.</li>
+<li><strong>Service Control Manager over FFI</strong> (<code>windows_scm.ts</code>, <code>windows_scm_structs.ts</code>). <code>swamp daemon-supervisor --service</code> connects the dispatcher first, reports START_PENDING, RUNNING and STOP_PENDING checkpoints, and maps STOP and PRESHUTDOWN to a drain, user control 128 to a child restart. The service runs as LocalSystem with delayed auto-start, three restarts 10 s apart, and a descriptor that lets signed-in users only query.</li>
+<li><strong>Trust gates for code run as SYSTEM.</strong></li>
+<li>The binary and every folder above it must be changeable only by SYSTEM, Administrators and TrustedInstaller, judged from security descriptors (<code>windows_binary_trust.ts</code>); a NULL DACL fails closed. The binary is resolved to its real path and that path is registered; a link left on</li>
+</ul></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/troubleshooting/guide.md" rel="noopener">.claude/skills/swamp/references/troubleshooting/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/remote-execution.md" rel="noopener">design/enablers/remote-execution.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/serve.md" rel="noopener">design/primitives/serve.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261215.141906.0-sha.cf84c800" rel="noopener">release v20261215.141906.0-sha.cf84c800</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/cf84c80038aed9238dbbc053576aa35ee0beeaae" rel="noopener">cf84c800</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4376" rel="noopener">#4376</a>𝗔 <a href="https://swamp-club.com/lab/5610" rel="noopener">lab#5610</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261215-140952-0-sha-0dd760e5">
+<h2><span class="tier A">A</span>the lifecycle trigger service test builds its schedule instants from croner, so it passes in any host time zone (swamp-club#5882) (#4388)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-15T14:15:08Z">2026-12-15T14:15:08Z</time></span><span>test</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(test): the lifecycle trigger service test builds its schedule instants from croner, so it passes in any host time zone (swamp-club#5882) (#4388)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Fixes swamp-club#5882. <code>src/serve/lifecycle_trigger_service_test.ts</code> hard-coded 09:00Z for the schedule <code>0 9 * * *</code>. croner evaluates a schedule in the host&#39;s zone, as workflow schedules do, so 5 of its 15 tests failed on any host not on UTC.</p>
+<p>The test now builds its expected slot from the same croner evaluation (<code>nextSlotAfter</code> on the cron after a fixed date), with the &quot;before&quot; and &quot;after&quot; instants 10 seconds either side. Only the test changes; product behavior is unchanged.</p>
+<h4 class="body-h">Test Plan</h4>
+<ul>
+<li><code>TZ=UTC</code>, <code>TZ=America/Chicago</code> and <code>TZ=Asia/Kolkata deno run test src/serve/lifecycle_trigger_service_test.ts</code>: 15 passed in each.</li>
+<li>Red-check: the unfixed file fails 5 tests under <code>TZ=Asia/Kolkata</code>.</li>
+<li>The other trigger test files pass under <code>TZ=Asia/Kolkata</code>.</li>
+<li>verify-build, verify-reviews and verify-skills passed on 0efc7d738.</li>
+</ul>
+<p>🤖 Generated with <a href="https://claude.com/claude-code" rel="noopener">Claude Code</a></p>
+<p>---</p>
+<h4 class="body-h">Installation</h4>
+<p><strong>macOS (Apple Silicon):</strong></p>
+<p>```bash</p>
+<p>curl -L <a href="https://github.com/swamp-club/swamp/releases/download/v20261215.140952.0-sha.0dd760e5/swamp-darwin-aarch64" rel="noopener">https://github.com/swamp-club/swamp/releases/download/v20261215.140952.0-sha.0dd760e5/swamp-darwin-aarch64</a> -o swamp</p>
+<p>chmod +x swamp &amp;&amp; sudo mv swamp /usr/local/bin/</p>
+<p>```</p>
+<p><strong>macOS (Intel):</strong></p>
+<p>```bash</p>
+<p>curl -L <a href="https://github.com/swamp-club/swamp/releases/download/v20261215.140952.0-sha.0dd760e5/swamp-darwin-x86_64" rel="noopener">https://github.com/swamp-club/swamp/releases/download/v20261215.140952.0-sha.0dd760e5/swamp-darwin-x86_64</a> -o swamp</p>
+<p>chmod +x swamp &amp;&amp; sudo mv swamp /usr</p></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261215.140952.0-sha.0dd760e5" rel="noopener">release v20261215.140952.0-sha.0dd760e5</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/0dd760e51d58582c900be5a0815731df53348a67" rel="noopener">0dd760e5</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4388" rel="noopener">#4388</a>𝗔 <a href="https://swamp-club.com/lab/5882" rel="noopener">lab#5882</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261215-140337-0-sha-35569f5a">
+<h2><span class="tier A">A</span>a grants file can name service:lifecycle-timer and service:lifecycle-trigger, so an operator&#39;s deny stops lifecycle timers and triggers (swamp-club#5870) (#4387)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-15T14:08:17Z">2026-12-15T14:08:17Z</time></span><span>access</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(access): a grants file can name service:lifecycle-timer and service:lifecycle-trigger, so an operator&#39;s deny stops lifecycle timers and triggers (swamp-club#5870) (#4387)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>The pre-GA live run of lifecycle timers and triggers (two compiled serves from main in team mode on one v3 datastore) found that an operator could not deny either lifecycle service. <code>swamp serve</code> refused to start with a grants file naming <code>service:lifecycle-timer</code> or <code>service:lifecycle-trigger</code>:</p>
+<p>```</p>
+<p>Invalid subject &quot;service:lifecycle-timer&quot;: expected &quot;service:scheduler&quot; or &quot;service:webhook&quot;</p>
+<p>```</p>
+<p>So the deny that <code>design/enablers/access-control.md</code> and <code>design/enablers/lifecycle-timers-triggers.md</code> describe could not be written. <code>SERVICE_PRINCIPAL_IDS</code> (<code>src/domain/access/principal.ts</code>) never gained the two ids when those principals were added. It now lists them after the existing two.</p>
+<p>Token mint and authentication still refuse every <code>service:</code> principal by kind, independent of this list, so no credential can be minted for the new ids.</p>
+<h4 class="body-h">Live run (evidence on swamp-club#5870)</h4>
+<p>| Check | Result |</p>
+<p>|---|---|</p>
+<p>| Each fires once | Pass |</p>
+<p>| Restart with a timer due | Pass |</p>
+<p>| Leader change | Pass |</p>
+<p>| A failed method keeps its claim | Pass |</p>
+<p>| Off switch | Pass |</p>
+<p>| Deny | Bug: refused at startup on main; with this fix the grants load and nothing fires |</p>
+<p>| Control restart | Pass |</p>
+<h4 class="body-h">Test Plan</h4>
+<ul>
+<li><code>service_principal_test.ts</code>: every service principal serve acts as round-trips t</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261215.140337.0-sha.35569f5a" rel="noopener">release v20261215.140337.0-sha.35569f5a</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/35569f5ad72ac88b7c1cc5f30b13a48d1ebd4646" rel="noopener">35569f5a</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4387" rel="noopener">#4387</a>𝗔 <a href="https://swamp-club.com/lab/5870" rel="noopener">lab#5870</a></div>
+</article>
 <article class="item" id="release-swamp-club-swamp-v20261215-021118-0-sha-031f935c">
 <h2><span class="tier A">A</span>setup carries the control plane at the datastore&#39;s push concurrency and shows its progress, and the migrate-v3 seed copies it concurrently (swamp-club#5804) (#4386)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
@@ -170,7 +279,7 @@ footer .ver{color:var(--acc)}
 <li>The serve.md row says a timer due while it was off fires once after it is turned back on. That holds only within its <code>maxLate</code>; past it the firing is audited as <code>too_late</code>.</li>
 <li>One config test passes the positive <code>--lifecycle-timers</code> form, which</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/lifecycle-timers-triggers.md" rel="noopener">design/enablers/lifecycle-timers-triggers.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/serve.md" rel="noopener">design/primitives/serve.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261215.013824.0-sha.6a755077" rel="noopener">release v20261215.013824.0-sha.6a755077</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/6a75507761f4b78693e8e548d31480d7d16570fb" rel="noopener">6a755077</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4384" rel="noopener">#4384</a>𝗔 <a href="https://swamp-club.com/lab/5869" rel="noopener">lab#5869</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261215-010205-0-sha-a42fd2f6">
@@ -213,7 +322,7 @@ footer .ver{color:var(--acc)}
 <li>runs carry trigger, event and depth tags;</li>
 <li>they are audited as <code>behavior.lifecycle.trigger.fire</code> and <code>.skipped</code>, d</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/serve-audit.md" rel="noopener">design/enablers/serve-audit.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261215.003955.0-sha.bee1afdc" rel="noopener">release v20261215.003955.0-sha.bee1afdc</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/bee1afdc9c0e2a0193d124ecedf9ea7d55fb6711" rel="noopener">bee1afdc</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4382" rel="noopener">#4382</a>𝗔 <a href="https://swamp-club.com/lab/5850" rel="noopener">lab#5850</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261215-003307-0-sha-da430e77">
@@ -290,7 +399,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261215.000229.0-sha.8d865831" rel="noopener">release v20261215.000229.0-sha.8d865831</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/8d865831a2479d0345926cb9c9d6015f5de7aaa8" rel="noopener">8d865831</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4380" rel="noopener">#4380</a>𝗔 <a href="https://swamp-club.com/lab/5861" rel="noopener">lab#5861</a></div>
 </article>
-<article class="item" id="release-swamp-club-swamp-v20261214-233946-0-sha-e7009012">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261214-233946-0-sha-e7009012">
 <h2><span class="tier A">A</span>lifecycle timer and trigger surfaces: type describe lists them, behavior get shows armed and due timers, doctor warns on cycles and timers that never arm, and a timer run reads as timer (swamp-club#5851) (#4378)</h2>
 <p class="lede">`feat` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-14T23:45:01Z">2026-12-14T23:45:01Z</time></span><span>models</span><span>feat</span></div>
@@ -357,7 +466,7 @@ footer .ver{color:var(--acc)}
 <ul>
 <li><strong>Firing:</strong> <code>executeMethodRunWithLock</code> (<code>src/serve/deps.ts</code>) runs one method under the behavior&#39;s model lock, in a root unit of work that pushes on completion, in the principal&#39;s vault scope. <code>modelMethodRun</code> gains <code>anchor</code>, threaded to `</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/access-control.md" rel="noopener">design/enablers/access-control.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261214.231020.0-sha.23f859ba" rel="noopener">release v20261214.231020.0-sha.23f859ba</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/23f859bae724e8e0b14a789dcc3c5b1fca47ef56" rel="noopener">23f859ba</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4368" rel="noopener">#4368</a>𝗔 <a href="https://swamp-club.com/lab/5832" rel="noopener">lab#5832</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261214-230416-0-sha-f24f1afe">
@@ -381,7 +490,7 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastore-litestream.md" rel="noopener">design/enablers/datastore-litestream.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261214.230416.0-sha.f24f1afe" rel="noopener">release v20261214.230416.0-sha.f24f1afe</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/f24f1afed3932d2dc9e93e5c82dc58222ec9320c" rel="noopener">f24f1afe</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4375" rel="noopener">#4375</a>𝗔 <a href="https://swamp-club.com/lab/5854" rel="noopener">lab#5854</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261214-225728-0-sha-1462785b">
+<article class="item" id="release-swamp-club-swamp-v20261214-225728-0-sha-1462785b">
 <h2><span class="tier A">A</span>a gated swamp serve attaches its repo to a running serve host as a workspace (swamp-club#5698) (#4374)</h2>
 <p class="lede">`feat` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-14T23:03:01Z">2026-12-14T23:03:01Z</time></span><span>serve</span><span>feat</span></div>
@@ -406,7 +515,7 @@ footer .ver{color:var(--acc)}
 <li>take the workspace&#39;s owner lock, retrying for up to 5 s;</li>
 <li>write the environment file and a <code>start: attached</code> record;</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/serve/host.md" rel="noopener">.claude/skills/swamp/references/serve/host.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-via-host.md" rel="noopener">design/surfaces/serve-via-host.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261214.225728.0-sha.1462785b" rel="noopener">release v20261214.225728.0-sha.1462785b</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1462785b983a6754e25bc1f56e82bbb6a1466b87" rel="noopener">1462785b</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4374" rel="noopener">#4374</a>𝗔 <a href="https://swamp-club.com/lab/5698" rel="noopener">lab#5698</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261214-222538-0-sha-5984bb46">
@@ -566,7 +675,7 @@ footer .ver{color:var(--acc)}
 <li>a review checklist.</li>
 <li><strong>Extension guide</strong>: write one method per stage, not one that fetches, prompts and posts</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/SKILL.md" rel="noopener">.claude/skills/swamp/SKILL.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/architecture/guide.md" rel="noopener">.claude/skills/swamp/references/architecture/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension/guide.md" rel="noopener">.claude/skills/swamp/references/extension/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/guide.md" rel="noopener">.claude/skills/swamp/references/workflow/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/references/design.md" rel="noopener">.claude/skills/swamp/references/workflow/references/design.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/architecture/guide.md" rel="noopener">.claude/skills/swamp/references/architecture/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension/guide.md" rel="noopener">.claude/skills/swamp/references/extension/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/guide.md" rel="noopener">.claude/skills/swamp/references/workflow/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/references/design.md" rel="noopener">.claude/skills/swamp/references/workflow/references/design.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261214.203405.0-sha.1b13272c" rel="noopener">release v20261214.203405.0-sha.1b13272c</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1b13272c6f10840c648fa4396b1bdcfb23b30135" rel="noopener">1b13272c</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4365" rel="noopener">#4365</a>𝗔 <a href="https://swamp-club.com/lab/5829" rel="noopener">lab#5829</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261214-202835-0-sha-a0dd3ac1">
@@ -942,7 +1051,7 @@ footer .ver{color:var(--acc)}
 <li><code>lifecycleView</code>&#39;s <code>isFinal</code> (<code>behavior get</code>);</li>
 <li>`lifecy</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/behavior/lifecycles.md" rel="noopener">.claude/skills/swamp/references/behavior/lifecycles.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/lifecycles.md" rel="noopener">design/enablers/lifecycles.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/lifecycles.md" rel="noopener">design/enablers/lifecycles.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261214.162505.0-sha.1f51de7e" rel="noopener">release v20261214.162505.0-sha.1f51de7e</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1f51de7e7b7ab2f600b617610b5d9adc5312c257" rel="noopener">1f51de7e</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4349" rel="noopener">#4349</a>𝗔 <a href="https://swamp-club.com/lab/5817" rel="noopener">lab#5817</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261214-160042-0-sha-a42825ca">
@@ -2041,7 +2150,7 @@ footer .ver{color:var(--acc)}
 <li><strong>Restore mode never writes the lockfile.</strong> <code>extensionInstall</code> gains <code>onlyNames</code> and <code>keepLockfileEntries</code>. It opens no managed lockfile transaction, takes neither the global lock nor the writer lease, and refuses (<code>RestoreUnpinnedRefusedError</code>) anything the lockfile does not pin. Every node can restore while another holds the lease, and the shared lockfile stays byte for byte. Partly present or drifted trees are left alone, so local edits on a persistent disk are never overwritten.</li>
 <li><strong>Boot cannot stall on the registry.</strong> Serve does not listen until the restore ends, so a lookup or checksum call unanswered for 20 seconds ends the restore and the remaining extensions fail at once. A registr</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/remote-execution.md" rel="noopener">design/enablers/remote-execution.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.005349.0-sha.631a5e54" rel="noopener">release v20261211.005349.0-sha.631a5e54</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/631a5e54cba92ae492ad5dd5d75b215b176807e7" rel="noopener">631a5e54</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4296" rel="noopener">#4296</a>𝗔 <a href="https://swamp-club.com/lab/5674" rel="noopener">lab#5674</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261211-002455-0-sha-948400b8">
@@ -2566,7 +2675,7 @@ footer .ver{color:var(--acc)}
 <li><strong>Disable</strong> drains within the daemon&#39;s stop timeout (60 s for serve, 180 s for host, 300 s for a worker) and ends the task only after that, saying what is left if anything is.</li>
 <li><strong>Enable</strong> undoes its changes</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/troubleshooting/guide.md" rel="noopener">.claude/skills/swamp/references/troubleshooting/guide.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261209.194852.0-sha.ee2e4ed5" rel="noopener">release v20261209.194852.0-sha.ee2e4ed5</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ee2e4ed57b11e82432989b6be08aceba733d5d73" rel="noopener">ee2e4ed5</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4268" rel="noopener">#4268</a>𝗔 <a href="https://swamp-club.com/lab/5610" rel="noopener">lab#5610</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261209-170203-0-sha-0b7f3b56">
@@ -7263,13 +7372,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261202.215009.0-sha.1af75aef" rel="noopener">release v20261202.215009.0-sha.1af75aef</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5341" rel="noopener">#5341</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5342" rel="noopener">#5342</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>301 items across 1 source(s) in this window:
-0 critical, 283 notable, 6 routine,
+<p>305 items across 1 source(s) in this window:
+0 critical, 287 notable, 6 routine,
 12 minor.</p>
-<ul><li><strong>fix</strong> — 164</li><li><strong>feat</strong> — 119</li><li><strong>docs</strong> — 9</li><li><strong>perf</strong> — 5</li><li><strong>test</strong> — 3</li><li><strong>refactor</strong> — 1</li></ul></section>
+<ul><li><strong>fix</strong> — 166</li><li><strong>feat</strong> — 121</li><li><strong>docs</strong> — 9</li><li><strong>perf</strong> — 5</li><li><strong>test</strong> — 3</li><li><strong>refactor</strong> — 1</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-15T14:02:32.885Z">2026-12-15T14:02:32.885Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-15T15:02:24.021Z">2026-12-15T15:02:24.021Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

@@ -37,7 +37,7 @@ Global arguments, set at creation with --global-arg key=value.
 | clockCapUnit | gb10-clock-cap | systemd unit name for the persisted cap |
 | psiUnit | gb10-psi-watchdog | systemd unit name for the PSI watchdog |
 | psiThresholdPercent | 10 | memory PSI full avg10 that counts as a stall |
-| psiSustainSec | 300 | seconds of sustained stall before acting |
+| psiSustainSec | 180 | seconds of sustained stall before acting |
 | alertModel | empty | notify model instance; empty means no alert |
 | issueRepo | NVIDIA/open-gpu-kernel-modules | repository to watch |
 | issueNumbers | 1358, 1561 | issues to watch |
@@ -45,11 +45,46 @@ Global arguments, set at creation with --global-arg key=value.
 | dryRun | false | plan rather than apply |
 | lookbackHours | 48 | journal scan window, in hours |
 
+## Setup
+
+Run setup once after creating the model. It resolves the configuration,
+writes it to the durable `config` resource, and reports which elevation route
+@svendowideit/sudo has already proved, so you are not asked for something the
+host already knows.
+
+    swamp behavior run gb10 setup
+
+Setup reads the stored `config` back on every run and reuses it: re-running
+reports what is already set rather than asking again, and the sudo route is
+read from the existing probe data instead of being re-probed.
+
+Configuration is cumulative rather than all-or-nothing. A partial config is
+persisted, and each protection enables progressively as its values arrive: the
+PSI watchdog works on the defaults alone, while the clock cap follows the
+host's own `clocks.max.sm` (70 percent of it, or 2100 MHz when no GPU reports
+one).
+
+Verify the recorded config before applying, and treat a failure as blocking:
+
+    swamp data get gb10 config --json
+
+`sudoRouteProven: false` means no elevation route has been proved yet. Setup
+records that rather than guessing one, and the apply workflow is where the sudo
+extension states why it cannot proceed. For the host itself the reality check
+is `diagnose`: it reports what the last boot actually logged, not what the
+configuration intends.
+
 ## Examples
 
 Create the model once, then run methods against it.
 
     swamp model create @svendowideit/gb10-stability gb10
+
+Resolve and persist the configuration, and see which elevation route sudo has
+already proved. Run this once after creating the model: it reads the stored
+config back, so a second run reports what is set instead of asking again.
+
+    swamp behavior run gb10 setup
 
 Classify the host. Run this first on any machine that has frozen: it writes
 what class of fault it is hitting and which protections are missing.
@@ -76,7 +111,9 @@ Undo it with the rollback workflow, which also resets the GPU clock range:
     swamp workflow run @svendowideit/gb10-stability-rollback
 
 Watch the upstream issues. The verdict is baseline the first time, then
-new-information when comments were added or an issue changed state.
+new-information when comments were added or an issue changed state. If nothing
+could be read (no gh, or not signed in) the verdict is incomplete and the
+`unread` list names the issues, rather than reporting a quiet day.
 
     swamp behavior run gb10 watch
 
@@ -120,9 +157,54 @@ The order matters: the first matching class wins.
                     for the sustain window.
   power-path        the journal stopped with no fault evidence at all, which
                     can be the power path rather than the GPU.
+  unknown           the previous boot's journal could not be read at all, so no
+                    class can be ruled in or out. It is reported as a high gap,
+                    so "nothing found" is never passed off as "nothing wrong".
+
+### The PSI watchdog
+
+WatchdogSec is the loop's liveness timeout - three sampling intervals, not a
+second sustain window. It used to be sustain+interval, which quietly doubled
+the wall clock: the last heartbeat is sent at sustain-interval, so the host
+actually rebooted 2*sustain after stall onset. On a GB10 the kernel OOM killer
+arrives at 240-311 s, so the default psiSustainSec is 180 and the reboot lands
+around 360 s.
+
+The script appends every decision to /var/log/gb10-stability/psi-watchdog.log
+and fsyncs it, because journald dies early in the stall and
+FailureAction=reboot-immediate leaves no clean-shutdown record. That file is
+the only evidence of why the host rebooted itself, so rollback deliberately
+keeps it.
+
+Three conditions withhold the heartbeat: sustained PSI at or above the
+threshold for the sustain window; an accumulator that decays (a sample below
+the threshold halves it) instead of resetting, so flapping pressure still adds
+up; and any increase in the kernel's own oom_kill counter from /proc/vmstat,
+which fires immediately - once the OOM killer has acted on a unified-memory
+host it is already evicting unrelated processes.
+
+### The earlyoom guard
+
+The kernel OOM killer cannot see the GPU-side allocations on a GB10, so it
+scores processes by a resident set that is nearly empty for the two that
+actually hold the memory. On the reference host it killed Xorg, gnome-shell and
+mutter while both model servers kept their ~110 GiB.
+
+mitigate now stages an `earlyoom.service` drop-in that overrides the distro
+`ExecStart` with a policy chosen from that evidence: SIGTERM at 5 percent free,
+SIGKILL at 2 GB free, `--avoid` for Xorg, Xwayland, gnome-shell, mutter, gdm,
+sshd, systemd-journald and herdr-core, `--prefer` for tensorfold-native,
+llama-server and ollama, `--syslog` and an hourly report so a quiet host still
+leaves a trail.
+
+The package is never installed automatically. The drop-in is staged regardless,
+so `apt-get install -y earlyoom` activates it with no second run; when the
+binary is absent the install step says so and leaves the unit alone. Rollback
+removes only the drop-in and leaves the distro unit as it found it.
 
 ### Methods
 
+  setup      resolve and persist this host's configuration and proved route
   diagnose   classify this boot and the previous one, and list the gaps
   status     re-diagnose and compare against the stored diagnosis
   mitigate   stage the units and the install script on this host
@@ -138,10 +220,11 @@ The order matters: the first matching class wins.
 
 ### Data
 
+  config      the resolved configuration and the elevation route in use
   diagnosis   signature, evidence counts, posture, gaps, suggested cap
   status      verdict, current and previous signature and high-gap count
   mitigation  the commands that would add the missing protection
-  issues      per-issue state, comment count, and what changed
+  issues      per-issue state, comment count, what changed, and which could not be read
   draft       a composed issue comment, built from the diagnosis
 
 ### How it reads the host

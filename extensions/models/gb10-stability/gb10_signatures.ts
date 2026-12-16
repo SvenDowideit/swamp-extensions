@@ -17,6 +17,7 @@ export type Signature =
   | "gsp-reset"
   | "rcu-stall"
   | "power-path"
+  | "unknown"
   | "none";
 
 /** What one boot's records show. */
@@ -35,6 +36,8 @@ export interface Evidence {
   panic: boolean;
   /** The journal ends abruptly with no shutdown record. */
   journalStops: boolean;
+  /** Whether the previous boot's journal could be read at all. */
+  journalRead: boolean;
   /** Memory PSI full avg10 at the time of sampling. */
   pressureFullAvg10: number;
   /** Seconds that PSI full avg10 stayed at or above the threshold. */
@@ -66,7 +69,9 @@ export function classifyBoot(e: Evidence): Signature {
     e.pressureSustainedSec >= PRESSURE_SUSTAIN_SEC
   ) return "reclaim-livelock";
   if (e.journalStops) return "power-path";
-  return "none";
+  // Reading nothing is not the same as finding nothing: a host whose previous
+  // boot could not be read must not be reported as clean.
+  return e.journalRead ? "none" : "unknown";
 }
 
 /** The host's protective posture, as read from the machine. */

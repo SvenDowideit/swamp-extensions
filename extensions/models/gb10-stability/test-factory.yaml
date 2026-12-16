@@ -35,6 +35,12 @@ tests:
         expect:
           exitCode: 0
           outputNotContains: ["error", "panic"]
+      - name: setup-persists-the-config
+        run: >
+          swamp model @svendowideit/gb10-stability method run setup tf-gb10
+        expect:
+          exitCode: 0
+          outputNotContains: ["error", "panic"]
       - name: diagnose
         run: >
           swamp model @svendowideit/gb10-stability method run diagnose tf-gb10
@@ -73,11 +79,19 @@ tests:
         expect:
           exitCode: 0
           outputNotContains: ["error", "panic"]
+      - name: watch-tolerates-a-missing-gh
+        run: >
+          swamp model @svendowideit/gb10-stability method run watch tf-gb10
+        expect:
+          exitCode: 0
+          outputNotContains: ["error", "panic"]
+        timeoutSeconds: 180
 
   - name: the-bundled-workflows-are-valid
     confirms: >
-      Both bundled workflows parse and their step inputs match the models they
-      drive, so a user can run apply and rollback without editing YAML.
+      All three bundled workflows parse and their step inputs match the models
+      they drive, so a user can run apply, rollback and upgrade without
+      editing YAML.
     cannot: >
       must not reference a method or input that does not exist.
     documents: README.md#details
@@ -89,6 +103,11 @@ tests:
           outputNotContains: ["error", "panic", "FAILED"]
       - name: validate-rollback
         run: swamp workflow validate @svendowideit/gb10-stability-rollback
+        expect:
+          exitCode: 0
+          outputNotContains: ["error", "panic", "FAILED"]
+      - name: validate-upgrade
+        run: swamp workflow validate @svendowideit/gb10-stability-upgrade
         expect:
           exitCode: 0
           outputNotContains: ["error", "panic", "FAILED"]

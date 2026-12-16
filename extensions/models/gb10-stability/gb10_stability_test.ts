@@ -7,7 +7,14 @@
  */
 import { assertEquals } from "jsr:@std/assert@1";
 import { createModelTestContext } from "jsr:@swamp-club/swamp-testing@^0.3.0";
-import { type Gb10Deps, model, setGb10Deps } from "./gb10_stability.ts";
+import {
+  buildConfig,
+  type Gb10Deps,
+  model,
+  parseDurationSec,
+  provedSudoRoute,
+  setGb10Deps,
+} from "./gb10_stability.ts";
 
 const GLOBALS = {
   name: "gb10",
@@ -185,5 +192,134 @@ Deno.test("watch reads the upstream issues and reports baseline", async () => {
   } finally {
     setGb10Deps(null);
   }
+});
+
+Deno.test("setup persists the configuration and reports no proved route", async () => {
+  const ctx = createModelTestContext({
+    globalArgs: GLOBALS,
+    methodName: "setup",
+  });
+  await run("setup", ctx);
+  const written = ctx.getWrittenResources();
+  assertEquals(written[0].specName, "config");
+  const c = written[0].data as Record<string, unknown>;
+  assertEquals(c.clockCapMhz, 0);
+  assertEquals(c.psiSustainSec, 300);
+  assertEquals(c.sudoRoute, "");
+  assertEquals(c.sudoRouteProven, false);
+  assertEquals(c.reusedConfigAt, "");
+});
+
+Deno.test("setup reuses stored config and the sudo route already proved", async () => {
+  const ctx = createModelTestContext({
+    globalArgs: GLOBALS,
+    methodName: "setup",
+  });
+  const inner = ctx.context as unknown as Record<string, unknown>;
+  inner.readResource = () =>
+    Promise.resolve({ configuredAt: "2026-12-01T00:00:00Z" });
+  inner.readModelData = () =>
+    Promise.resolve([
+      { attributes: { winner: { id: "sudo-nopasswd" } } },
+    ]);
+  await run("setup", ctx);
+  const c = ctx.getWrittenResources()[0].data as Record<string, unknown>;
+  assertEquals(c.sudoRoute, "sudo-nopasswd");
+  assertEquals(c.sudoRouteProven, true);
+  assertEquals(c.reusedConfigAt, "2026-12-01T00:00:00Z");
+});
+
+Deno.test("draftIssueUpdate composes a comment from the stored diagnosis", async () => {
+  const ctx = createModelTestContext({
+    globalArgs: GLOBALS,
+    methodName: "draftIssueUpdate",
+  });
+  const inner = ctx.context as unknown as Record<string, unknown>;
+  inner.readResource = () =>
+    Promise.resolve({
+      signature: "silent-wedge",
+      nvrmOutOfMemory: 3,
+      oomKills: 0,
+      journalStops: true,
+      pressureFullAvg10: 0,
+      smClockMax: 3003,
+      clockCapMhz: null,
+      gaps: [{ id: "clock-cap", severity: "high", detail: "no cap" }],
+      checkedAt: "2026-12-14T00:00:00Z",
+    });
+  await run("draftIssueUpdate", ctx);
+  const d = ctx.getWrittenResources()[0].data as Record<string, unknown>;
+  assertEquals(d.issue, 1358);
+  const body = String(d.body);
+  assertEquals(body.includes("signature: silent-wedge"), true);
+  assertEquals(body.includes("high clock-cap: no cap"), true);
+});
+
+Deno.test("draftIssueUpdate refuses to invent a report with no diagnosis", async () => {
+  const ctx = createModelTestContext({
+    globalArgs: GLOBALS,
+    methodName: "draftIssueUpdate",
+  });
+  let threw = false;
+  try {
+    await run("draftIssueUpdate", ctx);
+  } catch {
+    threw = true;
+  }
+  assertEquals(threw, true);
+  assertEquals(ctx.getWrittenResources().length, 0);
+});
+
+Deno.test("diagnose says unknown when the journal cannot be read", async () => {
+  setGb10Deps({
+    run: () => Promise.resolve({ code: 127, stdout: "" }),
+    readFile: () => Promise.resolve(""),
+  });
+  try {
+    const ctx = createModelTestContext({
+      globalArgs: GLOBALS,
+      methodName: "diagnose",
+    });
+    await run("diagnose", ctx);
+    const d = ctx.getWrittenResources()[0].data as Record<string, unknown>;
+    assertEquals(d.signature, "unknown");
+    assertEquals(d.classes, []);
+    const gaps = d.gaps as Array<Record<string, unknown>>;
+    assertEquals(gaps[0].id, "journal-unreadable");
+    assertEquals(gaps[0].severity, "high");
+  } finally {
+    setGb10Deps(null);
+  }
+});
+
+Deno.test("watch reports incomplete when gh cannot read the issues", async () => {
+  setGb10Deps({
+    run: () => Promise.resolve({ code: 1, stdout: "" }),
+    readFile: () => Promise.resolve(""),
+  });
+  try {
+    const ctx = createModelTestContext({
+      globalArgs: GLOBALS,
+      methodName: "watch",
+    });
+    await run("watch", ctx);
+    const d = ctx.getWrittenResources()[0].data as Record<string, unknown>;
+    assertEquals(d.verdict, "incomplete");
+    assertEquals(d.unread, [1358, 1561]);
+  } finally {
+    setGb10Deps(null);
+  }
+});
+
+Deno.test("parseDurationSec reads every systemd time unit", () => {
+  assertEquals(parseDurationSec("0"), 0);
+  assertEquals(parseDurationSec(""), 0);
+  assertEquals(parseDurationSec("junk"), 0);
+  assertEquals(parseDurationSec("45"), 45);
+  assertEquals(parseDurationSec("1min"), 60);
+  assertEquals(parseDurationSec("2h"), 7200);
+  assertEquals(parseDurationSec("1d"), 86400);
+  assertEquals(parseDurationSec("500ms"), 0.5);
+  assertEquals(parseDurationSec("2000000us"), 2);
 });
 

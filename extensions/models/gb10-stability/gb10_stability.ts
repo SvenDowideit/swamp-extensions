@@ -55,7 +55,7 @@ const GlobalArgsSchema = z.object({
   psiThresholdPercent: z.number().default(10).describe(
     "Memory PSI full avg10, in percent, that counts as a stall.",
   ),
-  psiSustainSec: z.number().int().default(300).describe(
+  psiSustainSec: z.number().int().default(180).describe(
     "Seconds of sustained stall before the watchdog acts.",
   ),
   alertModel: z.string().default("").describe(
@@ -215,6 +215,7 @@ async function collectEvidence(deps: Gb10Deps): Promise<Evidence> {
     hungTask: all.includes("blocked for more than"),
     panic: all.includes("Kernel panic"),
     journalStops: prev.length > 0 && !cleanStop,
+    journalRead: prev.length > 0,
     pressureFullAvg10: avgs.avg10,
     pressureSustainedSec: avgs.avg300 >= 10 ? 300 : 0,
   };
@@ -311,10 +312,30 @@ const IssueRefSchema = z.object({
 const WatchOutputSchema = z.object({
   repo: z.string(),
   issues: z.array(IssueRefSchema).default([]),
+  /** Issue numbers that could not be read this run (gh missing or failed). */
+  unread: z.array(z.number().int()).default([]),
   newComments: z.number().int(),
   stateChanged: z.boolean(),
   verdict: z.string(),
   checkedAt: z.string(),
+});
+
+const ConfigOutputSchema = z.object({
+  clockCapMhz: z.number().int(),
+  clockCapUnit: z.string(),
+  psiUnit: z.string(),
+  psiThresholdPercent: z.number(),
+  psiSustainSec: z.number().int(),
+  lookbackHours: z.number().int(),
+  issueRepo: z.string(),
+  issueNumbers: z.array(z.number().int()),
+  sudoModel: z.string(),
+  sudoRoute: z.string(),
+  sudoRouteProven: z.boolean(),
+  alertModel: z.string(),
+  dryRun: z.boolean(),
+  reusedConfigAt: z.string(),
+  configuredAt: z.string(),
 });
 
 const StatusOutputSchema = z.object({
@@ -363,12 +384,21 @@ function buildDiagnosis(
 ): DiagnoseRecord {
   const signature: Signature = classifyBoot(e);
   const gaps: Gap[] = evaluatePosture(p);
+  if (signature === "unknown") {
+    gaps.unshift({
+      id: "journal-unreadable",
+      severity: "high",
+      detail:
+        "the previous boot's journal could not be read, so no failure class " +
+        "can be ruled in or out",
+    });
+  }
   const cap = opts.clockCapMhz > 0
     ? opts.clockCapMhz
     : clockCapFor(p.smClockMax);
   return {
     signature,
-    classes: signature === "none" ? [] : [signature],
+    classes: signature === "none" || signature === "unknown" ? [] : [signature],
     nvrmOutOfMemory: e.nvrmOutOfMemory,
     xids: e.xids,
     oomKills: e.oomKills,
@@ -404,6 +434,7 @@ async function stageUnits(
   await Deno.writeTextFile(STAGING_DIR + "/psi-watchdog.sh", u.psiScript);
   await Deno.writeTextFile(STAGING_DIR + "/clock-cap.service", u.clockCapUnit);
   await Deno.writeTextFile(STAGING_DIR + "/psi-watchdog.service", u.psiUnit);
+  await Deno.writeTextFile(STAGING_DIR + "/earlyoom.conf", u.earlyoomDropIn);
   await Deno.writeTextFile(
     INSTALL_SCRIPT,
     installScriptText(clockCapUnit, psiUnit),
@@ -413,6 +444,41 @@ async function stageUnits(
     uninstallScriptText(clockCapUnit, psiUnit),
   );
   return STAGING_DIR;
+}
+
+/** Assemble the persisted configuration from globals and discovered state. */
+export function buildConfig(
+  g: GlobalArgs,
+  prior: Record<string, unknown> | null,
+  sudoRoute: string,
+): Record<string, unknown> {
+  return {
+    clockCapMhz: g.clockCapMhz,
+    clockCapUnit: g.clockCapUnit,
+    psiUnit: g.psiUnit,
+    psiThresholdPercent: g.psiThresholdPercent,
+    psiSustainSec: g.psiSustainSec,
+    lookbackHours: g.lookbackHours,
+    issueRepo: g.issueRepo,
+    issueNumbers: g.issueNumbers,
+    sudoModel: g.sudoModel,
+    sudoRoute,
+    sudoRouteProven: sudoRoute !== "",
+    alertModel: g.alertModel,
+    dryRun: g.dryRun,
+    reusedConfigAt: prior ? String(prior["configuredAt"] ?? "") : "",
+    configuredAt: new Date().toISOString(),
+  };
+}
+
+/** The elevation route the newest @svendowideit/sudo probe proved, or empty. */
+export function provedSudoRoute(
+  probes: Array<{ attributes: Record<string, unknown> }>,
+): string {
+  const last = probes[probes.length - 1];
+  const winner = last?.attributes?.["winner"];
+  if (!winner || typeof winner !== "object") return "";
+  return String((winner as Record<string, unknown>)["id"] ?? "");
 }
 
 /** The subset of the method context this model uses. */
@@ -427,13 +493,17 @@ interface MethodContext {
     instanceName: string,
     version?: number,
   ) => Promise<Record<string, unknown> | null>;
+  readModelData?: (
+    modelName: string,
+    specName?: string,
+  ) => Promise<Array<{ attributes: Record<string, unknown> }>>;
   logger?: { info: (msg: string, args?: Record<string, unknown>) => void };
 }
 
 /** Classify a GB10 host and report what protection it is missing. */
 export const model = {
   type: "@svendowideit/gb10-stability",
-  version: "2026.12.14.1",
+  version: "2026.12.15.1",
   globalArguments: GlobalArgsSchema,
 
   upgrades: [
@@ -446,9 +516,34 @@ export const model = {
         "issue update.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
+    {
+      toVersion: "2026.12.15.1",
+      description:
+        "Watchdog acts before the OOM storm and leaves evidence: WatchdogSec " +
+        "is a liveness timeout rather than sustain+interval, the PSI " +
+        "accumulator decays instead of resetting, an oom_kill increase " +
+        "triggers immediately, and every decision is fsynced to " +
+        "/var/log/gb10-stability/psi-watchdog.log. Adds an earlyoom policy " +
+        "drop-in that spares the session and prefers the inference servers. " +
+        "Lowers psiSustainSec to 180. Adds a setup method that persists the " +
+        "configuration to the config resource, reusing the elevation route " +
+        "@svendowideit/sudo already proved. An unreadable journal is now " +
+        "reported as unknown with a high gap rather than as a clean host, and " +
+        "an issue read that fails is reported as incomplete rather than a " +
+        "quiet day.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
   ],
 
   resources: {
+    config: {
+      description:
+        "This host's mitigation configuration as resolved and persisted by " +
+        "setup, including the elevation route already proved.",
+      schema: ConfigOutputSchema,
+      lifetime: "infinite" as const,
+      garbageCollection: 10,
+    },
     diagnosis: {
       description:
         "The failure class this host is hitting, and the protections it lacks.",
@@ -484,6 +579,31 @@ export const model = {
   },
 
   methods: {
+    setup: {
+      description:
+        "Resolve and persist the mitigation configuration for this host: the " +
+        "clock cap, the watchdog thresholds, the issue watch and the " +
+        "elevation route @svendowideit/sudo already proved. Reads the stored " +
+        "config back first, so a second run reports what is already set " +
+        "instead of asking again. Writes the config resource.",
+      arguments: z.object({}),
+      execute: async (
+        _args: Record<string, never>,
+        ctx: MethodContext,
+      ): Promise<{ dataHandles: [{ name: string }] }> => {
+        const g = ctx.globalArgs;
+        const prior = (await ctx.readResource?.("config")) ?? null;
+        const probes = ctx.readModelData
+          ? await ctx.readModelData(g.sudoModel, "probe")
+          : [];
+        const record = buildConfig(g, prior, provedSudoRoute(probes));
+        const handle = await ctx.writeResource("config", "config", record);
+        ctx.logger?.info("gb10-stability: config written, route {r}", {
+          r: String(record["sudoRoute"]) || "none proved",
+        });
+        return { dataHandles: [handle] };
+      },
+    },
     diagnose: {
       description:
         "Classify this boot and the one before it against the known GB10 " +
@@ -716,6 +836,7 @@ export const model = {
           ? (prev?.["issues"] as Array<Record<string, unknown>>)
           : [];
         const issues: Array<Record<string, unknown>> = [];
+        const unread: number[] = [];
         let newComments = 0;
         let stateChanged = false;
         for (const n of g.issueNumbers) {
@@ -723,7 +844,12 @@ export const model = {
             "api",
             "repos/" + g.issueRepo + "/issues/" + n,
           ]);
-          if (r.code !== 0) continue;
+          if (r.code !== 0) {
+            // Not readable is not the same as no news: record it so a missing
+            // or unauthenticated gh is never reported as a quiet day.
+            unread.push(n);
+            continue;
+          }
           const j = JSON.parse(r.stdout) as Record<string, unknown>;
           const comments = Number(j["comments"] ?? 0);
           const state = String(j["state"] ?? "");
@@ -744,11 +870,13 @@ export const model = {
           });
         }
         let verdict = "unchanged";
-        if (!prev) verdict = "baseline";
+        if (unread.length === g.issueNumbers.length) verdict = "incomplete";
+        else if (!prev) verdict = "baseline";
         else if (newComments > 0 || stateChanged) verdict = "new-information";
         const handle = await ctx.writeResource("issues", "issues", {
           repo: g.issueRepo,
           issues,
+          unread,
           newComments,
           stateChanged,
           verdict,

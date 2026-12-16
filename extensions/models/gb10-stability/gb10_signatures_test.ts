@@ -24,12 +24,27 @@ const CLEAN: Evidence = {
   hungTask: false,
   panic: false,
   journalStops: false,
+  journalRead: true,
   pressureFullAvg10: 0,
   pressureSustainedSec: 0,
 };
 
 Deno.test('a clean boot classifies as none', () => {
   assertEquals(classifyBoot(CLEAN), 'none');
+});
+
+Deno.test('an unreadable journal is unknown, not clean', () => {
+  assertEquals(classifyBoot({ ...CLEAN, journalRead: false }), 'unknown');
+  // Live PSI evidence still names its class without the journal.
+  assertEquals(
+    classifyBoot({
+      ...CLEAN,
+      journalRead: false,
+      pressureFullAvg10: 40,
+      pressureSustainedSec: 300,
+    }),
+    'reclaim-livelock',
+  );
 });
 
 Deno.test('a silent wedge needs the NVRM line and a journal that stops', () => {

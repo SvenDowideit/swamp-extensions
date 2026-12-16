@@ -1,6 +1,6 @@
 manifestVersion: 1
 name: "@svendowideit/gb10-stability"
-version: "2026.12.14.1"
+version: "2026.12.15.1"
 description: >
   Mitigates NVIDIA open-gpu-kernel-modules issue 1358 - the silent whole-host
   wedge on GB10 that this exists for:
@@ -62,7 +62,8 @@ description: >
 
       # Check NVIDIA issues 1358 and 1561 for new comments or a state change
       # since the last watch. Writes issues; a verdict of new-information
-      # means there is something to read.
+      # means there is something to read, and incomplete means none of them
+      # could be read (no gh, or not signed in).
       swamp behavior run gb10 watch
 
       # Compose a comment for the issue out of the diagnosis you just took.
@@ -79,13 +80,28 @@ description: >
       psiUnit          systemd unit name for the watchdog  (default gb10-psi-watchdog)
       psiThresholdPercent  PSI full avg10 that counts as   (default 10)
                        a stall
-      psiSustainSec    Seconds of stall before acting      (default 300)
+      psiSustainSec    Seconds of stall before acting      (default 180)
+                       The reboot lands 2 x this long after
+                       stall onset, so it must beat the OOM
+                       killer, which arrived at 240-311 s on
+                       the reference host.
       alertModel       Notify model to call; empty means   (default empty)
                        alerts are a no-op
       issueRepo        Repository to watch                (default NVIDIA/open-gpu-kernel-modules)
       issueNumbers     Issues to watch                     (default [1358, 1561])
       sudoModel        Model used for privileged writes    (default sudo-default)
       dryRun           Plan rather than apply              (default false)
+      lookbackHours    Journal scan window, in hours        (default 48)
+
+  SETUP
+
+    setup resolves and persists this host's mitigation configuration and
+    reuses what is already recorded: it detects the elevation route
+    @svendowideit/sudo has proved and stores it, so nothing is asked for
+    twice. Configuration is cumulative, so partial values are persisted and
+    each protection enables progressively as its values arrive.
+
+        swamp behavior run gb10 setup
 
   UPGRADE
 
@@ -99,11 +115,16 @@ description: >
 
   WHAT IT INSTALLS
 
-    Two systemd units and one script, only when mitigate runs:
+    Two systemd units, one script, one policy drop-in and one log
+    directory, only when mitigate runs:
     /etc/systemd/system/gb10-clock-cap.service, /etc/systemd/system/
-    gb10-psi-watchdog.service and /usr/local/lib/gb10-stability/
-    psi-watchdog.sh. All three are written through @svendowideit/sudo.
-    diagnose, status and watch write no files and change no setting.
+    gb10-psi-watchdog.service, /usr/local/lib/gb10-stability/
+    psi-watchdog.sh, /etc/systemd/system/earlyoom.service.d/
+    10-gb10-stability.conf and /var/log/gb10-stability. All writes go
+    through @svendowideit/sudo. The earlyoom policy is staged even when
+    the package is absent, so an apt install activates it without a
+    second run; this model never installs packages. diagnose, status and
+    watch write no files and change no setting.
 
 repository: https://github.com/svendowideit/swamp-extensions
 

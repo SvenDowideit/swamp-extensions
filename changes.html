@@ -67,8 +67,32 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html" class="active">Changes</a><a href="releases.html">Releases</a><a href="issues.html">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#commit-swamp-club-swamp-bbd89bc8fea1dfe00fa1a75bafd5726437f07f40"><span class="tier A">A</span>behavior search --state and --adopt are generally available,</a><a href="#commit-swamp-club-swamp-extensions-29e79447144c709b0a953f16f0b1cd02cff68381"><span class="tier A">A</span>mini-shai-hulud report says INCOMPLETE when a scanTree run c</a><a href="#commit-swamp-club-swamp-extensions-5ba2ccf4f40937add957f8715d45e7d4cd3c9c6e"><span class="tier A">A</span>mini-shai-hulud scans every lockfile under a list of directo</a><a href="#commit-swamp-club-swamp-extensions-f5e3b47d457e067366308825edda280742dc1b98"><span class="tier A">A</span>inspect_selected, commit_selected and verify_selected for sc</a><a href="#commit-swamp-club-swamp-7e1ffb2013617cc864bf01d82f3d9acc5aef7ea2"><span class="tier A">A</span>a gated swamp serve with no serve host running starts one in</a><a href="#commit-swamp-club-swamp-extensions-c746314af9df545f29379fa72cd4387f7987f463"><span class="tier A">A</span>find and repair lost product references (swamp-club#5548) (#</a><a href="#commit-swamp-club-swamp-extensions-9c42d8c2add1effc1626198556c223242a269843"><span class="tier A">A</span>apt, dnf and homebrew upgrade record which packages they cha</a><a href="#commit-swamp-club-swamp-extensions-91cbbea6dfd843c8b5c5908886b55715c8bfe3dc"><span class="tier A">A</span>pacman upgrade records which packages it changed (swamp-club</a><a href="#commit-swamp-club-swamp-031f935cde283583945566330ba9fd2c2da6fd2e"><span class="tier A">A</span>setup carries the control plane at the datastore&#39;s push conc</a><a href="#commit-swamp-club-swamp-ad4deb73e46899f5a77ea702cfe5a79446bec35a"><span class="tier A">A</span>a full-read migrate-v3 rehearse sends a lost object the cach</a><a href="#commit-swamp-club-swamp-6a75507761f4b78693e8e548d31480d7d16570fb"><span class="tier A">A</span>--no-lifecycle-timers and --no-lifecycle-triggers (and serve</a><a href="#commit-swamp-club-swamp-a42fd2f6e1b42323b186a66914849d443bd2e5e2"><span class="tier A">A</span>other-type lifecycle triggers fire on the definitions their </a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#commit-swamp-club-swamp-cb2b0bf567dc68c81404cfff2572523aba6060b8"><span class="tier A">A</span>on a multi-node serve, every node fetches the extensions a p</a><a href="#commit-swamp-club-swamp-009f36adf0499af22b07b3148161e1741202971e"><span class="tier A">A</span>the host console&#39;s read-only Workspaces view (swamp-club#593</a><a href="#commit-swamp-club-swamp-0c3278d66bfbcbe2e094db5735a5d203a1bd69d9"><span class="tier A">A</span>the host console&#39;s held-by says not running for a deleted or</a><a href="#commit-swamp-club-swamp-bbd89bc8fea1dfe00fa1a75bafd5726437f07f40"><span class="tier A">A</span>behavior search --state and --adopt are generally available,</a><a href="#commit-swamp-club-swamp-extensions-29e79447144c709b0a953f16f0b1cd02cff68381"><span class="tier A">A</span>mini-shai-hulud report says INCOMPLETE when a scanTree run c</a><a href="#commit-swamp-club-swamp-extensions-5ba2ccf4f40937add957f8715d45e7d4cd3c9c6e"><span class="tier A">A</span>mini-shai-hulud scans every lockfile under a list of directo</a><a href="#commit-swamp-club-swamp-extensions-f5e3b47d457e067366308825edda280742dc1b98"><span class="tier A">A</span>inspect_selected, commit_selected and verify_selected for sc</a><a href="#commit-swamp-club-swamp-7e1ffb2013617cc864bf01d82f3d9acc5aef7ea2"><span class="tier A">A</span>a gated swamp serve with no serve host running starts one in</a><a href="#commit-swamp-club-swamp-extensions-c746314af9df545f29379fa72cd4387f7987f463"><span class="tier A">A</span>find and repair lost product references (swamp-club#5548) (#</a><a href="#commit-swamp-club-swamp-extensions-9c42d8c2add1effc1626198556c223242a269843"><span class="tier A">A</span>apt, dnf and homebrew upgrade record which packages they cha</a><a href="#commit-swamp-club-swamp-extensions-91cbbea6dfd843c8b5c5908886b55715c8bfe3dc"><span class="tier A">A</span>pacman upgrade records which packages it changed (swamp-club</a><a href="#commit-swamp-club-swamp-031f935cde283583945566330ba9fd2c2da6fd2e"><span class="tier A">A</span>setup carries the control plane at the datastore&#39;s push conc</a></aside><div>
 
+<article class="item" id="commit-swamp-club-swamp-cb2b0bf567dc68c81404cfff2572523aba6060b8">
+<h2><span class="tier A">A</span>on a multi-node serve, every node fetches the extensions a peer pulled or upgraded and loads them without a restart (swamp-club#5958) (#4420)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-16T18:10:30Z">2026-12-16T18:10:30Z</time></span><span>serve</span><span>fix</span></div>
+<div class="body"><p>fix(serve): on a multi-node serve, every node fetches the extensions a peer pulled or upgraded and loads them without a restart (swamp-club#5958) (#4420)</p></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastores.md" rel="noopener">design/enablers/datastores.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/serve.md" rel="noopener">design/primitives/serve.md</a></div>
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/cb2b0bf567dc68c81404cfff2572523aba6060b8" rel="noopener">cb2b0bf5</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4420" rel="noopener">#4420</a>𝗔 <a href="https://swamp-club.com/lab/5958" rel="noopener">lab#5958</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-009f36adf0499af22b07b3148161e1741202971e">
+<h2><span class="tier A">A</span>the host console&#39;s read-only Workspaces view (swamp-club#5932) (#4418)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-16T17:45:59Z">2026-12-16T17:45:59Z</time></span><span>serve</span><span>feat</span></div>
+<div class="body"><p>feat(serve): the host console&#39;s read-only Workspaces view (swamp-club#5932) (#4418)</p></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/host-console.md" rel="noopener">design/surfaces/host-console.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/local-dashboard.md" rel="noopener">design/surfaces/local-dashboard.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-workspaces.md" rel="noopener">design/surfaces/serve-workspaces.md</a></div>
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/009f36adf0499af22b07b3148161e1741202971e" rel="noopener">009f36ad</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4418" rel="noopener">#4418</a>𝗔 <a href="https://swamp-club.com/lab/5932" rel="noopener">lab#5932</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-0c3278d66bfbcbe2e094db5735a5d203a1bd69d9">
+<h2><span class="tier A">A</span>the host console&#39;s held-by says not running for a deleted or suspended workspace, and a failed one keeps its failed reason after its terminal closes (swamp-club#5961) (#4416)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-16T17:12:33Z">2026-12-16T17:12:33Z</time></span><span>serve</span><span>fix</span></div>
+<div class="body"><p>fix(serve): the host console&#39;s held-by says not running for a deleted or suspended workspace, and a failed one keeps its failed reason after its terminal closes (swamp-club#5961) (#4416)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/0c3278d66bfbcbe2e094db5735a5d203a1bd69d9" rel="noopener">0c3278d6</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4416" rel="noopener">#4416</a>𝗔 <a href="https://swamp-club.com/lab/5961" rel="noopener">lab#5961</a></div>
+</article>
 <article class="item" id="commit-swamp-club-swamp-bbd89bc8fea1dfe00fa1a75bafd5726437f07f40">
 <h2><span class="tier A">A</span>behavior search --state and --adopt are generally available, and the swamp skill covers them (swamp-club#5941) (#4412)</h2>
 <p class="lede">`feat` change · swamp-club/swamp</p>
@@ -141,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/031f935cde283583945566330ba9fd2c2da6fd2e" rel="noopener">031f935c</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4386" rel="noopener">#4386</a></div>
 </article>
-<article class="item" id="commit-swamp-club-swamp-ad4deb73e46899f5a77ea702cfe5a79446bec35a">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="commit-swamp-club-swamp-ad4deb73e46899f5a77ea702cfe5a79446bec35a">
 <h2><span class="tier A">A</span>a full-read migrate-v3 rehearse sends a lost object the cache still holds to a restore, not to doctor datastores --repair, and doctor reports a restore-only state as v2_index_damage_restore_needed (swamp-club#5867) (#4385)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-15T01:54:58Z">2026-12-15T01:54:58Z</time></span><span>datastore</span><span>fix</span></div>
@@ -165,7 +189,7 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/typed-secrets.md" rel="noopener">design/enablers/typed-secrets.md</a></div>
 <div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/a42fd2f6e1b42323b186a66914849d443bd2e5e2" rel="noopener">a42fd2f6</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4383" rel="noopener">#4383</a>𝗔 <a href="https://swamp-club.com/lab/5850" rel="noopener">lab#5850</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="commit-swamp-club-swamp-extensions-4d6af36ec99b37747b6327ed71475f0c6dae55f4">
+<article class="item" id="commit-swamp-club-swamp-extensions-4d6af36ec99b37747b6327ed71475f0c6dae55f4">
 <h2><span class="tier A">A</span>each driver reads its own next record (swamp-club#5746) (#818)</h2>
 <p class="lede">`feat` change · swamp-club/swamp-extensions</p>
 <div class="meta"><span><time datetime="2026-12-15T00:32:21Z">2026-12-15T00:32:21Z</time></span><span>stagecraft</span><span>feat</span></div>
@@ -1877,6 +1901,14 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/c29415169e5f977f2fde0f5013fe42d3584855d4" rel="noopener">c2941516</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4070" rel="noopener">#4070</a>𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
+<article class="item" id="commit-swamp-club-swamp-75ebbf99b08370e45b4b610c4330ae30a6c89872">
+<h2><span class="tier B">B</span>a bench measures how a bulk v3 workflow delete through serve holds its event loop, and where its synchronous sqlite writes go (swamp-club#5950) (#4417)</h2>
+<p class="lede">`perf` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-16T17:17:54Z">2026-12-16T17:17:54Z</time></span><span>datastore</span><span>perf</span></div>
+<div class="body"><p>perf(datastore): a bench measures how a bulk v3 workflow delete through serve holds its event loop, and where its synchronous sqlite writes go (swamp-club#5950) (#4417)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/75ebbf99b08370e45b4b610c4330ae30a6c89872" rel="noopener">75ebbf99</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4417" rel="noopener">#4417</a>𝗔 <a href="https://swamp-club.com/lab/5950" rel="noopener">lab#5950</a></div>
+</article>
 <article class="item" id="commit-swamp-club-swamp-extensions-674bed12aaa3d765bf42882edc3762b9735906d3">
 <h2><span class="tier B">B</span>regenerate models from upstream schemas (#828)</h2>
 <p class="lede">`chore` change · swamp-club/swamp-extensions</p>
@@ -2093,7 +2125,31 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/contributing/startup-benchmarks.md" rel="noopener">contributing/startup-benchmarks.md</a></div>
 <div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/958c81080154e72c02a74f2e9ee0269020596d2f" rel="noopener">958c8108</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4094" rel="noopener">#4094</a>𝗔 <a href="https://swamp-club.com/lab/5254" rel="noopener">lab#5254</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="commit-swamp-club-swamp-extensions-7afc1e7a3843e488b83198bd841694a21847f99f">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="commit-swamp-club-swamp-6099020c0b24cb4f74d8a2ce0b6c86b7eade95d1">
+<h2><span class="tier C">C</span>the hand-copied suspended record step of the run index cache test judges stamps by a real clock (swamp-club#5954) (#4422)</h2>
+<p class="lede">`test` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-16T18:51:49Z">2026-12-16T18:51:49Z</time></span><span>persistence</span><span>test</span></div>
+<div class="body"><p>test(persistence): the hand-copied suspended record step of the run index cache test judges stamps by a real clock (swamp-club#5954) (#4422)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/6099020c0b24cb4f74d8a2ce0b6c86b7eade95d1" rel="noopener">6099020c</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4422" rel="noopener">#4422</a>𝗔 <a href="https://swamp-club.com/lab/5954" rel="noopener">lab#5954</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-117a8076e5ba0f71c975b8ad5f025e2101f5f185">
+<h2><span class="tier C">C</span>the workflow/behavior query agreement property asks the tokenizer whether a type: or uses: filter is present (swamp-club#5960) (#4421)</h2>
+<p class="lede">`test` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-16T18:51:03Z">2026-12-16T18:51:03Z</time></span><span>search</span><span>test</span></div>
+<div class="body"><p>test(search): the workflow/behavior query agreement property asks the tokenizer whether a type: or uses: filter is present (swamp-club#5960) (#4421)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/117a8076e5ba0f71c975b8ad5f025e2101f5f185" rel="noopener">117a8076</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4421" rel="noopener">#4421</a>𝗔 <a href="https://swamp-club.com/lab/5960" rel="noopener">lab#5960</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-5e8dd7ed21276dfb9fbb9e4e845275520ebeb645">
+<h2><span class="tier C">C</span>the workspace router&#39;s 502 case dials a port the test holds, so a parallel test cannot bind it first (swamp-club#5965) (#4419)</h2>
+<p class="lede">`test` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-16T18:05:09Z">2026-12-16T18:05:09Z</time></span><span>serve</span><span>test</span></div>
+<div class="body"><p>test(serve): the workspace router&#39;s 502 case dials a port the test holds, so a parallel test cannot bind it first (swamp-club#5965) (#4419)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/5e8dd7ed21276dfb9fbb9e4e845275520ebeb645" rel="noopener">5e8dd7ed</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4419" rel="noopener">#4419</a>𝗔 <a href="https://swamp-club.com/lab/5965" rel="noopener">lab#5965</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-extensions-7afc1e7a3843e488b83198bd841694a21847f99f">
 <h2><span class="tier C">C</span>check that a rebased or squashed land carries what was reviewed (swamp-club#5803) (#819)</h2>
 <p class="lede">`docs` change · swamp-club/swamp-extensions</p>
 <div class="meta"><span><time datetime="2026-12-14T23:07:30Z">2026-12-14T23:07:30Z</time></span><span>stagecraft</span><span>docs</span></div>
@@ -2182,13 +2238,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>264 items across 2 source(s) in this window:
-0 critical, 230 notable, 23 routine,
-11 minor.</p>
-<ul><li><strong>fix</strong> — 127</li><li><strong>feat</strong> — 103</li><li><strong>chore</strong> — 17</li><li><strong>docs</strong> — 6</li><li><strong>perf</strong> — 5</li><li><strong>test</strong> — 4</li></ul></section>
+<p>271 items across 2 source(s) in this window:
+0 critical, 233 notable, 24 routine,
+14 minor.</p>
+<ul><li><strong>fix</strong> — 129</li><li><strong>feat</strong> — 104</li><li><strong>chore</strong> — 17</li><li><strong>test</strong> — 7</li><li><strong>perf</strong> — 6</li><li><strong>docs</strong> — 6</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-16T18:01:48.083Z">2026-12-16T18:01:48.083Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-16T19:01:55.078Z">2026-12-16T19:01:55.078Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

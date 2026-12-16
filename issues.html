@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5932"><span class="tier A">A</span>The host console&#39;s read-only Workspaces view</a><a href="#issue-5950"><span class="tier A">A</span>v3: a unit that commits many partitions holds serve&#39;s event </a><a href="#issue-5961"><span class="tier A">A</span>Host console: heldBy and reason are wrong for a deleted atta</a><a href="#issue-5931"><span class="tier A">A</span>Workspace replies say who holds an attached workspace: start</a><a href="#issue-5928"><span class="tier A">A</span>Registry: a version with no checksum file answers 200 {check</a><a href="#issue-5952"><span class="tier A">A</span>v3 read model never moves a data name&#39;s latest backwards or </a><a href="#issue-5784"><span class="tier A">A</span>workflow delete blocks swamp serve&#39;s event loop for the whol</a><a href="#issue-5875"><span class="tier A">A</span>Make deliberate manual rejections filterable in workflow his</a><a href="#issue-5947"><span class="tier A">A</span>Flaky: v3 replica check restore-placement test fails under l</a><a href="#issue-5945"><span class="tier A">A</span>v3 replica check test &#39;the restore goes beside commits.db&#39; f</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5954"><span class="tier A">A</span>Scheduled flaky-test detection is failing</a><a href="#issue-5960"><span class="tier A">A</span>workflow search and behavior search split a quoted filter pr</a><a href="#issue-5963"><span class="tier A">A</span>Collective keys: extensions:read is mandatory, always shown </a><a href="#issue-5964"><span class="tier A">A</span>Registry: a collective key reads and searches its own collec</a><a href="#issue-5958"><span class="tier A">A</span>On a multi-node serve, an extension pulled with --server loa</a><a href="#issue-5965"><span class="tier A">A</span>serve_host_workspace_router_test&#39;s 502 case is flaky: the cl</a><a href="#issue-5932"><span class="tier A">A</span>The host console&#39;s read-only Workspaces view</a><a href="#issue-5950"><span class="tier A">A</span>v3: a unit that commits many partitions holds serve&#39;s event </a><a href="#issue-5961"><span class="tier A">A</span>Host console: heldBy and reason are wrong for a deleted atta</a><a href="#issue-5931"><span class="tier A">A</span>Workspace replies say who holds an attached workspace: start</a></aside><div>
 
 <article class="item" id="issue-5854">
 <h2><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS security updates reach each release</h2>
@@ -84,6 +84,54 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-5954">
+<h2><span class="tier A">A</span>Scheduled flaky-test detection is failing</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-16T18:54:03.093Z">2026-12-16T18:54:03.093Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5954" rel="noopener">lab#5954</a></div>
+</article>
+<article class="item" id="issue-5960">
+<h2><span class="tier A">A</span>workflow search and behavior search split a quoted filter prefix differently, so workflow_query_property_test fails on some seeds</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-16T18:52:34.139Z">2026-12-16T18:52:34.139Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5960" rel="noopener">lab#5960</a></div>
+</article>
+<article class="item" id="issue-5963">
+<h2><span class="tier A">A</span>Collective keys: extensions:read is mandatory, always shown and always held, so every key can search and pull its own collective&#39;s extensions</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-16T18:23:29.076Z">2026-12-16T18:23:29.076Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5963" rel="noopener">lab#5963</a></div>
+</article>
+<article class="item" id="issue-5964">
+<h2><span class="tier A">A</span>Registry: a collective key reads and searches its own collective&#39;s private extensions on any scope; remove COLLECTIVE_READ_SCOPE_COMPAT</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-16T18:15:11.370Z">2026-12-16T18:15:11.370Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5964" rel="noopener">lab#5964</a></div>
+</article>
+<article class="item" id="issue-5958">
+<h2><span class="tier A">A</span>On a multi-node serve, an extension pulled with --server loads only on the node that took the pull; serve reload --server never reaches the others</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-16T18:11:06.037Z">2026-12-16T18:11:06.037Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5958" rel="noopener">lab#5958</a></div>
+</article>
+<article class="item" id="issue-5965">
+<h2><span class="tier A">A</span>serve_host_workspace_router_test&#39;s 502 case is flaky: the closed &#39;dead&#39; port can be bound by another test before the router dials it</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-16T18:07:40.279Z">2026-12-16T18:07:40.279Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5965" rel="noopener">lab#5965</a></div>
 </article>
 <article class="item" id="issue-5932">
 <h2><span class="tier A">A</span>The host console&#39;s read-only Workspaces view</h2>
@@ -117,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5931" rel="noopener">lab#5931</a></div>
 </article>
-<article class="item" id="issue-5928">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5928">
 <h2><span class="tier A">A</span>Registry: a version with no checksum file answers 200 {checksum:null}, so a pull proceeds without an integrity check</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-16T13:08:44.092Z">2026-12-16T13:08:44.092Z</time></span></div>
@@ -165,7 +213,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5945" rel="noopener">lab#5945</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5582">
+<article class="item" id="issue-5582">
 <h2><span class="tier A">A</span>ServeLeadership restore-at-re-check test is timing-sensitive on a loaded host</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-16T01:53:07.426Z">2026-12-16T01:53:07.426Z</time></span></div>
@@ -3598,69 +3646,45 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-5685">
-<h2><span class="tier B">B</span>serve: a new API workflow run isn&#39;t admitted or started while a long run is in flight (~8 min waits, limits not reached)</h2>
+<article class="item" id="issue-5903">
+<h2><span class="tier B">B</span>serve looks names up with the operator&#39;s stored login, at startup, on reload and in grant files, and sends each credential only to its own server</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-16T18:58:57.532Z">2026-12-16T18:58:57.532Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5903" rel="noopener">lab#5903</a></div>
+</article>
+<article class="item" id="issue-5969">
+<h2><span class="tier B">B</span>datastore setup_test fails six tests in a full verify-build run but passes alone</h2>
 <p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-16T17:57:40.816Z">2026-12-16T17:57:40.816Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-16T18:51:24.112Z">2026-12-16T18:51:24.112Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5685" rel="noopener">lab#5685</a></div>
-</article>
-<article class="item" id="issue-5965">
-<h2><span class="tier B">B</span>serve_host_workspace_router_test&#39;s 502 case is flaky: the closed &#39;dead&#39; port can be bound by another test before the router dials it</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-16T17:54:37.709Z">2026-12-16T17:54:37.709Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5965" rel="noopener">lab#5965</a></div>
-</article>
-<article class="item" id="issue-5963">
-<h2><span class="tier B">B</span>Collective keys: extensions:read is mandatory, always shown and always held, so every key can search and pull its own collective&#39;s extensions</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-16T17:52:25.009Z">2026-12-16T17:52:25.009Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5963" rel="noopener">lab#5963</a></div>
-</article>
-<article class="item" id="issue-5958">
-<h2><span class="tier B">B</span>On a multi-node serve, an extension pulled with --server loads only on the node that took the pull; serve reload --server never reaches the others</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-16T17:52:19.626Z">2026-12-16T17:52:19.626Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5958" rel="noopener">lab#5958</a></div>
-</article>
-<article class="item" id="issue-5964">
-<h2><span class="tier B">B</span>Registry: a collective key reads and searches its own collective&#39;s private extensions on any scope; remove COLLECTIVE_READ_SCOPE_COMPAT</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-16T17:51:42.862Z">2026-12-16T17:51:42.862Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5964" rel="noopener">lab#5964</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5969" rel="noopener">lab#5969</a></div>
 </article>
 <article class="item" id="issue-5955">
 <h2><span class="tier B">B</span>runModel: nested runs still save no ModelOutput record, so the lineage in the design doc never appears (follow-up to #1077)</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-16T17:46:52.713Z">2026-12-16T17:46:52.713Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-16T18:50:18.828Z">2026-12-16T18:50:18.828Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5955" rel="noopener">lab#5955</a></div>
 </article>
-<article class="item" id="issue-5940">
-<h2><span class="tier B">B</span>v3: a version another process removed before its run committed it is recorded again by the run&#39;s later commit</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-16T01:25:09.629Z">2026-12-16T01:25:09.629Z</time></span></div>
+<article class="item" id="issue-5933">
+<h2><span class="tier B">B</span>Host console workspace actions</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-16T18:44:24.369Z">2026-12-16T18:44:24.369Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5940" rel="noopener">lab#5940</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5933" rel="noopener">lab#5933</a></div>
 </article>
-<article class="item" id="issue-5903">
-<h2><span class="tier B">B</span>serve looks names up with the operator&#39;s stored login, at startup, on reload and in grant files, and sends each credential only to its own server</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-15T22:34:45.840Z">2026-12-15T22:34:45.840Z</time></span></div>
+<article class="item" id="issue-5685">
+<h2><span class="tier B">B</span>serve: a new API workflow run isn&#39;t admitted or started while a long run is in flight (~8 min waits, limits not reached)</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-16T18:21:55.262Z">2026-12-16T18:21:55.262Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5903" rel="noopener">lab#5903</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5685" rel="noopener">lab#5685</a></div>
 </article>
 <article class="item" id="issue-5925">
 <h2><span class="tier B">B</span>Bump AWS SDK from 3.1177.0 to 3.1190.0</h2>
@@ -3742,7 +3766,47 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5957">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5944">
+<h2><span class="tier C">C</span>Collective keys: new keys default to extensions:read, and leaving it out is a visible choice</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-16T18:23:47.480Z">2026-12-16T18:23:47.480Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5944" rel="noopener">lab#5944</a></div>
+</article>
+<article class="item" id="issue-5094">
+<h2><span class="tier C">C</span>v3 writes on team members cost far more CPU per write than v2, so small members queue process startup behind them</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-16T18:19:24.072Z">2026-12-16T18:19:24.072Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5094" rel="noopener">lab#5094</a></div>
+</article>
+<article class="item" id="issue-5940">
+<h2><span class="tier C">C</span>v3: a version another process removed before its run committed it is recorded again by the run&#39;s later commit</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-16T18:18:36.019Z">2026-12-16T18:18:36.019Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5940" rel="noopener">lab#5940</a></div>
+</article>
+<article class="item" id="issue-5968">
+<h2><span class="tier C">C</span>Docs: hot-reload reference should say every node of a multi-node serve fetches missing extensions, and a follower refuses serve reload</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-16T18:17:00.631Z">2026-12-16T18:17:00.631Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5968" rel="noopener">lab#5968</a></div>
+</article>
+<article class="item" id="issue-5967">
+<h2><span class="tier C">C</span>UAT: run registry tests against the Go registry, not swamp-club&#39;s unserved routes</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-16T18:16:12.785Z">2026-12-16T18:16:12.785Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5967" rel="noopener">lab#5967</a></div>
+</article>
+<article class="item" id="issue-5957">
 <h2><span class="tier C">C</span>Docs: the factory pattern page says it avoids the per-behavior lock, but steps on one definition still run one at a time</h2>
 <p class="lede">Open issue</p>
 <div class="meta"><span><time datetime="2026-12-16T17:39:40.031Z">2026-12-16T17:39:40.031Z</time></span></div>
@@ -3766,22 +3830,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5943" rel="noopener">lab#5943</a></div>
 </article>
-<article class="item" id="issue-5944">
-<h2><span class="tier C">C</span>Collective keys: new keys default to extensions:read, and leaving it out is a visible choice</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-16T17:17:40.781Z">2026-12-16T17:17:40.781Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5944" rel="noopener">lab#5944</a></div>
-</article>
-<article class="item" id="issue-5960">
-<h2><span class="tier C">C</span>workflow search and behavior search split a quoted filter prefix differently, so workflow_query_property_test fails on some seeds</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-16T16:46:28.565Z">2026-12-16T16:46:28.565Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5960" rel="noopener">lab#5960</a></div>
-</article>
 <article class="item" id="issue-5956">
 <h2><span class="tier C">C</span>Docs: &quot;How Swamp Works&quot; still says runModel is bounded by dependency declarations (left over from #5504)</h2>
 <p class="lede">Open issue</p>
@@ -3797,14 +3845,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5344" rel="noopener">lab#5344</a></div>
-</article>
-<article class="item" id="issue-5954">
-<h2><span class="tier C">C</span>Scheduled flaky-test detection is failing</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-16T13:08:27.457Z">2026-12-16T13:08:27.457Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5954" rel="noopener">lab#5954</a></div>
 </article>
 <article class="item" id="issue-5662">
 <h2><span class="tier C">C</span>Docs: access control reference — admin on access:* is root, check/can-i report the admin fallback, grants from files, when grants take effect</h2>
@@ -3949,14 +3989,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5934" rel="noopener">lab#5934</a></div>
-</article>
-<article class="item" id="issue-5933">
-<h2><span class="tier C">C</span>Host console workspace actions</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-15T21:52:12.147Z">2026-12-15T21:52:12.147Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5933" rel="noopener">lab#5933</a></div>
 </article>
 <article class="item" id="issue-5924">
 <h2><span class="tier C">C</span>Docs: dependencies reference should list npm/jsr version ranges Deno cannot load as refused</h2>
@@ -5111,13 +5143,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>630 items across 1 source(s) in this window:
-2 critical, 439 notable, 18 routine,
-171 minor.</p>
-<ul><li><strong>issues</strong> — 630</li></ul></section>
+<p>634 items across 1 source(s) in this window:
+2 critical, 445 notable, 15 routine,
+172 minor.</p>
+<ul><li><strong>issues</strong> — 634</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-16T18:01:48.083Z">2026-12-16T18:01:48.083Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-16T19:01:55.078Z">2026-12-16T19:01:55.078Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

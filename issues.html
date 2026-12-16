@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5952"><span class="tier A">A</span>v3 read model never moves a data name&#39;s latest backwards or </a><a href="#issue-5784"><span class="tier A">A</span>workflow delete blocks swamp serve&#39;s event loop for the whol</a><a href="#issue-5875"><span class="tier A">A</span>Make deliberate manual rejections filterable in workflow his</a><a href="#issue-5947"><span class="tier A">A</span>Flaky: v3 replica check restore-placement test fails under l</a><a href="#issue-5945"><span class="tier A">A</span>v3 replica check test &#39;the restore goes beside commits.db&#39; f</a><a href="#issue-5582"><span class="tier A">A</span>ServeLeadership restore-at-re-check test is timing-sensitive</a><a href="#issue-5921"><span class="tier A">A</span>Scheduled flaky-test detection is failing</a><a href="#issue-5760"><span class="tier A">A</span>swamp start: after an agent launch the process can hang with</a><a href="#issue-5683"><span class="tier A">A</span>extension push refuses an import-map comparator range Deno c</a><a href="#issue-5930"><span class="tier A">A</span>A gated host&#39;s root is always the host console: --host-conso</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5928"><span class="tier A">A</span>Registry: a version with no checksum file answers 200 {check</a><a href="#issue-5952"><span class="tier A">A</span>v3 read model never moves a data name&#39;s latest backwards or </a><a href="#issue-5784"><span class="tier A">A</span>workflow delete blocks swamp serve&#39;s event loop for the whol</a><a href="#issue-5875"><span class="tier A">A</span>Make deliberate manual rejections filterable in workflow his</a><a href="#issue-5947"><span class="tier A">A</span>Flaky: v3 replica check restore-placement test fails under l</a><a href="#issue-5945"><span class="tier A">A</span>v3 replica check test &#39;the restore goes beside commits.db&#39; f</a><a href="#issue-5582"><span class="tier A">A</span>ServeLeadership restore-at-re-check test is timing-sensitive</a><a href="#issue-5921"><span class="tier A">A</span>Scheduled flaky-test detection is failing</a><a href="#issue-5760"><span class="tier A">A</span>swamp start: after an agent launch the process can hang with</a><a href="#issue-5683"><span class="tier A">A</span>extension push refuses an import-map comparator range Deno c</a></aside><div>
 
 <article class="item" id="issue-5854">
 <h2><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS security updates reach each release</h2>
@@ -84,6 +84,14 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-5928">
+<h2><span class="tier A">A</span>Registry: a version with no checksum file answers 200 {checksum:null}, so a pull proceeds without an integrity check</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-16T13:08:44.092Z">2026-12-16T13:08:44.092Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5928" rel="noopener">lab#5928</a></div>
 </article>
 <article class="item" id="issue-5952">
 <h2><span class="tier A">A</span>v3 read model never moves a data name&#39;s latest backwards or overwrites newer version files when applying a commit computed from an older view</h2>
@@ -157,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5683" rel="noopener">lab#5683</a></div>
 </article>
-<article class="item" id="issue-5930">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5930">
 <h2><span class="tier A">A</span>A gated host&#39;s root is always the host console: --host-console and console: true in /auth/info</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-15T23:54:42.622Z">2026-12-15T23:54:42.622Z</time></span></div>
@@ -165,7 +173,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5930" rel="noopener">lab#5930</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5874">
+<article class="item" id="issue-5874">
 <h2><span class="tier A">A</span>v3: run cannot commit after a staged data version&#39;s raw file is deleted, apparently by the versionLimits retention pass</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-15T23:31:05.275Z">2026-12-15T23:31:05.275Z</time></span></div>
@@ -3561,7 +3569,7 @@ footer .ver{color:var(--acc)}
 <article class="item" id="issue-5950">
 <h2><span class="tier B">B</span>v3: a unit that commits many partitions holds serve&#39;s event loop through a synchronous fsync per partition</h2>
 <p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-16T12:54:25.809Z">2026-12-16T12:54:25.809Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-16T13:49:17.801Z">2026-12-16T13:49:17.801Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5950" rel="noopener">lab#5950</a></div>
@@ -3581,14 +3589,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5931" rel="noopener">lab#5931</a></div>
-</article>
-<article class="item" id="issue-5928">
-<h2><span class="tier B">B</span>Registry: a version with no checksum file answers 200 {checksum:null}, so a pull proceeds without an integrity check</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-16T00:04:18.488Z">2026-12-16T00:04:18.488Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5928" rel="noopener">lab#5928</a></div>
 </article>
 <article class="item" id="issue-5903">
 <h2><span class="tier B">B</span>serve looks names up with the operator&#39;s stored login, at startup, on reload and in grant files, and sends each credential only to its own server</h2>
@@ -3613,14 +3613,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5747" rel="noopener">lab#5747</a></div>
-</article>
-<article class="item" id="issue-5344">
-<h2><span class="tier B">B</span>extension manifests declare the minimum swamp version their content needs, and pull refuses an older binary</h2>
-<p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-14T18:57:36.706Z">2026-12-14T18:57:36.706Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5344" rel="noopener">lab#5344</a></div>
 </article>
 <article class="item" id="issue-5511">
 <h2><span class="tier B">B</span>Docs: app.yaml type-wide method grants (methods: entry without behavior:, platform 1.10)</h2>
@@ -3686,7 +3678,47 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5662">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5957">
+<h2><span class="tier C">C</span>Docs: the factory pattern page says it avoids the per-behavior lock, but steps on one definition still run one at a time</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-16T13:45:48.154Z">2026-12-16T13:45:48.154Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5957" rel="noopener">lab#5957</a></div>
+</article>
+<article class="item" id="issue-5956">
+<h2><span class="tier C">C</span>Docs: &quot;How Swamp Works&quot; still says runModel is bounded by dependency declarations (left over from #5504)</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-16T13:26:48.902Z">2026-12-16T13:26:48.902Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5956" rel="noopener">lab#5956</a></div>
+</article>
+<article class="item" id="issue-5955">
+<h2><span class="tier C">C</span>runModel: nested runs still save no ModelOutput record, so the lineage in the design doc never appears (follow-up to #1077)</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-16T13:26:47.729Z">2026-12-16T13:26:47.729Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5955" rel="noopener">lab#5955</a></div>
+</article>
+<article class="item" id="issue-5344">
+<h2><span class="tier C">C</span>extension manifests declare the minimum swamp version their content needs, and pull refuses an older binary</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-16T13:13:16.669Z">2026-12-16T13:13:16.669Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5344" rel="noopener">lab#5344</a></div>
+</article>
+<article class="item" id="issue-5954">
+<h2><span class="tier C">C</span>Scheduled flaky-test detection is failing</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-16T13:08:27.457Z">2026-12-16T13:08:27.457Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5954" rel="noopener">lab#5954</a></div>
+</article>
+<article class="item" id="issue-5662">
 <h2><span class="tier C">C</span>Docs: access control reference — admin on access:* is root, check/can-i report the admin fallback, grants from files, when grants take effect</h2>
 <p class="lede">Open issue</p>
 <div class="meta"><span><time datetime="2026-12-16T12:34:50.098Z">2026-12-16T12:34:50.098Z</time></span></div>
@@ -5023,13 +5055,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>619 items across 1 source(s) in this window:
-2 critical, 434 notable, 16 routine,
-167 minor.</p>
-<ul><li><strong>issues</strong> — 619</li></ul></section>
+<p>623 items across 1 source(s) in this window:
+2 critical, 435 notable, 14 routine,
+172 minor.</p>
+<ul><li><strong>issues</strong> — 623</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-16T13:02:06.290Z">2026-12-16T13:02:06.290Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-16T14:08:59.127Z">2026-12-16T14:08:59.127Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

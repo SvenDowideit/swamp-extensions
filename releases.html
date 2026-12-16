@@ -67,8 +67,184 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html" class="active">Releases</a><a href="issues.html">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261215-225145-0-sha-8466ab0b"><span class="tier A">A</span>a vault without has() reads each vault.get value once per st</a><a href="#release-swamp-club-swamp-v20261215-222646-0-sha-784d71c9"><span class="tier A">A</span>behavior search --state survives a broken extension, uses th</a><a href="#release-swamp-club-swamp-v20261215-215453-0-sha-90f17ac5"><span class="tier A">A</span>a page whose token a newer run refused says it restarted and</a><a href="#release-swamp-club-swamp-v20261215-213455-0-sha-2e1f3ed0"><span class="tier A">A</span>an owner restarts a dead detached serve host once and waits </a><a href="#release-swamp-club-swamp-v20261215-210651-0-sha-e914d507"><span class="tier A">A</span>retention takes each behavior&#39;s model lock before serve&#39;s sy</a><a href="#release-swamp-club-swamp-v20261215-201801-0-sha-537f2a6f"><span class="tier A">A</span>migrate-v3 cutover waits for its first v3 image as long as t</a><a href="#release-swamp-club-swamp-v20261215-182313-0-sha-48ca5242"><span class="tier A">A</span>audit action filters, policy rules, alerts and the websocket</a><a href="#release-swamp-club-swamp-v20261215-181708-0-sha-94e45c87"><span class="tier A">A</span>a README or LICENSE listed in additionalFiles at a nested pa</a><a href="#release-swamp-club-swamp-v20261215-175513-0-sha-4de172da"><span class="tier A">A</span>lifetime expiry expires an older spec&#39;s version under a live</a><a href="#release-swamp-club-swamp-v20261215-174912-0-sha-c3f53087"><span class="tier A">A</span>a detached serve host signs in with the shell&#39;s SWAMP_API_KE</a><a href="#release-swamp-club-swamp-v20261215-170418-0-sha-f43e4c49"><span class="tier A">A</span>doctor extensions loads a repo&#39;s lazy lifecycle types before</a><a href="#release-swamp-club-swamp-v20261215-145822-0-sha-7e1ffb20"><span class="tier A">A</span>a gated swamp serve with no serve host running starts one in</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261216-024358-0-sha-21f19c6d"><span class="tier A">A</span>workflow delete through serve takes the sync gate a batch of</a><a href="#release-swamp-club-swamp-v20261216-021134-0-sha-7503290d"><span class="tier A">A</span>history search tells a run stopped by a rejected approval fr</a><a href="#release-swamp-club-swamp-v20261216-015200-0-sha-23668dc8"><span class="tier A">A</span>three timing-sensitive tests no longer flake, and the swamp </a><a href="#release-swamp-club-swamp-v20261216-003515-0-sha-7b7ed779"><span class="tier A">A</span>swamp start exits after a launch even when a request never f</a><a href="#release-swamp-club-swamp-v20261215-235934-0-sha-33887da0"><span class="tier A">A</span>name an npm or jsr range Deno cannot load where push already</a><a href="#release-swamp-club-swamp-v20261215-235318-0-sha-8da26463"><span class="tier A">A</span>a gated host&#39;s root is always the host console: --host-conso</a><a href="#release-swamp-club-swamp-v20261215-233107-0-sha-1f0aaf4f"><span class="tier A">A</span>serve&#39;s version-limit retention leaves a version another ope</a><a href="#release-swamp-club-swamp-v20261215-231430-0-sha-a52ecff2"><span class="tier A">A</span>behavior search --state works through serve and MCP, over th</a><a href="#release-swamp-club-swamp-v20261215-225145-0-sha-8466ab0b"><span class="tier A">A</span>a vault without has() reads each vault.get value once per st</a><a href="#release-swamp-club-swamp-v20261215-222646-0-sha-784d71c9"><span class="tier A">A</span>behavior search --state survives a broken extension, uses th</a><a href="#release-swamp-club-swamp-v20261215-215453-0-sha-90f17ac5"><span class="tier A">A</span>a page whose token a newer run refused says it restarted and</a><a href="#release-swamp-club-swamp-v20261215-213455-0-sha-2e1f3ed0"><span class="tier A">A</span>an owner restarts a dead detached serve host once and waits </a></aside><div>
 
+<article class="item" id="release-swamp-club-swamp-v20261216-024358-0-sha-21f19c6d">
+<h2><span class="tier A">A</span>workflow delete through serve takes the sync gate a batch of runs at a time, removes the definition last, and a v3 flush is linear in its partitions (swamp-club#5784) (#4411)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-16T02:48:29Z">2026-12-16T02:48:29Z</time></span><span>workflows</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(workflows): workflow delete through serve takes the sync gate a batch of runs at a time, removes the definition last, and a v3 flush is linear in its partitions (swamp-club#5784) (#4411)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Fixes swamp-club#5784. In the report, <code>swamp workflow delete --server</code> of a workflow with ~1,100 runs on a v3 datastore kept serve from answering anything for ~20 minutes. When serve was restarted partway, the workflow was gone along with its runs.</p>
+<ul>
+<li><strong>serve held its sync gate for the whole delete.</strong> <code>workflow.delete</code> was wrapped in <code>withSyncGate</code> at dispatch, so every other write, push and scheduled fire queued behind it. serve now runs the delete in batches of 50 runs. Each batch takes the gate, commits its own root unit and pushes, so other writers wait at most one batch.</li>
+<li><strong>The definition is removed last.</strong> The evaluated workflow, the workflow-wide wait records and the definition go in a final unit, after every run batch has committed. A delete that is cancelled or fails part way keeps a working workflow with its remaining runs, and running it again finishes.</li>
+<li><strong>The v3 flush was cubic in the number of partitions.</strong> <code>commit_log_unit_of_work</code> rescanned every pending group on each pass but appended one group per pass on a sink without <code>beginBatch</code> (serve&#39;s), which is about G³/6 partition comparisons. For 600 partitions that is 36,180,800 comparisons. Rounds are now capped at one group on such sinks, and distinct and landed partitions are checked again</li>
+</ul></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/reference.md" rel="noopener">.claude/skills/swamp/references/workflow/reference.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastores.md" rel="noopener">design/enablers/datastores.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/repo.md" rel="noopener">design/surfaces/repo.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261216.024358.0-sha.21f19c6d" rel="noopener">release v20261216.024358.0-sha.21f19c6d</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/21f19c6dd007e6ea7d5f93b6ef7d19bbade9b7f4" rel="noopener">21f19c6d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4411" rel="noopener">#4411</a>𝗔 <a href="https://swamp-club.com/lab/5784" rel="noopener">lab#5784</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261216-021134-0-sha-7503290d">
+<h2><span class="tier A">A</span>history search tells a run stopped by a rejected approval from one that failed on an error, with approvalRejected (swamp-club#5875) (#4410)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-16T02:16:45Z">2026-12-16T02:16:45Z</time></span><span>workflows</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(workflows): history search tells a run stopped by a rejected approval from one that failed on an error, with approvalRejected (swamp-club#5875) (#4410)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Fixes swamp-club#5875: workflow history couldn&#39;t tell a run stopped by a deliberate manual rejection from one that failed on an error, because both are <code>failed</code>.</p>
+<ul>
+<li>A failed run whose failing step is a rejected approval gets <code>approvalRejected: true</code>. That covers an ordinary gate, a fan-out gate, or a parent run failed by its child&#39;s rejection. The field appears:</li>
+<li>on the run summary and its run index entry;</li>
+<li>on the rows from <code>workflow history search</code> and <code>workflow.run.search</code>, which reaches apps with <code>runs:read</code>;</li>
+<li>as a <code>--filter</code> CEL field.</li>
+<li><code>status</code> stays <code>failed</code>, so exit codes and existing filters don&#39;t change. The change only adds a field and is not breaking.</li>
+<li>Log mode shows <code>failed (rejected)</code>. A run&#39;s loaded detail can clear a stale mark from the picker&#39;s preview, but never adds one.</li>
+<li><code>--help</code> gains the example <code>--filter &#39;status == &quot;failed&quot; &amp;&amp; !approvalRejected&#39;</code>.</li>
+</ul>
+<p>How it works:</p>
+<ul>
+<li>The field is derived from step data every run record already holds, through <code>selectFailedStep</code> (<code>src/domain/workflows/failed_step_selection.ts</code>).</li>
+<li><code>WorkflowRun.failureInfo()</code> now uses that selector too, unchanged in behaviour, so <code>approvalRejected</code> always describes the step <code>failedStep</code> names.</li>
+<li>It is set only when the run&#39;s status is <code>failed</code>.</li>
+<li>The index entry holds the key only when true and</li>
+</ul></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/app/references/patterns.md" rel="noopener">.claude/skills/swamp/references/app/references/patterns.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/workflows.md" rel="noopener">design/primitives/workflows.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261216.021134.0-sha.7503290d" rel="noopener">release v20261216.021134.0-sha.7503290d</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/7503290d72b531bed839c2e33da10879534c6005" rel="noopener">7503290d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4410" rel="noopener">#4410</a>𝗔 <a href="https://swamp-club.com/lab/5875" rel="noopener">lab#5875</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261216-015200-0-sha-23668dc8">
+<h2><span class="tier A">A</span>three timing-sensitive tests no longer flake, and the swamp skill says a bridged replica&#39;s checks finish only in a long-running process (swamp-club#5921, swamp-club#5582, swamp-club#5945, swamp-club#5947) (#4409)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-16T01:55:40Z">2026-12-16T01:55:40Z</time></span><span>test</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(test): three timing-sensitive tests no longer flake, and the swamp skill says a bridged replica&#39;s checks finish only in a long-running process (swamp-club#5921, swamp-club#5582, swamp-club#5945, swamp-club#5947) (#4409)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Test-only fixes for three flaky tests, plus swamp skill documentation. No production code changes.</p>
+<ul>
+<li><strong>swamp-club#5921</strong> (scheduled flaky-test alert): the bridged-chunk bucket test in <code>integration/datastore_v3_bucket_test.ts</code> relied on the bridge&#39;s background check finishing before the command closed, and a close stops a check still running. The test now syncs while it still holds the datastore (<code>confirmV3CommandReplicated</code>), waits for the verdict, then closes.</li>
+<li><strong>swamp-club#5582</strong>: the ServeLeadership re-check test timed the holder&#39;s death with a 5 ms renewal timer. The holder now dies at a point fixed by the follower&#39;s own lapse reads, so late timers cannot let it renew again.</li>
+<li><strong>swamp-club#5945 / swamp-club#5947</strong>: the replica check test cancelled its stalling stub after 500 ms and then read a file the stub writes when it starts. It now waits for the stub&#39;s files and cancels through the signal that <code>verifyReplica</code> combines with its deadline, so the cancelled path it asserts on is unchanged.</li>
+<li><strong>Skill</strong>: the v3 datastore setup reference and the extension v3 guide now say that, on an extension without a bucket replica target, swamp&#39;s checks of the replica in the extension&#39;s storage finish only in a process that stays o</li>
+</ul></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension/references/datastore/v3-support.md" rel="noopener">.claude/skills/swamp/references/extension/references/datastore/v3-support.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/repo/reference.md" rel="noopener">.claude/skills/swamp/references/repo/reference.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261216.015200.0-sha.23668dc8" rel="noopener">release v20261216.015200.0-sha.23668dc8</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/23668dc82c733a160c4c158f4ce1ea09a525d52c" rel="noopener">23668dc8</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4409" rel="noopener">#4409</a>𝗔 <a href="https://swamp-club.com/lab/5921" rel="noopener">lab#5921</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261216-003515-0-sha-7b7ed779">
+<h2><span class="tier A">A</span>swamp start exits after a launch even when a request never finishes, waiting at most 5 s for the server to close (swamp-club#5760) (#4408)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-16T00:40:27Z">2026-12-16T00:40:27Z</time></span><span>start</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(start): swamp start exits after a launch even when a request never finishes, waiting at most 5 s for the server to close (swamp-club#5760) (#4408)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>After a launch (or any stop), <code>swamp start</code> awaited Deno&#39;s graceful server shutdown with no limit. A request whose handler never answered held that shutdown open for good: the process printed the launched line, closed its listener and stayed alive, so a supervisor such as launchd never restarted it.</p>
+<ul>
+<li><code>startStartServer().shutdown()</code> now waits at most <code>shutdownGraceMs</code> (default 5 s, optional on <code>StartServerTimeouts</code>) for the HTTP server to close. Past that it logs a warning, still releases the workspace claim, and returns; the CLI then exits.</li>
+<li><code>design/surfaces/start.md</code> notes the bounded wait.</li>
+</ul>
+<p>Fixes swamp-club#5760.</p>
+<h4 class="body-h">Test Plan</h4>
+<ul>
+<li>New integration tests in <code>integration/start_server_test.ts</code>: a hub request that never answers no longer blocks <code>shutdown()</code>; the claim is released and one warning is logged. A control test checks that a normal shutdown logs no warning. Both pass with <code>--repeats=20</code>. With the limit removed, the stuck test hangs, so it catches the bug.</li>
+<li>Live test on the compiled binary: start <code>swamp start</code>, hold a hub request open with a body that never completes, then send SIGINT. The installed release stays alive with no listening socket and one held connection (the reported state); the fixed binary exits 5 s after the stop and logs the warning.</li>
+<li>verify-build, verify-reviews and</li>
+</ul></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/start.md" rel="noopener">design/surfaces/start.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261216.003515.0-sha.7b7ed779" rel="noopener">release v20261216.003515.0-sha.7b7ed779</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/7b7ed77994785b6a7cae1360a9c76d717129a5e2" rel="noopener">7b7ed779</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4408" rel="noopener">#4408</a>𝗔 <a href="https://swamp-club.com/lab/5760" rel="noopener">lab#5760</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261215-235934-0-sha-33887da0">
+<h2><span class="tier A">A</span>name an npm or jsr range Deno cannot load where push already fails, instead of the bundler&#39;s error or the commit-a-lock advice (swamp-club#5683) (#4407)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-16T00:04:37Z">2026-12-16T00:04:37Z</time></span><span>extensions</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(extensions): name an npm or jsr range Deno cannot load where push already fails, instead of the bundler&#39;s error or the commit-a-lock advice (swamp-club#5683) (#4407)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>An <code>npm:</code> or <code>jsr:</code> version written as a comparator, hyphen or <code>||</code> range (<code>npm:ms@&gt;=1.0.0</code>, <code>jsr:/@std/path@&gt;=1.0.0 &lt;2/</code>, <code>^1 || ^2</code>) cannot be loaded by Deno. Push was right to refuse it, but the message misled the author:</p>
+<ul>
+<li>a static value import failed in the bundler on the percent-encoded target (<code>Do not know how to load path: deno:jsr:/@std/path@%3E=1.0.0%20%3C2/join</code>)</li>
+<li>an <code>import type</code> (erased by the bundler) reached pinning and was told to &quot;Pin an exact version, or commit a lock&quot;, though Deno never writes a lock for it</li>
+</ul>
+<p>This change rewrites the message at those two points only, so no push outcome changes:</p>
+<ul>
+<li><strong>Before bundling:</strong> the <code>deno info</code> graph reader lists static value imports (<code>code</code> targets, not dynamic) whose target failed to load with such a range (<code>unloadableRangeVersion</code>), and <code>refuseInputsFromAbove</code> refuses them, after the JSR dist-tag check, naming the import, its decoded target, the importer and Deno&#39;s reason, with the forms Deno accepts: exact, caret, tilde or x-range. Zod is left out, since the bundler externalizes a zod 4 range.</li>
+<li><strong>At pinning:</strong> <code>canonical_form.ts</code> gives the same advice instead of the pin-or-lock message when the unresolved version is such a range.</li>
+</ul>
+<p>Unchanged: dynamic imports (dynamic-import refusal), <code>/// &lt;reference types&gt;</code> direc</p></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension-publish/references/publishing.md" rel="noopener">.claude/skills/swamp/references/extension-publish/references/publishing.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/extensions.md" rel="noopener">design/primitives/extensions.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261215.235934.0-sha.33887da0" rel="noopener">release v20261215.235934.0-sha.33887da0</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/33887da0a18ca1d75a94acfa523179fb703066ab" rel="noopener">33887da0</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4407" rel="noopener">#4407</a>𝗔 <a href="https://swamp-club.com/lab/5683" rel="noopener">lab#5683</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261215-235318-0-sha-8da26463">
+<h2><span class="tier A">A</span>a gated host&#39;s root is always the host console: --host-console and console: true in /auth/info (swamp-club#5930) (#4406)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-15T23:58:25Z">2026-12-15T23:58:25Z</time></span><span>serve</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(serve): a gated host&#39;s root is always the host console: --host-console and console: true in /auth/info (swamp-club#5930) (#4406)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Part of the host console (design/surfaces/host-console.md, section &quot;On by default behind the gate&quot;). Everything here is behind <code>SWAMP_EXPERIMENTAL_SERVE_VIA_HOST=1</code>. An ungated host, a lone serve and the local dashboard answer exactly as before.</p>
+<ul>
+<li>A gated serve host gives its root the hidden <code>--host-console</code> after <code>--host-workspaces-dir</code> and <code>--host-address</code>. The host decides this from <code>HostConfig.hostRootOnly</code>, its one reading of the gate, so nothing new reads the gate and the root never reads it.</li>
+<li><code>swamp serve</code> registers the hidden flag whether or not the gate is on, so the help schema, hidden options included, is unchanged and <code>serve_via_host_gate_rules_test.ts</code> holds as it is.</li>
+<li>A hand-run <code>--host-console</code> is refused on both paths:</li>
+<li>gate off: <code>hostRootWorkspaces</code> refuses it unless both of the root&#39;s flags come with it;</li>
+<li>gate on: the attached start refuses it, as it does every hidden option.</li>
+<li>A root started with the flag answers <code>/auth/info</code> with <code>console: true</code> beside <code>hostRoot: true</code>. <code>authInfoBody</code> now takes <code>{ hostRoot, console }</code> and never sends <code>console</code> without <code>hostRoot</code>.</li>
+<li>The dashboard&#39;s <code>parseAuthInfo</code> keeps <code>console</code> only when it is exactly <code>true</code>. Rendering the console page is a later item.</li>
+<li><code>design/surfaces/serve-workspaces.md</code> now lists the new flag where the root&#39;s hidden flags are</li>
+</ul></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-workspaces.md" rel="noopener">design/surfaces/serve-workspaces.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261215.235318.0-sha.8da26463" rel="noopener">release v20261215.235318.0-sha.8da26463</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/8da264639d785219d16026d6f1a47b9252a8263a" rel="noopener">8da26463</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4406" rel="noopener">#4406</a>𝗔 <a href="https://swamp-club.com/lab/5930" rel="noopener">lab#5930</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261215-233107-0-sha-1f0aaf4f">
+<h2><span class="tier A">A</span>serve&#39;s version-limit retention leaves a version another open unit wrote, and a run whose staged version another writer removed commits the rest instead of failing every commit (swamp-club#5874) (#4405)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-15T23:35:22Z">2026-12-15T23:35:22Z</time></span><span>datastore</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(datastore): serve&#39;s version-limit retention leaves a version another open unit wrote, and a run whose staged version another writer removed commits the rest instead of failing every commit (swamp-club#5874) (#4405)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Fixes swamp-club#5874. On a format 3 datastore, serve&#39;s <code>versionLimits</code> retention pass could delete the version directory of a version a run had written but not yet committed. The run&#39;s staged stream put then hit <code>NotFound</code> on that version&#39;s <code>raw</code> file at every later checkpoint and at its end commit, so the run&#39;s final record never committed.</p>
+<h4 class="body-h">Fix</h4>
+<ul>
+<li><strong>Retention leaves versions an open unit wrote.</strong> <code>collectNameGarbage</code> skips a version whose directory another unit tree of the same datastore handle allocated and has not ended (<code>VersionFloorSource.allocatedElsewhere</code>; the per-sink registry releases a tree&#39;s versions when its root ends). The name counts as busy, so the pass is incomplete and a later pass collects it. A unit&#39;s own allocations are not held, so retention inside the writing unit still collects them.</li>
+<li><strong>A run survives a version another writer removed.</strong> When a staged stream put of a version&#39;s <code>raw</code> finds its file gone, and the commit log shows another writer&#39;s tombstone as the key&#39;s last change since the unit opened, the unit drops that version and commits the rest. <code>tombstonedSince</code> pages back to the unit&#39;s open time. The version dropped is its content, <code>metadata.yaml</code> put and <code>data-version</code> op. Any other missing</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261215.233107.0-sha.1f0aaf4f" rel="noopener">release v20261215.233107.0-sha.1f0aaf4f</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1f0aaf4fd74e538a8fa901d181121ae62904f32d" rel="noopener">1f0aaf4f</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4405" rel="noopener">#4405</a>𝗔 <a href="https://swamp-club.com/lab/5874" rel="noopener">lab#5874</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261215-231430-0-sha-a52ecff2">
+<h2><span class="tier A">A</span>behavior search --state works through serve and MCP, over the behaviors the principal may read (swamp-club#5939) (#4404)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-15T23:19:41Z">2026-12-15T23:19:41Z</time></span><span>search</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(search): behavior search --state works through serve and MCP, over the behaviors the principal may read (swamp-club#5939) (#4404)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p><code>behavior search --state</code> (and <code>--adopt</code>) now works through serve and MCP, behind <code>SWAMP_EXPERIMENTAL_STATE_SEARCH</code>. This is state-search slice S2 (swamp-club#5939).</p>
+<ul>
+<li><strong>Read authorization first:</strong> with a state filter, serve narrows the behaviors to the principal&#39;s readable set before the search runs. The state lookup, adopt, counts and the undeclared-state warning never see an unreadable behavior, so none of them reveals its existence, its state or what its lifecycle declares.</li>
+<li><strong><code>--adopt</code> is decided as a method run is:</strong> adopt runs extension code. Over serve it runs only where the principal may run the behavior: <code>run</code> for ordinary types, <code>admin</code> on <code>access:*</code> for restricted and control-plane types. A readable behavior that isn&#39;t permitted keeps its initial state, marked <code>adopt_not_permitted</code> in JSON and with a note in the log, so callers know it wasn&#39;t adopted.</li>
+<li><strong>Flag on serve:</strong> serve refuses a state filter (<code>state_search_disabled</code>) unless its own environment sets the flag.</li>
+<li><strong>CLI:</strong></li>
+<li>It no longer refuses <code>--state</code> over a serve connection. The workspace flags stay refused.</li>
+<li>Serve always echoes the applied <code>state</code>, including with zero matches. A reply without it can only come from an older serve that ignored the filter, so the CLI refuses it rather than showing an unfiltered list as filtered.</li>
+<li>**</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261215.231430.0-sha.a52ecff2" rel="noopener">release v20261215.231430.0-sha.a52ecff2</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/a52ecff2df7220e90dbed8f1e1a63903d06535e6" rel="noopener">a52ecff2</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4404" rel="noopener">#4404</a>𝗔 <a href="https://swamp-club.com/lab/5939" rel="noopener">lab#5939</a></div>
+</article>
 <article class="item" id="release-swamp-club-swamp-v20261215-225145-0-sha-8466ab0b">
 <h2><span class="tier A">A</span>a vault without has() reads each vault.get value once per step, and a workflow step that reads its vault does so before taking the behavior&#39;s lock (swamp-club#5572) (#4403)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
@@ -151,7 +327,7 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/serve/host.md" rel="noopener">.claude/skills/swamp/references/serve/host.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261215.213455.0-sha.2e1f3ed0" rel="noopener">release v20261215.213455.0-sha.2e1f3ed0</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/2e1f3ed08c378aa9dc7ae6a134836bf1e7c4a191" rel="noopener">2e1f3ed0</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4399" rel="noopener">#4399</a>𝗔 <a href="https://swamp-club.com/lab/5864" rel="noopener">lab#5864</a></div>
 </article>
-<article class="item" id="release-swamp-club-swamp-v20261215-210651-0-sha-e914d507">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261215-210651-0-sha-e914d507">
 <h2><span class="tier A">A</span>retention takes each behavior&#39;s model lock before serve&#39;s sync gate and holds it until the batch commits, so a run&#39;s latest is never moved back (swamp-club#5901) (#4398)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-15T21:12:51Z">2026-12-15T21:12:51Z</time></span><span>retention</span><span>fix</span></div>
@@ -346,7 +522,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261215.145822.0-sha.7e1ffb20" rel="noopener">release v20261215.145822.0-sha.7e1ffb20</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/7e1ffb2013617cc864bf01d82f3d9acc5aef7ea2" rel="noopener">7e1ffb20</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4389" rel="noopener">#4389</a>𝗔 <a href="https://swamp-club.com/lab/5700" rel="noopener">lab#5700</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261215-145258-0-sha-10a2a2ad">
+<article class="item" id="release-swamp-club-swamp-v20261215-145258-0-sha-10a2a2ad">
 <h2><span class="tier A">A</span>lifecycle timers and triggers are generally available: no experimental flags, and the swamp skill covers them (swamp-club#5886) (#4390)</h2>
 <p class="lede">`feat` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-15T14:57:12Z">2026-12-15T14:57:12Z</time></span><span>models</span><span>feat</span></div>
@@ -7344,117 +7520,7 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/contributing/startup-benchmarks.md" rel="noopener">contributing/startup-benchmarks.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261201.225246.0-sha.958c8108" rel="noopener">release v20261201.225246.0-sha.958c8108</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/958c81080154e72c02a74f2e9ee0269020596d2f" rel="noopener">958c8108</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4094" rel="noopener">#4094</a>𝗔 <a href="https://swamp-club.com/lab/5254" rel="noopener">lab#5254</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261216-003515-0-sha-7b7ed779">
-<h2><span class="tier C">C</span>swamp 20261216.003515.0-sha.7b7ed779</h2>
-<p class="lede">Change (untyped) · swamp-club/swamp</p>
-<div class="meta"><span><time datetime="2026-12-16T00:40:27Z">2026-12-16T00:40:27Z</time></span></div>
-<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
-<ul>
-<li>fix(start): swamp start exits after a launch even when a request never finishes, waiting at most 5 s for the server to close (swamp-club#5760) (#4408)</li>
-</ul>
-<h4 class="body-h">Summary</h4>
-<p>After a launch (or any stop), <code>swamp start</code> awaited Deno&#39;s graceful server shutdown with no limit. A request whose handler never answered held that shutdown open for good: the process printed the launched line, closed its listener and stayed alive, so a supervisor such as launchd never restarted it.</p>
-<ul>
-<li><code>startStartServer().shutdown()</code> now waits at most <code>shutdownGraceMs</code> (default 5 s, optional on <code>StartServerTimeouts</code>) for the HTTP server to close. Past that it logs a warning, still releases the workspace claim, and returns; the CLI then exits.</li>
-<li><code>design/surfaces/start.md</code> notes the bounded wait.</li>
-</ul>
-<p>Fixes swamp-club#5760.</p>
-<h4 class="body-h">Test Plan</h4>
-<ul>
-<li>New integration tests in <code>integration/start_server_test.ts</code>: a hub request that never answers no longer blocks <code>shutdown()</code>; the claim is released and one warning is logged. A control test checks that a normal shutdown logs no warning. Both pass with <code>--repeats=20</code>. With the limit removed, the stuck test hangs, so it catches the bug.</li>
-<li>Live test on the compiled binary: start <code>swamp start</code>, hold a hub request open with a body that never completes, then send SIGINT. The installed release stays alive with no listening socket and one held connection (the reported state); the fixed binary exits 5 s after the stop and logs the warning.</li>
-<li>verify-build, verify-reviews and</li>
-</ul></div>
-
-<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261216.003515.0-sha.7b7ed779" rel="noopener">release v20261216.003515.0-sha.7b7ed779</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/7b7ed779" rel="noopener">7b7ed779</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4408" rel="noopener">#4408</a>𝗔 <a href="https://swamp-club.com/lab/5760" rel="noopener">lab#5760</a></div>
-</article>
-<article class="item" id="release-swamp-club-swamp-v20261215-235934-0-sha-33887da0">
-<h2><span class="tier C">C</span>swamp 20261215.235934.0-sha.33887da0</h2>
-<p class="lede">Change (untyped) · swamp-club/swamp</p>
-<div class="meta"><span><time datetime="2026-12-16T00:04:37Z">2026-12-16T00:04:37Z</time></span></div>
-<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
-<ul>
-<li>fix(extensions): name an npm or jsr range Deno cannot load where push already fails, instead of the bundler&#39;s error or the commit-a-lock advice (swamp-club#5683) (#4407)</li>
-</ul>
-<h4 class="body-h">Summary</h4>
-<p>An <code>npm:</code> or <code>jsr:</code> version written as a comparator, hyphen or <code>||</code> range (<code>npm:ms@&gt;=1.0.0</code>, <code>jsr:/@std/path@&gt;=1.0.0 &lt;2/</code>, <code>^1 || ^2</code>) cannot be loaded by Deno. Push was right to refuse it, but the message misled the author:</p>
-<ul>
-<li>a static value import failed in the bundler on the percent-encoded target (<code>Do not know how to load path: deno:jsr:/@std/path@%3E=1.0.0%20%3C2/join</code>)</li>
-<li>an <code>import type</code> (erased by the bundler) reached pinning and was told to &quot;Pin an exact version, or commit a lock&quot;, though Deno never writes a lock for it</li>
-</ul>
-<p>This change rewrites the message at those two points only, so no push outcome changes:</p>
-<ul>
-<li><strong>Before bundling:</strong> the <code>deno info</code> graph reader lists static value imports (<code>code</code> targets, not dynamic) whose target failed to load with such a range (<code>unloadableRangeVersion</code>), and <code>refuseInputsFromAbove</code> refuses them, after the JSR dist-tag check, naming the import, its decoded target, the importer and Deno&#39;s reason, with the forms Deno accepts: exact, caret, tilde or x-range. Zod is left out, since the bundler externalizes a zod 4 range.</li>
-<li><strong>At pinning:</strong> <code>canonical_form.ts</code> gives the same advice instead of the pin-or-lock message when the unresolved version is such a range.</li>
-</ul>
-<p>Unchanged: dynamic imports (dynamic-import refusal), <code>/// &lt;reference types&gt;</code> direc</p></div>
-
-<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261215.235934.0-sha.33887da0" rel="noopener">release v20261215.235934.0-sha.33887da0</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/33887da0" rel="noopener">33887da0</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4407" rel="noopener">#4407</a>𝗔 <a href="https://swamp-club.com/lab/5683" rel="noopener">lab#5683</a></div>
-</article>
-<article class="item" id="release-swamp-club-swamp-v20261215-235318-0-sha-8da26463">
-<h2><span class="tier C">C</span>swamp 20261215.235318.0-sha.8da26463</h2>
-<p class="lede">Change (untyped) · swamp-club/swamp</p>
-<div class="meta"><span><time datetime="2026-12-15T23:58:25Z">2026-12-15T23:58:25Z</time></span></div>
-<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
-<ul>
-<li>feat(serve): a gated host&#39;s root is always the host console: --host-console and console: true in /auth/info (swamp-club#5930) (#4406)</li>
-</ul>
-<h4 class="body-h">Summary</h4>
-<p>Part of the host console (design/surfaces/host-console.md, section &quot;On by default behind the gate&quot;). Everything here is behind <code>SWAMP_EXPERIMENTAL_SERVE_VIA_HOST=1</code>. An ungated host, a lone serve and the local dashboard answer exactly as before.</p>
-<ul>
-<li>A gated serve host gives its root the hidden <code>--host-console</code> after <code>--host-workspaces-dir</code> and <code>--host-address</code>. The host decides this from <code>HostConfig.hostRootOnly</code>, its one reading of the gate, so nothing new reads the gate and the root never reads it.</li>
-<li><code>swamp serve</code> registers the hidden flag whether or not the gate is on, so the help schema, hidden options included, is unchanged and <code>serve_via_host_gate_rules_test.ts</code> holds as it is.</li>
-<li>A hand-run <code>--host-console</code> is refused on both paths:</li>
-<li>gate off: <code>hostRootWorkspaces</code> refuses it unless both of the root&#39;s flags come with it;</li>
-<li>gate on: the attached start refuses it, as it does every hidden option.</li>
-<li>A root started with the flag answers <code>/auth/info</code> with <code>console: true</code> beside <code>hostRoot: true</code>. <code>authInfoBody</code> now takes <code>{ hostRoot, console }</code> and never sends <code>console</code> without <code>hostRoot</code>.</li>
-<li>The dashboard&#39;s <code>parseAuthInfo</code> keeps <code>console</code> only when it is exactly <code>true</code>. Rendering the console page is a later item.</li>
-<li><code>design/surfaces/serve-workspaces.md</code> now lists the new flag where the root&#39;s hidden flags are</li>
-</ul></div>
-
-<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261215.235318.0-sha.8da26463" rel="noopener">release v20261215.235318.0-sha.8da26463</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/8da26463" rel="noopener">8da26463</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4406" rel="noopener">#4406</a>𝗔 <a href="https://swamp-club.com/lab/5930" rel="noopener">lab#5930</a></div>
-</article>
-<article class="item" id="release-swamp-club-swamp-v20261215-233107-0-sha-1f0aaf4f">
-<h2><span class="tier C">C</span>swamp 20261215.233107.0-sha.1f0aaf4f</h2>
-<p class="lede">Change (untyped) · swamp-club/swamp</p>
-<div class="meta"><span><time datetime="2026-12-15T23:35:22Z">2026-12-15T23:35:22Z</time></span></div>
-<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
-<ul>
-<li>fix(datastore): serve&#39;s version-limit retention leaves a version another open unit wrote, and a run whose staged version another writer removed commits the rest instead of failing every commit (swamp-club#5874) (#4405)</li>
-</ul>
-<h4 class="body-h">Summary</h4>
-<p>Fixes swamp-club#5874. On a format 3 datastore, serve&#39;s <code>versionLimits</code> retention pass could delete the version directory of a version a run had written but not yet committed. The run&#39;s staged stream put then hit <code>NotFound</code> on that version&#39;s <code>raw</code> file at every later checkpoint and at its end commit, so the run&#39;s final record never committed.</p>
-<h4 class="body-h">Fix</h4>
-<ul>
-<li><strong>Retention leaves versions an open unit wrote.</strong> <code>collectNameGarbage</code> skips a version whose directory another unit tree of the same datastore handle allocated and has not ended (<code>VersionFloorSource.allocatedElsewhere</code>; the per-sink registry releases a tree&#39;s versions when its root ends). The name counts as busy, so the pass is incomplete and a later pass collects it. A unit&#39;s own allocations are not held, so retention inside the writing unit still collects them.</li>
-<li><strong>A run survives a version another writer removed.</strong> When a staged stream put of a version&#39;s <code>raw</code> finds its file gone, and the commit log shows another writer&#39;s tombstone as the key&#39;s last change since the unit opened, the unit drops that version and commits the rest. <code>tombstonedSince</code> pages back to the unit&#39;s open time. The version dropped is its content, <code>metadata.yaml</code> put and <code>data-version</code> op. Any other missing</li>
-</ul></div>
-
-<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261215.233107.0-sha.1f0aaf4f" rel="noopener">release v20261215.233107.0-sha.1f0aaf4f</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1f0aaf4f" rel="noopener">1f0aaf4f</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4405" rel="noopener">#4405</a>𝗔 <a href="https://swamp-club.com/lab/5874" rel="noopener">lab#5874</a></div>
-</article>
-<article class="item" id="release-swamp-club-swamp-v20261215-231430-0-sha-a52ecff2">
-<h2><span class="tier C">C</span>swamp 20261215.231430.0-sha.a52ecff2</h2>
-<p class="lede">Change (untyped) · swamp-club/swamp</p>
-<div class="meta"><span><time datetime="2026-12-15T23:19:41Z">2026-12-15T23:19:41Z</time></span></div>
-<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
-<ul>
-<li>feat(search): behavior search --state works through serve and MCP, over the behaviors the principal may read (swamp-club#5939) (#4404)</li>
-</ul>
-<h4 class="body-h">Summary</h4>
-<p><code>behavior search --state</code> (and <code>--adopt</code>) now works through serve and MCP, behind <code>SWAMP_EXPERIMENTAL_STATE_SEARCH</code>. This is state-search slice S2 (swamp-club#5939).</p>
-<ul>
-<li><strong>Read authorization first:</strong> with a state filter, serve narrows the behaviors to the principal&#39;s readable set before the search runs. The state lookup, adopt, counts and the undeclared-state warning never see an unreadable behavior, so none of them reveals its existence, its state or what its lifecycle declares.</li>
-<li><strong><code>--adopt</code> is decided as a method run is:</strong> adopt runs extension code. Over serve it runs only where the principal may run the behavior: <code>run</code> for ordinary types, <code>admin</code> on <code>access:*</code> for restricted and control-plane types. A readable behavior that isn&#39;t permitted keeps its initial state, marked <code>adopt_not_permitted</code> in JSON and with a note in the log, so callers know it wasn&#39;t adopted.</li>
-<li><strong>Flag on serve:</strong> serve refuses a state filter (<code>state_search_disabled</code>) unless its own environment sets the flag.</li>
-<li><strong>CLI:</strong></li>
-<li>It no longer refuses <code>--state</code> over a serve connection. The workspace flags stay refused.</li>
-<li>Serve always echoes the applied <code>state</code>, including with zero matches. A reply without it can only come from an older serve that ignored the filter, so the CLI refuses it rather than showing an unfiltered list as filtered.</li>
-<li>**</li>
-</ul></div>
-
-<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261215.231430.0-sha.a52ecff2" rel="noopener">release v20261215.231430.0-sha.a52ecff2</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/a52ecff2" rel="noopener">a52ecff2</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4404" rel="noopener">#4404</a>𝗔 <a href="https://swamp-club.com/lab/5939" rel="noopener">lab#5939</a></div>
-</article>
-<article class="item" id="release-swamp-club-swamp-v20261215-214945-0-sha-980b57d1">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261215-214945-0-sha-980b57d1">
 <h2><span class="tier C">C</span>design the host console, the root page of a gated serve host (swamp-club#5922) (#4401)</h2>
 <p class="lede">`docs` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-15T21:53:18Z">2026-12-15T21:53:18Z</time></span><span>serve</span><span>docs</span></div>
@@ -7805,13 +7871,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261202.215009.0-sha.1af75aef" rel="noopener">release v20261202.215009.0-sha.1af75aef</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5341" rel="noopener">#5341</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5342" rel="noopener">#5342</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>324 items across 1 source(s) in this window:
-0 critical, 299 notable, 6 routine,
-19 minor.</p>
-<ul><li><strong>fix</strong> — 175</li><li><strong>feat</strong> — 124</li><li><strong>docs</strong> — 11</li><li><strong>perf</strong> — 5</li><li><strong>changes</strong> — 5</li><li><strong>test</strong> — 3</li></ul></section>
+<p>327 items across 1 source(s) in this window:
+0 critical, 307 notable, 6 routine,
+14 minor.</p>
+<ul><li><strong>fix</strong> — 180</li><li><strong>feat</strong> — 127</li><li><strong>docs</strong> — 11</li><li><strong>perf</strong> — 5</li><li><strong>test</strong> — 3</li><li><strong>refactor</strong> — 1</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-16T03:01:49.153Z">2026-12-16T03:01:49.153Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-16T04:02:02.561Z">2026-12-16T04:02:02.561Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5992"><span class="tier A">A</span>Design: lifecycle rules and events (reliable triggers, limit</a><a href="#issue-5985"><span class="tier A">A</span>swamp-club registry read client: timeout, unavailable state,</a><a href="#issue-5970"><span class="tier A">A</span>Scheduled flaky-test detection is failing</a><a href="#issue-5976"><span class="tier A">A</span>Run-scoped reads of step data walk every data item in the re</a><a href="#issue-5933"><span class="tier A">A</span>Host console workspace actions</a><a href="#issue-5971"><span class="tier A">A</span>serve_v3_follower_replay_hold_test can fail removing its tem</a><a href="#issue-5956"><span class="tier A">A</span>Docs: &quot;How Swamp Works&quot; still says runModel is bounded by de</a><a href="#issue-5951"><span class="tier A">A</span>Docs: swamp workflow delete reports progress per batch, and </a><a href="#issue-5946"><span class="tier A">A</span>Docs: approvalRejected in workflow history --filter and run </a><a href="#issue-5942"><span class="tier A">A</span>manual: behavior search --state (reference, how-to, cost) fr</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5993"><span class="tier A">A</span>Lifecycle triggers fire every transition: a lookback at lead</a><a href="#issue-5992"><span class="tier A">A</span>Design: lifecycle rules and events (reliable triggers, limit</a><a href="#issue-5985"><span class="tier A">A</span>swamp-club registry read client: timeout, unavailable state,</a><a href="#issue-5970"><span class="tier A">A</span>Scheduled flaky-test detection is failing</a><a href="#issue-5976"><span class="tier A">A</span>Run-scoped reads of step data walk every data item in the re</a><a href="#issue-5933"><span class="tier A">A</span>Host console workspace actions</a><a href="#issue-5971"><span class="tier A">A</span>serve_v3_follower_replay_hold_test can fail removing its tem</a><a href="#issue-5956"><span class="tier A">A</span>Docs: &quot;How Swamp Works&quot; still says runModel is bounded by de</a><a href="#issue-5951"><span class="tier A">A</span>Docs: swamp workflow delete reports progress per batch, and </a><a href="#issue-5946"><span class="tier A">A</span>Docs: approvalRejected in workflow history --filter and run </a></aside><div>
 
 <article class="item" id="issue-5854">
 <h2><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS security updates reach each release</h2>
@@ -84,6 +84,14 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-5993">
+<h2><span class="tier A">A</span>Lifecycle triggers fire every transition: a lookback at lead, every record version, and this serve&#39;s own transitions on the next tick</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-17T02:30:58.251Z">2026-12-17T02:30:58.251Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5993" rel="noopener">lab#5993</a></div>
 </article>
 <article class="item" id="issue-5992">
 <h2><span class="tier A">A</span>Design: lifecycle rules and events (reliable triggers, limits, conditions, signals, readable lifecycles)</h2>
@@ -157,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5946" rel="noopener">lab#5946</a></div>
 </article>
-<article class="item" id="issue-5942">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5942">
 <h2><span class="tier A">A</span>manual: behavior search --state (reference, how-to, cost) from the GA release</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-16T20:33:56.164Z">2026-12-16T20:33:56.164Z</time></span></div>
@@ -165,7 +173,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5942" rel="noopener">lab#5942</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5924">
+<article class="item" id="issue-5924">
 <h2><span class="tier A">A</span>Docs: dependencies reference should list npm/jsr version ranges Deno cannot load as refused</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-16T20:33:55.908Z">2026-12-16T20:33:55.908Z</time></span></div>
@@ -3862,18 +3870,26 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-5993">
-<h2><span class="tier B">B</span>Lifecycle triggers fire every transition: a lookback at lead, every record version, and this serve&#39;s own transitions on the next tick</h2>
+<article class="item" id="issue-5997">
+<h2><span class="tier B">B</span>Lifecycle trigger chains live on the lifecycle record, so depth survives a change of leader, and a chain refuses the 11th firing of the same trigger</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-17T02:33:27.791Z">2026-12-17T02:33:27.791Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5997" rel="noopener">lab#5997</a></div>
+</article>
+<article class="item" id="issue-5995">
+<h2><span class="tier B">B</span>Extension push and quality check which lifecycle fields a bundle uses against minSwampVersion (inert until a field is added)</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-17T02:02:49.439Z">2026-12-17T02:02:49.439Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-17T02:28:04.874Z">2026-12-17T02:28:04.874Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5993" rel="noopener">lab#5993</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5995" rel="noopener">lab#5995</a></div>
 </article>
 <article class="item" id="issue-5994">
 <h2><span class="tier B">B</span>Lifecycle definitions warn about unknown fields (unknown_field), without refusing them</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-17T01:56:26.578Z">2026-12-17T01:56:26.578Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-17T02:14:21.171Z">2026-12-17T02:14:21.171Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5994" rel="noopener">lab#5994</a></div>
@@ -4022,7 +4038,15 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5990">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5996">
+<h2><span class="tier C">C</span>Docs: the lifecycle timers and triggers reference says a person&#39;s transition is seen within about five minutes; triggers now see this serve&#39;s on the next tick</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-17T02:28:01.827Z">2026-12-17T02:28:01.827Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5996" rel="noopener">lab#5996</a></div>
+</article>
+<article class="item" id="issue-5990">
 <h2><span class="tier C">C</span>platform-swamp: set REGISTRY_SERVICE_URL for swamp-club in prod</h2>
 <p class="lede">Open issue</p>
 <div class="meta"><span><time datetime="2026-12-16T23:20:26.394Z">2026-12-16T23:20:26.394Z</time></span></div>
@@ -5343,13 +5367,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>659 items across 1 source(s) in this window:
-2 critical, 472 notable, 20 routine,
-165 minor.</p>
-<ul><li><strong>issues</strong> — 659</li></ul></section>
+<p>662 items across 1 source(s) in this window:
+2 critical, 473 notable, 21 routine,
+166 minor.</p>
+<ul><li><strong>issues</strong> — 662</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-17T02:07:07.375Z">2026-12-17T02:07:07.375Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-17T03:01:47.440Z">2026-12-17T03:01:47.440Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

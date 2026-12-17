@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5935"><span class="tier A">A</span>The host console&#39;s Activity and Access views</a><a href="#issue-6001"><span class="tier A">A</span>behavior get --with-lifecycle-graph and model.get withLifecy</a><a href="#issue-5934"><span class="tier A">A</span>host.get on a host&#39;s root, and the host console&#39;s Host view</a><a href="#issue-5925"><span class="tier A">A</span>Bump AWS SDK from 3.1177.0 to 3.1190.0</a><a href="#issue-5989"><span class="tier A">A</span>Collective tokens: on a touch screen, tapping the always-on </a><a href="#issue-5999"><span class="tier A">A</span>Lifecycle transition limits: a transition can happen at most</a><a href="#issue-5972"><span class="tier A">A</span>Integration test: a collective key stored without extensions</a><a href="#issue-5977"><span class="tier A">A</span>Spec-checked cross-instance resource lookup for behaviors (c</a><a href="#issue-5978"><span class="tier A">A</span>Warn when a data query by name returns records of more than </a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-5979"><span class="tier A">A</span>Extension scoring: flag queryData predicates that filter by </a><a href="#issue-5935"><span class="tier A">A</span>The host console&#39;s Activity and Access views</a><a href="#issue-6001"><span class="tier A">A</span>behavior get --with-lifecycle-graph and model.get withLifecy</a><a href="#issue-5934"><span class="tier A">A</span>host.get on a host&#39;s root, and the host console&#39;s Host view</a><a href="#issue-5925"><span class="tier A">A</span>Bump AWS SDK from 3.1177.0 to 3.1190.0</a><a href="#issue-5989"><span class="tier A">A</span>Collective tokens: on a touch screen, tapping the always-on </a><a href="#issue-5999"><span class="tier A">A</span>Lifecycle transition limits: a transition can happen at most</a><a href="#issue-5972"><span class="tier A">A</span>Integration test: a collective key stored without extensions</a><a href="#issue-5977"><span class="tier A">A</span>Spec-checked cross-instance resource lookup for behaviors (c</a></aside><div>
 
 <article class="item" id="issue-6020">
 <h2><span class="tier S">S</span>Docs: the worker security and extension trust pages claim protections Swamp does not provide</h2>
@@ -92,6 +92,14 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-5979">
+<h2><span class="tier A">A</span>Extension scoring: flag queryData predicates that filter by modelType and name without specName</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-17T19:20:25.653Z">2026-12-17T19:20:25.653Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5979" rel="noopener">lab#5979</a></div>
 </article>
 <article class="item" id="issue-5935">
 <h2><span class="tier A">A</span>The host console&#39;s Activity and Access views</h2>
@@ -157,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5977" rel="noopener">lab#5977</a></div>
 </article>
-<article class="item" id="issue-5978">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5978">
 <h2><span class="tier A">A</span>Warn when a data query by name returns records of more than one spec</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-17T14:20:07.417Z">2026-12-17T14:20:07.417Z</time></span></div>
@@ -165,7 +173,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5978" rel="noopener">lab#5978</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5997">
+<article class="item" id="issue-5997">
 <h2><span class="tier A">A</span>Lifecycle trigger chains live on the lifecycle record, so depth survives a change of leader, and a chain refuses the 11th firing of the same trigger</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-17T12:26:58.636Z">2026-12-17T12:26:58.636Z</time></span></div>
@@ -3966,6 +3974,46 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
+<article class="item" id="issue-6026">
+<h2><span class="tier B">B</span>audit.query, audit.verify and audit.export send no reply when the query throws, so the client waits until it times out</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-17T19:57:25.675Z">2026-12-17T19:57:25.675Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6026" rel="noopener">lab#6026</a></div>
+</article>
+<article class="item" id="issue-6017">
+<h2><span class="tier B">B</span>The dashboard&#39;s Activity history loads the oldest 1000 events of the last 24 hours, not the newest</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-17T19:57:08.794Z">2026-12-17T19:57:08.794Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6017" rel="noopener">lab#6017</a></div>
+</article>
+<article class="item" id="issue-5936">
+<h2><span class="tier B">B</span>workspace.log: the last lines of a hosted workspace&#39;s log, with an optional follow</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-17T19:51:56.760Z">2026-12-17T19:51:56.760Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5936" rel="noopener">lab#5936</a></div>
+</article>
+<article class="item" id="issue-6006">
+<h2><span class="tier B">B</span>Lifecycle transition conditions: a transition can require a condition that the gate checks before the method runs</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-17T19:42:16.820Z">2026-12-17T19:42:16.820Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6006" rel="noopener">lab#6006</a></div>
+</article>
+<article class="item" id="issue-6021">
+<h2><span class="tier B">B</span>audit.query reads at most 50,000 events from the oldest day of its window, so the newest events can go unread</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-17T19:20:53.228Z">2026-12-17T19:20:53.228Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6021" rel="noopener">lab#6021</a></div>
+</article>
 <article class="item" id="issue-6025">
 <h2><span class="tier B">B</span>swamp-club extension pages read from the registry for everyone (5986 phase 2)</h2>
 <p class="lede">Issue in_progress</p>
@@ -3981,30 +4029,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6014" rel="noopener">lab#6014</a></div>
-</article>
-<article class="item" id="issue-6021">
-<h2><span class="tier B">B</span>audit.query reads at most 50,000 events from the oldest day of its window, so the newest events can go unread</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-17T18:58:28.867Z">2026-12-17T18:58:28.867Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6021" rel="noopener">lab#6021</a></div>
-</article>
-<article class="item" id="issue-6017">
-<h2><span class="tier B">B</span>The dashboard&#39;s Activity history loads the oldest 1000 events of the last 24 hours, not the newest</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-17T18:58:26.280Z">2026-12-17T18:58:26.280Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6017" rel="noopener">lab#6017</a></div>
-</article>
-<article class="item" id="issue-6006">
-<h2><span class="tier B">B</span>Lifecycle transition conditions: a transition can require a condition that the gate checks before the method runs</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-17T18:57:30.970Z">2026-12-17T18:57:30.970Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6006" rel="noopener">lab#6006</a></div>
 </article>
 <article class="item" id="issue-6005">
 <h2><span class="tier B">B</span>Azure codegen provider: generate ARM models from azure-rest-api-specs (TypeSpec and Swagger)</h2>
@@ -4045,22 +4069,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5986" rel="noopener">lab#5986</a></div>
-</article>
-<article class="item" id="issue-5979">
-<h2><span class="tier B">B</span>Extension scoring: flag queryData predicates that filter by modelType and name without specName</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-17T18:27:17.516Z">2026-12-17T18:27:17.516Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5979" rel="noopener">lab#5979</a></div>
-</article>
-<article class="item" id="issue-5936">
-<h2><span class="tier B">B</span>workspace.log: the last lines of a hosted workspace&#39;s log, with an optional follow</h2>
-<p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-17T18:16:38.228Z">2026-12-17T18:16:38.228Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5936" rel="noopener">lab#5936</a></div>
 </article>
 <article class="item" id="issue-5994">
 <h2><span class="tier B">B</span>Lifecycle definitions warn about unknown fields (unknown_field), without refusing them</h2>
@@ -4174,7 +4182,31 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6024">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-5940">
+<h2><span class="tier C">C</span>v3: a version another process removed before its run committed it is recorded again by the run&#39;s later commit</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-17T19:43:57.027Z">2026-12-17T19:43:57.027Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5940" rel="noopener">lab#5940</a></div>
+</article>
+<article class="item" id="issue-6029">
+<h2><span class="tier C">C</span>v3: a forwarded versioned removal or data-version op can raise a data name&#39;s high-water mark out of the safe range</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-17T19:36:46.789Z">2026-12-17T19:36:46.789Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6029" rel="noopener">lab#6029</a></div>
+</article>
+<article class="item" id="issue-6027">
+<h2><span class="tier C">C</span>v3: a rollback&#39;s tombstone can remove or retire another process&#39;s same-numbered data version</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-17T19:06:51.377Z">2026-12-17T19:06:51.377Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6027" rel="noopener">lab#6027</a></div>
+</article>
+<article class="item" id="issue-6024">
 <h2><span class="tier C">C</span>swamp audit log --follow prints the oldest page of the window before streaming, not the newest</h2>
 <p class="lede">Open issue</p>
 <div class="meta"><span><time datetime="2026-12-17T18:38:16.692Z">2026-12-17T18:38:16.692Z</time></span></div>
@@ -4189,14 +4221,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6023" rel="noopener">lab#6023</a></div>
-</article>
-<article class="item" id="issue-5940">
-<h2><span class="tier C">C</span>v3: a version another process removed before its run committed it is recorded again by the run&#39;s later commit</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-17T18:37:13.108Z">2026-12-17T18:37:13.108Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5940" rel="noopener">lab#5940</a></div>
 </article>
 <article class="item" id="issue-6022">
 <h2><span class="tier C">C</span>Flaky: serve attach test hangs under full-suite load (an older idle detached host is restarted before the attach)</h2>
@@ -5551,13 +5575,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>685 items across 1 source(s) in this window:
-3 critical, 484 notable, 26 routine,
-172 minor.</p>
-<ul><li><strong>issues</strong> — 685</li></ul></section>
+<p>688 items across 1 source(s) in this window:
+3 critical, 485 notable, 26 routine,
+174 minor.</p>
+<ul><li><strong>issues</strong> — 688</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-17T19:01:56.153Z">2026-12-17T19:01:56.153Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-17T20:01:47.595Z">2026-12-17T20:01:47.595Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

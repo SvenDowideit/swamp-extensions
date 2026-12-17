@@ -67,8 +67,33 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html" class="active">Releases</a><a href="issues.html">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261217-162408-0-sha-120cbcbc"><span class="tier A">A</span>a transition can declare limit { times, then, resetOn }, so </a><a href="#release-swamp-club-swamp-v20261217-145048-0-sha-a0dd8658"><span class="tier A">A</span>context.findResource looks up one resource spec under one na</a><a href="#release-swamp-club-swamp-v20261217-141932-0-sha-22177572"><span class="tier A">A</span>warn when a query by name returns records of more than one s</a><a href="#release-swamp-club-swamp-v20261217-122652-0-sha-860e2fd2"><span class="tier A">A</span>a lifecycle trigger chain lives on the lifecycle record, so </a><a href="#release-swamp-club-swamp-v20261217-100911-0-sha-783088a5"><span class="tier A">A</span>push and quality check the lifecycle fields a bundle&#39;s model</a><a href="#release-swamp-club-swamp-v20261217-023051-0-sha-820be04c"><span class="tier A">A</span>lifecycle triggers fire every transition: a 15-minute lookba</a><a href="#release-swamp-club-swamp-v20261217-021333-0-sha-3d7ae530"><span class="tier A">A</span>an unknown key in a lifecycle definition is reported as unkn</a><a href="#release-swamp-club-swamp-v20261216-232439-0-sha-4102b21c"><span class="tier A">A</span>publishing.md says once that dynamic imports are refused, ma</a><a href="#release-swamp-club-swamp-v20261216-213338-0-sha-26b3097a"><span class="tier A">A</span>a run&#39;s step data is found through the catalog instead of wa</a><a href="#release-swamp-club-swamp-v20261216-211543-0-sha-cbb55019"><span class="tier A">A</span>the host console&#39;s workspace actions, enabled from what a co</a><a href="#release-swamp-club-swamp-v20261216-210912-0-sha-583889f3"><span class="tier A">A</span>the follower replay hold tests wait for a replay they leave </a><a href="#release-swamp-club-swamp-v20261216-202301-0-sha-d9e994f5"><span class="tier A">A</span>a run&#39;s workflow report is read without walking every data i</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261217-165804-0-sha-2f435beb"><span class="tier A">A</span>host.get on a gated host&#39;s console root, and the host consol</a><a href="#release-swamp-club-swamp-v20261217-162408-0-sha-120cbcbc"><span class="tier A">A</span>a transition can declare limit { times, then, resetOn }, so </a><a href="#release-swamp-club-swamp-v20261217-145048-0-sha-a0dd8658"><span class="tier A">A</span>context.findResource looks up one resource spec under one na</a><a href="#release-swamp-club-swamp-v20261217-141932-0-sha-22177572"><span class="tier A">A</span>warn when a query by name returns records of more than one s</a><a href="#release-swamp-club-swamp-v20261217-122652-0-sha-860e2fd2"><span class="tier A">A</span>a lifecycle trigger chain lives on the lifecycle record, so </a><a href="#release-swamp-club-swamp-v20261217-100911-0-sha-783088a5"><span class="tier A">A</span>push and quality check the lifecycle fields a bundle&#39;s model</a><a href="#release-swamp-club-swamp-v20261217-023051-0-sha-820be04c"><span class="tier A">A</span>lifecycle triggers fire every transition: a 15-minute lookba</a><a href="#release-swamp-club-swamp-v20261217-021333-0-sha-3d7ae530"><span class="tier A">A</span>an unknown key in a lifecycle definition is reported as unkn</a><a href="#release-swamp-club-swamp-v20261216-232439-0-sha-4102b21c"><span class="tier A">A</span>publishing.md says once that dynamic imports are refused, ma</a><a href="#release-swamp-club-swamp-v20261216-213338-0-sha-26b3097a"><span class="tier A">A</span>a run&#39;s step data is found through the catalog instead of wa</a><a href="#release-swamp-club-swamp-v20261216-211543-0-sha-cbb55019"><span class="tier A">A</span>the host console&#39;s workspace actions, enabled from what a co</a><a href="#release-swamp-club-swamp-v20261216-210912-0-sha-583889f3"><span class="tier A">A</span>the follower replay hold tests wait for a replay they leave </a></aside><div>
 
+<article class="item" id="release-swamp-club-swamp-v20261217-165804-0-sha-2f435beb">
+<h2><span class="tier A">A</span>host.get on a gated host&#39;s console root, and the host console&#39;s Host view (swamp-club#5934) (#4438)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-17T17:04:23Z">2026-12-17T17:04:23Z</time></span><span>serve</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(serve): host.get on a gated host&#39;s console root, and the host console&#39;s Host view (swamp-club#5934) (#4438)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>With <code>SWAMP_EXPERIMENTAL_SERVE_VIA_HOST=1</code> set, the host console root now answers <code>host.get</code>, and the host console has a Host view. This is item 5 of the plan in <code>design/surfaces/host-console.md</code>. An ungated host, a lone serve and the local dashboard behave as before.</p>
+<ul>
+<li><strong><code>host.get</code></strong></li>
+<li>Reads the host record from the root&#39;s state folder.</li>
+<li>Sends the host&#39;s address, version, who started it (<code>startedBy</code>), its state, whether the record is live, and its uptime.</li>
+<li>Sends no pid and no read error. An absent or unreadable record is reported as absent or unreadable, without a reason.</li>
+<li>Only a root started with <code>--host-console</code> answers. Any other serve refuses with <code>not_a_host_root</code>.</li>
+<li><strong>Uptime</strong> comes from the record&#39;s <code>processStart</code> token, which can be Linux ticks after boot, macOS epoch microseconds or a Windows FILETIME (<code>src/domain/serve/process_start.ts</code>). <code>linuxStartTime</code> now shares the boot clock it reads.</li>
+<li><strong>Access:</strong> <code>host.get</code> makes no access decision, so any caller the connection admits can ask, like <code>server.version</code>. That includes an integration caller or one acting for someone else. The integration ceiling rule records why.</li>
+<li><strong>Host view</strong> (<code>/dashboard/host</code>)</li>
+<li>Shows the host record, the root&#39;s health and version, and the commands that manage the host, each with a button to copy it.</li>
+<li>Stopping the host is a comman</li>
+</ul></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-workspaces.md" rel="noopener">design/surfaces/serve-workspaces.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261217.165804.0-sha.2f435beb" rel="noopener">release v20261217.165804.0-sha.2f435beb</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/2f435beb62a2911ed1811f125665fc716957fd0d" rel="noopener">2f435beb</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4438" rel="noopener">#4438</a>𝗔 <a href="https://swamp-club.com/lab/5934" rel="noopener">lab#5934</a></div>
+</article>
 <article class="item" id="release-swamp-club-swamp-v20261217-162408-0-sha-120cbcbc">
 <h2><span class="tier A">A</span>a transition can declare limit { times, then, resetOn }, so after times moves the method takes the item to then; counts live on the lifecycle record, and push stamps minSwampVersion for transition.limit (swamp-club#5999) (#4437)</h2>
 <p class="lede">`feat` change · swamp-club/swamp</p>
@@ -313,7 +338,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261216.210912.0-sha.583889f3" rel="noopener">release v20261216.210912.0-sha.583889f3</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/583889f34cdeb9524fac44e76b276bf2a6eb4daa" rel="noopener">583889f3</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4426" rel="noopener">#4426</a>𝗔 <a href="https://swamp-club.com/lab/5971" rel="noopener">lab#5971</a></div>
 </article>
-<article class="item" id="release-swamp-club-swamp-v20261216-202301-0-sha-d9e994f5">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261216-202301-0-sha-d9e994f5">
 <h2><span class="tier A">A</span>a run&#39;s workflow report is read without walking every data item in the repo (swamp-club#5818) (#4425)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-16T20:27:35Z">2026-12-16T20:27:35Z</time></span><span>data</span><span>fix</span></div>
@@ -339,7 +364,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261216.202301.0-sha.d9e994f5" rel="noopener">release v20261216.202301.0-sha.d9e994f5</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/d9e994f516853c9677ad9901d21e9714a036b3be" rel="noopener">d9e994f5</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4425" rel="noopener">#4425</a>𝗔 <a href="https://swamp-club.com/lab/5818" rel="noopener">lab#5818</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261216-200014-0-sha-d847412d">
+<article class="item" id="release-swamp-club-swamp-v20261216-200014-0-sha-d847412d">
 <h2><span class="tier A">A</span>a nested runModel run saves its output record and is tracked like any method run (swamp-club#5955) (#4424)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-16T20:05:29Z">2026-12-16T20:05:29Z</time></span><span>models</span><span>fix</span></div>
@@ -7997,7 +8022,81 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/contributing/startup-benchmarks.md" rel="noopener">contributing/startup-benchmarks.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261201.225246.0-sha.958c8108" rel="noopener">release v20261201.225246.0-sha.958c8108</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/958c81080154e72c02a74f2e9ee0269020596d2f" rel="noopener">958c8108</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4094" rel="noopener">#4094</a>𝗔 <a href="https://swamp-club.com/lab/5254" rel="noopener">lab#5254</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261217-011040-0-sha-d99279d1">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261217-182908-0-sha-6320b890">
+<h2><span class="tier C">C</span>swamp 20261217.182908.0-sha.6320b890</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-17T18:34:11Z">2026-12-17T18:34:11Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(extensions): warn when a queryData predicate picks by modelType and name without specName (swamp-club#5979) (#4441)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p><code>swamp extension quality</code> and <code>swamp extension push</code> gain an <code>unscoped-data-query</code> review warning. It flags a <code>queryData</code> call whose string or template literal predicate picks records by <code>modelType</code> and <code>name</code> (<code>==</code> or <code>in</code>) with no <code>specName</code>. Such a query returns another spec&#39;s records once a second spec of the same type writes the same data name.</p>
+<ul>
+<li><strong>Detection</strong> (<code>src/domain/extensions/unscoped_data_queries.ts</code>)</li>
+<li>Parses every packaged code module that is not a test and is not under <code>bundles/</code> or a <code>*-bundles/</code> directory.</li>
+<li>Reads only the first argument when it is a string or template literal. A predicate held in a variable or built at runtime is not read.</li>
+<li>Any <code>specName</code> token counts as scoped.</li>
+<li>Uses the same caps as <code>secret-unsafe-docs</code>: 1 MiB per file and 10,000 files. The scan also stops after 1,000 findings. Source left unscanned is reported as one <code>(extension)</code> finding.</li>
+<li><strong>The warning</strong></li>
+<li>Medium severity, dimension &quot;Data access&quot;, reported at the author&#39;s file and line. The remediation suggests <code>specName == &quot;&lt;spec&gt;&quot;</code>.</li>
+<li>Can be accepted per call with <code>// swamp-quality-ignore unscoped-data-query: &lt;reason&gt;</code>.</li>
+<li>Advisory in push: shown without asking to continue, so an extension that pushed cleanly before is never stopped.</li>
+<li><strong>Moves no score.</strong> <code>RUBRIC_VERSION</code> stays 7, so quality totals, the registry</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261217.182908.0-sha.6320b890" rel="noopener">release v20261217.182908.0-sha.6320b890</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/6320b890" rel="noopener">6320b890</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4441" rel="noopener">#4441</a>𝗔 <a href="https://swamp-club.com/lab/5979" rel="noopener">lab#5979</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261217-180616-0-sha-08d287c2">
+<h2><span class="tier C">C</span>swamp 20261217.180616.0-sha.08d287c2</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-17T18:12:14Z">2026-12-17T18:12:14Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(serve): the host console&#39;s Activity and Access views (swamp-club#5935) (#4440)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>With <code>SWAMP_EXPERIMENTAL_SERVE_VIA_HOST=1</code> set, the host console gains its Activity and Access views. This is item 6 of the plan in <code>design/surfaces/host-console.md</code>. An ungated host, a lone serve and the local dashboard behave as before.</p>
+<ul>
+<li><strong><code>audit.query</code> takes an <code>actions</code> filter.</strong></li>
+<li>It is an exact set of 1 to 32 action names, each 1 to 128 characters, and combines with the other filters.</li>
+<li>It reads behavior spellings in the stored model spelling, as <code>action</code> does.</li>
+<li><strong>A console root&#39;s <code>workspace.list</code> sends <code>consoleViews</code>.</strong></li>
+<li><code>activity</code> is whether the caller has <code>admin</code> on <code>access:audit</code>, the check <code>audit.query</code> makes.</li>
+<li><code>access</code> is whether the caller has <code>read</code> on <code>access:grant</code>, the check <code>access.grant.list</code> makes.</li>
+<li>Both come from the same decision as those requests, so they hold in auth mode <code>none</code> and for an integration client held to its ceiling.</li>
+<li>A root that is not a console sends neither.</li>
+<li><strong>Activity</strong> (<code>/dashboard/activity</code>)</li>
+<li>Shows the root&#39;s audit log for the last 24 hours, newest first, read on open and on Refresh.</li>
+<li>Selects the workspace requests that change something (create, suspend, resume, delete, sign-in) and how sign-ins ended.</li>
+<li>Leaves out <code>workspace.list</code> and <code>workspace.get</code>: the console reads the list every 5 s and each switcher every 30 s, so they would bury everything else.</li>
+<li>Pages with the cursor and stops a</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261217.180616.0-sha.08d287c2" rel="noopener">release v20261217.180616.0-sha.08d287c2</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/08d287c2" rel="noopener">08d287c2</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4440" rel="noopener">#4440</a>𝗔 <a href="https://swamp-club.com/lab/5935" rel="noopener">lab#5935</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261217-171208-0-sha-9c42db96">
+<h2><span class="tier C">C</span>swamp 20261217.171208.0-sha.9c42db96</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-17T17:18:19Z">2026-12-17T17:18:19Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(models): behavior get --with-lifecycle-graph and model.get withLifecycleGraph return the applying lifecycle&#39;s graph, as type describe shows it (swamp-club#6001) (#4439)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>L5a of [lifecycle rules and events](design/enablers/lifecycle-rules-and-events.md): an opt-in lifecycle graph on <code>behavior get</code>. Closes swamp-club#6001.</p>
+<ul>
+<li><code>swamp behavior get --with-lifecycle-graph</code> (and <code>swamp model get</code>) and <code>withLifecycleGraph: true</code> on the serve <code>model.get</code> payload add <code>graph</code> to the lifecycle block. The graph holds the states, <code>initial</code>, <code>final</code>, transitions (with any <code>limit</code>), timers and triggers, in the shape <code>type describe</code> shows.</li>
+<li>The graph is of the lifecycle that applies to *this* behavior: its type&#39;s own, or the attached lifecycle its name and tags select. It is built by <code>resolvedLifecycleGraph</code>, the builder <code>lifecycleGraph</code> (and so <code>type describe</code>) already uses; it was <code>graphOf</code>, now exported. A type-level graph would report an error for a type with several selecting attachments.</li>
+<li>Log mode prints the graph after the lifecycle block with <code>type describe</code>&#39;s formatter. JSON and <code>--server</code> carry <code>lifecycle.graph</code>.</li>
+<li>Apps keep the option under <code>catalog:read</code>, as <code>model.get</code> already is; the broker strips only <code>withDefinition</code>. There is no new message and no new export name, so the app platform minor is unchanged.</li>
+<li><strong>Default output is unchanged.</strong> Without the flag, <code>get</code> returns exactly what it did.</li>
+<li>Docs: <code>lifecycles.md</code>, <code>apps.md</code>, `lifecycle-</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261217.171208.0-sha.9c42db96" rel="noopener">release v20261217.171208.0-sha.9c42db96</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/9c42db96" rel="noopener">9c42db96</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4439" rel="noopener">#4439</a>𝗔 <a href="https://swamp-club.com/lab/6001" rel="noopener">lab#6001</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261217-011040-0-sha-d99279d1">
 <h2><span class="tier C">C</span>the lifecycle rules and events design, indexed in design/README.md (swamp-club#5992) (#4430)</h2>
 <p class="lede">`docs` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-17T01:14:29Z">2026-12-17T01:14:29Z</time></span><span>design</span><span>docs</span></div>
@@ -8480,13 +8579,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261202.215009.0-sha.1af75aef" rel="noopener">release v20261202.215009.0-sha.1af75aef</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5341" rel="noopener">#5341</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5342" rel="noopener">#5342</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>353 items across 1 source(s) in this window:
-0 critical, 327 notable, 7 routine,
-19 minor.</p>
-<ul><li><strong>fix</strong> — 188</li><li><strong>feat</strong> — 139</li><li><strong>docs</strong> — 12</li><li><strong>test</strong> — 7</li><li><strong>perf</strong> — 6</li><li><strong>refactor</strong> — 1</li></ul></section>
+<p>357 items across 1 source(s) in this window:
+0 critical, 328 notable, 7 routine,
+22 minor.</p>
+<ul><li><strong>fix</strong> — 188</li><li><strong>feat</strong> — 140</li><li><strong>docs</strong> — 12</li><li><strong>test</strong> — 7</li><li><strong>perf</strong> — 6</li><li><strong>changes</strong> — 3</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-17T19:01:56.153Z">2026-12-17T19:01:56.153Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-17T20:01:47.595Z">2026-12-17T20:01:47.595Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

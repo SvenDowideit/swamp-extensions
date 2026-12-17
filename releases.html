@@ -67,8 +67,27 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html" class="active">Releases</a><a href="issues.html">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261217-145048-0-sha-a0dd8658"><span class="tier A">A</span>context.findResource looks up one resource spec under one na</a><a href="#release-swamp-club-swamp-v20261217-141932-0-sha-22177572"><span class="tier A">A</span>warn when a query by name returns records of more than one s</a><a href="#release-swamp-club-swamp-v20261217-122652-0-sha-860e2fd2"><span class="tier A">A</span>a lifecycle trigger chain lives on the lifecycle record, so </a><a href="#release-swamp-club-swamp-v20261217-100911-0-sha-783088a5"><span class="tier A">A</span>push and quality check the lifecycle fields a bundle&#39;s model</a><a href="#release-swamp-club-swamp-v20261217-023051-0-sha-820be04c"><span class="tier A">A</span>lifecycle triggers fire every transition: a 15-minute lookba</a><a href="#release-swamp-club-swamp-v20261217-021333-0-sha-3d7ae530"><span class="tier A">A</span>an unknown key in a lifecycle definition is reported as unkn</a><a href="#release-swamp-club-swamp-v20261216-232439-0-sha-4102b21c"><span class="tier A">A</span>publishing.md says once that dynamic imports are refused, ma</a><a href="#release-swamp-club-swamp-v20261216-213338-0-sha-26b3097a"><span class="tier A">A</span>a run&#39;s step data is found through the catalog instead of wa</a><a href="#release-swamp-club-swamp-v20261216-211543-0-sha-cbb55019"><span class="tier A">A</span>the host console&#39;s workspace actions, enabled from what a co</a><a href="#release-swamp-club-swamp-v20261216-210912-0-sha-583889f3"><span class="tier A">A</span>the follower replay hold tests wait for a replay they leave </a><a href="#release-swamp-club-swamp-v20261216-202301-0-sha-d9e994f5"><span class="tier A">A</span>a run&#39;s workflow report is read without walking every data i</a><a href="#release-swamp-club-swamp-v20261216-200014-0-sha-d847412d"><span class="tier A">A</span>a nested runModel run saves its output record and is tracked</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261217-162408-0-sha-120cbcbc"><span class="tier A">A</span>a transition can declare limit { times, then, resetOn }, so </a><a href="#release-swamp-club-swamp-v20261217-145048-0-sha-a0dd8658"><span class="tier A">A</span>context.findResource looks up one resource spec under one na</a><a href="#release-swamp-club-swamp-v20261217-141932-0-sha-22177572"><span class="tier A">A</span>warn when a query by name returns records of more than one s</a><a href="#release-swamp-club-swamp-v20261217-122652-0-sha-860e2fd2"><span class="tier A">A</span>a lifecycle trigger chain lives on the lifecycle record, so </a><a href="#release-swamp-club-swamp-v20261217-100911-0-sha-783088a5"><span class="tier A">A</span>push and quality check the lifecycle fields a bundle&#39;s model</a><a href="#release-swamp-club-swamp-v20261217-023051-0-sha-820be04c"><span class="tier A">A</span>lifecycle triggers fire every transition: a 15-minute lookba</a><a href="#release-swamp-club-swamp-v20261217-021333-0-sha-3d7ae530"><span class="tier A">A</span>an unknown key in a lifecycle definition is reported as unkn</a><a href="#release-swamp-club-swamp-v20261216-232439-0-sha-4102b21c"><span class="tier A">A</span>publishing.md says once that dynamic imports are refused, ma</a><a href="#release-swamp-club-swamp-v20261216-213338-0-sha-26b3097a"><span class="tier A">A</span>a run&#39;s step data is found through the catalog instead of wa</a><a href="#release-swamp-club-swamp-v20261216-211543-0-sha-cbb55019"><span class="tier A">A</span>the host console&#39;s workspace actions, enabled from what a co</a><a href="#release-swamp-club-swamp-v20261216-210912-0-sha-583889f3"><span class="tier A">A</span>the follower replay hold tests wait for a replay they leave </a><a href="#release-swamp-club-swamp-v20261216-202301-0-sha-d9e994f5"><span class="tier A">A</span>a run&#39;s workflow report is read without walking every data i</a></aside><div>
 
+<article class="item" id="release-swamp-club-swamp-v20261217-162408-0-sha-120cbcbc">
+<h2><span class="tier A">A</span>a transition can declare limit { times, then, resetOn }, so after times moves the method takes the item to then; counts live on the lifecycle record, and push stamps minSwampVersion for transition.limit (swamp-club#5999) (#4437)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-17T16:29:46Z">2026-12-17T16:29:46Z</time></span><span>lifecycle</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(lifecycle): a transition can declare limit { times, then, resetOn }, so after times moves the method takes the item to then; counts live on the lifecycle record, and push stamps minSwampVersion for transition.limit (swamp-club#5999) (#4437)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>L2 of <code>design/enablers/lifecycle-rules-and-events.md</code>: transition limits.</p>
+<p><strong>This is the first publish-facing change of the lifecycle rules work.</strong> On a released binary, <code>swamp extension push</code> now fills in <code>minSwampVersion</code> for an extension whose lifecycle uses <code>limit</code>, and refuses a declared <code>minSwampVersion</code> that is too low for it (<code>swamp extension quality</code> reports the same). Extensions that do not use <code>limit</code> push exactly as before.</p>
+<ul>
+<li><strong>Limits.</strong> A transition may declare <code>limit: { times, then, resetOn? }</code>. After <code>times</code> moves to its <code>to</code>, running the method moves the item to <code>then</code> instead; the body runs as normal. Entering a <code>resetOn</code> state resets the count. New load checks: <code>limit_needs_to</code>, <code>limit_then_unknown</code>, <code>limit_then_is_to</code>, <code>limit_reset_is_to</code>, <code>limit_reset_unknown</code>; <code>then</code> counts as a way out. The <code>limit</code> object is strict.</li>
+<li><strong>Counting on the record.</strong> <code>LifecycleRecord</code> gains optional <code>counts</code> and <code>limited</code> (beside the chain field); a malformed count reads as none. The pure <code>decideTransition</code> redirects a used-up method; <code>nextLifecycleCounts</code> handles <code>resetOn</code>. <code>behavior lifecycle set</code> resets the counts (its help says so).</li>
+<li><strong>What callers see.</strong> A limited run is tagged `swamp.lifecycle</li>
+</ul></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/behavior/lifecycles.md" rel="noopener">.claude/skills/swamp/references/behavior/lifecycles.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension-publish/references/publishing.md" rel="noopener">.claude/skills/swamp/references/extension-publish/references/publishing.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/lifecycle-rules-and-events.md" rel="noopener">design/enablers/lifecycle-rules-and-events.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/lifecycles.md" rel="noopener">design/enablers/lifecycles.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261217.162408.0-sha.120cbcbc" rel="noopener">release v20261217.162408.0-sha.120cbcbc</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/120cbcbc6a1ee4e410d6caf80e6a8014d4c4c99f" rel="noopener">120cbcbc</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4437" rel="noopener">#4437</a>𝗔 <a href="https://swamp-club.com/lab/5999" rel="noopener">lab#5999</a></div>
+</article>
 <article class="item" id="release-swamp-club-swamp-v20261217-145048-0-sha-a0dd8658">
 <h2><span class="tier A">A</span>context.findResource looks up one resource spec under one name across every instance of a type (swamp-club#5977) (#4436)</h2>
 <p class="lede">`feat` change · swamp-club/swamp</p>
@@ -128,7 +147,7 @@ footer .ver{color:var(--acc)}
 <li><strong>The service reads it from the record.</strong> A firing takes its chain from the record version that fired, one level deeper. A record with no chain starts <code>&lt;behaviorId&gt;:v&lt;version&gt;</code> at depth 1; that covers a person&#39;s run, a timer, <code>lifecycle set</code> and a record an older binary wrote. A schedule firing starts <code>&lt;behaviorId&gt;:&lt;slot&gt;</code>. The in-memory <code>#depthByRun</code> is gone.</li>
 <li><strong>Repeat limit by distinct depths.</strong> A (behavior, trigger) that would fire at more than 10 distinct depths in one chain is skipped as <code>trigger_chain_repeated</code> (audit outcome <code>failure</code>). The depths are kept in the control-plane store under <code>trigger-chains/&lt;chainId&gt;/&lt;behaviorId&gt;/&lt;triggerId&gt;</code> with the claim TTL, and reaped with the claims. A loop reaches a new depth on each lap, so it stops</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/behavior/lifecycle-timers-triggers.md" rel="noopener">.claude/skills/swamp/references/behavior/lifecycle-timers-triggers.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/lifecycle-rules-and-events.md" rel="noopener">design/enablers/lifecycle-rules-and-events.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/lifecycle-timers-triggers.md" rel="noopener">design/enablers/lifecycle-timers-triggers.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/serve-audit.md" rel="noopener">design/enablers/serve-audit.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/behavior/lifecycle-timers-triggers.md" rel="noopener">.claude/skills/swamp/references/behavior/lifecycle-timers-triggers.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/lifecycle-timers-triggers.md" rel="noopener">design/enablers/lifecycle-timers-triggers.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/serve-audit.md" rel="noopener">design/enablers/serve-audit.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261217.122652.0-sha.860e2fd2" rel="noopener">release v20261217.122652.0-sha.860e2fd2</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/860e2fd2e3d7d3fd901b5181752792b30a676e73" rel="noopener">860e2fd2</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4434" rel="noopener">#4434</a>𝗔 <a href="https://swamp-club.com/lab/5997" rel="noopener">lab#5997</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261217-100911-0-sha-783088a5">
@@ -149,7 +168,7 @@ footer .ver{color:var(--acc)}
 <li><strong>A model bundle that will not load:</strong> refused only when its text mentions <code>lifecycle</code>; otherwise skipped as today.</li>
 <li>A cached archive is rebuilt when push could fill in a m</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/lifecycles.md" rel="noopener">design/enablers/lifecycles.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261217.100911.0-sha.783088a5" rel="noopener">release v20261217.100911.0-sha.783088a5</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/783088a5fc3191d079dcd9570a8d4fddb5f02945" rel="noopener">783088a5</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4433" rel="noopener">#4433</a>𝗔 <a href="https://swamp-club.com/lab/5995" rel="noopener">lab#5995</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261217-023051-0-sha-820be04c">
@@ -193,7 +212,7 @@ footer .ver{color:var(--acc)}
 <li>Unit tests per object level, several keys at once, and that the parse is unchanged and refuses nothing; a fast-check property that injected keys are reported exactly by path and never change the parse.</li>
 <li>Adapter tests for own and</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/behavior/lifecycles.md" rel="noopener">.claude/skills/swamp/references/behavior/lifecycles.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261217.021333.0-sha.3d7ae530" rel="noopener">release v20261217.021333.0-sha.3d7ae530</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/3d7ae530c95b6c9211ddb96e234402957f716131" rel="noopener">3d7ae530</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4431" rel="noopener">#4431</a>𝗔 <a href="https://swamp-club.com/lab/5994" rel="noopener">lab#5994</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261216-232439-0-sha-4102b21c">
@@ -216,7 +235,7 @@ footer .ver{color:var(--acc)}
 <ul>
 <li>Each claim checked against the code: <code>canonical_form.ts</code>, <code>deno_info_module_graph_reader.ts</code> (<code>unauditedCodeOf</code>), <code>bundle_safety_scan.ts</code> (<code>checkBundleRecord</code>), `insta</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension-publish/references/publishing.md" rel="noopener">.claude/skills/swamp/references/extension-publish/references/publishing.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261216.232439.0-sha.4102b21c" rel="noopener">release v20261216.232439.0-sha.4102b21c</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/4102b21cd700de1e30d863402f6920b6c7a50e31" rel="noopener">4102b21c</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4429" rel="noopener">#4429</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261216-213338-0-sha-26b3097a">
@@ -263,7 +282,7 @@ footer .ver{color:var(--acc)}
 <li><strong>New workspace.</strong> A page-header dialog checks the name with the server&#39;s rule as you type, with &quot;Start it now&quot; ticked by default. A refused create shows beside the name. A refused start says the workspace was created.</li>
 <li><strong>Enabled from the server.</strong> A console root&#39;s <code>workspace.list</code> sends <code>allowed</code> (<code>suspend</code>, <code>resume</code>, <code>delete</code>) on each wor</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/host-console.md" rel="noopener">design/surfaces/host-console.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-workspaces.md" rel="noopener">design/surfaces/serve-workspaces.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261216.211543.0-sha.cbb55019" rel="noopener">release v20261216.211543.0-sha.cbb55019</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/cbb550193b9a372848b771ef02a4b87780297fd6" rel="noopener">cbb55019</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4427" rel="noopener">#4427</a>𝗔 <a href="https://swamp-club.com/lab/5933" rel="noopener">lab#5933</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261216-210912-0-sha-583889f3">
@@ -320,7 +339,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261216.202301.0-sha.d9e994f5" rel="noopener">release v20261216.202301.0-sha.d9e994f5</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/d9e994f516853c9677ad9901d21e9714a036b3be" rel="noopener">d9e994f5</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4425" rel="noopener">#4425</a>𝗔 <a href="https://swamp-club.com/lab/5818" rel="noopener">lab#5818</a></div>
 </article>
-<article class="item" id="release-swamp-club-swamp-v20261216-200014-0-sha-d847412d">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261216-200014-0-sha-d847412d">
 <h2><span class="tier A">A</span>a nested runModel run saves its output record and is tracked like any method run (swamp-club#5955) (#4424)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-16T20:05:29Z">2026-12-16T20:05:29Z</time></span><span>models</span><span>fix</span></div>
@@ -345,7 +364,7 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/behavior/reference.md" rel="noopener">.claude/skills/swamp/references/behavior/reference.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/behaviors.md" rel="noopener">design/primitives/behaviors.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261216.200014.0-sha.d847412d" rel="noopener">release v20261216.200014.0-sha.d847412d</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/d847412da83f7e8e60af1687cf93edc6eb55176b" rel="noopener">d847412d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4424" rel="noopener">#4424</a>𝗔 <a href="https://swamp-club.com/lab/5955" rel="noopener">lab#5955</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261216-194126-0-sha-ac0e2407">
+<article class="item" id="release-swamp-club-swamp-v20261216-194126-0-sha-ac0e2407">
 <h2><span class="tier A">A</span>datastore setup tests read and write only paths no other run touches, so a leftover /tmp/repo no longer fails them (swamp-club#5969) (#4423)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-16T19:46:11Z">2026-12-16T19:46:11Z</time></span><span>test</span><span>fix</span></div>
@@ -8461,13 +8480,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261202.215009.0-sha.1af75aef" rel="noopener">release v20261202.215009.0-sha.1af75aef</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5341" rel="noopener">#5341</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5342" rel="noopener">#5342</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>352 items across 1 source(s) in this window:
-0 critical, 326 notable, 7 routine,
+<p>353 items across 1 source(s) in this window:
+0 critical, 327 notable, 7 routine,
 19 minor.</p>
-<ul><li><strong>fix</strong> — 188</li><li><strong>feat</strong> — 138</li><li><strong>docs</strong> — 12</li><li><strong>test</strong> — 7</li><li><strong>perf</strong> — 6</li><li><strong>refactor</strong> — 1</li></ul></section>
+<ul><li><strong>fix</strong> — 188</li><li><strong>feat</strong> — 139</li><li><strong>docs</strong> — 12</li><li><strong>test</strong> — 7</li><li><strong>perf</strong> — 6</li><li><strong>refactor</strong> — 1</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-17T16:02:18.454Z">2026-12-17T16:02:18.454Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-17T17:02:24.280Z">2026-12-17T17:02:24.280Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

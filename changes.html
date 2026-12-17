@@ -67,8 +67,136 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html" class="active">Changes</a><a href="releases.html">Releases</a><a href="issues.html">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#commit-swamp-club-swamp-2f435beb62a2911ed1811f125665fc716957fd0d"><span class="tier A">A</span>host.get on a gated host&#39;s console root, and the host consol</a><a href="#commit-swamp-club-swamp-d847412da83f7e8e60af1687cf93edc6eb55176b"><span class="tier A">A</span>a nested runModel run saves its output record and is tracked</a><a href="#commit-swamp-club-swamp-ac0e24078c0eee075645499d5632cd8f616a50d9"><span class="tier A">A</span>datastore setup tests read and write only paths no other run</a><a href="#commit-swamp-club-swamp-cb2b0bf567dc68c81404cfff2572523aba6060b8"><span class="tier A">A</span>on a multi-node serve, every node fetches the extensions a p</a><a href="#commit-swamp-club-swamp-009f36adf0499af22b07b3148161e1741202971e"><span class="tier A">A</span>the host console&#39;s read-only Workspaces view (swamp-club#593</a><a href="#commit-swamp-club-swamp-0c3278d66bfbcbe2e094db5735a5d203a1bd69d9"><span class="tier A">A</span>the host console&#39;s held-by says not running for a deleted or</a><a href="#commit-swamp-club-swamp-bbd89bc8fea1dfe00fa1a75bafd5726437f07f40"><span class="tier A">A</span>behavior search --state and --adopt are generally available,</a><a href="#commit-swamp-club-swamp-extensions-29e79447144c709b0a953f16f0b1cd02cff68381"><span class="tier A">A</span>mini-shai-hulud report says INCOMPLETE when a scanTree run c</a><a href="#commit-swamp-club-swamp-extensions-5ba2ccf4f40937add957f8715d45e7d4cd3c9c6e"><span class="tier A">A</span>mini-shai-hulud scans every lockfile under a list of directo</a><a href="#commit-swamp-club-swamp-extensions-f5e3b47d457e067366308825edda280742dc1b98"><span class="tier A">A</span>inspect_selected, commit_selected and verify_selected for sc</a><a href="#commit-swamp-club-swamp-7e1ffb2013617cc864bf01d82f3d9acc5aef7ea2"><span class="tier A">A</span>a gated swamp serve with no serve host running starts one in</a><a href="#commit-swamp-club-swamp-extensions-c746314af9df545f29379fa72cd4387f7987f463"><span class="tier A">A</span>find and repair lost product references (swamp-club#5548) (#</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#commit-swamp-club-swamp-a543c1ed5b0e18aea9021cf453c2c8b126ede4bf"><span class="tier A">A</span>swamp audit log --follow prints the newest events of the win</a><a href="#commit-swamp-club-swamp-fb13946cfc6a657aa40586122b5bfde3dc54319f"><span class="tier A">A</span>the host console&#39;s details panel shows the selected workspac</a><a href="#commit-swamp-club-swamp-f6cafe9b464c440f29065c4ad6123ffd2c29fecf"><span class="tier A">A</span>the host console Activity view keeps the newest 2000 events </a><a href="#commit-swamp-club-swamp-fd47a6ceefe733e43c20902c709da985c505a487"><span class="tier A">A</span>a rollback or orphan reclaim of a version never staged stage</a><a href="#commit-swamp-club-swamp-extensions-05a44f0b239270e73cbe876db341af4268a0997f"><span class="tier A">A</span>Azure provider pipeline (TypeSpec and Swagger to ARM models)</a><a href="#commit-swamp-club-swamp-252eb5b439e2cc3538ef522d07209b4f8b684b0c"><span class="tier A">A</span>the serve attach and hung-renewal lock tests no longer race </a><a href="#commit-swamp-club-swamp-d725609d517ed4cb237939524f9ee0d1aeb8001d"><span class="tier A">A</span>the Activity history loads the newest events of the window, </a><a href="#commit-swamp-club-swamp-dc93930590060a4db8ad2e5a78d5bb9ecc254f10"><span class="tier A">A</span>a v3 team follower logs why its connection to the leader fai</a><a href="#commit-swamp-club-swamp-171998d6ba92d62cfd88cdb7e3ad9e9c75ffb1f2"><span class="tier A">A</span>audit.rotate-key replies with an error when the vault write </a><a href="#commit-swamp-club-swamp-b4d030925413aefd26c3c928ad011a719956ffe8"><span class="tier A">A</span>workspace.log reads and follows a hosted workspace&#39;s log, be</a><a href="#commit-swamp-club-swamp-5cca828b524126ebb8b00b80eb4a7b2318f5d497"><span class="tier A">A</span>remove the push minSwampVersion guard for lifecycle fields, </a><a href="#commit-swamp-club-swamp-f33c9cf86d2afcd5df3181e00906d87ece54922d"><span class="tier A">A</span>behavior lifecycle history and model.lifecycle.history list </a></aside><div>
 
+<article class="item" id="commit-swamp-club-swamp-a543c1ed5b0e18aea9021cf453c2c8b126ede4bf">
+<h2><span class="tier A">A</span>swamp audit log --follow prints the newest events of the window, then streams, subscribing first so no event prints twice (swamp-club#6024) (#4456)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-17T22:57:14Z">2026-12-17T22:57:14Z</time></span><span>cli</span><span>fix</span></div>
+<div class="body"><p>fix(cli): swamp audit log --follow prints the newest events of the window, then streams, subscribing first so no event prints twice (swamp-club#6024) (#4456)</p></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/serve-audit.md" rel="noopener">design/enablers/serve-audit.md</a></div>
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/a543c1ed5b0e18aea9021cf453c2c8b126ede4bf" rel="noopener">a543c1ed</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4456" rel="noopener">#4456</a>𝗔 <a href="https://swamp-club.com/lab/6024" rel="noopener">lab#6024</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-fb13946cfc6a657aa40586122b5bfde3dc54319f">
+<h2><span class="tier A">A</span>the host console&#39;s details panel shows the selected workspace&#39;s log tail and follows it while the panel is open (swamp-club#5937) (#4455)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-17T22:57:00Z">2026-12-17T22:57:00Z</time></span><span>serve</span><span>feat</span></div>
+<div class="body"><p>feat(serve): the host console&#39;s details panel shows the selected workspace&#39;s log tail and follows it while the panel is open (swamp-club#5937) (#4455)</p></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/host-console.md" rel="noopener">design/surfaces/host-console.md</a></div>
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/fb13946cfc6a657aa40586122b5bfde3dc54319f" rel="noopener">fb13946c</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4455" rel="noopener">#4455</a>𝗔 <a href="https://swamp-club.com/lab/5937" rel="noopener">lab#5937</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-f6cafe9b464c440f29065c4ad6123ffd2c29fecf">
+<h2><span class="tier A">A</span>the host console Activity view keeps the newest 2000 events of its window, paging audit.query newest back with its cursor (swamp-club#6040) (#4454)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-17T22:41:58Z">2026-12-17T22:41:58Z</time></span><span>dashboard</span><span>fix</span></div>
+<div class="body"><p>fix(dashboard): the host console Activity view keeps the newest 2000 events of its window, paging audit.query newest back with its cursor (swamp-club#6040) (#4454)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/f6cafe9b464c440f29065c4ad6123ffd2c29fecf" rel="noopener">f6cafe9b</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4454" rel="noopener">#4454</a>𝗔 <a href="https://swamp-club.com/lab/6040" rel="noopener">lab#6040</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-fd47a6ceefe733e43c20902c709da985c505a487">
+<h2><span class="tier A">A</span>a rollback or orphan reclaim of a version never staged stages nothing for it, and serve refuses a forwarded commit naming a version more than a million above the mark (swamp-club#6027, #6029, #6030) (#4453)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-17T22:38:34Z">2026-12-17T22:38:34Z</time></span><span>datastore</span><span>fix</span></div>
+<div class="body"><p>fix(datastore): a rollback or orphan reclaim of a version never staged stages nothing for it, and serve refuses a forwarded commit naming a version more than a million above the mark (swamp-club#6027, #6029, #6030) (#4453)</p></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastores.md" rel="noopener">design/enablers/datastores.md</a></div>
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/fd47a6ceefe733e43c20902c709da985c505a487" rel="noopener">fd47a6ce</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4453" rel="noopener">#4453</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/6029" rel="noopener">#6029</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/6030" rel="noopener">#6030</a>𝗔 <a href="https://swamp-club.com/lab/6027" rel="noopener">lab#6027</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-extensions-05a44f0b239270e73cbe876db341af4268a0997f">
+<h2><span class="tier A">A</span>Azure provider pipeline (TypeSpec and Swagger to ARM models) (#830)</h2>
+<p class="lede">`feat` change · swamp-club/swamp-extensions</p>
+<div class="meta"><span><time datetime="2026-12-17T22:23:10Z">2026-12-17T22:23:10Z</time></span><span>codegen</span><span>feat</span></div>
+<div class="body"><p>feat(codegen): Azure provider pipeline (TypeSpec and Swagger to ARM models) (#830)</p></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp-extensions/blob/main/AGENTS.md" rel="noopener">AGENTS.md</a>, <a href="https://github.com/swamp-club/swamp-extensions/blob/main/README.md" rel="noopener">README.md</a>, <a href="https://github.com/swamp-club/swamp-extensions/blob/main/codegen/designs/azure.md" rel="noopener">codegen/designs/azure.md</a></div>
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp-extensions/commit/05a44f0b239270e73cbe876db341af4268a0997f" rel="noopener">05a44f0b</a>𝗣 <a href="https://github.com/swamp-club/swamp-extensions/pull/830" rel="noopener">#830</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-252eb5b439e2cc3538ef522d07209b4f8b684b0c">
+<h2><span class="tier A">A</span>the serve attach and hung-renewal lock tests no longer race a host rescan or a real lease, and a stalled attach fails one test (swamp-club#6022, swamp-club#5998) (#4452)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-17T21:58:31Z">2026-12-17T21:58:31Z</time></span><span>test</span><span>fix</span></div>
+<div class="body"><p>fix(test): the serve attach and hung-renewal lock tests no longer race a host rescan or a real lease, and a stalled attach fails one test (swamp-club#6022, swamp-club#5998) (#4452)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/252eb5b439e2cc3538ef522d07209b4f8b684b0c" rel="noopener">252eb5b4</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4452" rel="noopener">#4452</a>𝗔 <a href="https://swamp-club.com/lab/6022" rel="noopener">lab#6022</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-d725609d517ed4cb237939524f9ee0d1aeb8001d">
+<h2><span class="tier A">A</span>the Activity history loads the newest events of the window, through a newest option on audit.query, and keeps live events that arrive before it (swamp-club#6017) (#4451)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-17T21:54:00Z">2026-12-17T21:54:00Z</time></span><span>dashboard</span><span>fix</span></div>
+<div class="body"><p>fix(dashboard): the Activity history loads the newest events of the window, through a newest option on audit.query, and keeps live events that arrive before it (swamp-club#6017) (#4451)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/d725609d517ed4cb237939524f9ee0d1aeb8001d" rel="noopener">d725609d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4451" rel="noopener">#4451</a>𝗔 <a href="https://swamp-club.com/lab/6017" rel="noopener">lab#6017</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-dc93930590060a4db8ad2e5a78d5bb9ecc254f10">
+<h2><span class="tier A">A</span>a v3 team follower logs why its connection to the leader failed (swamp-club#6000) (#4450)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-17T21:35:38Z">2026-12-17T21:35:38Z</time></span><span>serve</span><span>fix</span></div>
+<div class="body"><p>fix(serve): a v3 team follower logs why its connection to the leader failed (swamp-club#6000) (#4450)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/dc93930590060a4db8ad2e5a78d5bb9ecc254f10" rel="noopener">dc939305</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4450" rel="noopener">#4450</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-171998d6ba92d62cfd88cdb7e3ad9e9c75ffb1f2">
+<h2><span class="tier A">A</span>audit.rotate-key replies with an error when the vault write or key import fails, so the client no longer waits out its timeout (swamp-club#6034) (#4449)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-17T21:08:58Z">2026-12-17T21:08:58Z</time></span><span>serve</span><span>fix</span></div>
+<div class="body"><p>fix(serve): audit.rotate-key replies with an error when the vault write or key import fails, so the client no longer waits out its timeout (swamp-club#6034) (#4449)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/171998d6ba92d62cfd88cdb7e3ad9e9c75ffb1f2" rel="noopener">171998d6</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4449" rel="noopener">#4449</a>𝗔 <a href="https://swamp-club.com/lab/6034" rel="noopener">lab#6034</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-b4d030925413aefd26c3c928ad011a719956ffe8">
+<h2><span class="tier A">A</span>workspace.log reads and follows a hosted workspace&#39;s log, behind a workspace-log grant (swamp-club#5936) (#4448)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-17T20:55:07Z">2026-12-17T20:55:07Z</time></span><span>serve</span><span>feat</span></div>
+<div class="body"><p>feat(serve): workspace.log reads and follows a hosted workspace&#39;s log, behind a workspace-log grant (swamp-club#5936) (#4448)</p></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/access-control.md" rel="noopener">design/enablers/access-control.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-via-host.md" rel="noopener">design/surfaces/serve-via-host.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-workspaces.md" rel="noopener">design/surfaces/serve-workspaces.md</a></div>
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/b4d030925413aefd26c3c928ad011a719956ffe8" rel="noopener">b4d03092</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4448" rel="noopener">#4448</a>𝗔 <a href="https://swamp-club.com/lab/5936" rel="noopener">lab#5936</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-5cca828b524126ebb8b00b80eb4a7b2318f5d497">
+<h2><span class="tier A">A</span>remove the push minSwampVersion guard for lifecycle fields, by the user&#39;s decision; push and quality never set or refuse minSwampVersion on that account (swamp-club#6032) (#4447)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-17T20:52:24Z">2026-12-17T20:52:24Z</time></span><span>extension</span><span>feat</span></div>
+<div class="body"><p>feat(extension): remove the push minSwampVersion guard for lifecycle fields, by the user&#39;s decision; push and quality never set or refuse minSwampVersion on that account (swamp-club#6032) (#4447)</p></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension-publish/references/publishing.md" rel="noopener">.claude/skills/swamp/references/extension-publish/references/publishing.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/lifecycle-rules-and-events.md" rel="noopener">design/enablers/lifecycle-rules-and-events.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/lifecycles.md" rel="noopener">design/enablers/lifecycles.md</a></div>
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/5cca828b524126ebb8b00b80eb4a7b2318f5d497" rel="noopener">5cca828b</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4447" rel="noopener">#4447</a>𝗔 <a href="https://swamp-club.com/lab/6032" rel="noopener">lab#6032</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-f33c9cf86d2afcd5df3181e00906d87ece54922d">
+<h2><span class="tier A">A</span>behavior lifecycle history and model.lifecycle.history list a behavior&#39;s transitions newest first, and swamp&#39;s own lifecycle records carry the behavior&#39;s name for data query (swamp-club#6013, swamp-club#6019) (#4446)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-17T20:52:00Z">2026-12-17T20:52:00Z</time></span><span>models</span><span>feat</span></div>
+<div class="body"><p>feat(models): behavior lifecycle history and model.lifecycle.history list a behavior&#39;s transitions newest first, and swamp&#39;s own lifecycle records carry the behavior&#39;s name for data query (swamp-club#6013, swamp-club#6019) (#4446)</p></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/behavior/lifecycles.md" rel="noopener">.claude/skills/swamp/references/behavior/lifecycles.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/apps.md" rel="noopener">design/surfaces/apps.md</a></div>
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/f33c9cf86d2afcd5df3181e00906d87ece54922d" rel="noopener">f33c9cf8</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4446" rel="noopener">#4446</a>𝗔 <a href="https://swamp-club.com/lab/6013" rel="noopener">lab#6013</a></div>
+</article>
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="commit-swamp-club-swamp-0dbcfe51e63a92b3da046b282ac1d63937631a32">
+<h2><span class="tier A">A</span>audit.query, audit.verify, audit.export and audit.report reply with an error when the query is refused, so the client no longer waits out its timeout (swamp-club#6026) (#4445)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-17T20:26:15Z">2026-12-17T20:26:15Z</time></span><span>serve</span><span>fix</span></div>
+<div class="body"><p>fix(serve): audit.query, audit.verify, audit.export and audit.report reply with an error when the query is refused, so the client no longer waits out its timeout (swamp-club#6026) (#4445)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/0dbcfe51e63a92b3da046b282ac1d63937631a32" rel="noopener">0dbcfe51</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4445" rel="noopener">#4445</a>𝗔 <a href="https://swamp-club.com/lab/6026" rel="noopener">lab#6026</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-cf44b6822ddaabccb02dde04f33afaebd5c2ae61">
+<h2><span class="tier A">A</span>audit.query applies its filters while it reads, and audit.verify checks a range of any size (swamp-club#6021) (#4444)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-17T20:09:17Z">2026-12-17T20:09:17Z</time></span><span>serve</span><span>fix</span></div>
+<div class="body"><p>fix(serve): audit.query applies its filters while it reads, and audit.verify checks a range of any size (swamp-club#6021) (#4444)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/cf44b6822ddaabccb02dde04f33afaebd5c2ae61" rel="noopener">cf44b682</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4444" rel="noopener">#4444</a>𝗔 <a href="https://swamp-club.com/lab/6021" rel="noopener">lab#6021</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-e006317336376b41ece2bf86952d4d6dd4db89fd">
+<h2><span class="tier A">A</span>a versioned data.delete or data.gc tombstone removes its version even if it was never recorded, and a run leaves out a version another writer removed before it committed (swamp-club#5940) (#4443)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-17T20:09:13Z">2026-12-17T20:09:13Z</time></span><span>datastore</span><span>fix</span></div>
+<div class="body"><p>fix(datastore): a versioned data.delete or data.gc tombstone removes its version even if it was never recorded, and a run leaves out a version another writer removed before it committed (swamp-club#5940) (#4443)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/e006317336376b41ece2bf86952d4d6dd4db89fd" rel="noopener">e0063173</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4443" rel="noopener">#4443</a>𝗔 <a href="https://swamp-club.com/lab/5940" rel="noopener">lab#5940</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-09a7a1e8beb7d070dcfbde9a8c7598080135b7a8">
+<h2><span class="tier A">A</span>a transition can require a condition the gate checks before the method runs, refusing as requires_not_met or requires_failed, and swamp behavior lifecycle check evaluates it now (swamp-club#6006) (#4442)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-17T20:05:48Z">2026-12-17T20:05:48Z</time></span><span>lifecycle</span><span>feat</span></div>
+<div class="body"><p>feat(lifecycle): a transition can require a condition the gate checks before the method runs, refusing as requires_not_met or requires_failed, and swamp behavior lifecycle check evaluates it now (swamp-club#6006) (#4442)</p></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/lifecycle-timers-triggers.md" rel="noopener">design/enablers/lifecycle-timers-triggers.md</a></div>
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/09a7a1e8beb7d070dcfbde9a8c7598080135b7a8" rel="noopener">09a7a1e8</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4442" rel="noopener">#4442</a>𝗔 <a href="https://swamp-club.com/lab/6006" rel="noopener">lab#6006</a></div>
+</article>
 <article class="item" id="commit-swamp-club-swamp-2f435beb62a2911ed1811f125665fc716957fd0d">
 <h2><span class="tier A">A</span>host.get on a gated host&#39;s console root, and the host console&#39;s Host view (swamp-club#5934) (#4438)</h2>
 <p class="lede">`feat` change · swamp-club/swamp</p>
@@ -165,7 +293,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp-extensions/commit/c746314af9df545f29379fa72cd4387f7987f463" rel="noopener">c746314a</a>𝗣 <a href="https://github.com/swamp-club/swamp-extensions/pull/820" rel="noopener">#820</a>𝗔 <a href="https://swamp-club.com/lab/5548" rel="noopener">lab#5548</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="commit-swamp-club-swamp-extensions-9c42d8c2add1effc1626198556c223242a269843">
+<article class="item" id="commit-swamp-club-swamp-extensions-9c42d8c2add1effc1626198556c223242a269843">
 <h2><span class="tier A">A</span>apt, dnf and homebrew upgrade record which packages they changed (swamp-club#5872) (#822)</h2>
 <p class="lede">`feat` change · swamp-club/swamp-extensions</p>
 <div class="meta"><span><time datetime="2026-12-15T02:51:29Z">2026-12-15T02:51:29Z</time></span><span>cfgmgmt</span><span>feat</span></div>
@@ -2270,13 +2398,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>275 items across 2 source(s) in this window:
-0 critical, 236 notable, 25 routine,
+<p>291 items across 2 source(s) in this window:
+0 critical, 252 notable, 25 routine,
 14 minor.</p>
-<ul><li><strong>fix</strong> — 131</li><li><strong>feat</strong> — 105</li><li><strong>chore</strong> — 18</li><li><strong>test</strong> — 7</li><li><strong>perf</strong> — 6</li><li><strong>docs</strong> — 6</li></ul></section>
+<ul><li><strong>fix</strong> — 141</li><li><strong>feat</strong> — 111</li><li><strong>chore</strong> — 18</li><li><strong>test</strong> — 7</li><li><strong>perf</strong> — 6</li><li><strong>docs</strong> — 6</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-17T22:01:35.171Z">2026-12-17T22:01:35.171Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-17T23:02:05.541Z">2026-12-17T23:02:05.541Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

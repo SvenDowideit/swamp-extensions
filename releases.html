@@ -111,7 +111,7 @@ footer .ver{color:var(--acc)}
 </ul>
 <p>This is dashboard only, behind <code>SWAMP_EXPERIMENTAL_SERVE_VIA_HOST=1</code>, and works from the list the view already reads. There is no server, libswamp or protocol change. <code>filterWorkspaces</code> and <code>stateCounts</code> are pure helpers in <code>client/host_console_workspaces.ts</code>. <code>design/surfaces/host-console.md</code> describes both features.</p>
 <p>This branch first renamed the backoff state to &quot;backing off&quot; itself. Main had since gained readable stat</p></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/host-console.md" rel="noopener">design/surfaces/host-console.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261218.173656.0-sha.a43d8e3d" rel="noopener">release v20261218.173656.0-sha.a43d8e3d</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/a43d8e3d8128e344998c9ff5211cffc4805558e9" rel="noopener">a43d8e3d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4469" rel="noopener">#4469</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4466" rel="noopener">#4466</a>𝗔 <a href="https://swamp-club.com/lab/6077" rel="noopener">lab#6077</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261218-172016-0-sha-fbd8ab93">
@@ -261,7 +261,7 @@ footer .ver{color:var(--acc)}
 <li><strong><code>datastore status</code></strong> adds <code>commitLog.headCursor</code>: the larger of the compaction point and the commit table&#39;s <code>sqlite_sequence</code>. That never decreases within one store file, across truncation and compaction (property-tested); a bucket or extension restore that replaces the file is the documented exception.</li>
 <li><strong>A filesystem cut-over prints its switch cursor</strong>, with <code>swamp datastore log --since &lt;cursor&gt;</code> as the way to list everything aft</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/repo/reference.md" rel="noopener">.claude/skills/swamp/references/repo/reference.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/repo/references/migrate-v3.md" rel="noopener">.claude/skills/swamp/references/repo/references/migrate-v3.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastores.md" rel="noopener">design/enablers/datastores.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261218.012458.0-sha.3738f9bf" rel="noopener">release v20261218.012458.0-sha.3738f9bf</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/3738f9bf27301f44afe92a25cdc696000664bbe8" rel="noopener">3738f9bf</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4463" rel="noopener">#4463</a>𝗔 <a href="https://swamp-club.com/lab/5782" rel="noopener">lab#5782</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261218-004118-0-sha-694f70e6">
@@ -336,7 +336,7 @@ footer .ver{color:var(--acc)}
 <li><strong><code>swamp repo schema get</code>:</strong> prints a JSON Schema for <code>.swamp.yaml</code> for editors and CI. It refuses unknown keys at the top level and in <code>datastore</code>, and leaves <code>datastore.config</code> open. It is listed with the commands whose stdout carries a value, so log lines stay on stderr.</li>
 <li><strong>Docs:</strong> the team-mode</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/serve/team-mode.md" rel="noopener">.claude/skills/swamp/references/serve/team-mode.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/repo.md" rel="noopener">design/surfaces/repo.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/serve/team-mode.md" rel="noopener">.claude/skills/swamp/references/serve/team-mode.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261217.233314.0-sha.096bf2ae" rel="noopener">release v20261217.233314.0-sha.096bf2ae</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/096bf2ae4736aa09243ea7e937304efbc884e096" rel="noopener">096bf2ae</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4460" rel="noopener">#4460</a></div>
 </article>
 <section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261217-231036-0-sha-2ef81ab9">
@@ -391,7 +391,7 @@ footer .ver{color:var(--acc)}
 <li><strong>Pull keeps <code>dependency-audit.json</code></strong> beside the installed extension, read-only and listed in the lockfile. When present it adds <code>locked</code> (the direct imports) and code from URLs or git, and gives hoisted <code>node_modules</code> packages their installed version.</li>
 <li><strong><code>completeness</code> is <code>complete</code> only when nothing was missed</strong>: the extension is on disk, every kind of its code has a bundle, every bundle was read, and every dependency module was read as a package at a known version. Otherwise it names the gap: <code>not-installed</code>, <code>bundle-missing</code>, <code>bundle-unreadable</code>, <code>no-module-comments</code>, <code>modules-unrecognised</code> or <code>versions-unknown</code>. Packages with no known version are listed by name in `unversi</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension/reference.md" rel="noopener">.claude/skills/swamp/references/extension/reference.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/extensions.md" rel="noopener">design/primitives/extensions.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension/reference.md" rel="noopener">.claude/skills/swamp/references/extension/reference.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261217.230347.0-sha.e339f18b" rel="noopener">release v20261217.230347.0-sha.e339f18b</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/e339f18b4236adb30599c561a0b6244b11856912" rel="noopener">e339f18b</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4457" rel="noopener">#4457</a>𝗔 <a href="https://swamp-club.com/lab/6038" rel="noopener">lab#6038</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261217-225721-0-sha-fb13946c">
@@ -592,7 +592,7 @@ footer .ver{color:var(--acc)}
 <ul>
 <li>A ceiling cannot name the kind, so no</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/access-control.md" rel="noopener">design/enablers/access-control.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-via-host.md" rel="noopener">design/surfaces/serve-via-host.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-workspaces.md" rel="noopener">design/surfaces/serve-workspaces.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-workspaces.md" rel="noopener">design/surfaces/serve-workspaces.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261217.205826.0-sha.b4d03092" rel="noopener">release v20261217.205826.0-sha.b4d03092</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/b4d030925413aefd26c3c928ad011a719956ffe8" rel="noopener">b4d03092</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4448" rel="noopener">#4448</a>𝗔 <a href="https://swamp-club.com/lab/5936" rel="noopener">lab#5936</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261217-205218-0-sha-f33c9cf8">
@@ -2294,7 +2294,7 @@ footer .ver{color:var(--acc)}
 <li>a review checklist.</li>
 <li><strong>Extension guide</strong>: write one method per stage, not one that fetches, prompts and posts</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/architecture/guide.md" rel="noopener">.claude/skills/swamp/references/architecture/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension/guide.md" rel="noopener">.claude/skills/swamp/references/extension/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/guide.md" rel="noopener">.claude/skills/swamp/references/workflow/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/references/design.md" rel="noopener">.claude/skills/swamp/references/workflow/references/design.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/architecture/guide.md" rel="noopener">.claude/skills/swamp/references/architecture/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/guide.md" rel="noopener">.claude/skills/swamp/references/workflow/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/references/design.md" rel="noopener">.claude/skills/swamp/references/workflow/references/design.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261214.203405.0-sha.1b13272c" rel="noopener">release v20261214.203405.0-sha.1b13272c</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1b13272c6f10840c648fa4396b1bdcfb23b30135" rel="noopener">1b13272c</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4365" rel="noopener">#4365</a>𝗔 <a href="https://swamp-club.com/lab/5829" rel="noopener">lab#5829</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261214-202835-0-sha-a0dd3ac1">
@@ -3303,7 +3303,7 @@ footer .ver{color:var(--acc)}
 <li><strong>Docs:</strong> <code>design/surfaces/audit-doctor.md</code> and the swamp skill&#39;s health-checks reference.</li>
 <li><strong>Also fixes swamp-club#5753:</strong> `integration/serve_host_workspace_log</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/troubleshooting/references/health-checks.md" rel="noopener">.claude/skills/swamp/references/troubleshooting/references/health-checks.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/audit-doctor.md" rel="noopener">design/surfaces/audit-doctor.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/audit-doctor.md" rel="noopener">design/surfaces/audit-doctor.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.233322.0-sha.066a3ba0" rel="noopener">release v20261211.233322.0-sha.066a3ba0</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/066a3ba0f3fda25fbda2d0c8c906b2d9968fce9c" rel="noopener">066a3ba0</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4319" rel="noopener">#4319</a>𝗔 <a href="https://swamp-club.com/lab/5753" rel="noopener">lab#5753</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261211-232544-0-sha-9245c8c7">
@@ -8711,7 +8711,117 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/contributing/startup-benchmarks.md" rel="noopener">contributing/startup-benchmarks.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261201.225246.0-sha.958c8108" rel="noopener">release v20261201.225246.0-sha.958c8108</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/958c81080154e72c02a74f2e9ee0269020596d2f" rel="noopener">958c8108</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4094" rel="noopener">#4094</a>𝗔 <a href="https://swamp-club.com/lab/5254" rel="noopener">lab#5254</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261217-011040-0-sha-d99279d1">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261218-184909-0-sha-ee848621">
+<h2><span class="tier C">C</span>swamp 20261218.184909.0-sha.ee848621</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-18T18:54:45Z">2026-12-18T18:54:45Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(test): model_cancel no longer pins the order of alongside runs, and the F43 offline-flush test waits for the old leader&#39;s reply (swamp-club#6101, swamp-club#6103) (#4476)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Two flaky tests, fixed without production changes.</p>
+<ul>
+<li><strong>swamp-club#6101, <code>model_cancel_test</code>:</strong> <code>settleStoppedMethodRuns</code> reports alongside runs in tracker order (<code>started_at DESC</code>). Two runs registered in the same millisecond tie on insertion order, and they swap when the clock ticks between them. Both tests that pinned that order (alongside-cancel, and deferred/interrupted) now compare outcomes sorted by run id. They still assert that the asked-for run comes first.</li>
+<li><strong>swamp-club#6103, fenced-leader F43 offline flush:</strong> the member stops waiting for a reply held past its response deadline, which this test expects (the write lands at the next command). The cuttable proxy records a commit only once its reply arrives, so the assertion could read the online save&#39;s 200 before the old leader&#39;s <code>datastore_v3_writer_fenced</code> reply was recorded. The proxy now counts commits in flight, and the test waits for none before asserting.</li>
+</ul>
+<p>swamp-club#6102 (follower replay hold) is not included. It did not reproduce: 4 of 4 runs passed under full CPU saturation, and traces show the pause always fires on the replay&#39;s second page, far below the revoke. It stays open.</p>
+<h4 class="body-h">Test Plan</h4>
+<ul>
+<li>Reproduced each failure first. A 5 ms gap between run registrations failed the original model_cancel test. A</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261218.184909.0-sha.ee848621" rel="noopener">release v20261218.184909.0-sha.ee848621</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ee848621" rel="noopener">ee848621</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4476" rel="noopener">#4476</a>𝗔 <a href="https://swamp-club.com/lab/6101" rel="noopener">lab#6101</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261218-183448-0-sha-46c97e97">
+<h2><span class="tier C">C</span>swamp 20261218.183448.0-sha.46c97e97</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-18T18:41:08Z">2026-12-18T18:41:08Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(datastore): datastore log --server lists a served datastore&#39;s commits as an admin, a bucket migrate-v3 revert lists what it leaves in v3, and the listing code&#39;s review notes (swamp-club#6061, swamp-club#6062, swamp-club#6063) (#4475)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Follow-ups to swamp-club#5782 (PR #4463), in one change:</p>
+<ul>
+<li><strong>swamp-club#6061: <code>swamp datastore log --server</code>.</strong> A new serve request, <code>datastore.log</code>, answers the same libswamp <code>datastoreLog</code> query from serve&#39;s own commit store.</li>
+<li>It needs <code>admin</code> on <code>access:*</code>, because a commit names subjects a member&#39;s data-read grants may not cover. It is audited as <code>datastore</code>/<code>log</code>.</li>
+<li>A follower forwards it to the leader, whose log is complete.</li>
+<li>Only the explicit flag goes through serve. <code>SWAMP_SERVE_URL</code> and a <code>serverAddress</code> still read the storage itself, because serve&#39;s own checkout carries a <code>serverAddress</code> and a migration reads its log with serve stopped.</li>
+<li><code>--token</code>, <code>--token-file</code> and <code>--ca-cert</code> without <code>--server</code> are refused, as is <code>--repo-dir</code> with <code>--server</code>.</li>
+<li>Paging hints keep <code>--server</code>.</li>
+<li><strong>swamp-club#6062: a bucket or extension <code>migrate-v3 revert</code> lists what it leaves in v3.</strong> The revert already restores the published v3 lineage to count commits past the switch. It now lists them from that copy into the same <code>left-in-v3.json</code> a filesystem revert writes, both on the refusal (whose message names the file) and with <code>--discard-v3-commits</code>.</li>
+<li>Control plane keys are compared byte for byte with the</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261218.183448.0-sha.46c97e97" rel="noopener">release v20261218.183448.0-sha.46c97e97</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/46c97e97" rel="noopener">46c97e97</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4475" rel="noopener">#4475</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4463" rel="noopener">#4463</a>𝗔 <a href="https://swamp-club.com/lab/6061" rel="noopener">lab#6061</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261218-182747-0-sha-3389e03f">
+<h2><span class="tier C">C</span>swamp 20261218.182747.0-sha.3389e03f</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-18T18:33:02Z">2026-12-18T18:33:02Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(serve): the host console&#39;s Host view shows the root workspace and its auth mode, the host&#39;s uptime and its capabilities (swamp-club#6082) (#4474)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>With <code>SWAMP_EXPERIMENTAL_SERVE_VIA_HOST=1</code> set, the host console&#39;s Host view now shows the root workspace and its auth mode, the host&#39;s uptime and the host&#39;s capabilities. An ungated host, a lone serve and the local dashboard are unchanged.</p>
+<ul>
+<li><strong><code>host.get</code> sends the host&#39;s capabilities</strong></li>
+<li>The new <code>capabilities</code> field on the <code>found</code> reply comes from the host record.</li>
+<li>The record is a file any process of the host&#39;s OS user can write, and <code>host.get</code> answers any admitted caller, integration and delegated ones included.</li>
+<li>So the root sends only capability names made of lowercase letters, digits and hyphens, up to 64 characters, at most 16 of them (<code>src/serve/host/host_summary.ts</code>).</li>
+<li>It still never sends the pid or the process start.</li>
+<li>The integration ceiling rule&#39;s reason for <code>host.get</code> now names capabilities.</li>
+<li><strong>The dashboard reads capabilities as optional</strong></li>
+<li><code>hostRecordFrom</code> applies the same rule on its own, without relying on the root.</li>
+<li>A missing or malformed list reads as null and hides only the Capabilities row, not the record.</li>
+<li><strong>Host panel</strong></li>
+<li>The Started row reads &quot;&lt;start&gt;, up 3h 12m&quot;.</li>
+<li>The uptime counts on from the reply on a clock that ticks each second while the tab is in view and stops while it is hidden.</li>
+<li>A Capabilities row shows the names as text, never as a</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261218.182747.0-sha.3389e03f" rel="noopener">release v20261218.182747.0-sha.3389e03f</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/3389e03f" rel="noopener">3389e03f</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4474" rel="noopener">#4474</a>𝗔 <a href="https://swamp-club.com/lab/6082" rel="noopener">lab#6082</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261218-182153-0-sha-dc33940e">
+<h2><span class="tier C">C</span>swamp 20261218.182153.0-sha.dc33940e</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-18T18:26:03Z">2026-12-18T18:26:03Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(dashboard): the host console explains every Held by label and Keep running, points an empty host at New workspace, and says who may read a workspace&#39;s log (swamp-club#6079) (#4473)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>The host console mockup from swamp-club#5922 had three pieces of text the shipped console left out (swamp-club#6079). All of it is behind <code>SWAMP_EXPERIMENTAL_SERVE_VIA_HOST=1</code>. An ungated host, a lone serve and the local dashboard don&#39;t change.</p>
+<ul>
+<li><strong>Legend under the workspace table</strong> (<code>HeldByLegend</code> in <code>ConsoleNotices.tsx</code>). It has one line for every Held by value (Terminal, Stopped by its terminal, Terminal closed, Background, Not running, Unknown) and says Keep running turns a terminal workspace into a background one. The labels come from <code>heldByLabel</code>. The meanings are a <code>Record&lt;ConsoleHeldBy, …&gt;</code>, so the type check fails if a new Held by value has no line. The legend shows only with the table, never while loading, when the list can&#39;t be read, or in the empty state.</li>
+<li><strong>Empty state</strong> (<code>EmptyWorkspaces</code>). It now says a workspace is served at <code>/w/&lt;name&gt;</code>, runs while its terminal stays open, and that New workspace creates an empty one.</li>
+<li><strong>Log header</strong> (<code>WorkspaceLog.tsx</code>). It says reading needs <code>read</code> on <code>workspace-log:&lt;name&gt;</code>, that the root&#39;s admins pass unless a deny refuses them, and that each read is audited. In auth mode <code>none</code>, where <code>decideForCaller</code> allows every request, it says anyone who can reach the host may read it, and that reads are still audit</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261218.182153.0-sha.dc33940e" rel="noopener">release v20261218.182153.0-sha.dc33940e</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/dc33940e" rel="noopener">dc33940e</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4473" rel="noopener">#4473</a>𝗔 <a href="https://swamp-club.com/lab/6079" rel="noopener">lab#6079</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261218-181217-0-sha-37ac8d5d">
+<h2><span class="tier C">C</span>swamp 20261218.181217.0-sha.37ac8d5d</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-18T18:16:31Z">2026-12-18T18:16:31Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(serve): the host console&#39;s details panel counts down to a backing-off workspace&#39;s next try (swamp-club#6081) (#4471)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Part of the host console (swamp-club#5922), behind <code>SWAMP_EXPERIMENTAL_SERVE_VIA_HOST=1</code>. For a workspace in backoff, the details panel now says &quot;The host tries again in 8s.&quot;, ticking each second, and &quot;The host is trying again now.&quot; once that time has passed, until a list read shows the new state. An ungated host, a lone serve and the local dashboard are unchanged.</p>
+<ul>
+<li><strong>Supervisor:</strong> <code>ServeStatus</code> carries <code>retryAt</code>, set only in backoff, and a new backoff window is reported again.</li>
+<li><strong>A retry file, not a status-file field.</strong> The status file&#39;s schema is strict in every shipped binary, and an attach may meet a host of another version, so a new key would make older readers refuse every status file. A gated host instead writes <code>&lt;name&gt;.retry.yaml</code> beside it, only in backoff, holding the retry time and the <code>updatedAt</code> of the status write it belongs to. Every older reader passes over the name.</li>
+<li><strong>Pairing:</strong> the root uses the time only for a status in backoff with the same <code>updatedAt</code>, and the writer gives each status write of a workspace a strictly later <code>updatedAt</code>, so a leftover retry file never applies to a newer status. A link, a non-regular file, a file over 1 KiB or a malformed one reads as null, never as an error naming a host path.</li>
+<li><strong>Failures stay contained.</strong> A retry file the host cannot write is logged and the status</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261218.181217.0-sha.37ac8d5d" rel="noopener">release v20261218.181217.0-sha.37ac8d5d</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/37ac8d5d" rel="noopener">37ac8d5d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4471" rel="noopener">#4471</a>𝗔 <a href="https://swamp-club.com/lab/6081" rel="noopener">lab#6081</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261217-011040-0-sha-d99279d1">
 <h2><span class="tier C">C</span>the lifecycle rules and events design, indexed in design/README.md (swamp-club#5992) (#4430)</h2>
 <p class="lede">`docs` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-17T01:14:29Z">2026-12-17T01:14:29Z</time></span><span>design</span><span>docs</span></div>
@@ -9194,13 +9304,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261202.215009.0-sha.1af75aef" rel="noopener">release v20261202.215009.0-sha.1af75aef</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5341" rel="noopener">#5341</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5342" rel="noopener">#5342</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>383 items across 1 source(s) in this window:
+<p>388 items across 1 source(s) in this window:
 0 critical, 357 notable, 7 routine,
-19 minor.</p>
-<ul><li><strong>fix</strong> — 203</li><li><strong>feat</strong> — 154</li><li><strong>docs</strong> — 12</li><li><strong>test</strong> — 7</li><li><strong>perf</strong> — 6</li><li><strong>refactor</strong> — 1</li></ul></section>
+24 minor.</p>
+<ul><li><strong>fix</strong> — 203</li><li><strong>feat</strong> — 154</li><li><strong>docs</strong> — 12</li><li><strong>test</strong> — 7</li><li><strong>perf</strong> — 6</li><li><strong>changes</strong> — 5</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-18T18:02:31.141Z">2026-12-18T18:02:31.141Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-18T19:03:04.274Z">2026-12-18T19:03:04.274Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

@@ -67,12 +67,12 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6114"><span class="tier A">A</span>feat(serve): read federation shares from the CLI</a><a href="#issue-6118"><span class="tier A">A</span>Regenerate and type-check Azure models nightly</a><a href="#issue-6108"><span class="tier A">A</span>definition_id_index_test: &#39;a known file noted during a listi</a><a href="#issue-6116"><span class="tier A">A</span>Report upstream Azure API changes when models are regenerate</a><a href="#issue-6083"><span class="tier A">A</span>The host console&#39;s Host view lists the root&#39;s recent workspa</a><a href="#issue-6099"><span class="tier A">A</span>extension pull never checks imports in vault, datastore, rep</a><a href="#issue-6078"><span class="tier A">A</span>The host console&#39;s Workspaces view shows the host&#39;s state, a</a><a href="#issue-6092"><span class="tier A">A</span>A parent that waits on a nested child and a signal of its ow</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6109"><span class="tier A">A</span>serve: a parent whose nested child finished first stays susp</a><a href="#issue-6052"><span class="tier A">A</span>One waiting run per item: a wait_for_signal scope names an i</a><a href="#issue-6119"><span class="tier A">A</span>data.get reads the first behavior of any type with a name; a</a><a href="#issue-6114"><span class="tier A">A</span>feat(serve): read federation shares from the CLI</a><a href="#issue-6118"><span class="tier A">A</span>Regenerate and type-check Azure models nightly</a><a href="#issue-6108"><span class="tier A">A</span>definition_id_index_test: &#39;a known file noted during a listi</a><a href="#issue-6116"><span class="tier A">A</span>Report upstream Azure API changes when models are regenerate</a><a href="#issue-6083"><span class="tier A">A</span>The host console&#39;s Host view lists the root&#39;s recent workspa</a></aside><div>
 
 <article class="item" id="issue-6104">
 <h2><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository configuration and security model pages</h2>
 <p class="lede">Security-related change</p>
-<div class="meta"><span><time datetime="2026-12-18T21:08:22.224Z">2026-12-18T21:08:22.224Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-18T22:09:32.296Z">2026-12-18T22:09:32.296Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6104" rel="noopener">lab#6104</a></div>
@@ -100,6 +100,30 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-6109">
+<h2><span class="tier A">A</span>serve: a parent whose nested child finished first stays suspended forever when its own signal wait times out</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-18T22:51:32.752Z">2026-12-18T22:51:32.752Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6109" rel="noopener">lab#6109</a></div>
+</article>
+<article class="item" id="issue-6052">
+<h2><span class="tier A">A</span>One waiting run per item: a wait_for_signal scope names an input, so many runs of one workflow wait on the same key (signals slice S3)</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-18T22:51:22.619Z">2026-12-18T22:51:22.619Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6052" rel="noopener">lab#6052</a></div>
+</article>
+<article class="item" id="issue-6119">
+<h2><span class="tier A">A</span>data.get reads the first behavior of any type with a name; add an optional model type and refuse ambiguous names</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-18T22:32:30.509Z">2026-12-18T22:32:30.509Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6119" rel="noopener">lab#6119</a></div>
 </article>
 <article class="item" id="issue-6114">
 <h2><span class="tier A">A</span>feat(serve): read federation shares from the CLI</h2>
@@ -141,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6083" rel="noopener">lab#6083</a></div>
 </article>
-<article class="item" id="issue-6099">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6099">
 <h2><span class="tier A">A</span>extension pull never checks imports in vault, datastore, report or webhook sources for missing files</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-18T20:28:32.508Z">2026-12-18T20:28:32.508Z</time></span></div>
@@ -165,7 +189,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6092" rel="noopener">lab#6092</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6074">
+<article class="item" id="issue-6074">
 <h2><span class="tier A">A</span>`extension pull` reports imports inside generated TypeScript as missing source files</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-18T19:47:59.647Z">2026-12-18T19:47:59.647Z</time></span></div>
@@ -4550,37 +4574,109 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-6119">
-<h2><span class="tier B">B</span>data.get reads the first behavior of any type with a name; add an optional model type and refuse ambiguous names</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-18T21:57:18.225Z">2026-12-18T21:57:18.225Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6119" rel="noopener">lab#6119</a></div>
-</article>
 <article class="item" id="issue-6044">
 <h2><span class="tier B">B</span>Lifecycle triggers can send a workflow signal: the sending side, inert until the definition accepts signal (slice L4a)</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-18T21:56:41.532Z">2026-12-18T21:56:41.532Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-18T22:53:12.633Z">2026-12-18T22:53:12.633Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6044" rel="noopener">lab#6044</a></div>
 </article>
-<article class="item" id="issue-6052">
-<h2><span class="tier B">B</span>One waiting run per item: a wait_for_signal scope names an input, so many runs of one workflow wait on the same key (signals slice S3)</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-18T21:56:34.300Z">2026-12-18T21:56:34.300Z</time></span></div>
+<article class="item" id="issue-5988">
+<h2><span class="tier B">B</span>swamp-club collective pages, collective extensions API and delete check read from the registry (5919 PR 4)</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-18T22:51:37.550Z">2026-12-18T22:51:37.550Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6052" rel="noopener">lab#6052</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5988" rel="noopener">lab#5988</a></div>
 </article>
-<article class="item" id="issue-6109">
-<h2><span class="tier B">B</span>serve: a parent whose nested child finished first stays suspended forever when its own signal wait times out</h2>
+<article class="item" id="issue-6126">
+<h2><span class="tier B">B</span>Registry runner: sweep killed jobs at start and fail fast on an unresponsive runner (registry sandbox follow-up)</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-18T22:50:56.236Z">2026-12-18T22:50:56.236Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6126" rel="noopener">lab#6126</a></div>
+</article>
+<article class="item" id="issue-5968">
+<h2><span class="tier B">B</span>Docs: hot-reload reference should say every node of a multi-node serve fetches missing extensions, and a follower refuses serve reload</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-18T21:40:56.266Z">2026-12-18T21:40:56.266Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-18T22:46:22.310Z">2026-12-18T22:46:22.310Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6109" rel="noopener">lab#6109</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5968" rel="noopener">lab#5968</a></div>
+</article>
+<article class="item" id="issue-5981">
+<h2><span class="tier B">B</span>Docs: document context.findResource in the extension behavior reference</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-18T22:46:22.058Z">2026-12-18T22:46:22.058Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5981" rel="noopener">lab#5981</a></div>
+</article>
+<article class="item" id="issue-5996">
+<h2><span class="tier B">B</span>Docs: the lifecycle timers and triggers reference says a person&#39;s transition is seen within about five minutes; triggers now see this serve&#39;s on the next tick</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-18T22:46:21.807Z">2026-12-18T22:46:21.807Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5996" rel="noopener">lab#5996</a></div>
+</article>
+<article class="item" id="issue-6009">
+<h2><span class="tier B">B</span>Docs: the behavior get reference should cover --with-lifecycle-graph and model.get withLifecycleGraph</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-18T22:46:21.550Z">2026-12-18T22:46:21.550Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6009" rel="noopener">lab#6009</a></div>
+</article>
+<article class="item" id="issue-6033">
+<h2><span class="tier B">B</span>Docs: the lifecycle reference should cover behavior lifecycle history and the modelName gap on older lifecycle records</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-18T22:46:21.296Z">2026-12-18T22:46:21.296Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6033" rel="noopener">lab#6033</a></div>
+</article>
+<article class="item" id="issue-6053">
+<h2><span class="tier B">B</span>Docs: repository-configuration.md is missing serverAddress, several datastore keys, the unknown-key warnings and swamp repo schema get</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-18T22:46:21.033Z">2026-12-18T22:46:21.033Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6053" rel="noopener">lab#6053</a></div>
+</article>
+<article class="item" id="issue-6060">
+<h2><span class="tier B">B</span>Docs: datastore log and the head cursor in datastore status (manual reference)</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-18T22:46:20.785Z">2026-12-18T22:46:20.785Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6060" rel="noopener">lab#6060</a></div>
+</article>
+<article class="item" id="issue-6064">
+<h2><span class="tier B">B</span>Docs: document trigger.jitter and fanOut.jitter in the workflow and remote execution references</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-18T22:46:20.536Z">2026-12-18T22:46:20.536Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6064" rel="noopener">lab#6064</a></div>
+</article>
+<article class="item" id="issue-6122">
+<h2><span class="tier B">B</span>data list, versions, delete and rename act on the first behavior of any type with a name; take a model type, type the dashboard data route, then refuse ambiguous names</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-18T22:43:36.887Z">2026-12-18T22:43:36.887Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6122" rel="noopener">lab#6122</a></div>
+</article>
+<article class="item" id="issue-6124">
+<h2><span class="tier B">B</span>Nightly Azure regeneration dies fetching the specs: example files are not excluded</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-18T22:37:28.525Z">2026-12-18T22:37:28.525Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6124" rel="noopener">lab#6124</a></div>
 </article>
 <article class="item" id="issue-6088">
 <h2><span class="tier B">B</span>A UAT check swamp-club PRs can call: selected club and CLI tests against the PR&#39;s commit</h2>
@@ -4686,10 +4782,34 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6121">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6127">
+<h2><span class="tier C">C</span>Registry runner: admit only as many jobs as its memory limit holds</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-18T22:48:10.322Z">2026-12-18T22:48:10.322Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6127" rel="noopener">lab#6127</a></div>
+</article>
+<article class="item" id="issue-6125">
+<h2><span class="tier C">C</span>UAT: v3 datastore status schema rejects commitLog.headCursor, which swamp added in Lab 5782</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-18T22:33:29.403Z">2026-12-18T22:33:29.403Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6125" rel="noopener">lab#6125</a></div>
+</article>
+<article class="item" id="issue-6123">
+<h2><span class="tier C">C</span>Docs: the workflows reference&#39;s trigger set and trigger get sections miss --timezone and the timezone and catchUp output fields</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-18T22:25:43.746Z">2026-12-18T22:25:43.746Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6123" rel="noopener">lab#6123</a></div>
+</article>
+<article class="item" id="issue-6121">
 <h2><span class="tier C">C</span>Docs: swamp data get --behavior-type and the same-name warning</h2>
 <p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-18T21:56:31.232Z">2026-12-18T21:56:31.232Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-18T22:10:25.286Z">2026-12-18T22:10:25.286Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6121" rel="noopener">lab#6121</a></div>
@@ -4757,14 +4877,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6102" rel="noopener">lab#6102</a></div>
-</article>
-<article class="item" id="issue-6060">
-<h2><span class="tier C">C</span>Docs: datastore log and the head cursor in datastore status (manual reference)</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-18T18:31:39.040Z">2026-12-18T18:31:39.040Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6060" rel="noopener">lab#6060</a></div>
 </article>
 <article class="item" id="issue-5983">
 <h2><span class="tier C">C</span>Run the live-database and publish end-to-end tests in CI</h2>
@@ -4838,14 +4950,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6072" rel="noopener">lab#6072</a></div>
 </article>
-<article class="item" id="issue-6064">
-<h2><span class="tier C">C</span>Docs: document trigger.jitter and fanOut.jitter in the workflow and remote execution references</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-18T01:49:15.162Z">2026-12-18T01:49:15.162Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6064" rel="noopener">lab#6064</a></div>
-</article>
 <article class="item" id="issue-5593">
 <h2><span class="tier C">C</span>swamp-uat: v3 bucket datastore cases finish in about 1 s and may not run, and the macOS UAT lane has failed 40 of 40 runs</h2>
 <p class="lede">Open issue</p>
@@ -4902,14 +5006,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6046" rel="noopener">lab#6046</a></div>
 </article>
-<article class="item" id="issue-6053">
-<h2><span class="tier C">C</span>Docs: repository-configuration.md is missing serverAddress, several datastore keys, the unknown-key warnings and swamp repo schema get</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-17T23:41:51.133Z">2026-12-17T23:41:51.133Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6053" rel="noopener">lab#6053</a></div>
-</article>
 <article class="item" id="issue-6035">
 <h2><span class="tier C">C</span>swamp-uat: the club stack&#39;s app reads no registry, so extension pages show the unavailable line (UAT red after 6025)</h2>
 <p class="lede">Open issue</p>
@@ -4942,14 +5038,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5990" rel="noopener">lab#5990</a></div>
 </article>
-<article class="item" id="issue-5968">
-<h2><span class="tier C">C</span>Docs: hot-reload reference should say every node of a multi-node serve fetches missing extensions, and a follower refuses serve reload</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-17T21:39:51.490Z">2026-12-17T21:39:51.490Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5968" rel="noopener">lab#5968</a></div>
-</article>
 <article class="item" id="issue-6037">
 <h2><span class="tier C">C</span>swamp skill: document the workspace-log grant kind in the serve guide</h2>
 <p class="lede">Open issue</p>
@@ -4965,14 +5053,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6036" rel="noopener">lab#6036</a></div>
-</article>
-<article class="item" id="issue-6033">
-<h2><span class="tier C">C</span>Docs: the lifecycle reference should cover behavior lifecycle history and the modelName gap on older lifecycle records</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-17T20:38:22.714Z">2026-12-17T20:38:22.714Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6033" rel="noopener">lab#6033</a></div>
 </article>
 <article class="item" id="issue-5940">
 <h2><span class="tier C">C</span>v3: a version another process removed before its run committed it is recorded again by the run&#39;s later commit</h2>
@@ -4998,22 +5078,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6015" rel="noopener">lab#6015</a></div>
 </article>
-<article class="item" id="issue-6009">
-<h2><span class="tier C">C</span>Docs: the behavior get reference should cover --with-lifecycle-graph and model.get withLifecycleGraph</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-17T17:08:09.403Z">2026-12-17T17:08:09.403Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6009" rel="noopener">lab#6009</a></div>
-</article>
-<article class="item" id="issue-5996">
-<h2><span class="tier C">C</span>Docs: the lifecycle timers and triggers reference says a person&#39;s transition is seen within about five minutes; triggers now see this serve&#39;s on the next tick</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-17T16:46:17.118Z">2026-12-17T16:46:17.118Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5996" rel="noopener">lab#5996</a></div>
-</article>
 <article class="item" id="issue-6004">
 <h2><span class="tier C">C</span>Data retention: let definitions opt in to keep data past repo retention, or opt in to expire it</h2>
 <p class="lede">Open issue</p>
@@ -5022,14 +5086,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6004" rel="noopener">lab#6004</a></div>
 </article>
-<article class="item" id="issue-5988">
-<h2><span class="tier C">C</span>swamp-club collective pages, collective extensions API and delete check read from the registry (5919 PR 4)</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-16T22:17:50.149Z">2026-12-16T22:17:50.149Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5988" rel="noopener">lab#5988</a></div>
-</article>
 <article class="item" id="issue-5980">
 <h2><span class="tier C">C</span>Verification workflows create a new behavior per run, so the repo&#39;s data grows without bound</h2>
 <p class="lede">Open issue</p>
@@ -5037,14 +5093,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5980" rel="noopener">lab#5980</a></div>
-</article>
-<article class="item" id="issue-5981">
-<h2><span class="tier C">C</span>Docs: document context.findResource in the extension behavior reference</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-16T21:13:09.348Z">2026-12-16T21:13:09.348Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5981" rel="noopener">lab#5981</a></div>
 </article>
 <article class="item" id="issue-5511">
 <h2><span class="tier C">C</span>Docs: app.yaml type-wide method grants (methods: entry without behavior:, platform 1.10)</h2>
@@ -6207,13 +6255,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>767 items across 1 source(s) in this window:
-4 critical, 556 notable, 17 routine,
-190 minor.</p>
-<ul><li><strong>issues</strong> — 767</li></ul></section>
+<p>773 items across 1 source(s) in this window:
+4 critical, 559 notable, 26 routine,
+184 minor.</p>
+<ul><li><strong>issues</strong> — 773</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-18T22:03:11.546Z">2026-12-18T22:03:11.546Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-18T23:02:08.978Z">2026-12-18T23:02:08.978Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

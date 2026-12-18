@@ -263,7 +263,7 @@ footer .ver{color:var(--acc)}
 <li><strong>swamp-club#6062: a bucket or extension <code>migrate-v3 revert</code> lists what it leaves in v3.</strong> The revert already restores the published v3 lineage to count commits past the switch. It now lists them from that copy into the same <code>left-in-v3.json</code> a filesystem revert writes, both on the refusal (whose message names the file) and with <code>--discard-v3-commits</code>.</li>
 <li>Control plane keys are compared byte for byte with the</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/repo/reference.md" rel="noopener">.claude/skills/swamp/references/repo/reference.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/repo/references/migrate-v3.md" rel="noopener">.claude/skills/swamp/references/repo/references/migrate-v3.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/access-control.md" rel="noopener">design/enablers/access-control.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastores.md" rel="noopener">design/enablers/datastores.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/repo/reference.md" rel="noopener">.claude/skills/swamp/references/repo/reference.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/repo/references/migrate-v3.md" rel="noopener">.claude/skills/swamp/references/repo/references/migrate-v3.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastores.md" rel="noopener">design/enablers/datastores.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261218.183448.0-sha.46c97e97" rel="noopener">release v20261218.183448.0-sha.46c97e97</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/46c97e97188331b0e33bd76dcfa9b12745f43db7" rel="noopener">46c97e97</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4475" rel="noopener">#4475</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4463" rel="noopener">#4463</a>𝗔 <a href="https://swamp-club.com/lab/6061" rel="noopener">lab#6061</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261218-182747-0-sha-3389e03f">
@@ -440,7 +440,7 @@ footer .ver{color:var(--acc)}
 <li><strong>A child&#39;s wake is recorded on the parent step.</strong> When a nested step settles from a finished child, the parent step stores the latest wake that child took as <code>nestedWake</code>: the child&#39;s chain, or none if a person&#39;s signal woke it. This happens in both places a nested step settles: inline, when the child finishes without the parent suspending (a held signal), and in <code>settleNestedWait</code> when the parent resumes. The wake is recorded whatever the child&#39;s outcome, so a parent that allows a child&#39;s failure still carries the chain.</li>
 <li><strong><code>WorkflowRun.latestWake()</code></strong> returns the run&#39;s latest wake: its own waits and its children&#39;s wakes, ordered by the <code>completedAt</code> of the step that</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/signals.md" rel="noopener">design/enablers/signals.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261218.163941.0-sha.ceebfd3a" rel="noopener">release v20261218.163941.0-sha.ceebfd3a</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ceebfd3ac42ce0449b9674a989e809658e69d48f" rel="noopener">ceebfd3a</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4467" rel="noopener">#4467</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4465" rel="noopener">#4465</a>𝗔 <a href="https://swamp-club.com/lab/6087" rel="noopener">lab#6087</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261218-161037-0-sha-81c69677">
@@ -505,7 +505,7 @@ footer .ver{color:var(--acc)}
 <li><strong><code>trigger.jitter: N</code></strong> (needs <code>schedule</code>). The scheduler is unchanged: the fire, dedup claim and watermark happen at the slot, and only the queued run waits, until the slot plus an offset drawn below the gap to the next slot. Reloads, late timers and host sleeps behave exactly as without jitter; drain hands a held run to replay. Manual, API, webhook and catch-up runs never wait, and <code>lastQueueDelayMs</code> counts from the release.</li>
 <li><code>BEHAVIOR_INDEX_VERSION</code> goes to 4: a wor</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/reference.md" rel="noopener">.claude/skills/swamp/references/workflow/reference.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/references/remote-execution.md" rel="noopener">.claude/skills/swamp/references/workflow/references/remote-execution.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/references/remote-execution.md" rel="noopener">.claude/skills/swamp/references/workflow/references/remote-execution.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261218.014708.0-sha.c66f0828" rel="noopener">release v20261218.014708.0-sha.c66f0828</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/c66f08289c4cd631c131352db69f099259b19926" rel="noopener">c66f0828</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4464" rel="noopener">#4464</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261218-012458-0-sha-3738f9bf">
@@ -1080,7 +1080,7 @@ footer .ver{color:var(--acc)}
 <li><strong>Own-type records are schema-checked.</strong> When <code>modelType</code> is the caller&#39;s own type, each record is checked against the spec&#39;s schema; vault references at sensitive places pass the check and come back unresolved. A record that fails (the writer only warns on a mismatch, so such data exists) lands in <code>invalid</code> with a reason and masked issues. <strong>Stored data never makes the call throw</strong>; only bad caller input does (empty fields, a spec the caller&#39;s type doesn&#39;t declare).</li>
 <li><strong>Result shape is <code>{ records, invalid }</code></strong>, not the bare array the issue sketched, so failing records are reported rather than dropped or returned untyped.</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/data-query.md" rel="noopener">design/enablers/data-query.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/data.md" rel="noopener">design/primitives/data.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/data-query.md" rel="noopener">design/enablers/data-query.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261217.145048.0-sha.a0dd8658" rel="noopener">release v20261217.145048.0-sha.a0dd8658</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/a0dd8658d847d147f0f805e0096419baca6ea917" rel="noopener">a0dd8658</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4436" rel="noopener">#4436</a>𝗔 <a href="https://swamp-club.com/lab/5977" rel="noopener">lab#5977</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261217-141932-0-sha-22177572">
@@ -1870,7 +1870,7 @@ footer .ver{color:var(--acc)}
 <li>The file repository forwards the catalog&#39;s existing spec-latest query, one SQLite query per model.</li>
 <li>The composite returns the ephemeral store&#39;s answer, plus the persistent store&#39;s rows for names the ephemeral store does not hold, the same split a</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/data/reference.md" rel="noopener">.claude/skills/swamp/references/data/reference.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261215.175513.0-sha.4de172da" rel="noopener">release v20261215.175513.0-sha.4de172da</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/4de172da18213180705d6958fbd5f95b92da67df" rel="noopener">4de172da</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4393" rel="noopener">#4393</a>𝗔 <a href="https://swamp-club.com/lab/5857" rel="noopener">lab#5857</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261215-174912-0-sha-c3f53087">
@@ -2556,7 +2556,7 @@ footer .ver{color:var(--acc)}
 <li>a review checklist.</li>
 <li><strong>Extension guide</strong>: write one method per stage, not one that fetches, prompts and posts</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/architecture/guide.md" rel="noopener">.claude/skills/swamp/references/architecture/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/guide.md" rel="noopener">.claude/skills/swamp/references/workflow/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/references/design.md" rel="noopener">.claude/skills/swamp/references/workflow/references/design.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/architecture/guide.md" rel="noopener">.claude/skills/swamp/references/architecture/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/references/design.md" rel="noopener">.claude/skills/swamp/references/workflow/references/design.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261214.203405.0-sha.1b13272c" rel="noopener">release v20261214.203405.0-sha.1b13272c</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1b13272c6f10840c648fa4396b1bdcfb23b30135" rel="noopener">1b13272c</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4365" rel="noopener">#4365</a>𝗔 <a href="https://swamp-club.com/lab/5829" rel="noopener">lab#5829</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261214-202835-0-sha-a0dd3ac1">
@@ -4153,7 +4153,7 @@ footer .ver{color:var(--acc)}
 <li><strong>Reporting:</strong></li>
 <li>startup log: a warn</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/serve/guide.md" rel="noopener">.claude/skills/swamp/references/serve/guide.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261210.210135.0-sha.bdec7a12" rel="noopener">release v20261210.210135.0-sha.bdec7a12</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/bdec7a120c5a0bbd295d3147a5feba1fec28e186" rel="noopener">bdec7a12</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4288" rel="noopener">#4288</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261210-191724-0-sha-d45737a2">
@@ -6210,7 +6210,7 @@ footer .ver{color:var(--acc)}
 <li><code>design/surfaces/serve-workspaces.md</code> no longer says swamp-club refuses workspace entries in a consented ceiling. <code>design/surfaces/mcp.md</code> describes the two <code>behavior_run_get</code> changes.</li>
 </ul>
 <h4 class="body-h">Te</h4></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/mcp.md" rel="noopener">design/surfaces/mcp.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261207.163537.0-sha.d3c9e81f" rel="noopener">release v20261207.163537.0-sha.d3c9e81f</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/d3c9e81f5d2fc0be797ba0548197a986c76bc7cb" rel="noopener">d3c9e81f</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4191" rel="noopener">#4191</a>𝗔 <a href="https://swamp-club.com/lab/5469" rel="noopener">lab#5469</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261207-162943-0-sha-44244b74">
@@ -9462,7 +9462,7 @@ footer .ver{color:var(--acc)}
 <ul><li><strong>fix</strong> — 208</li><li><strong>feat</strong> — 161</li><li><strong>docs</strong> — 12</li><li><strong>test</strong> — 7</li><li><strong>perf</strong> — 6</li><li><strong>refactor</strong> — 1</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-18T22:03:11.546Z">2026-12-18T22:03:11.546Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-18T23:02:08.978Z">2026-12-18T23:02:08.978Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

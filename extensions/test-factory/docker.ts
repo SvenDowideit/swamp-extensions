@@ -46,6 +46,7 @@ export function stripAnsi(text: string): string {
 export const run: RunFn = async (bin, args, opts = {}) => {
   const timeoutMs = opts.timeoutMs ?? DEFAULT_CMD_TIMEOUT_MS;
   try {
+    // swamp-quality-ignore deno-command: this extension's whole job is to drive a container CLI; argv array, no shell, every value a caller argument.
     const proc = new Deno.Command(bin, {
       args,
       stdin: opts.stdin === undefined ? "null" : "piped",

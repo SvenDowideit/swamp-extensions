@@ -25,7 +25,7 @@
  * @module
  */
 import { z } from "npm:zod@4";
-import { dirname, isAbsolute, join, resolve } from "jsr:@std/path@1";
+import { dirname, isAbsolute, join, resolve } from "jsr:@std/path@1.1.6";
 import {
   distroByName,
   DISTROS,
@@ -1561,7 +1561,7 @@ export async function resolveApiKey(
 /** Model definition for the containerised extension test factory. */
 export const model = {
   type: "@svendowideit/test-factory",
-  version: "2026.11.12.1",
+  version: "2026.12.18.1",
   globalArguments: GlobalArgsSchema,
   upgrades: [
     {
@@ -1702,6 +1702,29 @@ export const model = {
         "Render report timestamps as <time> elements and localise them in " +
         "the viewer's browser timezone and locale. No schema or argument " +
         "change; existing models upgrade with no changes.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.15.1",
+      description:
+        "Coverage counts the canonical `swamp behavior run <name> <method>` " +
+        "spelling: the parser knows the `behavior` group, attributes a run to " +
+        "the method it names, and treats `behavior` and the legacy `model` " +
+        "group as the same surface. Without this every modern " +
+        "test-factory.yaml reported 0% method coverage. No schema or argument " +
+        "change.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.18.1",
+      description:
+        "Every `swamp behavior run …` command now keeps its own identity in " +
+        "the coverage lists. They were keyed by group and verb alone, so all " +
+        "but the first method collapsed into one entry: a candidate that ran " +
+        "seven methods reported one, and its documented commands were marked " +
+        "uncovered. Both spellings of a method call now share a key, so " +
+        "deduplication still holds across `behavior run` and `model … method " +
+        "run`. No schema or argument change.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],

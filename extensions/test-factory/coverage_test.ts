@@ -83,6 +83,34 @@ Deno.test("parseSwampCommand reads model create with and without --type", () => 
   assertEquals(flag?.type, "@svendowideit/postgres-model");
 });
 
+Deno.test("parseSwampCommand reads behavior run in both forms", () => {
+  // The current spelling puts the instance after the subcommand. Dropping it
+  // from coverage would hide every modern invocation.
+  const instance = parseSwampCommand("swamp behavior run vim setup");
+  assertEquals(instance?.group, "behavior");
+  assertEquals(instance?.verb, "run");
+  assertEquals(instance?.instance, "vim");
+  assertEquals(instance?.method, "setup");
+
+  const typed = parseSwampCommand(
+    "swamp behavior run @svendowideit/vim-controller read vim --input server=x",
+  );
+  assertEquals(typed?.type, "@svendowideit/vim-controller");
+  assertEquals(typed?.method, "read");
+  assertEquals(typed?.instance, "vim");
+});
+
+Deno.test("parseSwampCommand reads behavior create and a bad verb", () => {
+  const created = parseSwampCommand(
+    "swamp behavior create @svendowideit/vim-controller vim",
+  );
+  assertEquals(created?.verb, "create");
+  assertEquals(created?.type, "@svendowideit/vim-controller");
+  assertEquals(created?.instance, "vim");
+  // An unknown verb is prose, not an invocation.
+  assertEquals(parseSwampCommand("swamp behavior becomes a table"), null);
+});
+
 Deno.test("parseSwampCommand reads workflow run", () => {
   const ref = parseSwampCommand("swamp workflow run @svendowideit/gtd");
   assertEquals(ref?.group, "workflow");
@@ -139,6 +167,24 @@ Deno.test("testCommandKeys extracts distinct command keys from steps", () => {
   assertEquals(testCommandKeys(tests), [
     "model.create",
     "model.method.installcaddy",
+  ]);
+});
+
+Deno.test("testCommandKeys keeps two behavior methods distinct", () => {
+  // Every `swamp behavior run …` used to share one key, so all but the first
+  // method vanished from the coverage lists.
+  const tests = [
+    testWithRun(
+      "t",
+      "swamp behavior run advisor ensureSource\n" +
+        "swamp behavior run advisor conceptHistory\n" +
+        "swamp behavior run advisor summarise",
+    ),
+  ];
+  assertEquals(testCommandKeys(tests), [
+    "model.method.concepthistory",
+    "model.method.ensuresource",
+    "model.method.summarise",
   ]);
 });
 
@@ -213,6 +259,29 @@ Deno.test("computeCoverage reports full coverage when tests exercise everything"
   assertEquals(report.surface.methodsCovered, ["@a/b.installCaddy"]);
   assertEquals(report.surface.workflowsCovered, ["flow-one"]);
   assertEquals(report.uncoveredCommands, []);
+});
+
+Deno.test("computeCoverage credits a behavior run to the declared method", () => {
+  // The current spelling must count as strongly as the legacy one, or every
+  // modern test-factory.yaml reports 0% method coverage.
+  const report = computeCoverage({
+    description: "  swamp behavior run vim setup",
+    tests: [testWithRun("t", "swamp behavior run probe-host setup")],
+    typeMethods: [{ type: "@me/vim", methods: ["setup", "read"] }],
+    workflows: [],
+  });
+  assertEquals(report.surface.methodsCovered, ["@me/vim.setup"]);
+  assertEquals(report.documentedCovered, ["swamp behavior run vim setup"]);
+});
+
+Deno.test("computeCoverage does not credit one behavior method to another", () => {
+  const report = computeCoverage({
+    description: "",
+    tests: [testWithRun("t", "swamp behavior run probe-host setup")],
+    typeMethods: [{ type: "@me/vim", methods: ["read"] }],
+    workflows: [],
+  });
+  assertEquals(report.surface.methodsCovered, []);
 });
 
 Deno.test("computeCoverage credits an untyped method run to any type", () => {

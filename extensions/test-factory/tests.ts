@@ -16,7 +16,7 @@
  *
  * @module
  */
-import { parse as parseYaml } from "jsr:@std/yaml@1";
+import { parse as parseYaml } from "jsr:@std/yaml@1.3.0";
 
 /**
  * A per-step expectation.

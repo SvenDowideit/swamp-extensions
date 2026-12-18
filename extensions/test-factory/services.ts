@@ -18,7 +18,7 @@
  *
  * @module
  */
-import { parse as parseYaml } from "jsr:@std/yaml@1";
+import { parse as parseYaml } from "jsr:@std/yaml@1.3.0";
 import { grantProfileById } from "./grants.ts";
 import { allocateSubnet, type Cidr, parseCidr, remapIp } from "./networks.ts";
 

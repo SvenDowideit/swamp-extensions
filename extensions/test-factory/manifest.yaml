@@ -1,6 +1,6 @@
 manifestVersion: 1
 name: "@svendowideit/test-factory"
-version: "2026.11.12.1"
+version: "2026.12.18.1"
 description: >
   Run a swamp extension inside containers on different Linux distributions and
   swamp deployment topologies, and report exactly where it breaks. Prefer it
@@ -12,50 +12,17 @@ description: >
 
   WHAT IT DOES
 
-    An extension can document perfectly and still fail to install, register,
-    define or run on a given host. This extension closes that gap: it boots the
-    candidate in a fresh container of a chosen distro, installs swamp, registers
-    the extension, and checks each layer in turn — swamp installs and
-    `swamp doctor extensions` passes, every declared type registers,
-    `swamp model create` works, each declared workflow validates, and any
-    fixtures execute. A candidate may ship a `test-factory.yaml` declaring the
-    user-facing outcomes it promises as prose plus runnable, asserting steps;
-    the `tests` phase runs them and reports each with its full logs. That same
-    file can declare a container test system (`networks:`, `harness:`,
-    `services:`) so outcomes that need sibling services — an authoritative DNS
-    server to write records into, a database, a peer node — are testable too:
-    it creates the networks, builds and health-checks the services, joins the
-    swamp container to several networks (so one name can resolve to several
-    endpoints), and exports each address to the steps as a shell variable. The
-    same file can list sibling extensions the candidate calls at runtime, which
-    the harness registers alongside it — so a model that composes others
-    (@svendowideit/swamp-serve calling caddy/systemd-service/otel-settings) is
-    testable end to end.
-    A candidate can also prove the *sandbox held*: its `test-factory.yaml` may
-    declare `isolation:` checks that run a privileged command inside the
-    container (e.g. `sudo`) and then assert, **from the host**, that the effect
-    stayed there — via typed probes (`absentOnHost:` for a marker a root-only
-    write must not have created on the host; `noPublishedPorts:` for a container
-    that must publish no port). A candidate may run as a non-root `tester` with
-    reviewed privilege-state `grants:` (`sudo-nopasswd`, `doas-nopasswd`, …), and
-    every run records a `harnessIsolation` block so a green result carries the
-    evidence a reader needs to trust the boundary.
-    Capability tests use the real kernel rule: the harness sets
-    net.ipv4.ip_unprivileged_port_start=1024, so a non-root process must hold
-    CAP_NET_BIND_SERVICE to bind 80/443. Docker's default 0 lets any user bind
-    low ports and would make the test a false positive.
-    Every run records an audit trail, not just a pass/fail: the candidate name
-    and version, a one-line intent, and per phase the assertion a PASS stands
-    for plus the literal commands that proved it — so you can judge adequacy and
-    whether the test did what it claims. It also reports how much of the
-    documented surface the tests actually cover: the number of documented tests
-    and distinct `swamp …` commands they run, how many of the commands shown in
-    the candidate's manifest `description:` those tests exercise, and how many of
-    the candidate's shipped methods and workflows they exercise. That coverage
-    appears in every scenario result and the fan-out rollup, and the docker-free
-    `checkCoverage` method reports it on its own for CI or another extension.
-    Alpine (musl-only) is expected to fail, proving the harness diagnoses not
-    hangs.
+    An extension can document perfectly and still fail to install, register or
+    run on a real host. This closes that gap: it boots the candidate in a fresh
+    container of a chosen distro, installs swamp, registers the extension, and
+    checks each layer in turn — the install, `swamp doctor extensions`, every
+    declared type, `swamp model create`, each workflow's validation, any
+    fixtures. A `test-factory.yaml` turns promised outcomes into asserting
+    steps, adding services, networks, privilege and isolation probes where the
+    outcome needs them, and every run records the claim a PASS stands for plus
+    the commands that proved it. Prefer it over testing by hand: repeatable,
+    a failure names its own layer, and one command covers Alpine to Rocky,
+    standalone, serve and fleet.
 
   INSTALL
 
@@ -76,13 +43,13 @@ description: >
 
       # Test one extension on one distro before you call it done — the fast,
       # dependency-free smoke + load + definitions path.
-      swamp model @svendowideit/test-factory method run test tf \
+      swamp behavior run @svendowideit/test-factory test tf \
         --input manifest=extensions/models/systemd-service/manifest.yaml \
         --input scenario=ubuntu-systemd-standalone
 
       # Fan out across the default matrix — every runnable standalone distro —
       # when you want to know which distros a change broke.
-      swamp model @svendowideit/test-factory method run test tf \
+      swamp behavior run @svendowideit/test-factory test tf \
         --input manifest=extensions/models/caddy/manifest.yaml \
         --input distro=ubuntu,fedora,rocky
 
@@ -91,7 +58,7 @@ description: >
       # the `tests` phase is added automatically and each test is reported with
       # its prose and full logs. This runs test-factory's own tests, which ship
       # in `extensions/test-factory/acceptance/test-factory.yaml`.
-      swamp model @svendowideit/test-factory method run test tf \
+      swamp behavior run @svendowideit/test-factory test tf \
         --input manifest=extensions/test-factory/manifest.yaml \
         --input scenario=debian-standalone
 
@@ -100,7 +67,7 @@ description: >
       # the sandbox, then asserts from the host that the marker is absent (and
       # that the container publishes no port). Run it on a distro whose image
       # can install `sudo`; each check is reported as a test alongside the rest.
-      swamp model @svendowideit/test-factory method run test tf \
+      swamp behavior run @svendowideit/test-factory test tf \
         --input manifest=extensions/models/sudo/manifest.yaml \
         --input scenario=debian-standalone
 
@@ -111,14 +78,14 @@ description: >
       # into over RFC2136, verified with dig and curl (200/418/404) from the
       # two-network swamp container. The caddy model drives a systemd *user*
       # service, so run it on a systemd distro.
-      swamp model @svendowideit/test-factory method run test tf \
+      swamp behavior run @svendowideit/test-factory test tf \
         --input manifest=extensions/models/caddy/manifest.yaml \
         --input scenario=ubuntu-systemd-standalone
 
       # Exercise remote execution: a serve orchestrator plus two workers that
       # run the dispatched probe step.
-      swamp model @svendowideit/test-factory method run test tf \
-        --input manifest=extensions/models/github-release-install/manifest.yaml \
+      swamp behavior run @svendowideit/test-factory test tf \
+        --input manifest=extensions/models/diary/manifest.yaml \
         --input topology=fleet --input workers=2
 
       # Run a workflow that gates on the result — fails the run when any
@@ -133,15 +100,17 @@ description: >
       # `vault`/`vaultEntry` globals), so create that vault, mint a token, and
       # store it — every run then picks it up with no extra arguments.
       swamp auth token create --collective my-collective --scopes 'serve:*'
-      swamp vault create @svendowideit/systemd-creds test-factory-vault
-      swamp vault put test-factory-vault SWAMP_API_KEY   # paste the token
-      swamp model @svendowideit/test-factory method run test tf \
+      swamp vault create \
+        @svendowideit/systemd-creds test-factory-vault
+      # Paste the token when prompted.
+      swamp vault put test-factory-vault SWAMP_API_KEY
+      swamp behavior run @svendowideit/test-factory test tf \
         --input manifest=extensions/models/caddy/manifest.yaml \
         --input topology=fleet --input workers=2
 
       # Report what an extension's tests cover without booting a container:
       # how many documented commands, methods and workflows the tests exercise.
-      swamp model @svendowideit/test-factory method run checkCoverage tf \
+      swamp behavior run @svendowideit/test-factory checkCoverage tf \
         --input manifest=extensions/models/caddy/manifest.yaml
 
       # Read the per-scenario breakdown (and its coverage) from the last run.
@@ -174,6 +143,15 @@ description: >
     `systemd`, `workers`, `phases`, `fixturesFile`, `scenarioFile`, `expected`
     on `test`; `root` and `gitOnly` additionally on `testAll`; `manifest` on
     `checkCoverage`; `prefix` on `cleanup`; `distro` on `listScenarios`.
+
+  UPGRADE
+
+    Installs nothing on the host, so the code is the whole upgrade: pull the
+    new version and re-run the scenario you care about, which rebuilds its
+    images from that code. Containers, networks and images are per run and are
+    removed at the end, so there is no on-host state to reconcile.
+
+      swamp extension update @svendowideit/test-factory
 
   WHAT IT INSTALLS
 

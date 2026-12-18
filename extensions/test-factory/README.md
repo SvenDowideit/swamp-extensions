@@ -52,7 +52,8 @@ tests:
         expect: { exitCode: 0 }
       - name: run
         run: >
-          swamp model @acme/thing method run check check-me --input repo=$REPO
+          swamp behavior run @acme/thing check check-me \
+          --input repo=$REPO
         expect:
           exitCode: 0
           outputContains: [caddy_]        # stdout or stderr
@@ -215,13 +216,13 @@ Run either with:
 
 ```sh
 # The DNS suite.
-swamp model @svendowideit/test-factory method run test tf \
+swamp behavior run @svendowideit/test-factory test tf \
   --input manifest=extensions/models/caddy/manifest.yaml \
   --input scenario=ubuntu-systemd-standalone
 
 # The full serve + telemetry stack (needs more network: caddyserver.com, the
 # otelcol release, and the OpenObserve image).
-swamp model @svendowideit/test-factory method run test tf \
+swamp behavior run @svendowideit/test-factory test tf \
   --input manifest=extensions/models/swamp-serve/manifest.yaml \
   --input scenario=ubuntu-systemd-standalone
 ```
@@ -411,7 +412,7 @@ from the last run:
 
 ```sh
 # Compute (or recompute) coverage without booting a container:
-swamp model @svendowideit/test-factory method run checkCoverage tf \
+swamp behavior run @svendowideit/test-factory checkCoverage tf \
   --input manifest=extensions/models/caddy/manifest.yaml
 
 # The stored coverage resource for that manifest (all the lists):
@@ -474,7 +475,7 @@ existing `runAs`/`grants` grouping. One invocation then runs only those tests
 and the groups they belong to:
 
 ```sh
-swamp model @svendowideit/test-factory method run test tf \
+swamp behavior run @svendowideit/test-factory test tf \
   --input manifest=extensions/models/caddy/manifest.yaml \
   --input scenario=ubuntu-systemd-standalone \
   --input onlyTests=setcap-already-applied-does-not-call-sudo
@@ -485,14 +486,14 @@ swamp model @svendowideit/test-factory method run test tf \
 List the catalog before you choose something to run:
 
 ```sh
-swamp model @svendowideit/test-factory method run listScenarios tf
+swamp behavior run @svendowideit/test-factory listScenarios tf
 ```
 
 Test one extension on one distro — the fast, dependency-free smoke + load +
 definitions path, and the first thing to run after changing an extension:
 
 ```sh
-swamp model @svendowideit/test-factory method run test tf \
+swamp behavior run @svendowideit/test-factory test tf \
   --input manifest=extensions/models/systemd-service/manifest.yaml \
   --input scenario=ubuntu-systemd-standalone
 ```
@@ -500,7 +501,7 @@ swamp model @svendowideit/test-factory method run test tf \
 Fan out across distros to see which ones a change broke:
 
 ```sh
-swamp model @svendowideit/test-factory method run test tf \
+swamp behavior run @svendowideit/test-factory test tf \
   --input manifest=extensions/models/caddy/manifest.yaml \
   --input distro=ubuntu,fedora,rocky --input systemd=true
 ```
@@ -509,7 +510,7 @@ Exercise remote execution — a serve orchestrator plus two enrolled workers tha
 run the dispatched probe step:
 
 ```sh
-swamp model @svendowideit/test-factory method run test tf \
+swamp behavior run @svendowideit/test-factory test tf \
   --input manifest=extensions/models/github-release-install/manifest.yaml \
   --input topology=fleet --input workers=2
 ```
@@ -533,7 +534,7 @@ swamp vault create @svendowideit/systemd-creds test-factory-vault
 swamp vault put test-factory-vault SWAMP_API_KEY
 
 # 4. Run any serve/fleet scenario — SWAMP_API_KEY is now set in the containers.
-swamp model @svendowideit/test-factory method run test tf \
+swamp behavior run @svendowideit/test-factory test tf \
   --input manifest=extensions/models/github-release-install/manifest.yaml \
   --input topology=fleet --input workers=2
 
@@ -556,7 +557,7 @@ see whether the outcomes its README promises actually hold on a given host. When
 the candidate ships a `test-factory.yaml`, the `tests` phase is auto-enabled:
 
 ```sh
-swamp model @svendowideit/test-factory method run test tf \
+swamp behavior run @svendowideit/test-factory test tf \
   --input manifest=extensions/models/github-release-install/manifest.yaml \
   --input scenario=debian-standalone
 ```
@@ -570,7 +571,7 @@ used, so this is the single command an automated agent should run, and many are
 safe to run in parallel (each run gets its own container and its own daemon):
 
 ```sh
-swamp model @svendowideit/test-factory method run test tf \
+swamp behavior run @svendowideit/test-factory test tf \
   --input manifest=<candidate>/manifest.yaml \
   --input scenario=ubuntu-systemd-standalone
 ```
@@ -579,8 +580,10 @@ It writes one `result` resource per scenario plus a `rollup`, and prints the
 pointers to read them back:
 
 ```sh
-swamp data query 'modelName == "tf" && name == "<scenario>"' --select content
-swamp data query 'modelName == "tf" && name == "rollup"' --select content
+swamp data query 'modelName == "tf" && name == "<scenario>"' \
+  --select content
+swamp data query 'modelName == "tf" && name == "rollup"' \
+  --select content
 ```
 
 Narrow a run with `--input phases=tests` (only the candidate's documented
@@ -611,7 +614,7 @@ cat > fixtures.yaml <<'YAML'
   expectContains: caddy_2
 YAML
 
-swamp model @svendowideit/test-factory method run test tf \
+swamp behavior run @svendowideit/test-factory test tf \
   --input manifest=extensions/models/github-release-install/manifest.yaml \
   --input scenario=debian-standalone \
   --input phases=fixtures --input fixturesFile=fixtures.yaml
@@ -638,6 +641,20 @@ Read the per-scenario breakdown from the last run:
 
 ```sh
 swamp report get @svendowideit/test-factory-report --model tf --markdown
+```
+
+## Upgrade
+
+This extension installs nothing on the host, so the code is the whole upgrade:
+pull the new version and the next scenario builds its images from the code it
+now has. Containers, networks and images are per run and are removed at the end
+unless `keepOnFailure` is set, so there is no on-host state to reconcile.
+
+```sh
+# Pull the new version, then re-run the scenario you care about.
+swamp extension update @svendowideit/test-factory
+swamp behavior run @svendowideit/test-factory checkCoverage tf \
+  --input manifest=extensions/models/caddy/manifest.yaml
 ```
 
 ## Details
@@ -768,7 +785,7 @@ self-test above.
 swamp extension fmt manifest.yaml --json
 
 # End-to-end, against this very extension (Debian is the fast choice).
-swamp model @svendowideit/test-factory method run test tf \
+swamp behavior run @svendowideit/test-factory test tf \
   --input manifest=extensions/test-factory/manifest.yaml \
   --input scenario=debian-standalone
 ```

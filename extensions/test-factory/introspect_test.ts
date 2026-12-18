@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { join } from "jsr:@std/path@1";
+import { join } from "jsr:@std/path@1.1.6";
 import {
   extractTypeFromSource,
   inspectExtension,

@@ -8,7 +8,7 @@
  *
  * @module
  */
-import { basename, dirname, extname, join, resolve } from "jsr:@std/path@1";
+import { basename, dirname, extname, join, resolve } from "jsr:@std/path@1.1.6";
 import type { TypeMethods } from "./coverage.ts";
 
 /** The subset of an extension manifest the factory needs. */

@@ -118,6 +118,18 @@ const KNOWN: Record<string, Set<string> | null> = {
     "type",
     "validate",
   ]),
+  behavior: new Set([
+    "cancel",
+    "create",
+    "delete",
+    "edit",
+    "get",
+    "list",
+    "run",
+    "search",
+    "type",
+    "validate",
+  ]),
   workflow: new Set([
     "cancel",
     "create",
@@ -283,6 +295,40 @@ export function parseSwampCommand(line: string): CommandRef | null {
     return ref;
   }
 
+  if (group === "behavior") {
+    // The current spelling, which puts the name after the subcommand:
+    //   swamp behavior run <instance> <method> [--input …]
+    //   swamp behavior run <@type> <method> <instance> [--input …]
+    ref.verb = tokens[2] ?? "";
+    if (ref.verb === "run") {
+      const first = verbToken(tokens[3]);
+      const second = verbToken(tokens[4]);
+      if (first.startsWith("@")) {
+        ref.type = first;
+        ref.method = second;
+        ref.instance = firstPositional(tokens, 5);
+      } else {
+        ref.instance = first;
+        ref.method = second;
+      }
+    } else if (ref.verb === "create") {
+      const first = firstPositional(tokens, 3);
+      if (first && first.startsWith("@")) {
+        ref.type = first;
+        ref.instance = firstPositional(tokens, 4);
+      } else {
+        ref.instance = first;
+      }
+    } else if (
+      ref.verb === "get" || ref.verb === "edit" || ref.verb === "delete"
+    ) {
+      const first = firstPositional(tokens, 3);
+      if (first && first.startsWith("@")) ref.type = first;
+      else ref.instance = first;
+    }
+    return ref;
+  }
+
   if (group === "workflow") {
     ref.verb = tokens[2] ?? "";
     if (
@@ -323,10 +369,14 @@ export function extractCommands(text: string): CommandRef[] {
  * names are always dropped.
  */
 export function documentationKey(ref: CommandRef): string {
-  if (ref.group === "model" && ref.verb === "method" && ref.method) {
-    const m = normalizeName(ref.method);
-    return ref.type
-      ? `model.method.${normalizeName(ref.type)}.${m}`
+  // A method call, whichever spelling it uses: `swamp model … method run` or
+  // the current `swamp behavior run`. Both name the same method, so the key is
+  // the same and two methods on one type stay distinct.
+  const call = methodRef(ref);
+  if (call && call.method) {
+    const m = normalizeName(call.method);
+    return call.type
+      ? `model.method.${normalizeName(call.type)}.${m}`
       : `model.method.${m}`;
   }
   if (ref.group === "model") return `model.${normalizeName(ref.verb)}`;
@@ -352,21 +402,48 @@ function typeCompatible(a?: string, b?: string): boolean {
   return normalizeName(a) === normalizeName(b);
 }
 
+/** `behavior` is the current name of the group `model` used to spell. */
+function sameGroup(a: string, b: string): boolean {
+  const norm = (group: string) => group === "behavior" ? "model" : group;
+  return norm(a) === norm(b);
+}
+
 /**
- * Whether a tested command `t` exercises a documented/declared command `d`.
+ * A command that runs one method, whichever spelling it uses.
  *
- * Matching is type-aware for model methods (so a shared method name across two
- * types is not over-counted) and by name for workflows. For every other verb
- * (`create`, `get`, …) any test with the same group and verb counts, matching
- * the previous behaviour.
+ * `swamp behavior run <name> <method>` replaced
+ * `swamp model <name> method run <method>`; both name a method, so coverage
+ * must treat them as the same thing.
+ */
+function methodRef(
+  ref: CommandRef,
+): { type?: string; method?: string } | null {
+  if (ref.group === "model" && ref.verb === "method") {
+    return { type: ref.type, method: ref.method };
+  }
+  if (ref.group === "behavior" && ref.verb === "run") {
+    return { type: ref.type, method: ref.method };
+  }
+  return null;
+}
+
+/**
+ * Whether a tested command `t` exercises a documented or declared command `d`.
+ *
+ * Matching is type-aware (a shared method name across two types is not
+ * over-counted), name-based for workflows, and spelling-agnostic for methods:
+ * `behavior run` and `model … method run` name the same thing.
  */
 function exercises(d: CommandRef, t: CommandRef): boolean {
-  if (d.group !== t.group || d.verb !== t.verb) return false;
-  if (d.group === "model" && d.verb === "method") {
-    return Boolean(d.method) && Boolean(t.method) &&
-      normalizeName(d.method!) === normalizeName(t.method!) &&
-      typeCompatible(d.type, t.type);
+  const dm = methodRef(d);
+  const tm = methodRef(t);
+  if (dm || tm) {
+    if (!dm || !tm) return false;
+    return Boolean(dm.method) && Boolean(tm.method) &&
+      normalizeName(dm.method!) === normalizeName(tm.method!) &&
+      typeCompatible(dm.type, tm.type);
   }
+  if (!sameGroup(d.group, t.group) || d.verb !== t.verb) return false;
   if (d.group === "workflow" && d.verb === "run") {
     return Boolean(d.workflow) && Boolean(t.workflow) &&
       normalizeName(d.workflow!) === normalizeName(t.workflow!);

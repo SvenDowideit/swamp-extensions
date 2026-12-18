@@ -67,8 +67,174 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html" class="active">Releases</a><a href="issues.html">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261217-225721-0-sha-fb13946c"><span class="tier A">A</span>the host console&#39;s details panel shows the selected workspac</a><a href="#release-swamp-club-swamp-v20261217-224439-0-sha-f6cafe9b"><span class="tier A">A</span>the host console Activity view keeps the newest 2000 events </a><a href="#release-swamp-club-swamp-v20261217-223906-0-sha-fd47a6ce"><span class="tier A">A</span>a rollback or orphan reclaim of a version never staged stage</a><a href="#release-swamp-club-swamp-v20261217-220042-0-sha-252eb5b4"><span class="tier A">A</span>the serve attach and hung-renewal lock tests no longer race </a><a href="#release-swamp-club-swamp-v20261217-215418-0-sha-d725609d"><span class="tier A">A</span>the Activity history loads the newest events of the window, </a><a href="#release-swamp-club-swamp-v20261217-213557-0-sha-dc939305"><span class="tier A">A</span>a v3 team follower logs why its connection to the leader fai</a><a href="#release-swamp-club-swamp-v20261217-210918-0-sha-171998d6"><span class="tier A">A</span>audit.rotate-key replies with an error when the vault write </a><a href="#release-swamp-club-swamp-v20261217-205826-0-sha-b4d03092"><span class="tier A">A</span>workspace.log reads and follows a hosted workspace&#39;s log, be</a><a href="#release-swamp-club-swamp-v20261217-205218-0-sha-f33c9cf8"><span class="tier A">A</span>behavior lifecycle history and model.lifecycle.history list </a><a href="#release-swamp-club-swamp-v20261217-202638-0-sha-0dbcfe51"><span class="tier A">A</span>audit.query, audit.verify, audit.export and audit.report rep</a><a href="#release-swamp-club-swamp-v20261217-201135-0-sha-cf44b682"><span class="tier A">A</span>audit.query applies its filters while it reads, and audit.ve</a><a href="#release-swamp-club-swamp-v20261217-200607-0-sha-09a7a1e8"><span class="tier A">A</span>a transition can require a condition the gate checks before </a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20261218-014708-0-sha-c66f0828"><span class="tier A">A</span>fanOut.jitter and trigger.jitter spread lane starts and sche</a><a href="#release-swamp-club-swamp-v20261218-012458-0-sha-3738f9bf"><span class="tier A">A</span>swamp datastore log lists v3 commits after a cursor, datasto</a><a href="#release-swamp-club-swamp-v20261218-004118-0-sha-694f70e6"><span class="tier A">A</span>the token reveal test&#39;s fixture expires 30 days from now, no</a><a href="#release-swamp-club-swamp-v20261218-000746-0-sha-660b82d8"><span class="tier A">A</span>log templates no longer interpolate conditional prose, so pi</a><a href="#release-swamp-club-swamp-v20261217-233314-0-sha-096bf2ae"><span class="tier A">A</span>.swamp.yaml warns about unknown and misplaced keys, and swam</a><a href="#release-swamp-club-swamp-v20261217-231036-0-sha-2ef81ab9"><span class="tier A">A</span>the refuseRootKey unregistered-repo test checks for the answ</a><a href="#release-swamp-club-swamp-v20261217-230347-0-sha-e339f18b"><span class="tier A">A</span>extension list --packages reports the packages inside each i</a><a href="#release-swamp-club-swamp-v20261217-225721-0-sha-fb13946c"><span class="tier A">A</span>the host console&#39;s details panel shows the selected workspac</a><a href="#release-swamp-club-swamp-v20261217-224439-0-sha-f6cafe9b"><span class="tier A">A</span>the host console Activity view keeps the newest 2000 events </a><a href="#release-swamp-club-swamp-v20261217-223906-0-sha-fd47a6ce"><span class="tier A">A</span>a rollback or orphan reclaim of a version never staged stage</a><a href="#release-swamp-club-swamp-v20261217-220042-0-sha-252eb5b4"><span class="tier A">A</span>the serve attach and hung-renewal lock tests no longer race </a><a href="#release-swamp-club-swamp-v20261217-215418-0-sha-d725609d"><span class="tier A">A</span>the Activity history loads the newest events of the window, </a></aside><div>
 
+<article class="item" id="release-swamp-club-swamp-v20261218-014708-0-sha-c66f0828">
+<h2><span class="tier A">A</span>fanOut.jitter and trigger.jitter spread lane starts and scheduled runs over a random window (swamp-club#6041) (#4464)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-18T01:52:08Z">2026-12-18T01:52:08Z</time></span><span>workflow</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(workflow): fanOut.jitter and trigger.jitter spread lane starts and scheduled runs over a random window (swamp-club#6041) (#4464)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>A scheduled <code>fanOut</code> job started every lane in the same second, so serve took every dispatch, and every worker&#39;s bundle fetch, at once (swamp-club#6041). This adds a random start delay in two places:</p>
+<ul>
+<li><strong><code>fanOut.jitter: N</code></strong> (whole seconds, 1–3600), beside <code>rollout</code> so a plain fan-out gets it too. Each lane waits a random 0–N s from the start of its batch before its first step: the job&#39;s start for a plain fan-out, each batch&#39;s start in a rollout, and only the lanes a resume re-runs. A lane that waited for a <code>concurrency</code> slot past its offset starts at once, so the spread is one window per batch. A cancel or handover ends the wait with the lane&#39;s steps pending. Each delayed lane sends <code>job_fanout_lane_delayed</code> (<code>w-1 - starts in 7.3s (jitter)</code> in log mode); older remote clients never receive it, since serve sends fan-out events only on request.</li>
+<li><strong><code>trigger.jitter: N</code></strong> (needs <code>schedule</code>). The scheduler is unchanged: the fire, dedup claim and watermark happen at the slot, and only the queued run waits, until the slot plus an offset drawn below the gap to the next slot. Reloads, late timers and host sleeps behave exactly as without jitter; drain hands a held run to replay. Manual, API, webhook and catch-up runs never wait, and <code>lastQueueDelayMs</code> counts from the release.</li>
+<li><code>BEHAVIOR_INDEX_VERSION</code> goes to 4: a wor</li>
+</ul></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/reference.md" rel="noopener">.claude/skills/swamp/references/workflow/reference.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/references/remote-execution.md" rel="noopener">.claude/skills/swamp/references/workflow/references/remote-execution.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/remote-execution.md" rel="noopener">design/enablers/remote-execution.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/workflows.md" rel="noopener">design/primitives/workflows.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261218.014708.0-sha.c66f0828" rel="noopener">release v20261218.014708.0-sha.c66f0828</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/c66f08289c4cd631c131352db69f099259b19926" rel="noopener">c66f0828</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4464" rel="noopener">#4464</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261218-012458-0-sha-3738f9bf">
+<h2><span class="tier A">A</span>swamp datastore log lists v3 commits after a cursor, datastore status shows a head cursor, and a filesystem migrate-v3 revert lists what it leaves in v3 (swamp-club#5782) (#4463)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-18T01:29:53Z">2026-12-18T01:29:53Z</time></span><span>datastore</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(datastore): swamp datastore log lists v3 commits after a cursor, datastore status shows a head cursor, and a filesystem migrate-v3 revert lists what it leaves in v3 (swamp-club#5782) (#4463)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>swamp-club#5782: after a filesystem <code>migrate-v3 cutover</code>, an operator running <code>swamp serve</code> had no way to see which commits v3 held beyond the frozen v2, nor what a revert would leave behind. A filesystem revert already works when v3 holds commits of its own (no flag needed); what was missing was visibility, and the docs implied otherwise.</p>
+<ul>
+<li><strong><code>swamp datastore log [--since &lt;cursor&gt;] [--limit &lt;n&gt;] [--json]</code></strong>: a read-only listing of a v3 datastore&#39;s commits, read from the storage <code>.swamp.yaml</code> names (serve may be running). Each entry has cursor, time, principal or writer host, partition kind, effect, subject and up to 20 record keys. With <code>--since</code>, oldest first and paged by <code>nextCursor</code>; without it, the newest. A cursor below the compaction point is refused, naming the point. It refuses a v2 datastore and <code>--server</code>.</li>
+<li><strong><code>datastore status</code></strong> adds <code>commitLog.headCursor</code>: the larger of the compaction point and the commit table&#39;s <code>sqlite_sequence</code>. That never decreases within one store file, across truncation and compaction (property-tested); a bucket or extension restore that replaces the file is the documented exception.</li>
+<li><strong>A filesystem cut-over prints its switch cursor</strong>, with <code>swamp datastore log --since &lt;cursor&gt;</code> as the way to list everything aft</li>
+</ul></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/repo/reference.md" rel="noopener">.claude/skills/swamp/references/repo/reference.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/repo/references/migrate-v3.md" rel="noopener">.claude/skills/swamp/references/repo/references/migrate-v3.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastores.md" rel="noopener">design/enablers/datastores.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261218.012458.0-sha.3738f9bf" rel="noopener">release v20261218.012458.0-sha.3738f9bf</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/3738f9bf27301f44afe92a25cdc696000664bbe8" rel="noopener">3738f9bf</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4463" rel="noopener">#4463</a>𝗔 <a href="https://swamp-club.com/lab/5782" rel="noopener">lab#5782</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261218-004118-0-sha-694f70e6">
+<h2><span class="tier A">A</span>the token reveal test&#39;s fixture expires 30 days from now, not at 2026-12-18T00:00Z, so it no longer fails on every branch (swamp-club#6056) (#4462)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-18T00:46:40Z">2026-12-18T00:46:40Z</time></span><span>test</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(test): the token reveal test&#39;s fixture expires 30 days from now, not at 2026-12-18T00:00Z, so it no longer fails on every branch (swamp-club#6056) (#4462)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p><code>src/libswamp/access/token_reveal_test.ts</code> built its fixture token with a fixed <code>expiresAt</code> of <code>2026-12-18T00:00:00.000Z</code>. <code>serverTokenReveal</code> compares <code>expiresAt</code> against <code>Date.now()</code>, so since midnight UTC on 2026-12-18 the test &quot;serverTokenReveal: reveals the full token credential&quot; gets <code>expired: true</code> instead of <code>false</code>. It fails on main and every branch, which fails verify-build&#39;s run-tests step for all of them.</p>
+<p>The fixture&#39;s expiry is now 30 days after the current time, so the token is never expired when the test runs. This is a test-only change: <code>token_reveal.ts</code> is untouched.</p>
+<p>Fixes swamp-club#6056.</p>
+<h4 class="body-h">Test Plan</h4>
+<ul>
+<li>Reproduced before the fix: <code>deno run test src/libswamp/access/token_reveal_test.ts</code> gave 10 passed, 1 failed (<code>expired: true</code> vs <code>false</code>).</li>
+<li>After the fix: 11 passed, 0 failed.</li>
+<li>verify-build, verify-reviews and verify-skills passed for commit 51517a0 (13 steps succeeded, 4 skipped by guard); attestation posted.</li>
+</ul>
+<p>🤖 Generated with <a href="https://claude.com/claude-code" rel="noopener">Claude Code</a></p>
+<p>---</p>
+<h4 class="body-h">Installation</h4>
+<p><strong>macOS (Apple Silicon):</strong></p>
+<p>```bash</p>
+<p>curl -L <a href="https://github.com/swamp-club/swamp/releases/download/v20261218.004118.0-sha.694f70e6/swamp-darwin-aarch64" rel="noopener">https://github.com/swamp-club/swamp/releases/download/v20261218.004118.0-sha.694f70e6/swamp-darwin-aarch64</a> -o swamp</p>
+<p>chmod +x swamp &amp;&amp; sudo mv swamp /usr/local/bin/</p>
+<p>```</p>
+<p><strong>macOS (Intel):</strong></p>
+<p>```bash</p>
+<p>curl -L <a href="https://github.com/swamp" rel="noopener">https://github.com/swamp</a></p></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261218.004118.0-sha.694f70e6" rel="noopener">release v20261218.004118.0-sha.694f70e6</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/694f70e684678dde58ffa02f7bcbbbb2e1519138" rel="noopener">694f70e6</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4462" rel="noopener">#4462</a>𝗔 <a href="https://swamp-club.com/lab/6056" rel="noopener">lab#6056</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261218-000746-0-sha-660b82d8">
+<h2><span class="tier A">A</span>log templates no longer interpolate conditional prose, so piped output and log files drop stray quoted fragments (swamp-club#6054) (#4461)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-18T00:12:33Z">2026-12-18T00:12:33Z</time></span><span>logging</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(logging): log templates no longer interpolate conditional prose, so piped output and log files drop stray quoted fragments (swamp-club#6054) (#4461)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Non-TTY log output (piped stderr and the run-log files) renders every interpolated value with <code>Deno.inspect</code>, so a string prints quoted. Eleven LogTape templates interpolated a ternary that picked prose (swamp-club#6054):</p>
+<ul>
+<li>an empty branch printed a stray quoted empty string, e.g. <code>Rebuilding the local read model because &quot;entry&quot;&quot;&quot;; a command cut short resumes it</code>;</li>
+<li>a prose or plural branch printed in quotes, e.g. <code>failed&quot; after it was sent&quot;: …</code> or <code>3 &quot;entries&quot; repaired</code>.</li>
+</ul>
+<p>Changes:</p>
+<ul>
+<li><strong>Eleven sites</strong> now choose between two log calls, so the prose is template text and only values are interpolated. Wording, level and category are unchanged. The sites are the read-model rebuild warning and base-load resume, config-tier adoption, leader forward failure, control-plane read, issue search, grant remediation, control-plane vault init, extension catalog cleanup and repair, and the catch-up repair warning.</li>
+<li><strong>Fitness rule:</strong> <code>integration/logtape_quoted_interpolation_rules_test.ts</code> refuses a ternary with a literal string branch inside a LogTape interpolation, pinned to zero offenders. <code>??</code> and <code>||</code> fallbacks stay allowed, since their literal is a placeholder value. Self-tests cover the detector.</li>
+<li><strong>AGENTS.md:</strong> the LogTape bullet now says never to interpolate prose.</li>
+</ul>
+<p>TTY output and OTel log bodies a</p></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/AGENTS.md" rel="noopener">AGENTS.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261218.000746.0-sha.660b82d8" rel="noopener">release v20261218.000746.0-sha.660b82d8</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/660b82d81b45a4ee3df9c7bbe9dfe7fa8c76ab69" rel="noopener">660b82d8</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4461" rel="noopener">#4461</a>𝗔 <a href="https://swamp-club.com/lab/6054" rel="noopener">lab#6054</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261217-233314-0-sha-096bf2ae">
+<h2><span class="tier A">A</span>.swamp.yaml warns about unknown and misplaced keys, and swamp repo schema get prints its JSON Schema (swamp-club#6003) (#4460)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-17T23:38:24Z">2026-12-17T23:38:24Z</time></span><span>repo</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(repo): .swamp.yaml warns about unknown and misplaced keys, and swamp repo schema get prints its JSON Schema (swamp-club#6003) (#4460)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p><code>.swamp.yaml</code> accepted any key without a word, so a key in the wrong place had no effect and the failure that followed named the wrong cause (swamp-club#6003, reported by bixu). A member checkout with <code>serverAddress</code> inside <code>datastore</code> went straight to the S3 bucket and failed with <code>datastore_format_marker_unreadable</code> and an AWS credentials error.</p>
+<ul>
+<li><strong>Warnings:</strong> reading <code>.swamp.yaml</code> warns once per key about an unknown key at the top level or in the <code>datastore</code> block, and says where a known key belongs when it sits in the wrong block. An unknown key on an extension datastore is pointed at <code>datastore.config</code>. Keys are kept as written, never refused.</li>
+<li><strong>Startup warnings reach the user:</strong> warnings raised by the startup read, before logging starts, are queued and shown once it does. This also covers the existing <code>garbageCollection</code> and <code>resourceSize</code> warnings on commands that never read the file again. When startup warnings are hidden, the queue is left for the command&#39;s own read, matching the released binary.</li>
+<li><strong><code>swamp repo schema get</code>:</strong> prints a JSON Schema for <code>.swamp.yaml</code> for editors and CI. It refuses unknown keys at the top level and in <code>datastore</code>, and leaves <code>datastore.config</code> open. It is listed with the commands whose stdout carries a value, so log lines stay on stderr.</li>
+<li><strong>Docs:</strong> the team-mode</li>
+</ul></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/serve/team-mode.md" rel="noopener">.claude/skills/swamp/references/serve/team-mode.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/repo.md" rel="noopener">design/surfaces/repo.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261217.233314.0-sha.096bf2ae" rel="noopener">release v20261217.233314.0-sha.096bf2ae</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/096bf2ae4736aa09243ea7e937304efbc884e096" rel="noopener">096bf2ae</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4460" rel="noopener">#4460</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261217-231036-0-sha-2ef81ab9">
+<h2><span class="tier A">A</span>the refuseRootKey unregistered-repo test checks for the answers 503 wording, not any 503 a random temp path can hold (swamp-club#6039) (#4459)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-17T23:15:21Z">2026-12-17T23:15:21Z</time></span><span>test</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(test): the refuseRootKey unregistered-repo test checks for the answers 503 wording, not any 503 a random temp path can hold (swamp-club#6039) (#4459)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Fixes swamp-club#6039. <code>refuseRootKey: an unregistered repo gets the import command and its address</code> asserted that the refusal message contains no <code>503</code> at all. That message names the repo folder, which sits under a random <code>Deno.makeTempDir</code> path, so a path containing <code>503</code> failed the test. The assert now checks for <code>answers 503</code>, the sentence it means to exclude. Only this test file changes.</p>
+<h4 class="body-h">Test Plan</h4>
+<ul>
+<li>A temp dir prefix holding <code>503</code> failed the old test every time; the fixed test passes with it.</li>
+<li>Making the refusal always add the 503 sentence fails the fixed check.</li>
+<li>verify-build, verify-reviews and verify-skills passed.</li>
+</ul>
+<p>🤖 Generated with <a href="https://claude.com/claude-code" rel="noopener">Claude Code</a></p>
+<p>---</p>
+<h4 class="body-h">Installation</h4>
+<p><strong>macOS (Apple Silicon):</strong></p>
+<p>```bash</p>
+<p>curl -L <a href="https://github.com/swamp-club/swamp/releases/download/v20261217.231036.0-sha.2ef81ab9/swamp-darwin-aarch64" rel="noopener">https://github.com/swamp-club/swamp/releases/download/v20261217.231036.0-sha.2ef81ab9/swamp-darwin-aarch64</a> -o swamp</p>
+<p>chmod +x swamp &amp;&amp; sudo mv swamp /usr/local/bin/</p>
+<p>```</p>
+<p><strong>macOS (Intel):</strong></p>
+<p>```bash</p>
+<p>curl -L <a href="https://github.com/swamp-club/swamp/releases/download/v20261217.231036.0-sha.2ef81ab9/swamp-darwin-x86_64" rel="noopener">https://github.com/swamp-club/swamp/releases/download/v20261217.231036.0-sha.2ef81ab9/swamp-darwin-x86_64</a> -o swamp</p>
+<p>chmod +x swamp &amp;&amp; sudo mv swamp /usr/local/bin/</p>
+<p>```</p>
+<p><strong>Linux (x86_64):</strong></p>
+<p>```bash</p>
+<p>curl -L <a href="https://github.com/swamp-club/swamp/releases/download/v20261217.231036.0-sha.2ef81ab9/swamp-linux-x86_64" rel="noopener">https://github.com/swamp-club/swamp/releases/download/v20261217.231036.0-sha.2ef81ab9/swamp-linux-x86_64</a> -o swamp</p>
+<p>chmod +x swamp &amp;&amp; sud</p></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261217.231036.0-sha.2ef81ab9" rel="noopener">release v20261217.231036.0-sha.2ef81ab9</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/2ef81ab945ce9500f7888c7b9fc66699711a504d" rel="noopener">2ef81ab9</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4459" rel="noopener">#4459</a>𝗔 <a href="https://swamp-club.com/lab/6039" rel="noopener">lab#6039</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261217-230347-0-sha-e339f18b">
+<h2><span class="tier A">A</span>extension list --packages reports the packages inside each installed extension, read from disk only (swamp-club#6038) (#4457)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-17T23:09:20Z">2026-12-17T23:09:20Z</time></span><span>extensions</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(extensions): extension list --packages reports the packages inside each installed extension, read from disk only (swamp-club#6038) (#4457)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p><code>swamp extension list --packages</code> reports the npm and JSR packages inside each installed extension, and inside the repository&#39;s own extension code, read only from what an install leaves on disk. It works offline and for every existing install, with no re-pull.</p>
+<ul>
+<li><strong>Source of truth: the built bundles.</strong> Each bundle keeps a module comment per module that names the registry, package and exact version of everything it holds, indirect packages included. Deno&#39;s <code>node_modules/.deno/&lt;name&gt;@&lt;version&gt;</code> layout and peer-dependency copies are read from the raw path.</li>
+<li><strong><code>direct</code></strong> marks packages the extension&#39;s installed source imports.</li>
+<li><strong>Pull keeps <code>dependency-audit.json</code></strong> beside the installed extension, read-only and listed in the lockfile. When present it adds <code>locked</code> (the direct imports) and code from URLs or git, and gives hoisted <code>node_modules</code> packages their installed version.</li>
+<li><strong><code>completeness</code> is <code>complete</code> only when nothing was missed</strong>: the extension is on disk, every kind of its code has a bundle, every bundle was read, and every dependency module was read as a package at a known version. Otherwise it names the gap: <code>not-installed</code>, <code>bundle-missing</code>, <code>bundle-unreadable</code>, <code>no-module-comments</code>, <code>modules-unrecognised</code> or <code>versions-unknown</code>. Packages with no known version are listed by name in `unversi</li>
+</ul></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension/reference.md" rel="noopener">.claude/skills/swamp/references/extension/reference.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/extensions.md" rel="noopener">design/primitives/extensions.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261217.230347.0-sha.e339f18b" rel="noopener">release v20261217.230347.0-sha.e339f18b</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/e339f18b4236adb30599c561a0b6244b11856912" rel="noopener">e339f18b</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4457" rel="noopener">#4457</a>𝗔 <a href="https://swamp-club.com/lab/6038" rel="noopener">lab#6038</a></div>
+</article>
 <article class="item" id="release-swamp-club-swamp-v20261217-225721-0-sha-fb13946c">
 <h2><span class="tier A">A</span>the host console&#39;s details panel shows the selected workspace&#39;s log tail and follows it while the panel is open (swamp-club#5937) (#4455)</h2>
 <p class="lede">`feat` change · swamp-club/swamp</p>
@@ -175,7 +341,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261217.215418.0-sha.d725609d" rel="noopener">release v20261217.215418.0-sha.d725609d</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/d725609d517ed4cb237939524f9ee0d1aeb8001d" rel="noopener">d725609d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4451" rel="noopener">#4451</a>𝗔 <a href="https://swamp-club.com/lab/6017" rel="noopener">lab#6017</a></div>
 </article>
-<article class="item" id="release-swamp-club-swamp-v20261217-213557-0-sha-dc939305">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261217-213557-0-sha-dc939305">
 <h2><span class="tier A">A</span>a v3 team follower logs why its connection to the leader failed (swamp-club#6000) (#4450)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-17T21:40:54Z">2026-12-17T21:40:54Z</time></span><span>serve</span><span>fix</span></div>
@@ -359,7 +525,7 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/lifecycle-timers-triggers.md" rel="noopener">design/enablers/lifecycle-timers-triggers.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261217.200607.0-sha.09a7a1e8" rel="noopener">release v20261217.200607.0-sha.09a7a1e8</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/09a7a1e8beb7d070dcfbde9a8c7598080135b7a8" rel="noopener">09a7a1e8</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4442" rel="noopener">#4442</a>𝗔 <a href="https://swamp-club.com/lab/6006" rel="noopener">lab#6006</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261217-182908-0-sha-6320b890">
+<article class="item" id="release-swamp-club-swamp-v20261217-182908-0-sha-6320b890">
 <h2><span class="tier A">A</span>warn when a queryData predicate picks by modelType and name without specName (swamp-club#5979) (#4441)</h2>
 <p class="lede">`feat` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-17T18:34:11Z">2026-12-17T18:34:11Z</time></span><span>extensions</span><span>feat</span></div>
@@ -8386,173 +8552,7 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/contributing/startup-benchmarks.md" rel="noopener">contributing/startup-benchmarks.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261201.225246.0-sha.958c8108" rel="noopener">release v20261201.225246.0-sha.958c8108</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/958c81080154e72c02a74f2e9ee0269020596d2f" rel="noopener">958c8108</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4094" rel="noopener">#4094</a>𝗔 <a href="https://swamp-club.com/lab/5254" rel="noopener">lab#5254</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261218-014708-0-sha-c66f0828">
-<h2><span class="tier C">C</span>swamp 20261218.014708.0-sha.c66f0828</h2>
-<p class="lede">Change (untyped) · swamp-club/swamp</p>
-<div class="meta"><span><time datetime="2026-12-18T01:52:08Z">2026-12-18T01:52:08Z</time></span></div>
-<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
-<ul>
-<li>feat(workflow): fanOut.jitter and trigger.jitter spread lane starts and scheduled runs over a random window (swamp-club#6041) (#4464)</li>
-</ul>
-<h4 class="body-h">Summary</h4>
-<p>A scheduled <code>fanOut</code> job started every lane in the same second, so serve took every dispatch, and every worker&#39;s bundle fetch, at once (swamp-club#6041). This adds a random start delay in two places:</p>
-<ul>
-<li><strong><code>fanOut.jitter: N</code></strong> (whole seconds, 1–3600), beside <code>rollout</code> so a plain fan-out gets it too. Each lane waits a random 0–N s from the start of its batch before its first step: the job&#39;s start for a plain fan-out, each batch&#39;s start in a rollout, and only the lanes a resume re-runs. A lane that waited for a <code>concurrency</code> slot past its offset starts at once, so the spread is one window per batch. A cancel or handover ends the wait with the lane&#39;s steps pending. Each delayed lane sends <code>job_fanout_lane_delayed</code> (<code>w-1 - starts in 7.3s (jitter)</code> in log mode); older remote clients never receive it, since serve sends fan-out events only on request.</li>
-<li><strong><code>trigger.jitter: N</code></strong> (needs <code>schedule</code>). The scheduler is unchanged: the fire, dedup claim and watermark happen at the slot, and only the queued run waits, until the slot plus an offset drawn below the gap to the next slot. Reloads, late timers and host sleeps behave exactly as without jitter; drain hands a held run to replay. Manual, API, webhook and catch-up runs never wait, and <code>lastQueueDelayMs</code> counts from the release.</li>
-<li><code>BEHAVIOR_INDEX_VERSION</code> goes to 4: a wor</li>
-</ul></div>
-
-<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261218.014708.0-sha.c66f0828" rel="noopener">release v20261218.014708.0-sha.c66f0828</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/c66f0828" rel="noopener">c66f0828</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4464" rel="noopener">#4464</a></div>
-</article>
-<article class="item" id="release-swamp-club-swamp-v20261218-012458-0-sha-3738f9bf">
-<h2><span class="tier C">C</span>swamp 20261218.012458.0-sha.3738f9bf</h2>
-<p class="lede">Change (untyped) · swamp-club/swamp</p>
-<div class="meta"><span><time datetime="2026-12-18T01:29:53Z">2026-12-18T01:29:53Z</time></span></div>
-<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
-<ul>
-<li>feat(datastore): swamp datastore log lists v3 commits after a cursor, datastore status shows a head cursor, and a filesystem migrate-v3 revert lists what it leaves in v3 (swamp-club#5782) (#4463)</li>
-</ul>
-<h4 class="body-h">Summary</h4>
-<p>swamp-club#5782: after a filesystem <code>migrate-v3 cutover</code>, an operator running <code>swamp serve</code> had no way to see which commits v3 held beyond the frozen v2, nor what a revert would leave behind. A filesystem revert already works when v3 holds commits of its own (no flag needed); what was missing was visibility, and the docs implied otherwise.</p>
-<ul>
-<li><strong><code>swamp datastore log [--since &lt;cursor&gt;] [--limit &lt;n&gt;] [--json]</code></strong>: a read-only listing of a v3 datastore&#39;s commits, read from the storage <code>.swamp.yaml</code> names (serve may be running). Each entry has cursor, time, principal or writer host, partition kind, effect, subject and up to 20 record keys. With <code>--since</code>, oldest first and paged by <code>nextCursor</code>; without it, the newest. A cursor below the compaction point is refused, naming the point. It refuses a v2 datastore and <code>--server</code>.</li>
-<li><strong><code>datastore status</code></strong> adds <code>commitLog.headCursor</code>: the larger of the compaction point and the commit table&#39;s <code>sqlite_sequence</code>. That never decreases within one store file, across truncation and compaction (property-tested); a bucket or extension restore that replaces the file is the documented exception.</li>
-<li><strong>A filesystem cut-over prints its switch cursor</strong>, with <code>swamp datastore log --since &lt;cursor&gt;</code> as the way to list everything aft</li>
-</ul></div>
-
-<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261218.012458.0-sha.3738f9bf" rel="noopener">release v20261218.012458.0-sha.3738f9bf</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/3738f9bf" rel="noopener">3738f9bf</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4463" rel="noopener">#4463</a>𝗔 <a href="https://swamp-club.com/lab/5782" rel="noopener">lab#5782</a></div>
-</article>
-<article class="item" id="release-swamp-club-swamp-v20261218-004118-0-sha-694f70e6">
-<h2><span class="tier C">C</span>swamp 20261218.004118.0-sha.694f70e6</h2>
-<p class="lede">Change (untyped) · swamp-club/swamp</p>
-<div class="meta"><span><time datetime="2026-12-18T00:46:40Z">2026-12-18T00:46:40Z</time></span></div>
-<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
-<ul>
-<li>fix(test): the token reveal test&#39;s fixture expires 30 days from now, not at 2026-12-18T00:00Z, so it no longer fails on every branch (swamp-club#6056) (#4462)</li>
-</ul>
-<h4 class="body-h">Summary</h4>
-<p><code>src/libswamp/access/token_reveal_test.ts</code> built its fixture token with a fixed <code>expiresAt</code> of <code>2026-12-18T00:00:00.000Z</code>. <code>serverTokenReveal</code> compares <code>expiresAt</code> against <code>Date.now()</code>, so since midnight UTC on 2026-12-18 the test &quot;serverTokenReveal: reveals the full token credential&quot; gets <code>expired: true</code> instead of <code>false</code>. It fails on main and every branch, which fails verify-build&#39;s run-tests step for all of them.</p>
-<p>The fixture&#39;s expiry is now 30 days after the current time, so the token is never expired when the test runs. This is a test-only change: <code>token_reveal.ts</code> is untouched.</p>
-<p>Fixes swamp-club#6056.</p>
-<h4 class="body-h">Test Plan</h4>
-<ul>
-<li>Reproduced before the fix: <code>deno run test src/libswamp/access/token_reveal_test.ts</code> gave 10 passed, 1 failed (<code>expired: true</code> vs <code>false</code>).</li>
-<li>After the fix: 11 passed, 0 failed.</li>
-<li>verify-build, verify-reviews and verify-skills passed for commit 51517a0 (13 steps succeeded, 4 skipped by guard); attestation posted.</li>
-</ul>
-<p>🤖 Generated with <a href="https://claude.com/claude-code" rel="noopener">Claude Code</a></p>
-<p>---</p>
-<h4 class="body-h">Installation</h4>
-<p><strong>macOS (Apple Silicon):</strong></p>
-<p>```bash</p>
-<p>curl -L <a href="https://github.com/swamp-club/swamp/releases/download/v20261218.004118.0-sha.694f70e6/swamp-darwin-aarch64" rel="noopener">https://github.com/swamp-club/swamp/releases/download/v20261218.004118.0-sha.694f70e6/swamp-darwin-aarch64</a> -o swamp</p>
-<p>chmod +x swamp &amp;&amp; sudo mv swamp /usr/local/bin/</p>
-<p>```</p>
-<p><strong>macOS (Intel):</strong></p>
-<p>```bash</p>
-<p>curl -L <a href="https://github.com/swamp" rel="noopener">https://github.com/swamp</a></p></div>
-
-<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261218.004118.0-sha.694f70e6" rel="noopener">release v20261218.004118.0-sha.694f70e6</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/694f70e6" rel="noopener">694f70e6</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4462" rel="noopener">#4462</a>𝗔 <a href="https://swamp-club.com/lab/6056" rel="noopener">lab#6056</a></div>
-</article>
-<article class="item" id="release-swamp-club-swamp-v20261218-000746-0-sha-660b82d8">
-<h2><span class="tier C">C</span>swamp 20261218.000746.0-sha.660b82d8</h2>
-<p class="lede">Change (untyped) · swamp-club/swamp</p>
-<div class="meta"><span><time datetime="2026-12-18T00:12:33Z">2026-12-18T00:12:33Z</time></span></div>
-<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
-<ul>
-<li>fix(logging): log templates no longer interpolate conditional prose, so piped output and log files drop stray quoted fragments (swamp-club#6054) (#4461)</li>
-</ul>
-<h4 class="body-h">Summary</h4>
-<p>Non-TTY log output (piped stderr and the run-log files) renders every interpolated value with <code>Deno.inspect</code>, so a string prints quoted. Eleven LogTape templates interpolated a ternary that picked prose (swamp-club#6054):</p>
-<ul>
-<li>an empty branch printed a stray quoted empty string, e.g. <code>Rebuilding the local read model because &quot;entry&quot;&quot;&quot;; a command cut short resumes it</code>;</li>
-<li>a prose or plural branch printed in quotes, e.g. <code>failed&quot; after it was sent&quot;: …</code> or <code>3 &quot;entries&quot; repaired</code>.</li>
-</ul>
-<p>Changes:</p>
-<ul>
-<li><strong>Eleven sites</strong> now choose between two log calls, so the prose is template text and only values are interpolated. Wording, level and category are unchanged. The sites are the read-model rebuild warning and base-load resume, config-tier adoption, leader forward failure, control-plane read, issue search, grant remediation, control-plane vault init, extension catalog cleanup and repair, and the catch-up repair warning.</li>
-<li><strong>Fitness rule:</strong> <code>integration/logtape_quoted_interpolation_rules_test.ts</code> refuses a ternary with a literal string branch inside a LogTape interpolation, pinned to zero offenders. <code>??</code> and <code>||</code> fallbacks stay allowed, since their literal is a placeholder value. Self-tests cover the detector.</li>
-<li><strong>AGENTS.md:</strong> the LogTape bullet now says never to interpolate prose.</li>
-</ul>
-<p>TTY output and OTel log bodies a</p></div>
-
-<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261218.000746.0-sha.660b82d8" rel="noopener">release v20261218.000746.0-sha.660b82d8</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/660b82d8" rel="noopener">660b82d8</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4461" rel="noopener">#4461</a>𝗔 <a href="https://swamp-club.com/lab/6054" rel="noopener">lab#6054</a></div>
-</article>
-<article class="item" id="release-swamp-club-swamp-v20261217-233314-0-sha-096bf2ae">
-<h2><span class="tier C">C</span>swamp 20261217.233314.0-sha.096bf2ae</h2>
-<p class="lede">Change (untyped) · swamp-club/swamp</p>
-<div class="meta"><span><time datetime="2026-12-17T23:38:24Z">2026-12-17T23:38:24Z</time></span></div>
-<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
-<ul>
-<li>feat(repo): .swamp.yaml warns about unknown and misplaced keys, and swamp repo schema get prints its JSON Schema (swamp-club#6003) (#4460)</li>
-</ul>
-<h4 class="body-h">Summary</h4>
-<p><code>.swamp.yaml</code> accepted any key without a word, so a key in the wrong place had no effect and the failure that followed named the wrong cause (swamp-club#6003, reported by bixu). A member checkout with <code>serverAddress</code> inside <code>datastore</code> went straight to the S3 bucket and failed with <code>datastore_format_marker_unreadable</code> and an AWS credentials error.</p>
-<ul>
-<li><strong>Warnings:</strong> reading <code>.swamp.yaml</code> warns once per key about an unknown key at the top level or in the <code>datastore</code> block, and says where a known key belongs when it sits in the wrong block. An unknown key on an extension datastore is pointed at <code>datastore.config</code>. Keys are kept as written, never refused.</li>
-<li><strong>Startup warnings reach the user:</strong> warnings raised by the startup read, before logging starts, are queued and shown once it does. This also covers the existing <code>garbageCollection</code> and <code>resourceSize</code> warnings on commands that never read the file again. When startup warnings are hidden, the queue is left for the command&#39;s own read, matching the released binary.</li>
-<li><strong><code>swamp repo schema get</code>:</strong> prints a JSON Schema for <code>.swamp.yaml</code> for editors and CI. It refuses unknown keys at the top level and in <code>datastore</code>, and leaves <code>datastore.config</code> open. It is listed with the commands whose stdout carries a value, so log lines stay on stderr.</li>
-<li><strong>Docs:</strong> the team-mode</li>
-</ul></div>
-
-<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261217.233314.0-sha.096bf2ae" rel="noopener">release v20261217.233314.0-sha.096bf2ae</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/096bf2ae" rel="noopener">096bf2ae</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4460" rel="noopener">#4460</a></div>
-</article>
-<article class="item" id="release-swamp-club-swamp-v20261217-231036-0-sha-2ef81ab9">
-<h2><span class="tier C">C</span>swamp 20261217.231036.0-sha.2ef81ab9</h2>
-<p class="lede">Change (untyped) · swamp-club/swamp</p>
-<div class="meta"><span><time datetime="2026-12-17T23:15:21Z">2026-12-17T23:15:21Z</time></span></div>
-<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
-<ul>
-<li>fix(test): the refuseRootKey unregistered-repo test checks for the answers 503 wording, not any 503 a random temp path can hold (swamp-club#6039) (#4459)</li>
-</ul>
-<h4 class="body-h">Summary</h4>
-<p>Fixes swamp-club#6039. <code>refuseRootKey: an unregistered repo gets the import command and its address</code> asserted that the refusal message contains no <code>503</code> at all. That message names the repo folder, which sits under a random <code>Deno.makeTempDir</code> path, so a path containing <code>503</code> failed the test. The assert now checks for <code>answers 503</code>, the sentence it means to exclude. Only this test file changes.</p>
-<h4 class="body-h">Test Plan</h4>
-<ul>
-<li>A temp dir prefix holding <code>503</code> failed the old test every time; the fixed test passes with it.</li>
-<li>Making the refusal always add the 503 sentence fails the fixed check.</li>
-<li>verify-build, verify-reviews and verify-skills passed.</li>
-</ul>
-<p>🤖 Generated with <a href="https://claude.com/claude-code" rel="noopener">Claude Code</a></p>
-<p>---</p>
-<h4 class="body-h">Installation</h4>
-<p><strong>macOS (Apple Silicon):</strong></p>
-<p>```bash</p>
-<p>curl -L <a href="https://github.com/swamp-club/swamp/releases/download/v20261217.231036.0-sha.2ef81ab9/swamp-darwin-aarch64" rel="noopener">https://github.com/swamp-club/swamp/releases/download/v20261217.231036.0-sha.2ef81ab9/swamp-darwin-aarch64</a> -o swamp</p>
-<p>chmod +x swamp &amp;&amp; sudo mv swamp /usr/local/bin/</p>
-<p>```</p>
-<p><strong>macOS (Intel):</strong></p>
-<p>```bash</p>
-<p>curl -L <a href="https://github.com/swamp-club/swamp/releases/download/v20261217.231036.0-sha.2ef81ab9/swamp-darwin-x86_64" rel="noopener">https://github.com/swamp-club/swamp/releases/download/v20261217.231036.0-sha.2ef81ab9/swamp-darwin-x86_64</a> -o swamp</p>
-<p>chmod +x swamp &amp;&amp; sudo mv swamp /usr/local/bin/</p>
-<p>```</p>
-<p><strong>Linux (x86_64):</strong></p>
-<p>```bash</p>
-<p>curl -L <a href="https://github.com/swamp-club/swamp/releases/download/v20261217.231036.0-sha.2ef81ab9/swamp-linux-x86_64" rel="noopener">https://github.com/swamp-club/swamp/releases/download/v20261217.231036.0-sha.2ef81ab9/swamp-linux-x86_64</a> -o swamp</p>
-<p>chmod +x swamp &amp;&amp; sud</p></div>
-
-<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261217.231036.0-sha.2ef81ab9" rel="noopener">release v20261217.231036.0-sha.2ef81ab9</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/2ef81ab9" rel="noopener">2ef81ab9</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4459" rel="noopener">#4459</a>𝗔 <a href="https://swamp-club.com/lab/6039" rel="noopener">lab#6039</a></div>
-</article>
-<article class="item" id="release-swamp-club-swamp-v20261217-230347-0-sha-e339f18b">
-<h2><span class="tier C">C</span>swamp 20261217.230347.0-sha.e339f18b</h2>
-<p class="lede">Change (untyped) · swamp-club/swamp</p>
-<div class="meta"><span><time datetime="2026-12-17T23:09:20Z">2026-12-17T23:09:20Z</time></span></div>
-<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
-<ul>
-<li>feat(extensions): extension list --packages reports the packages inside each installed extension, read from disk only (swamp-club#6038) (#4457)</li>
-</ul>
-<h4 class="body-h">Summary</h4>
-<p><code>swamp extension list --packages</code> reports the npm and JSR packages inside each installed extension, and inside the repository&#39;s own extension code, read only from what an install leaves on disk. It works offline and for every existing install, with no re-pull.</p>
-<ul>
-<li><strong>Source of truth: the built bundles.</strong> Each bundle keeps a module comment per module that names the registry, package and exact version of everything it holds, indirect packages included. Deno&#39;s <code>node_modules/.deno/&lt;name&gt;@&lt;version&gt;</code> layout and peer-dependency copies are read from the raw path.</li>
-<li><strong><code>direct</code></strong> marks packages the extension&#39;s installed source imports.</li>
-<li><strong>Pull keeps <code>dependency-audit.json</code></strong> beside the installed extension, read-only and listed in the lockfile. When present it adds <code>locked</code> (the direct imports) and code from URLs or git, and gives hoisted <code>node_modules</code> packages their installed version.</li>
-<li><strong><code>completeness</code> is <code>complete</code> only when nothing was missed</strong>: the extension is on disk, every kind of its code has a bundle, every bundle was read, and every dependency module was read as a package at a known version. Otherwise it names the gap: <code>not-installed</code>, <code>bundle-missing</code>, <code>bundle-unreadable</code>, <code>no-module-comments</code>, <code>modules-unrecognised</code> or <code>versions-unknown</code>. Packages with no known version are listed by name in `unversi</li>
-</ul></div>
-
-<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261217.230347.0-sha.e339f18b" rel="noopener">release v20261217.230347.0-sha.e339f18b</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/e339f18b" rel="noopener">e339f18b</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4457" rel="noopener">#4457</a>𝗔 <a href="https://swamp-club.com/lab/6038" rel="noopener">lab#6038</a></div>
-</article>
-<article class="item" id="release-swamp-club-swamp-v20261217-011040-0-sha-d99279d1">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261217-011040-0-sha-d99279d1">
 <h2><span class="tier C">C</span>the lifecycle rules and events design, indexed in design/README.md (swamp-club#5992) (#4430)</h2>
 <p class="lede">`docs` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-17T01:14:29Z">2026-12-17T01:14:29Z</time></span><span>design</span><span>docs</span></div>
@@ -9036,12 +9036,12 @@ footer .ver{color:var(--acc)}
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
 <p>376 items across 1 source(s) in this window:
-0 critical, 343 notable, 7 routine,
-26 minor.</p>
-<ul><li><strong>fix</strong> — 196</li><li><strong>feat</strong> — 147</li><li><strong>docs</strong> — 12</li><li><strong>changes</strong> — 7</li><li><strong>test</strong> — 7</li><li><strong>perf</strong> — 6</li></ul></section>
+0 critical, 350 notable, 7 routine,
+19 minor.</p>
+<ul><li><strong>fix</strong> — 199</li><li><strong>feat</strong> — 151</li><li><strong>docs</strong> — 12</li><li><strong>test</strong> — 7</li><li><strong>perf</strong> — 6</li><li><strong>refactor</strong> — 1</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-18T04:02:10.738Z">2026-12-18T04:02:10.738Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-18T05:02:57.225Z">2026-12-18T05:02:57.225Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

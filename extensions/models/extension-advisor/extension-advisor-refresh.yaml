@@ -1,0 +1,125 @@
+id: 3c8a1f22-9b74-4f10-8d51-2a6f7c9e4b33
+name: '@svendowideit/extension-advisor-refresh'
+description: |
+  Keep the advisor's report current: pull the swamp mirror, rebuild the
+  concept report, and write the next batch of capability notes with the local
+  model. Runs on a serve schedule (hourly), and is safe to run by hand.
+
+  The mirror is the only source it reads; nothing here touches a working
+  checkout. Each run writes the next unwritten batch, so successive runs walk
+  the whole list instead of repeating the first page.
+
+      swamp workflow run @svendowideit/extension-advisor-refresh
+
+inputs:
+  properties:
+    batch:
+      type: integer
+      default: 16
+      description: How many unwritten capabilities each lane covers.
+    lanes:
+      type: integer
+      default: 3
+      description: Parallel model lanes (the server has 4 slots; keep one free).
+    fromEnd:
+      type: boolean
+      default: false
+      description: Work the oldest unwritten items instead of the newest.
+    since:
+      type: string
+      default: '2026-06-16'
+      description: Start of the change window.
+    model:
+      type: string
+      default: 'qwen4:latest'
+      description: Ollama model tag on the om-eieio instance.
+  required: []
+tags:
+  area: advisor
+  kind: refresh
+jobs:
+  - name: refresh
+    description: Pull, rebuild, write the next batch.
+    steps:
+      - name: pull
+        description: Fetch the mirror and reset it to origin/main.
+        task:
+          type: model_method
+          modelType: '@svendowideit/extension-advisor'
+          modelName: advisor6m
+          methodName: ensureSource
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+      - name: report
+        description: Rebuild the concept report from the new commits.
+        task:
+          type: model_method
+          modelType: '@svendowideit/extension-advisor'
+          modelName: advisor6m
+          methodName: conceptHistory
+          inputs:
+            since: ${{ inputs.since }}
+        dependsOn:
+          - step: pull
+            condition:
+              type: succeeded
+        weight: 0
+        allowFailure: false
+      - name: prompt
+        description: Evidence and prompt for the next unwritten capabilities.
+        task:
+          type: model_method
+          modelType: '@svendowideit/extension-advisor'
+          modelName: advisor6m
+          methodName: summarise
+          inputs:
+            since: ${{ inputs.since }}
+            maxItems: ${{ inputs.batch }}
+            batches: 1
+            fromEnd: ${{ inputs.fromEnd }}
+            offset: 0
+            skip: ${{ data.latest('advisor6m', 'summaries').attributes.items }}
+            blocked: ${{ data.latest('advisor6m', 'summaries').attributes.unwritable }}
+        dependsOn:
+          - step: report
+            condition:
+              type: succeeded
+        weight: 0
+        allowFailure: false
+      - name: answer
+        description: One prompt at a time, which is the only path that ingests reliably.
+        task:
+          type: model_method
+          modelType: '@svendowideit/ollama-models'
+          modelName: om-eieio
+          methodName: run
+          inputs:
+            model: ${{ inputs.model }}
+            prompt: ${{ data.latest('advisor6m', 'summaryPrompt').attributes.prompt }}
+        dependsOn:
+          - step: prompt
+            condition:
+              type: succeeded
+        weight: 0
+        allowFailure: false
+      - name: ingest
+        description: Merge the new notes into what is already written.
+        task:
+          type: model_method
+          modelType: '@svendowideit/extension-advisor'
+          modelName: advisor6m
+          methodName: ingest
+          inputs:
+            text: ${{ data.latest('om-eieio', 'run').attributes.response }}
+            previous: ${{ data.latest('advisor6m', 'summaries').attributes.items }}
+            unwritablePrevious: ${{ data.latest('advisor6m', 'summaries').attributes.unwritable }}
+        dependsOn:
+          - step: answer
+            condition:
+              type: succeeded
+        weight: 0
+        allowFailure: false
+    dependsOn: []
+    weight: 0
+

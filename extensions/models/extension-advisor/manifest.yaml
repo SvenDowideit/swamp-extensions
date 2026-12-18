@@ -1,0 +1,100 @@
+manifestVersion: 1
+name: "@svendowideit/extension-advisor"
+version: "2026.12.18.1"
+description: >
+  WHAT IT DOES
+
+    Turns a swamp source checkout into two evidence-backed reports. The first
+    is a change report: every commit since the swamp version you are running,
+    grouped by area and classified as feature, fix, refactor or docs. The
+    second walks one capability's whole history - the webhook trigger, to
+    start - so you can see when a surface first appeared, how it moved, and
+    whether it has settled.
+
+    Prefer it over reading git log by hand: the window is explicit, the
+    grouping is repeatable, and the result is swamp data that an app can
+    render and a later analysis can diff.
+
+  INSTALL
+
+      swamp extension pull @svendowideit/extension-advisor
+
+  DEPENDENCIES
+
+    The git binary, present on any machine that holds a swamp checkout. It
+    pulls nothing and installs nothing.
+
+  RUN
+
+      # Create the behavior once; every method below runs against it.
+      swamp model create @svendowideit/extension-advisor advisor
+
+      # Build its own mirror first: every other method reads it.
+      swamp behavior run advisor ensureSource
+
+      # What changed since a date, grouped by the concept its changed
+      # files belong to.
+      swamp behavior run advisor conceptHistory --input since=2026-06-16
+
+      # Evidence and the prompt for the next batch of unwritten
+      # capabilities; the model's answer goes back to ingest.
+      swamp behavior run advisor summarise --input since=2026-06-16 \
+        --input maxItems=16
+
+      # The whole loop hourly: pull, report, prompt, answer, ingest.
+      swamp workflow run @svendowideit/extension-advisor-refresh
+
+  CONFIGURE
+
+    mirrorDir  the mirror this extension clones    (default
+               ~/.swamp/extension-advisor/swamp-mirror)
+    remoteUrl  repository it mirrors               (default
+               https://github.com/swamp-club/swamp)
+    branch     ref every analysis method reads     (default HEAD)
+
+  UPGRADE
+
+    Installs nothing on the host, so the code is the whole upgrade: pull the
+    new version and re-run `ensureSource`, which resets the mirror in place.
+    Written notes are kept, and the refresh workflow is idempotent — it
+    re-ingests its own reply unchanged — so a run after an upgrade resumes
+    where the last one stopped.
+
+      swamp extension update @svendowideit/extension-advisor
+
+  THE APP
+
+    The extension ships an app, "Swamp change reports", that renders this data:
+    the derived concepts, each capability with the month it first appeared and
+    the month it last changed, and the note written for it. Pulling the
+    extension installs it, so it is simply there on the dashboard - nothing to
+    build or approve. Its source is apps/extension-advisor-app if you want to
+    change it, and `swamp app build` there rebuilds the bundle it serves:
+
+        swamp app build \
+          extensions/models/extension-advisor/apps/extension-advisor-app
+
+  WHAT IT INSTALLS
+
+    Nothing on the host: no service, daemon or trigger. It runs read-only git
+    commands against `mirrorDir` and writes swamp resources (`source`,
+    `conceptHistory`, `summaryPrompt`, `summaries`).
+
+repository: https://github.com/svendowideit/swamp-extensions
+
+license: MIT
+
+paths:
+  base: manifest
+
+workflows:
+  - extension-advisor-refresh.yaml
+
+apps:
+  - apps/extension-advisor-app
+
+models:
+  - extension_advisor.ts
+additionalFiles:
+  - README.md
+  - test-factory.yaml

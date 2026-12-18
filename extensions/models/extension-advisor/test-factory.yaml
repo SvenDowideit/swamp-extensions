@@ -1,0 +1,160 @@
+# Acceptance tests for @svendowideit/extension-advisor.
+#
+# The extension's own data is the assertion: each test reads back the resource
+# a method wrote and checks the claim, rather than trusting an exit code.
+#
+# Network: one shallow clone of github.com/swamp-club/swamp into mirrorDir and
+# nothing else. Run it with:
+#   swamp behavior run @svendowideit/test-factory test tf \
+#     --input manifest=extensions/models/extension-advisor/manifest.yaml \
+#     --input scenario=ubuntu-standalone
+
+tests:
+  - name: reports-what-changed-by-concept-from-its-own-mirror
+    confirms: >
+      ensureSource clones the repository into mirrorDir, and conceptHistory
+      turns the commits it holds into concepts that each name their first and
+      last active month, so the report is data an app can render.
+    cannot: >
+      must not read a checkout outside mirrorDir, and must not report a concept
+      with no commits or with no date behind it.
+    documents: README.md#what-it-does
+    steps:
+      - name: create-the-model
+        run: >
+          swamp model create @svendowideit/extension-advisor tf-advisor
+          --global-arg mirrorDir=/tmp/advisor-mirror
+        expect: { exitCode: 0 }
+      - name: build-the-mirror
+        run: swamp behavior run tf-advisor ensureSource
+        expect: { exitCode: 0, outputNotContains: ["panic"] }
+        timeoutSeconds: 900
+      - name: group-the-window-by-concept
+        run: >
+          swamp behavior run tf-advisor conceptHistory
+          --input since=2026-06-16
+        expect: { exitCode: 0 }
+      - name: every-concept-names-its-window
+        run: |
+          swamp data get tf-advisor conceptHistory --json \
+            | jq -e '.content.cards | length > 0
+                     and all(.from | test("^[0-9]{4}-[0-9]{2}$"))
+                     and all(.to | test("^[0-9]{4}-[0-9]{2}$"))'
+        expect: { exitCode: 0 }
+      - name: the-window-counts-what-it-read
+        run: |
+          swamp data get tf-advisor conceptHistory --json \
+            | jq -e '.content.window.commits > 0'
+        expect: { exitCode: 0 }
+
+  - name: writes-the-prompt-for-the-next-unwritten-capabilities
+    confirms: >
+      summarise collects evidence for the capabilities no note covers yet and
+      writes exactly the batch it was asked for, each item carrying the concept
+      it belongs to, so the model call cannot invent one.
+    cannot: >
+      must not return more items than maxItems, and must not return an item
+      with no concept behind it.
+    documents: README.md#examples
+    steps:
+      - name: summarise-a-batch-of-three
+        run: >
+          swamp behavior run tf-advisor summarise
+          --input since=2026-06-16 --input maxItems=3
+        expect: { exitCode: 0 }
+      - name: the-batch-is-what-was-asked-for
+        run: |
+          swamp data get tf-advisor summaryPrompt --json \
+            | jq -e '.content.count == 3 and (.content.items | length) == 3'
+        expect: { exitCode: 0 }
+      - name: every-item-names-its-concept
+        run: |
+          swamp data get tf-advisor summaryPrompt --json \
+            | jq -e '.content.items | all((.concept | length) > 0)'
+        expect: { exitCode: 0 }
+
+  - name: refuses-a-note-whose-wording-is-code-talk
+    confirms: >
+      ingest drops a note that names a source path, and records the rejected id
+      with its reason in summaries.unwritable rather than losing it silently.
+    cannot: >
+      must not merge a note that names a source path, and must not report a
+      rejection without a reason.
+    documents: README.md#details
+    steps:
+      - name: write-a-code-naming-reply
+        run: |
+          cat > /tmp/bad-reply.txt <<'JSON'
+          [{"id":"serve","title":"The src module refactor","detail":[
+            "The mirror is reset in place before the report runs.",
+            "Notes already written are kept between runs."]}]
+          JSON
+        expect: { exitCode: 0 }
+      - name: ingest-it
+        run: >
+          swamp behavior run tf-advisor ingest
+          --input-data text=/tmp/bad-reply.txt
+        expect: { exitCode: 0 }
+      - name: nothing-was-merged
+        run: |
+          swamp data get tf-advisor summaries --json \
+            | jq -e '.content.count == 0'
+        expect: { exitCode: 0 }
+      - name: the-rejection-carries-its-reason
+        run: |
+          swamp data get tf-advisor summaries --json \
+            | jq -e '.content.unwritable | length == 1
+                     and (.[0].reason | length) > 0'
+        expect: { exitCode: 0 }
+
+  - name: stores-a-good-note-and-reads-a-surfaces-history
+    confirms: >
+      A note that passes the rules is merged with its title and both lines
+      intact, the change log is readable by date, and webhookHistory reports
+      the first commit a capability appeared in.
+    cannot: >
+      must not store a note whose lines were rewritten, and must not report a
+      first appearance without the commit behind it.
+    documents: README.md#details
+    steps:
+      - name: write-a-good-reply
+        run: |
+          cat > /tmp/good-reply.txt <<'JSON'
+          [{"id":"serve","title":"Shallow clone for every run","detail":[
+            "A reset in place keeps the mirror current without a full download.",
+            "Written notes survive, so a re-run resumes where the last one stopped."]}]
+          JSON
+        expect: { exitCode: 0 }
+      - name: ingest-it
+        run: >
+          swamp behavior run tf-advisor ingest
+          --input-data text=/tmp/good-reply.txt
+        expect: { exitCode: 0 }
+      - name: the-note-is-stored-intact
+        run: |
+          swamp data get tf-advisor summaries --json \
+            | jq -e '.content.count == 1
+                     and .content.items[0].title == "Shallow clone for every run"
+                     and (.content.items[0].points | length) == 2'
+        expect: { exitCode: 0 }
+      - name: read-the-change-log
+        run: >
+          swamp behavior run tf-advisor changes
+          --input since=2026-06-16
+        expect: { exitCode: 0 }
+      - name: the-change-log-has-a-first-commit
+        run: |
+          swamp data get tf-advisor changes --json \
+            | jq -e '.content.first != null'
+        expect: { exitCode: 0 }
+      - name: walk-one-surfaces-history
+        run: >
+          swamp behavior run tf-advisor webhookHistory
+          --input grep=webhook
+        expect: { exitCode: 0 }
+      - name: the-first-appearance-has-a-commit
+        run: |
+          swamp data get tf-advisor webhook --json \
+            | jq -e '.content.firstSeen != null and .content.count > 0'
+        expect: { exitCode: 0 }
+

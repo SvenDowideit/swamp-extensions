@@ -1,0 +1,341 @@
+# Swamp concept model  (v2 - derived, not chosen)
+#
+# A CONCEPT is a user-facing part of swamp as a system: something a person
+# chooses to use, can ask "what changed in this since I last used it?", and
+# which has manual pages. Commits are classified into concepts by the files
+# they touch. Concepts are never derived from commit-message words, and a
+# source directory is not a concept until it is claimed by one.
+#
+# The list below is derived from swamp's own declared units:
+#   design/primitives/<x>.md   6   the nouns you build with
+#   design/surfaces/<x>.md   20   the places you touch them
+#   design/enablers/<x>.md   24   mechanisms (mostly internal, some user-facing)
+#   src/domain/<x>/          40   implementation, must each be claimed
+#   packages/<x>/            6   app platform, sdk, client, dashboard, scoring
+#
+# DERIVATION RULES - how a concept is added, merged, split or retired.
+# These are mechanical; no judgement is allowed to skip them.
+#
+# R1 UNIT. A concept may only be created for a unit swamp itself declares:
+#    design/primitives/<x>.md, design/surfaces/<x>.md, design/enablers/<x>.md,
+#    or packages/<x>/. A source file or a CLI verb is never a unit.
+#
+# R2 COVERAGE. Every unit in R1 must be claimed by exactly one concept, or
+#    listed under faces: (subsumed by a concept) or under internal: (with a
+#    written reason). The coverage test fails and names the orphan otherwise.
+#    This is what makes "is the list complete?" a test result, not an opinion.
+#
+# R3 ADD. A new concept is created only when all hold:
+#    a) the unit is claimed by no concept and is not listed internal;
+#    b) it has >=1 manual page on swamp-club.com that resolves (docs are the
+#       proof that a user can act on it);
+#    c) its user_asks sentence is not a paraphrase of an existing concept's;
+#    d) it has >=2 commits in the window, or its paths appear for the first
+#       time in the window (a genuinely new area is allowed with 1).
+#
+# R4 MERGE. If two concepts co-change in >=80% of their commits over the
+#    window, merge the smaller into the larger. Measured, never judged.
+#
+# R5 SPLIT. If a concept has >=3 sub-concepts, each present in >=20% of its
+#    commits, whose path sets are disjoint (Jaccard < 0.1), split it and give
+#    the parts their own user_asks. Measured, never judged.
+#
+# R6 RETIRE. A concept with no commits in 12 months keeps its claims (so
+#    coverage still passes) and is shown as dormant. Nothing is deleted
+#    silently, because deleting a concept is how a change goes missing.
+#
+# R7 NO INVENTED CONCEPTS. If a unit needs a concept but has no manual page,
+#    it is recorded under internal: with the reason, and its commits are
+#    counted but never displayed. This is the bucket "typed-secrets 4.3" lives in.
+
+concepts:
+  - id: behaviors
+    name: Behaviors and methods
+    meaning: >
+      The unit of automation: a behavior declares typed arguments, exposes
+      methods that do the work, and records what each run wrote.
+    user_asks: How do I describe a piece of work once and run it with arguments?
+    sub: [behavior types and schemas, method runs and arguments,
+      factories and many instances, search and inspection]
+    paths: [src/domain/models, src/domain/definitions, src/domain/inputs,
+      src/domain/runtime]
+    design: [primitives/behaviors.md, enablers/inputs.md,
+      enablers/input-pinning.md, enablers/cross-workspace-behavior-search.md]
+    manuals: [your-first-automation, reuse-a-behavior-with-the-factory-pattern]
+
+  - id: workflows
+    name: Workflows, steps and jobs
+    meaning: >
+      A workflow orders steps that run in sequence or as parallel lanes, one of
+      which may be a job placed on another machine; runs can suspend, resume
+      and be cancelled.
+    user_asks: How do I chain steps, run them in parallel, and recover a run that
+      stopped?
+    sub: [step ordering and dependencies, fan-out lanes, suspension and resume,
+      retry and cancel, cross-workspace workflow search]
+    paths: [src/domain/workflows, src/cli/commands/workflow]
+    design: [primitives/workflows.md, enablers/cross-workspace-workflow-search.md,
+      enablers/run-tracker.md]
+    manuals: [understanding-workflow-suspension, cancel-a-stuck-run,
+      make-workflows-idempotent, gate-a-workflow-with-manual-approval]
+
+  - id: data
+    name: Data, versions and expressions
+    meaning: >
+      Every run writes versioned data; later steps read an earlier step's data
+      by expression instead of re-fetching it, and can query across history.
+    user_asks: How do I pass one step's result to the next, and read it back a
+      month later?
+    sub: [resources and versions, expressions and lookups, data query,
+      output summaries, retention]
+    paths: [src/domain/data, src/domain/expressions, src/domain/reports,
+      src/domain/summary, src/domain/retention, src/domain/models/data_*,
+      src/domain/models/output_summary*]
+    design: [primitives/data.md, enablers/expressions.md, enablers/data-query.md,
+      enablers/reports.md, enablers/output-summary-index.md]
+    manuals: [working-with-data, cel-expressions]
+
+  - id: storage
+    name: Datastores and migration
+    meaning: >
+      Where run data is kept: a local directory, S3, GCS or an extension
+      backend, in the v2 format or the v3 commit-log format, with locks that
+      stop two writers clobbering each other.
+    user_asks: Where does my data live, is it safe with two machines, and how do I
+      move to the new format without losing history?
+    sub: [v2 and v3 formats, migration and rehearsal, locks and writer leases,
+      garbage collection]
+    paths: [src/domain/datastore, src/domain/datastore_v3, src/domain/persistence]
+    design: [enablers/datastores.md, enablers/datastore-litestream.md]
+    manuals: [create-a-v3-datastore, migrate-a-v2-datastore-to-v3]
+
+  - id: lifecycle
+    name: Lifecycle state, timers and triggers
+    meaning: >
+      A behavior can declare states such as draft, review and approved, refuse a
+      method from the wrong one, and be moved along by a person, a timer or a
+      trigger.
+    user_asks: Can swamp refuse a step in the wrong state, and run one on a
+      schedule?
+    sub: [declared states and transitions, guards in workflows, timers and
+      schedules, triggers, state search]
+    paths: [src/domain/models/lifecycle*, src/domain/models/state_search_gate.ts,
+      src/domain/models/firing_anchor.ts]
+    design: [enablers/lifecycles.md, enablers/lifecycle-timers-triggers.md,
+      enablers/lifecycle-state-search.md]
+    manuals: [your-first-lifecycle, branch-a-workflow-on-lifecycle-state,
+      stop-lifecycle-timers-and-triggers, repair-a-behaviors-lifecycle-state]
+
+  - id: machines
+    name: Running work on other machines
+    meaning: >
+      A step can run somewhere else: another machine on your tailnet, a serve
+      host, or a fleet of workers, with readiness and health reported back.
+    user_asks: How do I run this on my other machines instead of here?
+    sub: [remote execution, worker fleet and readiness, remote telemetry]
+    paths: [src/domain/remote, src/domain/worker]
+    design: [enablers/remote-execution.md,
+      enablers/remote-execution-telemetry.md,
+      enablers/remote-execution-telemetry-benchmark.md]
+    manuals: [remote-execution]
+
+  - id: serve
+    name: Serving continuously
+    meaning: >
+      swamp serve is swamp running as a service: it holds schedules, webhooks
+      and a host that can serve several workspaces behind one address, with
+      dashboards and a console to watch it.
+    user_asks: How do I leave swamp running so schedules and webhooks fire when
+      I am not at the prompt?
+    sub: [serve and its host, several workspaces on one host, local dashboard,
+      host console, TLS and reachability]
+    paths: [src/domain/serve, src/cli/commands/serve, packages/dashboard]
+    design: [primitives/serve.md, surfaces/serve-via-host.md,
+      surfaces/host-console.md, surfaces/local-dashboard.md,
+      surfaces/dashboard-themes.md, surfaces/serve-workspaces.md,
+      enablers/serve-federation.md]
+    manuals: [set-up-tls-for-swamp-serve, see-several-serves-from-one-hub]
+
+  - id: workspace
+    name: Workspaces and promotion
+    meaning: >
+      A workspace is the container your behaviors, workflows and data live in.
+      It can be created, imported, shared and promoted from your machine to a
+      serve host, keeping its data.
+    user_asks: How do I keep one job's state separate from another's, and move
+      it to a machine that stays on?
+    sub: [creating and importing, the workspace registry, promotion to a host,
+      naming and errors]
+    paths: [src/domain/workspace, src/domain/promotion]
+    design: [surfaces/workspace.md, surfaces/workspace-promotion.md]
+    manuals: [promote-your-first-workspace, workspace-commands]
+
+  - id: access
+    name: Identity, grants and permissions
+    meaning: >
+      Who may do what: signing in, API keys for scripts, collective tokens for
+      CI, and grants that name the people and collectives allowed to use a host
+      or a behavior.
+    user_asks: Who can read my run data, and how do I let a teammate or a CI job
+      in without handing over my login?
+    sub: [sign-in and API keys, collective tokens, grants and roles,
+      the auth gate on a serve]
+    paths: [src/domain/access, src/domain/auth, src/domain/identity]
+    design: [enablers/access-control.md, surfaces/auth-gate.md]
+    manuals: [authenticate-with-api-keys, set-up-two-factor-authentication]
+
+  - id: vaults
+    name: Secrets and vaults
+    meaning: >
+      Passwords and tokens stay in a vault rather than in a behavior's
+      arguments, and are resolved at run time so they never reach the data
+      store or the logs.
+    user_asks: Where do the passwords live, and how do I stop a secret showing
+      up in logs or stored data?
+    sub: [vault types, secret references in arguments, masking and redaction,
+      doctor checks for vaults]
+    paths: [src/domain/vaults, src/domain/secrets, src/domain/models/sensitive*,
+      src/domain/models/secret_destinations*]
+    design: [primitives/vaults.md, enablers/typed-secrets.md,
+      enablers/doctor-vaults.md, enablers/doctor-secrets.md]
+    manuals: [storing-secrets]
+
+  - id: extensions
+    name: Extensions and publishing
+    meaning: >
+      Extensions are how swamp learns new skills: a manifest declaring types
+      and methods, tests, a version, a licence, a quality score, and a publish
+      step that others pull from.
+    user_asks: How do I write, test, score and publish an extension, and how do
+      I judge someone else's before installing it?
+    sub: [manifest and declared types, publish pull and versions,
+      quality scoring and licences, trusted collectives]
+    paths: [src/domain/extensions, src/cli/commands/extension,
+      packages/extension-scoring]
+    design: [primitives/extensions.md]
+    manuals: [publish-an-extension, set-up-extension-trust]
+
+  - id: apps
+    name: Apps
+    meaning: >
+      An app is a sandboxed web page that reads swamp data and is published as
+      an extension, so a view of your runs can be served next to the dashboard
+      and opened by other people.
+    user_asks: Can I build my own page over swamp's data and let my team open
+      it?
+    sub: [app platform and SDK, sandbox and permissions, publishing an app]
+    paths: [src/domain/apps, packages/app-platform, packages/app-sdk,
+      packages/client, packages/testing]
+    design: [surfaces/apps.md]
+    manuals: []
+
+  - id: agents
+    name: Agents and automation
+    meaning: >
+      Work can be handed to a coding agent: swamp start opens a task, the agent
+      session records what it did, and swampify offers to turn a repeated chore
+      into a behavior. MCP exposes swamp's data to the agent from the inside.
+    user_asks: How do I get an agent to do this, and how do I stop re-explaining
+      the same chore every week?
+    sub: [swamp start and tasks, agent sessions and their records, swampify
+      offers, bundled skills, MCP tools]
+    paths: [src/domain/agent_sessions, src/domain/start, src/cli/commands/start,
+      skills]
+    design: [surfaces/agent.md, surfaces/agent-interface.md,
+      surfaces/agent-sessions.md, surfaces/swampify.md, surfaces/mcp.md,
+      surfaces/start.md]
+    manuals: [start-a-task-with-swamp-start, write-workflow-guidance-for-agents]
+
+  - id: intake
+    name: Work arriving from outside
+    meaning: >-
+      Things that come at you: a webhook from GitHub, Linear, Stripe or Jira
+      that starts a workflow, an issue pulled in as a task, and the inbox of
+      notices swamp leaves for you.
+    user_asks: How do I make an outside event start work, and where do I look for
+      what needs me?
+    sub: [webhook endpoints and secret validation, issue sources and redaction,
+      the inbox, account notices]
+    paths: [src/domain/webhooks, src/domain/issues, src/domain/inbox,
+      src/domain/account_notices, src/cli/commands/webhook,
+      src/cli/commands/inbox]
+    design: [surfaces/inbox.md, surfaces/account-notices.md]
+    manuals: [set-up-webhooks, inbox-commands]
+
+  - id: audit
+    name: What happened, and is it healthy
+    meaning: >
+      A record of what swamp did: an audit timeline of runs and changes, traces
+      that can be exported to a collector, and doctor checks that say whether the
+      install, datastore, extensions and secrets are in order.
+    user_asks: Why did that run do that, and is my install broken somewhere?
+    sub: [audit timeline, traces and telemetry, doctor checks, serve phase
+      timings]
+    paths: [src/domain/audit, src/domain/serve_audit, src/domain/telemetry,
+      src/domain/diagnostics, src/cli/commands/doctor]
+    design: [surfaces/audit.md, surfaces/audit-doctor.md,
+      enablers/serve-audit.md, enablers/serve-phase-telemetry.md]
+    manuals: [use-the-audit-timeline, set-up-opentelemetry, doctor]
+
+  - id: repo
+    name: The swamp repo and upgrades
+    meaning: >
+      A repo is swamp's own state in a directory: the behaviors and workflows
+      you wrote, the extensions it pulled, and the version of swamp that reads
+      them. Upgrading swamp updates that state and reports what changed.
+    user_asks: How do I upgrade swamp itself without breaking what is in here?
+    sub: [repo layout and init, upgrade and migrations, source checkout,
+      extension install state]
+    paths: [src/domain/repo, src/domain/source, src/domain/update,
+      src/cli/commands/repo, src/cli/commands/update]
+    design: [surfaces/repo.md]
+    manuals: [troubleshoot-your-swamp-repo]
+
+  - id: cli
+    name: The command surface
+    meaning: >-
+      The shape of swamp from a terminal: which commands and flags exist, what
+      they print, whether there is a JSON form for scripts, and how failures are
+      worded.
+    user_asks: Is there a flag for this, can I pipe it into something, and what
+      does that error mean?
+    sub: [commands and flags, JSON output and exit codes, help and completions,
+      error wording]
+    paths: [src/cli, src/domain/terminology]
+    design: []
+    manuals: [set-up-shell-completions]
+
+# R8 PRECEDENCE. Where claims overlap, the longest matching path prefix wins;
+#    a claim ending in * beats a bare directory of the same length; a genuine
+#    tie is a test failure, because it means the boundary was never decided.
+#
+# The list below is the accounting for units that are NOT concepts. Every unit
+# in R1 must appear here or be claimed above, or the coverage test fails.
+internal:
+  - path: src/domain/events
+    reason: event bus used by triggers and webhooks; no user acts on it directly
+  - path: src/domain/quest
+    reason: single genesis pass; no design doc and no manual page, so no concept (R7)
+  - path: design/surfaces/agent-session-record.schema.json
+    reason: schema for the agent session record, claimed as a face of agents
+  - path: design/surfaces/agent-session-summary.schema.json
+    reason: schema for the agent session summary, claimed as a face of agents
+  - path: design/surfaces/swampify-candidate-set.schema.json
+    reason: schema for a swampify candidate set, face of agents
+  - path: design/surfaces/swampify-candidate-set-summary.schema.json
+    reason: schema summary, face of agents
+  - path: design/surfaces/swampify-comparison.schema.json
+    reason: schema for a swampify comparison, face of agents
+  - path: design/surfaces/swampify-comparison-summary.schema.json
+    reason: schema summary, face of agents
+  - path: design/surfaces/swampify-offer.schema.json
+    reason: schema for a swampify offer, face of agents
+  - path: design/surfaces/swampify-offer-summary.schema.json
+    reason: schema summary, face of agents
+  - path: design/architecture.md
+    reason: cross-cutting description of the whole system, not one concept
+  - path: design/operations.md
+    reason: cross-cutting operations notes, not one concept
+  - path: design/README.md
+    reason: index of the design tree
+

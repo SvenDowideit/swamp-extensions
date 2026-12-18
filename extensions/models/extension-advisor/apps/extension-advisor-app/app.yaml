@@ -1,0 +1,8 @@
+name: "@svendowideit/extension-advisor-app"
+title: "Swamp change reports"
+entry: dist/index.html
+bridge: 1
+platform: "1.12"
+capabilities: [data:read]
+run: []
+methods: []

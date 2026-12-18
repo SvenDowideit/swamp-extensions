@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6051"><span class="tier A">A</span>Swamp sends a workflow signal itself: the real SignalSender,</a><a href="#issue-6070"><span class="tier A">A</span>Extension pages answer 503 when the registry rate-limits the</a><a href="#issue-6058"><span class="tier A">A</span>Azure extension models fail to publish: unused imports and s</a><a href="#issue-6050"><span class="tier A">A</span>Generate and publish the Azure extension models (model/azure</a><a href="#issue-5782"><span class="tier A">A</span>migrate-v3 (filesystem): no way to list v3 commits or revert</a><a href="#issue-6056"><span class="tier A">A</span>token_reveal_test fails on every branch since 2026-12-18: it</a><a href="#issue-6054"><span class="tier A">A</span>Read-model rebuild warning renders an empty detail as a stra</a><a href="#issue-6039"><span class="tier A">A</span>Flaky: root_key_refusal_test asserts the refusal never conta</a><a href="#issue-6042"><span class="tier A">A</span>Design: the signals document (swamp sends signals, a signal </a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6090"><span class="tier A">A</span>Registry: the helper runs each job as a user of its own from</a><a href="#issue-6087"><span class="tier A">A</span>A parent&#39;s steps after a nested child a lifecycle signal wok</a><a href="#issue-5982"><span class="tier A">A</span>registry: look up several extensions by name in one read (fo</a><a href="#issue-6086"><span class="tier A">A</span>@swamp/agent-sessions: compare fails right after built becau</a><a href="#issue-6075"><span class="tier A">A</span>Registry: the sandbox can run a job as a given user, and cle</a><a href="#issue-6076"><span class="tier A">A</span>The host console&#39;s workspace table shows restarts, each work</a><a href="#issue-6051"><span class="tier A">A</span>Swamp sends a workflow signal itself: the real SignalSender,</a><a href="#issue-6070"><span class="tier A">A</span>Extension pages answer 503 when the registry rate-limits the</a><a href="#issue-6058"><span class="tier A">A</span>Azure extension models fail to publish: unused imports and s</a></aside><div>
 
 <article class="item" id="issue-6020">
 <h2><span class="tier S">S</span>Docs: the worker security and extension trust pages claim protections Swamp does not provide</h2>
@@ -93,6 +93,54 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
 </article>
+<article class="item" id="issue-6090">
+<h2><span class="tier A">A</span>Registry: the helper runs each job as a user of its own from a pool (registry sandbox 2b of 3)</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-18T16:45:56.526Z">2026-12-18T16:45:56.526Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6090" rel="noopener">lab#6090</a></div>
+</article>
+<article class="item" id="issue-6087">
+<h2><span class="tier A">A</span>A parent&#39;s steps after a nested child a lifecycle signal woke carry no chain, so a loop through them is not bounded (blocks L4b)</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-18T16:40:17.014Z">2026-12-18T16:40:17.014Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6087" rel="noopener">lab#6087</a></div>
+</article>
+<article class="item" id="issue-5982">
+<h2><span class="tier A">A</span>registry: look up several extensions by name in one read (for 5919)</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-18T16:20:15.671Z">2026-12-18T16:20:15.671Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5982" rel="noopener">lab#5982</a></div>
+</article>
+<article class="item" id="issue-6086">
+<h2><span class="tier A">A</span>@swamp/agent-sessions: compare fails right after built because the build session isn&#39;t imported yet</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-18T16:13:38.110Z">2026-12-18T16:13:38.110Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6086" rel="noopener">lab#6086</a></div>
+</article>
+<article class="item" id="issue-6075">
+<h2><span class="tier A">A</span>Registry: the sandbox can run a job as a given user, and clean up after it (registry sandbox 2a of 3)</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-18T16:12:35.062Z">2026-12-18T16:12:35.062Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6075" rel="noopener">lab#6075</a></div>
+</article>
+<article class="item" id="issue-6076">
+<h2><span class="tier A">A</span>The host console&#39;s workspace table shows restarts, each workspace&#39;s address, when a terminal let go of it, and readable state names</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-18T16:11:24.545Z">2026-12-18T16:11:24.545Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6076" rel="noopener">lab#6076</a></div>
+</article>
 <article class="item" id="issue-6051">
 <h2><span class="tier A">A</span>Swamp sends a workflow signal itself: the real SignalSender, sharing one deliver, audit and continue function with the HTTP and WebSocket routes (signals slice S1)</h2>
 <p class="lede">Shipped feature</p>
@@ -117,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6058" rel="noopener">lab#6058</a></div>
 </article>
-<article class="item" id="issue-6050">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6050">
 <h2><span class="tier A">A</span>Generate and publish the Azure extension models (model/azure)</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-18T02:06:25.284Z">2026-12-18T02:06:25.284Z</time></span></div>
@@ -165,7 +213,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6042" rel="noopener">lab#6042</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6038">
+<article class="item" id="issue-6038">
 <h2><span class="tier A">A</span>feat(extensions): know which packages each installed extension contains, read from what&#39;s on disk</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-17T23:02:24.978Z">2026-12-17T23:02:24.978Z</time></span></div>
@@ -4246,66 +4294,42 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-6075">
-<h2><span class="tier B">B</span>Registry: the sandbox can run a job as a given user, and clean up after it (registry sandbox 2a of 3)</h2>
+<article class="item" id="issue-5987">
+<h2><span class="tier B">B</span>swamp-club home, spotlight, profiles, profile card and combat-log masking read from the registry (5919 PR 3)</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-18T16:00:06.297Z">2026-12-18T16:00:06.297Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-18T16:59:52.728Z">2026-12-18T16:59:52.728Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6075" rel="noopener">lab#6075</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5987" rel="noopener">lab#5987</a></div>
 </article>
-<article class="item" id="issue-6087">
-<h2><span class="tier B">B</span>A parent&#39;s steps after a nested child a lifecycle signal woke carry no chain, so a loop through them is not bounded (blocks L4b)</h2>
+<article class="item" id="issue-6092">
+<h2><span class="tier B">B</span>A parent that waits on a nested child and a signal of its own is never continued when the child finishes first</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-18T16:59:21.154Z">2026-12-18T16:59:21.154Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6092" rel="noopener">lab#6092</a></div>
+</article>
+<article class="item" id="issue-6074">
+<h2><span class="tier B">B</span>`extension pull` reports imports inside generated TypeScript as missing source files</h2>
 <p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-18T15:59:44.273Z">2026-12-18T15:59:44.273Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-18T16:59:14.474Z">2026-12-18T16:59:14.474Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6087" rel="noopener">lab#6087</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6074" rel="noopener">lab#6074</a></div>
 </article>
-<article class="item" id="issue-6086">
-<h2><span class="tier B">B</span>@swamp/agent-sessions: compare fails right after built because the build session isn&#39;t imported yet</h2>
+<article class="item" id="issue-6073">
+<h2><span class="tier B">B</span>`echo &quot;$TOKEN&quot; | swamp vault put &lt;vault&gt; KEY` stores an empty secret and reports success when TOKEN is unset</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-18T15:57:20.839Z">2026-12-18T15:57:20.839Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-18T16:58:30.174Z">2026-12-18T16:58:30.174Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6086" rel="noopener">lab#6086</a></div>
-</article>
-<article class="item" id="issue-6076">
-<h2><span class="tier B">B</span>The host console&#39;s workspace table shows restarts, each workspace&#39;s address, when a terminal let go of it, and readable state names</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-18T15:55:29.320Z">2026-12-18T15:55:29.320Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6076" rel="noopener">lab#6076</a></div>
-</article>
-<article class="item" id="issue-6081">
-<h2><span class="tier B">B</span>A workspace backing off says when the host tries it again</h2>
-<p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-18T15:48:54.686Z">2026-12-18T15:48:54.686Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6081" rel="noopener">lab#6081</a></div>
-</article>
-<article class="item" id="issue-6077">
-<h2><span class="tier B">B</span>The host console&#39;s Workspaces view filters by name and counts workspaces by state</h2>
-<p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-18T15:48:42.998Z">2026-12-18T15:48:42.998Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6077" rel="noopener">lab#6077</a></div>
-</article>
-<article class="item" id="issue-5982">
-<h2><span class="tier B">B</span>registry: look up several extensions by name in one read (for 5919)</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-18T15:48:06.492Z">2026-12-18T15:48:06.492Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5982" rel="noopener">lab#5982</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6073" rel="noopener">lab#6073</a></div>
 </article>
 <article class="item" id="issue-6048">
 <h2><span class="tier B">B</span>Registry: run each helper job as a user of its own in a runner container (registry sandbox 2 of 3)</h2>
-<p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-18T15:01:52.802Z">2026-12-18T15:01:52.802Z</time></span></div>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-18T16:58:04.769Z">2026-12-18T16:58:04.769Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6048" rel="noopener">lab#6048</a></div>
@@ -4313,10 +4337,58 @@ footer .ver{color:var(--acc)}
 <article class="item" id="issue-6061">
 <h2><span class="tier B">B</span>datastore log --server: list a served datastore&#39;s commits through serve, behind an admin grant</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-18T02:37:44.692Z">2026-12-18T02:37:44.692Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-18T16:58:00.330Z">2026-12-18T16:58:00.330Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6061" rel="noopener">lab#6061</a></div>
+</article>
+<article class="item" id="issue-6065">
+<h2><span class="tier B">B</span>model_lock_lost_push_test: the publish timeout-override test fails under load (twoPhaseSync=false expects the publish to finish within 300 ms)</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-18T16:57:45.270Z">2026-12-18T16:57:45.270Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6065" rel="noopener">lab#6065</a></div>
+</article>
+<article class="item" id="issue-6077">
+<h2><span class="tier B">B</span>The host console&#39;s Workspaces view filters by name and counts workspaces by state</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-18T16:57:43.889Z">2026-12-18T16:57:43.889Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6077" rel="noopener">lab#6077</a></div>
+</article>
+<article class="item" id="issue-6081">
+<h2><span class="tier B">B</span>A workspace backing off says when the host tries it again</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-18T16:55:02.689Z">2026-12-18T16:55:02.689Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6081" rel="noopener">lab#6081</a></div>
+</article>
+<article class="item" id="issue-6079">
+<h2><span class="tier B">B</span>The host console explains Terminal, Background and Keep running, points an empty host at New workspace, and says who may read a workspace&#39;s log</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-18T16:54:39.724Z">2026-12-18T16:54:39.724Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6079" rel="noopener">lab#6079</a></div>
+</article>
+<article class="item" id="issue-6082">
+<h2><span class="tier B">B</span>The host console&#39;s Host view shows the root workspace and its auth mode, the host&#39;s uptime and its capabilities</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-18T16:53:12.685Z">2026-12-18T16:53:12.685Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6082" rel="noopener">lab#6082</a></div>
+</article>
+<article class="item" id="issue-6094">
+<h2><span class="tier B">B</span>@swamp/agent-sessions: every compare prints a schema warning because the comparison is declared v2 but written v3</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-18T16:53:01.397Z">2026-12-18T16:53:01.397Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6094" rel="noopener">lab#6094</a></div>
 </article>
 <article class="item" id="issue-6063">
 <h2><span class="tier B">B</span>datastore log and the migrate-v3 revert listing: review notes left from swamp-club#5782</h2>
@@ -4430,7 +4502,71 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6085">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6098">
+<h2><span class="tier C">C</span>Docs: `doctor extensions` reference still shows four registries and omits `denoPath`, `missingExtensions` and three other JSON fields</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-18T16:58:20.906Z">2026-12-18T16:58:20.906Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6098" rel="noopener">lab#6098</a></div>
+</article>
+<article class="item" id="issue-6097">
+<h2><span class="tier C">C</span>`swamp --help` shows `start` as &quot;Opens a local page where you&quot; and stops mid-sentence</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-18T16:58:18.087Z">2026-12-18T16:58:18.087Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6097" rel="noopener">lab#6097</a></div>
+</article>
+<article class="item" id="issue-6096">
+<h2><span class="tier C">C</span>`swamp extension install` exits 0 when an extension fails to install</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-18T16:58:16.549Z">2026-12-18T16:58:16.549Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6096" rel="noopener">lab#6096</a></div>
+</article>
+<article class="item" id="issue-6059">
+<h2><span class="tier C">C</span>Scheduled flaky-test detection is failing</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-18T16:39:14.096Z">2026-12-18T16:39:14.096Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6059" rel="noopener">lab#6059</a></div>
+</article>
+<article class="item" id="issue-6095">
+<h2><span class="tier C">C</span>@swamp/agent-sessions: compare&#39;s import path gives a raw error on a failed candidate-set read and ignores a partial import</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-18T16:38:58.456Z">2026-12-18T16:38:58.456Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6095" rel="noopener">lab#6095</a></div>
+</article>
+<article class="item" id="issue-6091">
+<h2><span class="tier C">C</span>registry: TestHelperMemoryLimit times out on CI&#39;s ubuntu-26.04 runner (Rust coreutils tail streams /dev/zero)</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-18T16:36:03.442Z">2026-12-18T16:36:03.442Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6091" rel="noopener">lab#6091</a></div>
+</article>
+<article class="item" id="issue-6088">
+<h2><span class="tier C">C</span>A UAT check swamp-club PRs can call: selected club and CLI tests against the PR&#39;s commit</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-18T16:04:04.298Z">2026-12-18T16:04:04.298Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6088" rel="noopener">lab#6088</a></div>
+</article>
+<article class="item" id="issue-6089">
+<h2><span class="tier C">C</span>swamp-club PRs run the UAT club and CLI check before merge, so a change cannot deploy if it breaks the site or the swamp CLI</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-18T16:03:49.145Z">2026-12-18T16:03:49.145Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6089" rel="noopener">lab#6089</a></div>
+</article>
+<article class="item" id="issue-6085">
 <h2><span class="tier C">C</span>Lifecycle trigger chains may run to depth 100, so a long automatic process isn&#39;t refused at 10 steps; loops stay bounded by the repeat limit</h2>
 <p class="lede">Open issue</p>
 <div class="meta"><span><time datetime="2026-12-18T15:22:37.152Z">2026-12-18T15:22:37.152Z</time></span></div>
@@ -4454,14 +4590,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6083" rel="noopener">lab#6083</a></div>
 </article>
-<article class="item" id="issue-6082">
-<h2><span class="tier C">C</span>The host console&#39;s Host view shows the root workspace and its auth mode, the host&#39;s uptime and its capabilities</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-18T15:18:26.839Z">2026-12-18T15:18:26.839Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6082" rel="noopener">lab#6082</a></div>
-</article>
 <article class="item" id="issue-6080">
 <h2><span class="tier C">C</span>The host console&#39;s New workspace dialog says what it creates and previews the address, and New workspace and Create are primary buttons</h2>
 <p class="lede">Open issue</p>
@@ -4469,14 +4597,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6080" rel="noopener">lab#6080</a></div>
-</article>
-<article class="item" id="issue-6079">
-<h2><span class="tier C">C</span>The host console explains Terminal, Background and Keep running, points an empty host at New workspace, and says who may read a workspace&#39;s log</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-18T15:18:21.103Z">2026-12-18T15:18:21.103Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6079" rel="noopener">lab#6079</a></div>
 </article>
 <article class="item" id="issue-6078">
 <h2><span class="tier C">C</span>The host console&#39;s Workspaces view shows the host&#39;s state, address, version, uptime and the root&#39;s auth mode above the list</h2>
@@ -4510,22 +4630,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6011" rel="noopener">lab#6011</a></div>
 </article>
-<article class="item" id="issue-6074">
-<h2><span class="tier C">C</span>`extension pull` reports imports inside generated TypeScript as missing source files</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-18T14:48:59.149Z">2026-12-18T14:48:59.149Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6074" rel="noopener">lab#6074</a></div>
-</article>
-<article class="item" id="issue-6073">
-<h2><span class="tier C">C</span>`echo &quot;$TOKEN&quot; | swamp vault put &lt;vault&gt; KEY` stores an empty secret and reports success when TOKEN is unset</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-18T14:48:37.707Z">2026-12-18T14:48:37.707Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6073" rel="noopener">lab#6073</a></div>
-</article>
 <article class="item" id="issue-6072">
 <h2><span class="tier C">C</span>token_reveal_test fails from 2026-12-18: its fixture token expires at 2026-12-18T00:00:00Z</h2>
 <p class="lede">Open issue</p>
@@ -4533,22 +4637,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6072" rel="noopener">lab#6072</a></div>
-</article>
-<article class="item" id="issue-6059">
-<h2><span class="tier C">C</span>Scheduled flaky-test detection is failing</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-18T07:09:40.133Z">2026-12-18T07:09:40.133Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6059" rel="noopener">lab#6059</a></div>
-</article>
-<article class="item" id="issue-6065">
-<h2><span class="tier C">C</span>model_lock_lost_push_test: the publish timeout-override test fails under load (twoPhaseSync=false expects the publish to finish within 300 ms)</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-18T02:37:42.119Z">2026-12-18T02:37:42.119Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6065" rel="noopener">lab#6065</a></div>
 </article>
 <article class="item" id="issue-6064">
 <h2><span class="tier C">C</span>Docs: document trigger.jitter and fanOut.jitter in the workflow and remote execution references</h2>
@@ -4765,14 +4853,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5988" rel="noopener">lab#5988</a></div>
-</article>
-<article class="item" id="issue-5987">
-<h2><span class="tier C">C</span>swamp-club home, spotlight, profiles, profile card and combat-log masking read from the registry (5919 PR 3)</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-16T22:17:49.189Z">2026-12-16T22:17:49.189Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5987" rel="noopener">lab#5987</a></div>
 </article>
 <article class="item" id="issue-5983">
 <h2><span class="tier C">C</span>Run the live-database and publish end-to-end tests in CI</h2>
@@ -5959,13 +6039,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>736 items across 1 source(s) in this window:
-3 critical, 519 notable, 23 routine,
-191 minor.</p>
-<ul><li><strong>issues</strong> — 736</li></ul></section>
+<p>746 items across 1 source(s) in this window:
+3 critical, 525 notable, 26 routine,
+192 minor.</p>
+<ul><li><strong>issues</strong> — 746</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-18T16:02:27.635Z">2026-12-18T16:02:27.635Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-18T17:01:58.854Z">2026-12-18T17:01:58.854Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

@@ -526,7 +526,7 @@ Deno.test("run strips ANSI escapes from subprocess output", async () => {
   assertEquals(proc.stdout.includes("\u001b"), false);
 });
 
-Deno.test("check fails fast-types on stderr slow-type diagnostics", async () => {
+Deno.test("check reports fast-types diagnostics without scoring them", async () => {
   const root = await makeExtension();
   try {
     const { runner } = stubRunner({
@@ -544,9 +544,13 @@ Deno.test("check fails fast-types on stderr slow-type diagnostics", async () => 
       { repoDir: root, globalArgs: { threshold: 75 } },
     );
     const checks = ctx.getWrittenResources()[0].data.checks as Array<
-      { id: string; status: string }
+      { id: string; status: string; note?: string }
     >;
-    assertEquals(checks.find((c) => c.id === "fasttypes")?.status, "fail");
+    // Slow types carry no weight, so the check reports them and passes: a
+    // permanent ❌ that the score cannot see is a broken gate, not a finding.
+    const fasttypes = checks.find((c) => c.id === "fasttypes");
+    assertEquals(fasttypes?.status, "pass");
+    assertEquals(fasttypes?.note?.includes("not scored"), true);
   } finally {
     await Deno.remove(root, { recursive: true });
   }

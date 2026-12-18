@@ -199,7 +199,7 @@ export const MANUAL_ELEMENTS: ManualElement[] = [
     headingName: "RUN",
     label: "how to run it (a `swamp …` command)",
     pattern:
-      /swamp\s+(workflow run|model method run|model @|model create|vault (create|put|get|read-secret|list-keys)|report (run|get)|data (get|query)|datastore setup)/i,
+      /swamp\s+(behavior (run|create)|workflow run|model method run|model @|model create|vault (create|put|get|read-secret|list-keys)|report (run|get)|data (get|query)|datastore setup)/i,
     heading:
       /^\s*(run|usage|getting started|quick start|use it|how to run)\s*:?\s*$/i,
   },
@@ -302,7 +302,11 @@ export const WEIGHTS = {
   configLifecycle: 5,
   /** Source JSDoc coverage via `deno doc --json`. */
   symbols: 3,
-  /** `deno doc --lint` fast-type cleanliness. */
+  /**
+   * `deno doc --lint` fast-type cleanliness. Reported, not scored: a zero
+   * weight means a diagnostic cannot move the total, so `checkFastTypes`
+   * prints what it found instead of failing a gate nobody can close.
+   */
   fasttypes: 0,
   homePaths: 2,
   /** Dependency trust audit (partial when offline). */
@@ -1096,9 +1100,14 @@ export interface FoundExample {
   explained: boolean;
 }
 
-/** Lines that begin a swamp invocation. */
+/**
+ * Lines that begin a swamp invocation.
+ *
+ * `behavior` is the current spelling and `model` the legacy one; both are run
+ * every day, so a user manual is not complete unless it can show either.
+ */
 const SWAMP_INVOCATION =
-  /^\s*(?:\$#?\s*)?swamp\s+(model|workflow|extension|vault|report|data|serve|auth)\b/;
+  /^\s*(?:\$#?\s*)?swamp\s+(behavior|model|workflow|extension|vault|report|data|serve|auth)\b/;
 
 /** Placeholder markers that mean an example is not actually runnable. */
 const PLACEHOLDER =
@@ -1642,7 +1651,7 @@ export function checkSingleEntrypoint(
 
 /** A runnable setup invocation, e.g. `swamp model method run x setup`. */
 const SETUP_INVOCATION =
-  /swamp\s+(?:model|workflow)\b[^\n]*\bsetup\b|\bsetup\b[^\n]*swamp\s+/i;
+  /swamp\s+(?:model|workflow|behavior)\b[^\n]*\bsetup\b|\bsetup\b[^\n]*swamp\s+/i;
 
 /** The section says config is persisted — even when incomplete. */
 const SETUP_PERSIST =
@@ -2076,6 +2085,20 @@ export function checkFastTypes(lintDiagnostics: string): CheckResult {
       max,
       status: "pass",
       note: "no slow-type diagnostics",
+    };
+  }
+  if (max === 0) {
+    // Reported, not scored: with no weight there is no total to lose, so a
+    // permanent ❌ would be a gate nobody can close.
+    return {
+      id: "fasttypes",
+      label: "No slow types (deno doc --lint)",
+      earned: 0,
+      max: 0,
+      status: "pass",
+      note: `${codes.length} slow-type code(s) reported (not scored): ${
+        codes.join(", ")
+      }`,
     };
   }
   return {

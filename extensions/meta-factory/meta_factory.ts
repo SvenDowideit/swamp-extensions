@@ -1437,7 +1437,7 @@ type ExecContext = {
 /** Model definition for the extension documentation meta-factory. */
 export const model = {
   type: "@svendowideit/meta-factory",
-  version: "2026.11.27.1",
+  version: "2026.12.18.1",
   globalArguments: GlobalArgsSchema,
   upgrades: [
     {
@@ -1574,6 +1574,18 @@ export const model = {
         "through the existing `user-guidance` check, so no weight changes and " +
         "the maximum stays 100. Additive: no global arguments or resource " +
         "shapes change.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.15.1",
+      description:
+        "Accepts the canonical `swamp behavior run` spelling wherever the rubric read only the legacy `swamp model … method run`: the manifest `run` element, the README `## Setup` invocation signal, and the config-lifecycle scan. Slow-type diagnostics are now reported instead of failing a check that carries no weight, so the card can no longer show a permanent ❌ worth nothing. Tests for each. No global arguments or resource shapes change.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.18.1",
+      description:
+        "Counts the canonical `swamp behavior run …` spelling as a documented example. The example extractor matched only `swamp model|workflow|extension|vault|report|data|serve|auth`, so a manifest whose RUN section used the current spelling scored as if it showed no runnable command at all — an extension with three real examples was marked two of three, and its manifest could never reach a full examples score. Both spellings are extracted now, and a unit test covers each. No global arguments or resource shapes change.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],

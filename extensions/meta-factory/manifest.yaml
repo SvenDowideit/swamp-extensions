@@ -1,6 +1,6 @@
 manifestVersion: 1
 name: "@svendowideit/meta-factory"
-version: "2026.11.27.1"
+version: "2026.12.18.1"
 description: >
   The documentation quality gate for swamp extensions. Enforces one guiding
   principle — the published manifest plus README must be enough for a user or
@@ -18,7 +18,7 @@ description: >
     `swamp workflow create` / `swamp vault create` are used instead of
     hand-writing or copying definition configs, and every extension ships one
     documented `swamp workflow run <name>-upgrade` command that discovers its
-    own targets (never requiring the user to remember an internal name). The
+    own targets (never requiring the user to remember an internal name).
     Every extension must also ship **one lifecycle workflow, not two**: an
     `<name>-install` beside an `<name>-upgrade` fails the `single-entrypoint`
     check, because a fresh host and an existing one would run different commands

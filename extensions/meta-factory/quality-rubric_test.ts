@@ -492,6 +492,17 @@ echo not-a-swamp-command
   assertStringIncludes(found[0], "swamp model method run");
 });
 
+Deno.test("extractExamples counts the current behavior spelling", () => {
+  const text = [
+    "# Show what a method does, so the manual is usable.",
+    "swamp behavior run @me/tool run",
+    "swamp behavior run @me/tool other --input since=2026-06-16",
+  ].join("\n");
+  const found = extractExamples(text);
+  assertEquals(found.length, 2);
+  assertStringIncludes(found[0], "swamp behavior run");
+});
+
 Deno.test("checkExamples rewards distinct functional commands", () => {
   const manifest = `description: >
   MANUAL
@@ -686,6 +697,19 @@ Deno.test("configurableSurface detects a real Configuration table", () => {
   assertEquals(configurableSurface(inputMention), true);
 });
 
+Deno.test("checkSetup accepts a behavior run setup command", () => {
+  // The current spelling must count: `swamp behavior run <name> setup`.
+  const md =
+    "## Configuration\n\n| Global | Default | Meaning |\n| --- | --- | --- |\n" +
+    "| `bin` | `vim` | binary |\n\n## Setup\n\n" +
+    "Run the setup method to detect existing config and reuse it; partial " +
+    "values are persisted so capabilities enable progressively, and the run " +
+    "stops on a blocking failure after verifying the real state.\n\n" +
+    "```sh\nswamp behavior run vim setup\n```\n";
+  const check = checkSetup(md, true);
+  assertEquals(check.status, "pass");
+});
+
 Deno.test("checkSetup credits an extension with no configurable surface", () => {
   const check = checkSetup("# x\n\n## Details\n\nnothing to configure");
   assertEquals(check.earned, WEIGHTS.setup);
@@ -866,7 +890,10 @@ Deno.test("slowTypeCodes tolerates ANSI-colored diagnostics", () => {
   const ansi = "\u001b[0m\u001b[1m\u001b[31merror[private-type-ref]\u001b[0m:" +
     " public type 'x'";
   assertEquals(slowTypeCodes(ansi), ["private-type-ref"]);
-  assertEquals(checkFastTypes(ansi).status, "fail");
+  // Slow types carry no weight, so they are reported rather than failed.
+  const check = checkFastTypes(ansi);
+  assertEquals(check.status, "pass");
+  assertStringIncludes(check.note ?? "", "not scored");
 });
 
 Deno.test("checkFastTypes passes on empty diagnostics", () => {
@@ -881,13 +908,17 @@ Deno.test("checkFastTypes ignores jsdoc-only diagnostics", () => {
   assertEquals(check.earned, WEIGHTS.fasttypes);
 });
 
-Deno.test("checkFastTypes fails on a slow-type diagnostic", () => {
+Deno.test("checkFastTypes reports a slow-type diagnostic without scoring it", () => {
+  // A zero weight must not become a permanent ❌: the reader is told what was
+  // found, and the score is untouched (MAX_SCORE still totals 100).
   const check = checkFastTypes(
     "error[private-type-ref]: public type 'x' references private type 'Y'",
   );
-  assertEquals(check.status, "fail");
+  assertEquals(WEIGHTS.fasttypes, 0);
+  assertEquals(check.status, "pass");
   assertEquals(check.earned, 0);
   assertStringIncludes(check.note ?? "", "private-type-ref");
+  assertStringIncludes(check.note ?? "", "not scored");
 });
 
 Deno.test("renderReadmeTemplate produces every canonical section", () => {
@@ -939,6 +970,47 @@ description: >
 
     Nothing.
 `),
+  );
+  assertEquals(check.status, "pass");
+});
+
+Deno.test("checkManual accepts a behavior RUN command as a runnable example", () => {
+  const check = checkManual(
+    parseManifest(`name: "@me/vim"
+description: >
+  Drives the editor a person is watching.
+
+  WHAT IT DOES
+
+    Drives the Vim server the person is already looking at, so an agent edit
+    lands in the buffer they are reading instead of in a private copy.
+
+  INSTALL
+
+      swamp extension pull @me/vim
+
+  DEPENDENCIES
+
+    None beyond Vim itself with clientserver and textprop support.
+
+  RUN
+
+      swamp behavior run vim read
+
+  CONFIGURE
+
+    Set the server name the open method reports for this space.
+
+  UPGRADE
+
+    It installs nothing on the host, so a swamp extension update is the whole
+    upgrade; the bundled runtime is re-sourced automatically on the next call.
+
+  WHAT IT INSTALLS
+
+    No services, daemons or cron entries.
+`),
+    false,
   );
   assertEquals(check.status, "pass");
 });

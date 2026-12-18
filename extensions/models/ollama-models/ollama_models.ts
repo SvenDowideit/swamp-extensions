@@ -169,6 +169,25 @@ const VerifyArgsSchema = z.object({
   ),
 });
 const PrintArgsSchema = z.object({});
+const RunManyArgsSchema = z.object({
+  model: z.string(),
+  prompts: z.array(z.string()).default([]).describe(
+    "One prompt per lane, used as written.",
+  ),
+  promptBlob: z.string().default("").describe(
+    "Prompts joined by a ===LANE=== separator, when they come from a file.",
+  ),
+  options: z.record(z.string(), z.union([z.string(), z.number()])).default({}),
+  prompt: z.string().default("").describe(
+    "One prompt, repeated count times.",
+  ),
+  count: z.number().int().positive().default(4).describe(
+    "How many lanes to run when no prompts are given.",
+  ),
+  concurrency: z.number().int().positive().default(4).describe(
+    "How many lanes may be in flight at once.",
+  ),
+});
 
 type SetupArgs = z.infer<typeof SetupArgsSchema>;
 type SyncArgs = z.infer<typeof SyncArgsSchema>;
@@ -187,6 +206,21 @@ type EmbedArgs = z.infer<typeof EmbedArgsSchema>;
 type UnloadArgs = z.infer<typeof UnloadArgsSchema>;
 type VerifyArgs = z.infer<typeof VerifyArgsSchema>;
 type PrintArgs = z.infer<typeof PrintArgsSchema>;
+type RunManyArgs = z.infer<typeof RunManyArgsSchema>;
+
+/** One lane's reply, or why it failed, with its wall time. */
+type RunManyResult = {
+  index: number;
+  ok: boolean;
+  wallMs: number;
+  promptChars?: number;
+  note?: string;
+  response?: string;
+  evalCount?: number;
+  evalDurationNs?: number;
+  tokensPerSecond?: number;
+  error?: string;
+};
 
 // ---------------------------------------------------------------------------
 // Output schemas
@@ -278,6 +312,35 @@ const RunSchema = z.object({
   evalCount: z.number().int().default(0),
   evalDurationNs: z.number().int().default(0),
   tokensPerSecond: z.number().default(0),
+  at: z.string(),
+});
+
+const RunManySchema = z.object({
+  reply1: z.string().default(""),
+  reply2: z.string().default(""),
+  reply3: z.string().default(""),
+  model: z.string(),
+  modelSent: z.string(),
+  keepAliveSent: z.string(),
+  count: z.number().int(),
+  concurrency: z.number().int(),
+  succeeded: z.number().int(),
+  failed: z.number().int(),
+  totalTokens: z.number().int(),
+  wallSeconds: z.number(),
+  aggregateTokensPerSecond: z.number(),
+  results: z.array(z.object({
+    index: z.number().int(),
+    ok: z.boolean(),
+    wallMs: z.number().int(),
+    promptChars: z.number().int().default(0),
+    note: z.string().default(""),
+    response: z.string().default(""),
+    evalCount: z.number().int().default(0),
+    evalDurationNs: z.number().int().default(0),
+    tokensPerSecond: z.number().default(0),
+    error: z.string().default(""),
+  })).default([]),
   at: z.string(),
 });
 
@@ -493,7 +556,7 @@ async function serverVersion(
 /** A model that drives the Ollama HTTP API. */
 export const model = {
   type: "@svendowideit/ollama-models",
-  version: "2026.12.14.1",
+  version: "2026.12.18.1",
   globalArguments: GlobalArgsSchema,
 
   upgrades: [
@@ -517,6 +580,18 @@ export const model = {
         'rejects ("@<type> is not a subcommand of model"). All sixteen now ' +
         "use the accepted spelling, `swamp behavior run @<type> <method> " +
         "<name>`. No method, schema, resource or workflow behaviour changed.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.18.1",
+      description:
+        "Adds runMany: run N prompts against one model with bounded " +
+        "concurrency, recording each reply and its timing plus an aggregate " +
+        "tokens/second figure. It exists because swamp's behaviour lock " +
+        "serialises separate method runs, so parallel inference is only " +
+        "reachable from inside a single method. Also adds the runMany " +
+        "resource and reports the raw reply text of a request whose " +
+        "response was empty.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],
@@ -575,6 +650,12 @@ export const model = {
       schema: RunSchema,
       lifetime: "7d" as const,
       garbageCollection: 10,
+    },
+    runMany: {
+      description: "A batch of inference results with per-request timing.",
+      schema: RunManySchema,
+      lifetime: "7d" as const,
+      garbageCollection: 5,
     },
     verify: {
       description: "Whether a model runs and loads on the GPU.",
@@ -1100,6 +1181,98 @@ export const model = {
           at: new Date().toISOString(),
         });
         ctx.logger?.info("ollama-models run: {model}", { model: args.model });
+        return { dataHandles: [handle] };
+      },
+    },
+
+    runMany: {
+      description:
+        "Run the same prompt N times with bounded concurrency and record each reply with timing.",
+      arguments: RunManyArgsSchema,
+      execute: async (
+        args: RunManyArgs,
+        ctx: MethodContext,
+      ): Promise<{ dataHandles: [{ name: string }] }> => {
+        const g = ctx.globalArgs;
+        const started = Date.now();
+        const results: RunManyResult[] = [];
+        const list: string[] = args.prompts && args.prompts.length > 0
+          ? args.prompts
+          : args.promptBlob
+          ? args.promptBlob.split("\n===LANE===\n").filter((p: string) =>
+            p.length > 0
+          )
+          : Array.from({ length: args.count }, () => args.prompt ?? "");
+        let next = 0;
+        const one = async () => {
+          while (next < list.length) {
+            const index = next++;
+            const t0 = Date.now();
+            const body: Record<string, unknown> = {
+              model: args.model,
+              prompt: list[index],
+              stream: false,
+              keep_alive: g.keepAlive,
+            };
+            if (args.options) body.options = args.options;
+            try {
+              const res = await apiRequest(
+                g.host,
+                "POST",
+                "/api/generate",
+                body,
+                g.timeoutSec,
+              );
+              const o = safeJson(res.text) ?? {};
+              results.push({
+                index,
+                ok: true,
+                promptChars: String(list[index]).length,
+                note: s(o["response"]) ? "" : res.text.slice(0, 300),
+                response: s(o["response"]),
+                evalCount: n(o["eval_count"]),
+                evalDurationNs: n(o["eval_duration"]),
+                tokensPerSecond: tokensPerSecond(
+                  n(o["eval_count"]),
+                  n(o["eval_duration"]),
+                ),
+                wallMs: Date.now() - t0,
+              });
+            } catch (error) {
+              results.push({
+                index,
+                ok: false,
+                error: error instanceof Error ? error.message : String(error),
+                wallMs: Date.now() - t0,
+              });
+            }
+          }
+        };
+        const lanes = Math.min(args.concurrency, list.length);
+        await Promise.all(Array.from({ length: lanes }, () => one()));
+        const ok = results.filter((r) => r.ok);
+        const totalTokens = ok.reduce((sum, r) => sum + (r.evalCount ?? 0), 0);
+        const wallSeconds = (Date.now() - started) / 1000;
+        const sorted = results.sort((a, b) => a.index - b.index);
+        const handle = await ctx.writeResource("runMany", "runMany", {
+          reply1: sorted[0]?.response ?? "",
+          reply2: sorted[1]?.response ?? "",
+          reply3: sorted[2]?.response ?? "",
+          model: args.model,
+          modelSent: JSON.stringify(args.model),
+          keepAliveSent: JSON.stringify(g.keepAlive),
+          count: sorted.length,
+          concurrency: lanes,
+          succeeded: ok.length,
+          failed: results.length - ok.length,
+          totalTokens,
+          wallSeconds,
+          aggregateTokensPerSecond: wallSeconds > 0
+            ? totalTokens / wallSeconds
+            : 0,
+          results: results.sort((a, b) => a.index - b.index),
+          at: new Date().toISOString(),
+        });
         return { dataHandles: [handle] };
       },
     },

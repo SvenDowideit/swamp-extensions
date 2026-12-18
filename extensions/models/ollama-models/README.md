@@ -16,6 +16,12 @@ model's chat template (from a Hugging Face download), derives `num_ctx` and
 `verify` runs it and asserts it actually loaded on the GPU (`size_vram > 0`)
 rather than silently spilling to CPU.
 
+`runMany` is the same idea for inference: it runs N prompts against one model
+with bounded concurrency and records every reply with its timing, plus the
+aggregate tokens per second. Parallel inference has to live inside one method —
+swamp's behaviour lock serialises separate runs — so four lanes in a workflow
+queue instead of overlapping.
+
 Side effects: HTTP calls to the configured Ollama server (including large
 `pull`/`push` payloads), and `renderModelfile` may write a `Modelfile` to a path
 you choose. Models it creates live in Ollama's own store. No service is created.
@@ -48,6 +54,11 @@ Every global argument can also be passed per call with `--input`.
 resource back first, probes `/api/version`, and records whether the host is
 reachable — so later runs and other extensions reuse it instead of re-probing.
 Run it after creating the model, or when `host` changes.
+
+Capabilities are enabled progressively, on your approval: every other method is
+a single HTTP call that writes what it did, so nothing is applied until you run
+the method that applies it, and `ps` and `verify` show the effect before you go
+further.
 
 ```sh
 # Probe the server and persist config. Point host at a LAN GPU box to drive
@@ -90,6 +101,13 @@ swamp behavior run @svendowideit/ollama-models pull om \
 # Unload a model to free VRAM without deleting it.
 swamp behavior run @svendowideit/ollama-models unload om \
   --input model=coder:latest
+
+# Ask one model several questions at once. Swamp's behaviour lock serialises
+# separate method runs, so the parallelism has to live inside one method:
+# four lanes here, each reply timed, plus an aggregate tokens/second.
+swamp behavior run @svendowideit/ollama-models runMany om \
+  --input model=coder:latest --input count=4 --input concurrency=4 \
+  --input prompt="Name one thing a local model is good at."
 ```
 
 ## Upgrade
@@ -155,6 +173,7 @@ The package ships one model type, `@svendowideit/ollama-models`.
 | `renderModelfile` | `modelName`, `from`, `adapter`, `template`, `system`, `license`, `parameters`, `quant`, `sizeBytes`, `contextLength`, `vramMiB`, `ramMiB`, `numCtx`, `numGpu`, `outputPath` | `modelfile` | — |
 | `create` | `model`, `modelfile`, `from` | `create` | `POST /api/create` |
 | `run` | `model`, `prompt`, `system`, `options`, `keepAlive` | `run` | `POST /api/generate` |
+| `runMany` | `model`, `prompts`, `promptBlob`, `prompt`, `count`, `concurrency`, `options` | `runMany` | `POST /api/generate` (concurrently) |
 | `chat` | `model`, `messages`, `options`, `keepAlive` | `run` | `POST /api/chat` |
 | `embed` | `model`, `input` | `run` | `POST /api/embed` |
 | `unload` | `model` | `transfer` | `POST /api/generate` (`keep_alive:0`) |
@@ -164,7 +183,11 @@ The package ships one model type, `@svendowideit/ollama-models`.
 The `modelfile` resource carries the `text`, the `parameters[]`, and the derived
 `placement`/`numCtx`/`numGpu`. The `verify` resource carries `passed`,
 `loadedOnGpu`, `sizeVramBytes`, `tokensPerSecond`, `response` and per-check
-results.
+results. The `runMany` resource carries `count`, `concurrency`, `replies[]`
+with each lane's reply and duration, `promptChars`, and the aggregate
+`tokensPerSecond`; `reply1`–`reply3` repeat the first three replies at the top
+level, because a large nested array does not cross the workflow expression
+boundary intact.
 
 ### The fit maths
 

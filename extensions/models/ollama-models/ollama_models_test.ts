@@ -181,6 +181,57 @@ Deno.test("push builds the target from registry and namespace", async () => {
   assertEquals(seenBody.includes("registry.ollama.ai/sven/coder:latest"), true);
 });
 
+Deno.test("runMany runs every prompt and keeps its replies in order", async () => {
+  let ctx: Awaited<ReturnType<typeof runMethod>>;
+  await withFetch((_url, init) => {
+    const body = JSON.parse(String(init?.body ?? "{}")) as { prompt?: string };
+    return Response.json({
+      response: "re: " + String(body.prompt ?? ""),
+      eval_count: 10,
+      eval_duration: 1_000_000_000,
+    });
+  }, async () => {
+    ctx = await runMethod("runMany", {
+      model: "coder:latest",
+      prompts: ["alpha", "beta", "gamma"],
+      concurrency: 2,
+    });
+  });
+  const r = ctx!.getWrittenResources().find((w) => w.specName === "runMany")!;
+  assertEquals(r.data.count, 3);
+  assertEquals(r.data.concurrency, 2);
+  assertEquals(r.data.succeeded, 3);
+  assertEquals(r.data.failed, 0);
+  assertEquals(r.data.reply1, "re: alpha");
+  assertEquals(r.data.reply3, "re: gamma");
+  assertEquals(r.data.totalTokens, 30);
+});
+
+Deno.test("runMany records a failed lane instead of throwing", async () => {
+  let ctx: Awaited<ReturnType<typeof runMethod>>;
+  await withFetch((_url, init) => {
+    const body = JSON.parse(String(init?.body ?? "{}")) as { prompt?: string };
+    if (body.prompt === "boom") throw new Error("connection reset");
+    return Response.json({
+      response: "ok",
+      eval_count: 5,
+      eval_duration: 1_000_000_000,
+    });
+  }, async () => {
+    ctx = await runMethod("runMany", {
+      model: "coder:latest",
+      prompts: ["fine", "boom"],
+      concurrency: 1,
+    });
+  });
+  const r = ctx!.getWrittenResources().find((w) => w.specName === "runMany")!;
+  assertEquals(r.data.succeeded, 1);
+  assertEquals(r.data.failed, 1);
+  const rows = r.data.results as Array<{ ok: boolean; error?: string }>;
+  const failed = rows.find((x) => x.ok === false)!;
+  assertEquals(String(failed.error).includes("connection reset"), true);
+});
+
 Deno.test("create parses the Modelfile into structured create fields", async () => {
   let ctx: Awaited<ReturnType<typeof runMethod>>;
   let seen: Record<string, unknown> = {};

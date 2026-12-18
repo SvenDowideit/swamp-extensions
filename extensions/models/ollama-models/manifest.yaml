@@ -1,6 +1,6 @@
 manifestVersion: 1
 name: "@svendowideit/ollama-models"
-version: "2026.12.14.1"
+version: "2026.12.18.1"
 description: >
   Everything Ollama lets you do with a model, as swamp methods — and a
   Modelfile generator that customises a model to this host's GPU and RAM, then
@@ -9,22 +9,16 @@ description: >
   WHAT IT DOES
 
     Drives the Ollama HTTP API at `OLLAMA_HOST` (local or a GPU host on the
-    LAN): list/show/ps, pull/push/copy/delete, and run/chat/embed/unload. Its
-    point of difference is `renderModelfile`: it takes a GGUF path and the
-    model's chat template from a Hugging Face download, derives `num_ctx` and
-    `num_gpu` from the GGUF size and the host's VRAM/RAM budget, and attaches
-    your SYSTEM instructions and parameters — so the same model is built
-    correctly on a 4090 box, a Jetson or a Mac. `create` then builds the Ollama
-    model, and `verify` runs it and asserts it actually loaded on the GPU
-    (`size_vram > 0`) rather than silently spilling to CPU, recording tokens/s.
-    `create` imports a GGUF by uploading it to Ollama as a blob (so it works
-    when the daemon runs as another user or on a LAN host), sends numeric
-    parameters as numbers, and omits `TEMPLATE` unless you supply one — Hugging
-    Face Jinja chat templates are not Ollama Go-templates, so Ollama's own
-    build would otherwise fail on `bos_token`; Ollama then uses the chat
-    template embedded in the GGUF. Prefer it over hand-writing a Modelfile and
-    shelling out to `ollama`: the fit maths, the build and the proof are
-    repeatable swamp data.
+    LAN): list/show/ps, pull/push/copy/delete, run/chat/embed/unload. Its point
+    of difference is `renderModelfile`: it takes a GGUF and the model's chat
+    template, derives `num_ctx` and `num_gpu` from the file's size and this
+    host's VRAM/RAM budget, and attaches your SYSTEM instructions, so the same
+    model is built correctly on a 4090 box, a Jetson or a Mac. `create` builds
+    it and `verify` asserts it loaded on the GPU (`size_vram > 0`) rather than
+    spilling to CPU, recording tokens/s. `runMany` runs N prompts with bounded
+    concurrency and reports every reply plus the aggregate tokens/second.
+    Prefer it over hand-writing a Modelfile and shelling out to `ollama`: the
+    fit maths, the build and the proof become repeatable swamp data.
 
   INSTALL
 
@@ -45,8 +39,10 @@ description: >
       # GGUF size and the VRAM/RAM budget, with the chat template and your
       # instructions. Writes `Modelfile` next to the build.
       swamp behavior run @svendowideit/ollama-models renderModelfile om \
-        --input modelName=coder:latest --input from=/models/coder-Q4_K_M.gguf \
-        --input template="{{ .Prompt }}" --input system="You are a coding assistant." \
+        --input modelName=coder:latest \
+        --input from=/models/coder-Q4_K_M.gguf \
+        --input template="{{ .Prompt }}" \
+        --input system="You are a coding assistant." \
         --input sizeBytes=4683071232 --input contextLength=32768 \
         --input vramMiB=24564 --input ramMiB=128000 --input outputPath=Modelfile
 
@@ -65,6 +61,11 @@ description: >
 
       # See what is loaded right now and how much VRAM it is using.
       swamp behavior run @svendowideit/ollama-models ps om
+
+      # Ask the model four questions at once, each reply timed. Separate runs
+      # queue on the behaviour lock, so the lanes have to live in one method.
+      swamp behavior run @svendowideit/ollama-models runMany om \
+        --input model=coder:latest --input count=4 --input concurrency=4
 
       # The whole loop in one run: read the host GPU (gpu-facts), recommend a
       # model (huggingface), ask you if ambiguous, download, render a

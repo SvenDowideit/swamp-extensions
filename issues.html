@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6039"><span class="tier A">A</span>Flaky: root_key_refusal_test asserts the refusal never conta</a><a href="#issue-6042"><span class="tier A">A</span>Design: the signals document (swamp sends signals, a signal </a><a href="#issue-6038"><span class="tier A">A</span>feat(extensions): know which packages each installed extensi</a><a href="#issue-6024"><span class="tier A">A</span>swamp audit log --follow prints the oldest page of the windo</a><a href="#issue-5937"><span class="tier A">A</span>The log tail in the host console&#39;s details panel</a><a href="#issue-6040"><span class="tier A">A</span>The host console Activity view keeps the oldest 2000 events </a><a href="#issue-6030"><span class="tier A">A</span>v3 follow-ups to swamp-club#5940: crash-recovery replay of a</a><a href="#issue-6029"><span class="tier A">A</span>v3: a forwarded versioned removal or data-version op can rai</a><a href="#issue-6027"><span class="tier A">A</span>v3: a rollback&#39;s tombstone can remove or retire another proc</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6056"><span class="tier A">A</span>token_reveal_test fails on every branch since 2026-12-18: it</a><a href="#issue-6054"><span class="tier A">A</span>Read-model rebuild warning renders an empty detail as a stra</a><a href="#issue-6039"><span class="tier A">A</span>Flaky: root_key_refusal_test asserts the refusal never conta</a><a href="#issue-6042"><span class="tier A">A</span>Design: the signals document (swamp sends signals, a signal </a><a href="#issue-6038"><span class="tier A">A</span>feat(extensions): know which packages each installed extensi</a><a href="#issue-6024"><span class="tier A">A</span>swamp audit log --follow prints the oldest page of the windo</a><a href="#issue-5937"><span class="tier A">A</span>The log tail in the host console&#39;s details panel</a><a href="#issue-6040"><span class="tier A">A</span>The host console Activity view keeps the oldest 2000 events </a><a href="#issue-6030"><span class="tier A">A</span>v3 follow-ups to swamp-club#5940: crash-recovery replay of a</a></aside><div>
 
 <article class="item" id="issue-6020">
 <h2><span class="tier S">S</span>Docs: the worker security and extension trust pages claim protections Swamp does not provide</h2>
@@ -92,6 +92,22 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-6056">
+<h2><span class="tier A">A</span>token_reveal_test fails on every branch since 2026-12-18: its fixture token expired at midnight UTC</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-18T00:42:34.994Z">2026-12-18T00:42:34.994Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6056" rel="noopener">lab#6056</a></div>
+</article>
+<article class="item" id="issue-6054">
+<h2><span class="tier A">A</span>Read-model rebuild warning renders an empty detail as a stray quoted string</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-18T00:08:32.205Z">2026-12-18T00:08:32.205Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6054" rel="noopener">lab#6054</a></div>
 </article>
 <article class="item" id="issue-6039">
 <h2><span class="tier A">A</span>Flaky: root_key_refusal_test asserts the refusal never contains 503, but the message holds a random temp path that can</h2>
@@ -149,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6030" rel="noopener">lab#6030</a></div>
 </article>
-<article class="item" id="issue-6029">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6029">
 <h2><span class="tier A">A</span>v3: a forwarded versioned removal or data-version op can raise a data name&#39;s high-water mark out of the safe range</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-17T22:39:12.999Z">2026-12-17T22:39:12.999Z</time></span></div>
@@ -165,7 +181,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6027" rel="noopener">lab#6027</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6005">
+<article class="item" id="issue-6005">
 <h2><span class="tier A">A</span>Azure codegen provider: generate ARM models from azure-rest-api-specs (TypeSpec and Swagger)</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-17T22:24:08.873Z">2026-12-17T22:24:08.873Z</time></span></div>
@@ -4190,34 +4206,26 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-6051">
-<h2><span class="tier B">B</span>Swamp sends a workflow signal itself: the real SignalSender, sharing one deliver, audit and continue function with the HTTP and WebSocket routes (signals slice S1)</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-17T23:52:23.853Z">2026-12-17T23:52:23.853Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6051" rel="noopener">lab#6051</a></div>
-</article>
 <article class="item" id="issue-5782">
 <h2><span class="tier B">B</span>migrate-v3 (filesystem): no way to list v3 commits or revert after the first one, so a cutover under swamp serve is one-way about a minute after serve starts</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-17T23:47:08.167Z">2026-12-17T23:47:08.167Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-18T00:57:22.672Z">2026-12-18T00:57:22.672Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5782" rel="noopener">lab#5782</a></div>
 </article>
-<article class="item" id="issue-6054">
-<h2><span class="tier B">B</span>Read-model rebuild warning renders an empty detail as a stray quoted string</h2>
+<article class="item" id="issue-6051">
+<h2><span class="tier B">B</span>Swamp sends a workflow signal itself: the real SignalSender, sharing one deliver, audit and continue function with the HTTP and WebSocket routes (signals slice S1)</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-17T23:45:22.511Z">2026-12-17T23:45:22.511Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-18T00:17:16.124Z">2026-12-18T00:17:16.124Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6054" rel="noopener">lab#6054</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6051" rel="noopener">lab#6051</a></div>
 </article>
 <article class="item" id="issue-6050">
 <h2><span class="tier B">B</span>Generate and publish the Azure extension models (model/azure)</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-17T23:32:49.454Z">2026-12-17T23:32:49.454Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-18T00:09:40.248Z">2026-12-18T00:09:40.248Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6050" rel="noopener">lab#6050</a></div>
@@ -4302,14 +4310,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5552" rel="noopener">lab#5552</a></div>
 </article>
-<article class="item" id="issue-5363">
-<h2><span class="tier B">B</span>swamp serve never binds :9090 after upgrade — stuck at &#39;Hydrating local cache from remote datastore&#39; with 2.1 GB RSS</h2>
-<p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-04T07:07:33.190Z">2026-12-04T07:07:33.190Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5363" rel="noopener">lab#5363</a></div>
-</article>
 <article class="item" id="issue-5399">
 <h2><span class="tier B">B</span>voxtype: status lines leak into transcript text when voxtype resamples a WAV</h2>
 <p class="lede">Issue in_progress</p>
@@ -4326,14 +4326,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5392" rel="noopener">lab#5392</a></div>
 </article>
-<article class="item" id="issue-5100">
-<h2><span class="tier B">B</span>Writers sharing a remote datastore can push an older version over a newer one and move latest backwards</h2>
-<p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-01T18:52:27.620Z">2026-12-01T18:52:27.620Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5100" rel="noopener">lab#5100</a></div>
-</article>
 <article class="item" id="issue-5222">
 <h2><span class="tier B">B</span>Serve&#39;s hourly compaction falls behind under steady writes, so returning members replay tens of thousands of commits</h2>
 <p class="lede">Issue in_progress</p>
@@ -4342,7 +4334,63 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6046">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6058">
+<h2><span class="tier C">C</span>Azure extension models fail to publish: unused imports and schemas fail lint</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-18T00:46:32.453Z">2026-12-18T00:46:32.453Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6058" rel="noopener">lab#6058</a></div>
+</article>
+<article class="item" id="issue-5593">
+<h2><span class="tier C">C</span>swamp-uat: v3 bucket datastore cases finish in about 1 s and may not run, and the macOS UAT lane has failed 40 of 40 runs</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-18T00:32:32.854Z">2026-12-18T00:32:32.854Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5593" rel="noopener">lab#5593</a></div>
+</article>
+<article class="item" id="issue-5578">
+<h2><span class="tier C">C</span>Audit swamp-uat for the v2 to v3 crossover: v3 datastore coverage gaps, tests to parameterise, and tests to retire</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-18T00:32:31.457Z">2026-12-18T00:32:31.457Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5578" rel="noopener">lab#5578</a></div>
+</article>
+<article class="item" id="issue-5363">
+<h2><span class="tier C">C</span>swamp serve never binds :9090 after upgrade — stuck at &#39;Hydrating local cache from remote datastore&#39; with 2.1 GB RSS</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-18T00:29:11.892Z">2026-12-18T00:29:11.892Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5363" rel="noopener">lab#5363</a></div>
+</article>
+<article class="item" id="issue-5100">
+<h2><span class="tier C">C</span>Writers sharing a remote datastore can push an older version over a newer one and move latest backwards</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-18T00:27:30.058Z">2026-12-18T00:27:30.058Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5100" rel="noopener">lab#5100</a></div>
+</article>
+<article class="item" id="issue-5613">
+<h2><span class="tier C">C</span>@swamp/s3-datastore and gcs-datastore: v1 monolith commitPush replaces the shared in-memory index without the prepare/commit index lock</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-18T00:27:21.473Z">2026-12-18T00:27:21.473Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5613" rel="noopener">lab#5613</a></div>
+</article>
+<article class="item" id="issue-5319">
+<h2><span class="tier C">C</span>S3/GCS datastores: confine scoped pulls to the named behaviors and declare scopedPullConfined</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-18T00:27:09.829Z">2026-12-18T00:27:09.829Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5319" rel="noopener">lab#5319</a></div>
+</article>
+<article class="item" id="issue-6046">
 <h2><span class="tier C">C</span>swamp-uat: secret canary &#39;typed vault delivery uses fallback probe&#39; fails on every full adversarial run (one get where two are expected)</h2>
 <p class="lede">Open issue</p>
 <div class="meta"><span><time datetime="2026-12-17T23:59:50.348Z">2026-12-17T23:59:50.348Z</time></span></div>
@@ -5358,14 +5406,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5601" rel="noopener">lab#5601</a></div>
 </article>
-<article class="item" id="issue-5613">
-<h2><span class="tier C">C</span>@swamp/s3-datastore and gcs-datastore: v1 monolith commitPush replaces the shared in-memory index without the prepare/commit index lock</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-09T18:24:32.174Z">2026-12-09T18:24:32.174Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5613" rel="noopener">lab#5613</a></div>
-</article>
 <article class="item" id="issue-5612">
 <h2><span class="tier C">C</span>scoring worker: a dedicated CI reviewer once real scoring lands</h2>
 <p class="lede">Open issue</p>
@@ -5422,14 +5462,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5594" rel="noopener">lab#5594</a></div>
 </article>
-<article class="item" id="issue-5593">
-<h2><span class="tier C">C</span>swamp-uat: v3 bucket datastore cases finish in about 1 s and may not run, and the macOS UAT lane has failed 40 of 40 runs</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-09T13:38:44.465Z">2026-12-09T13:38:44.465Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5593" rel="noopener">lab#5593</a></div>
-</article>
 <article class="item" id="issue-5592">
 <h2><span class="tier C">C</span>CI: run the root tests that read service files in the service jobs, so service-only PRs can skip test-web</h2>
 <p class="lede">Open issue</p>
@@ -5437,14 +5469,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5592" rel="noopener">lab#5592</a></div>
-</article>
-<article class="item" id="issue-5578">
-<h2><span class="tier C">C</span>Audit swamp-uat for the v2 to v3 crossover: v3 datastore coverage gaps, tests to parameterise, and tests to retire</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-08T22:14:19.494Z">2026-12-08T22:14:19.494Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5578" rel="noopener">lab#5578</a></div>
 </article>
 <article class="item" id="issue-5573">
 <h2><span class="tier C">C</span>Reuse an authenticated 1Password session instead of spawning op per read (~1.15s fixed cost per secret)</h2>
@@ -5686,14 +5710,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4585" rel="noopener">lab#4585</a></div>
 </article>
-<article class="item" id="issue-5319">
-<h2><span class="tier C">C</span>S3/GCS datastores: confine scoped pulls to the named behaviors and declare scopedPullConfined</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-02T01:43:24.636Z">2026-12-02T01:43:24.636Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/5319" rel="noopener">lab#5319</a></div>
-</article>
 <article class="item" id="issue-5293">
 <h2><span class="tier C">C</span>In-process archive extraction holds the server&#39;s event loop for its whole run, and concurrent ones add up</h2>
 <p class="lede">Open issue</p>
@@ -5751,13 +5767,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>710 items across 1 source(s) in this window:
-3 critical, 512 notable, 19 routine,
-176 minor.</p>
-<ul><li><strong>issues</strong> — 710</li></ul></section>
+<p>712 items across 1 source(s) in this window:
+3 critical, 514 notable, 16 routine,
+179 minor.</p>
+<ul><li><strong>issues</strong> — 712</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-18T00:02:16.986Z">2026-12-18T00:02:16.986Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-18T01:01:50.635Z">2026-12-18T01:01:50.635Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

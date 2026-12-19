@@ -11,7 +11,7 @@
  *
  * @module
  */
-import { dirname, join, relative, resolve } from "jsr:@std/path@1";
+import { dirname, join, relative, resolve } from "jsr:@std/path@1.1.6";
 import { z } from "npm:zod@4";
 import {
   buildGraph,

@@ -269,6 +269,33 @@ swamp model @svendowideit/test-factory method run test tf \
   --input scenario=debian-standalone
 ```
 
+## The app
+
+This extension also ships a swamp app that renders the same picture inside the
+dashboard: the dependency graph (columns left to right in publish order,
+coloured by publish state, optional dependencies dotted), the per-extension
+matrix, and the ordered publish plan. Approve it once per repository, then open
+**Release train** in the dashboard:
+
+    swamp app approve @svendowideit/release-train
+
+The app asks for `data:read`, `runs:read` and permission to start
+`@svendowideit/release-train` only. Its *Analyze now* button re-runs the
+workflow; the workflow's trigger refreshes it every hour:
+
+    swamp workflow trigger get @svendowideit/release-train
+
+Source lives in `apps/release-train/` here; the dashboard reads the built copy
+in `extensions/apps/release-train/`, which is git-ignored:
+
+    swamp app build extensions/release-train/apps/release-train
+
+The layout is `apps/release-train/src/graphLayout.ts` plus `graphOrder.ts`:
+columns are dependency depth, connected sets are banded and aligned to their
+neighbours, crossings are reduced by a local search, and an edge that skips a
+column is routed through a reserved gap instead of across a box.
+`bun test` in the app folder, `bunx tsc --noEmit` to type-check.
+
 ## Workflow variants
 
 Two additional workflows ship with this extension and reuse the same analysis and

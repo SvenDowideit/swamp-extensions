@@ -20,6 +20,8 @@ description: |
 
   Run offline (no registry lookups or push dry-runs):
     swamp workflow run @svendowideit/release-train --input offline=true
+trigger:
+  schedule: "0 * * * *"
 tags: {}
 inputs:
   properties:

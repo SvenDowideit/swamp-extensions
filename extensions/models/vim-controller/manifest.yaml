@@ -1,6 +1,6 @@
 manifestVersion: 1
 name: "@svendowideit/vim-controller"
-version: "2026.11.28.1"
+version: "2026.12.15.1"
 description: >
   Control the Vim buffer a human is watching: read the buffer, replace exact
   text or line ranges atomically, move the cursor, draw a virtual agent cursor,
@@ -8,27 +8,17 @@ description: >
 
   WHAT IT DOES
 
-    Vim is already a programmable editor when it is started with
-    `--servername`: `--remote-expr` can read lines, replace a buffer, move the
-    cursor, draw text properties and read quickfix. This extension wraps that
-    surface as swamp methods: `servers`, `open`, `status`, `read`, `edit`,
-    `write`, `cursor`, `annotate`, `command`, `expr`, `keys`, `diagnostics`,
-    `undo`, `openFile`, `focus` and `close`. `editFile` loads a path, edits and saves it through that same buffer, so
-    every text write is visible where the person is looking; `openFile` loads any path into the
-    editor the person is already watching, so an agent's file changes land in the
-    same visible buffer every time. `open` places Vim in one visible editor tab per
-    Herdr space, created the first time that space needs it and without taking
-    focus from the person; `focus` shows that tab when asked. `edit` applies exact-text or
-    line-range changes in one call, rejects an ambiguous match before touching
-    the buffer, returns the undo sequence and a unified diff, and never leaves
-    a half-applied edit. `annotate` uses Vim text properties for a virtual
-    cursor, so the human keeps the real one. Prefer it to `sed -i` or a
-    terminal-scraping wrapper when you want the change to happen in the editor
-    the person is already looking at. Every method can emit one OTLP/HTTP span
-    with `swamp.route=vim`, resolved from `@svendowideit/otel-settings` when
-    that contract is configured, then from the standard OTEL environment. Each
-    method also appends one JSONL event for the Herdr activity panel, which
-    shows routed vs bypassed tool calls live.
+    Vim is a programmable editor only when an agent drives it: a script that
+    runs `sed -i` or scrapes a terminal edits the file behind the person's
+    back and races their cursor. This extension drives the Vim server they are
+    already looking at, through `--remote-expr`, so every change lands in the
+    visible buffer. `edit` applies exact-text or line-range changes in one
+    call, refuses an ambiguous match before touching the buffer, and returns
+    the undo sequence and a unified diff, so it never leaves a half-applied
+    edit. `annotate` draws a virtual agent cursor as a Vim text property, so
+    the human keeps the real one. `open` gives each Herdr space one editor tab
+    without taking focus. Use it instead of `sed -i` or a terminal-scraping
+    wrapper when the person is watching the file.
 
   INSTALL
 
@@ -43,6 +33,12 @@ description: >
     `@svendowideit/otel-settings` for automatic OTLP endpoint discovery.
 
   RUN
+
+      # Create the model once; every command below runs against it.
+      swamp behavior create @svendowideit/vim-controller vim
+
+      # Detect what this host is missing before blaming a method later.
+      swamp behavior run vim setup
 
       # See which Vim servers exist, then open one in this space's editor tab.
       # The tab is created once per space, without taking focus, so the person
@@ -62,21 +58,27 @@ description: >
       # Read what the human sees, then replace one exact sentence. The edit
       # is rejected if the text is missing or occurs more than once.
       swamp behavior run vim read \
-        --input server=swamp-demo --input mode=visible
+        --input server=swamp-vim-swamp-project --input mode=visible
       swamp behavior run vim edit \
-        --input server=swamp-demo \
+        --input server=swamp-vim-swamp-project \
         --input 'edits:json=[{"old":"old sentence","new":"new sentence"}]'
+
+      # The text that was read is swamp data too, so a later step or report can
+      # use it without asking Vim again.
+      swamp data query \
+        'modelName == "vim" && name == "buffer"' \
+        --select content
 
       # Show where the agent is looking without moving the human's cursor.
       swamp behavior run vim annotate \
-        --input server=swamp-demo \
+        --input server=swamp-vim-swamp-project \
         --input line=12 --input text="▶ agent"
 
       # Read Vim's quickfix list, or run one Ex command.
       swamp behavior run vim diagnostics \
-        --input server=swamp-demo
+        --input server=swamp-vim-swamp-project
       swamp behavior run vim command \
-        --input server=swamp-demo --input command="set number"
+        --input server=swamp-vim-swamp-project --input command="set number"
 
       # Check whether tracing is live, then post one test span.
       swamp behavior run vim otel-status
@@ -97,7 +99,7 @@ description: >
       defaultServer         server used when a method names none     (empty)
       open.place            tab (default) or background terminal     (tab)
       defaultCwd            cwd for `open` when the method gives none (empty)
-      maxOutputBytes        retained buffer/command output          (200000)
+      maxOutputBytes        retained buffer/command output          (65536)
       otelEnabled           export OTLP spans                       (true)
       otelModel             otel-settings model name                (otel)
       otelVaultName         vault holding the OTLP bearer token     (empty)
@@ -105,13 +107,42 @@ description: >
       otelEndpoint          explicit OTLP/HTTP traces endpoint      (empty)
       otelMesh              preferred contract mesh                 (empty)
       otelServiceName       service.name for spans                  (swamp-vim)
-      otelTimeoutMs         maximum time for one span POST          (2500)
+      otelTimeoutMs         maximum time for one span POST          (1000)
       otelDebug             log the resolved endpoint and errors    (false)
       eventLogEnabled       append JSONL activity events             (true)
       eventLog              activity log for the Herdr panel        (~/.local/state/swamp-agent-ide/events.jsonl)
 
-    Per-call arguments are documented by `swamp behavior type describe
-    @svendowideit/vim --json`.
+    Tracing: every method can emit one OTLP/HTTP span with `swamp.route=vim`,
+    resolved from `@svendowideit/otel-settings` when that contract is
+    configured, then from the standard OTEL environment; each method also
+    appends one JSONL event for the Herdr activity panel, which shows routed vs
+    bypassed tool calls live. `otel-status` reports which endpoint was resolved
+    and why not.
+
+    Per-call arguments are documented by
+    `swamp behavior type describe @svendowideit/vim-controller --json`.
+
+  SETUP
+
+    Run setup once on a new host. It detects the Vim build (`+clientserver`,
+    `+channel`, `+textprop`, `+quickfix`), the display, the `herdr-core` and
+    `herdr-app` binaries and the tracing endpoint, writes what it found as the
+    `probe` resource and the configuration in force as the `config` resource,
+    and names the next step for anything missing. Nothing is re-asked later:
+    the server name it reports goes into `defaultServer` once, and every method
+    reuses it. It never throws when a binary is missing, so setup is safe to
+    run first on any host. `--input probe=false` reports the configuration
+    only, without running anything.
+
+  UPGRADE
+
+    This extension installs nothing on the host, so updating the extension is
+    the whole upgrade: `swamp extension update` re-pulls it idempotently and
+    the bundled runtime is re-sourced automatically by the next method call
+    that needs it. Nothing else is rebuilt — no service, daemon, cron entry or
+    vault item belongs to this extension, and `.vimrc` is never edited. A Vim
+    started before the upgrade keeps working; the next `open` in a space places
+    that space's editor tab.
 
   WHAT IT INSTALLS
 
@@ -148,8 +179,8 @@ additionalFiles:
   - LICENSE.txt
   - vim_test.ts
   - vim_otel_test.ts
-  - vim_report.ts
   - vim_report_test.ts
+  - test-factory.yaml
 
 platforms:
   - linux-x86_64

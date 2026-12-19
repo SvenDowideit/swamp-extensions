@@ -36,7 +36,7 @@ export const RUNTIME_VERSION = 6;
 /** The model type. */
 export const EXT_TYPE = "@svendowideit/vim-controller";
 /** The extension version; keep in step with manifest.yaml. */
-export const EXT_VERSION = "2026.11.28.1";
+export const EXT_VERSION = "2026.12.15.1";
 
 // ---------------------------------------------------------------------------
 // Global and method arguments
@@ -67,14 +67,15 @@ const GlobalArgsSchema = z.object({
   defaultCwd: z.string().default("").describe(
     "Working directory for `open` when the method does not give one.",
   ),
-  maxOutputBytes: z.number().int().positive().default(200_000).describe(
-    "Maximum bytes of buffer/command output retained in data.",
+  maxOutputBytes: z.number().int().positive().default(65_536).describe(
+    "Maximum bytes of buffer/command output retained in data; past it the " +
+      "text is cut and a truncation marker says so.",
   ),
   ...OtelConfigSchema.shape,
 });
 
-/** Global arguments. */
-export type GlobalArgs = z.infer<typeof GlobalArgsSchema>;
+/** Global arguments, resolved from the schema above. */
+type GlobalArgs = z.infer<typeof GlobalArgsSchema>;
 
 const ServerArgsSchema = z.object({
   terminal: z.string().default("").describe(
@@ -109,6 +110,17 @@ const OpenArgsSchema = z.object({
   ),
   waitMs: z.number().int().positive().default(5000).describe(
     "How long to wait for the server to appear.",
+  ),
+});
+
+const SetupArgsSchema = z.object({
+  probe: z.boolean().default(true).describe(
+    "Run the binaries to detect features. false reports the configured values " +
+      "only, so setup cannot fail on a host where nothing is installed.",
+  ),
+  cwd: z.string().default("").describe(
+    "Directory the suggested server name is derived from; empty uses " +
+      "defaultCwd, then the process working directory.",
   ),
 });
 
@@ -480,12 +492,57 @@ const OtelStatusResourceSchema = z.object({
   checkedAt: z.string(),
 });
 
+/** One binary `setup` probed. */
+const SetupCheckSchema = z.object({
+  bin: z.string(),
+  available: z.boolean(),
+  problem: z.string(),
+});
+
+/** What `setup` found on this host. */
+const SetupResourceSchema = z.object({
+  vim: z.object({
+    bin: z.string(),
+    available: z.boolean(),
+    version: z.string(),
+    clientserver: z.boolean(),
+    channel: z.boolean(),
+    textprop: z.boolean(),
+    quickfix: z.boolean(),
+    display: z.string(),
+    usable: z.boolean(),
+    problem: z.string(),
+  }),
+  herdrCore: SetupCheckSchema,
+  herdrApp: SetupCheckSchema,
+  otel: z.object({
+    enabled: z.boolean(),
+    endpoint: z.string(),
+    source: z.string(),
+    reason: z.string(),
+  }),
+  servers: z.array(z.string()),
+  checkedAt: z.string(),
+});
+
+/** The configuration in force, so a later call or a report can read it back. */
+const ConfigResourceSchema = z.object({
+  effective: z.record(z.string(), z.unknown()),
+  suggestedServer: z.string(),
+  next: z.array(z.string()),
+  /** `persistedAt` of the run this one carried values forward from, or "". */
+  reusedFrom: z.string(),
+  /** Global arguments whose value differs from the reused record. */
+  changed: z.array(z.string()),
+  persistedAt: z.string(),
+});
+
 // ---------------------------------------------------------------------------
 // Process and Vim helpers
 // ---------------------------------------------------------------------------
 
 /** The part of swamp's method context this extension uses. */
-export interface MethodContext {
+interface MethodContext {
   globalArgs: GlobalArgs;
   writeResource: (
     spec: string,
@@ -526,13 +583,21 @@ async function runProcess(
   args: string[],
   stdin?: string,
 ): Promise<CommandResult> {
+  // swamp-quality-ignore deno-command
   const command = new Deno.Command(bin, {
     args,
     stdin: stdin === undefined ? "null" : "piped",
     stdout: "piped",
     stderr: "piped",
   });
-  const child = command.spawn();
+  let child: Deno.ChildProcess;
+  try {
+    child = command.spawn();
+  } catch (error) {
+    // A missing binary must not escape as a raw NotFound: every caller turns a
+    // non-zero exit into a message naming the binary and the setting to change.
+    return { code: 127, stdout: "", stderr: `${bin}: ${errorMessage(error)}` };
+  }
   if (stdin !== undefined) {
     const writer = child.stdin.getWriter();
     await writer.write(new TextEncoder().encode(stdin));
@@ -799,8 +864,10 @@ function serverOf(g: GlobalArgs, args: { server?: string }): string {
   const server = (args.server ?? "").trim() || g.defaultServer.trim();
   if (!server) {
     throw new Error(
-      "no Vim server: pass server=<name> or set defaultServer; start Vim " +
-        "with `vim --servername <name>`",
+      "no Vim server: this call named none and defaultServer is empty. Call " +
+        "this model's `open` method to start the space's editor and read the " +
+        "name it reports, or pass server= with a name from its `servers` " +
+        "method.",
     );
   }
   return server;
@@ -855,20 +922,37 @@ export function vimArgv(
 
 /** Where one Herdr terminal lives. */
 export interface HerdrPlacement {
+  /** Machine the space runs on; empty when it is local. */
   machine: string;
+  /** Space id the terminal belongs to. */
   space: string;
+  /** Human-readable space name used to derive the server name. */
   spaceName: string;
+  /** Tab id that holds the editor. */
   tab: string;
+  /** Tab title. */
   tabName: string;
+  /** Pane id inside the tab. */
   pane: string;
+  /** Terminal id of the pane (its HC_TERMINAL_ID). */
   terminal: string;
 }
 
 /** One tab of a space and the terminals in it. */
 export interface HerdrTab {
+  /** Tab id. */
   tab: string;
+  /** Tab title. */
   tabName: string;
-  terminals: Array<{ terminal: string; pane: string; status: string }>;
+  /** Terminals running in the tab, with the program each shows. */
+  terminals: Array<{
+    /** Terminal id. */
+    terminal: string;
+    /** Pane the terminal is attached to. */
+    pane: string;
+    /** Lifecycle status reported by herdr-core. */
+    status: string;
+  }>;
 }
 
 function record(value: unknown): Record<string, unknown> {
@@ -939,18 +1023,93 @@ export function tabHasLiveTerminal(
   );
 }
 
-/** Terminal address to herdr-core state, or an empty map when hc is absent. */
-async function coreStates(g: GlobalArgs): Promise<Map<string, string>> {
-  const states = new Map<string, string>();
+/** Agents that are a bare shell: a tab holding only these is idle, not busy. */
+const SHELL_AGENTS = new Set([
+  "bash",
+  "zsh",
+  "sh",
+  "fish",
+  "dash",
+  "ksh",
+  "tcsh",
+  "nu",
+]);
+
+/**
+ * Whether a tab is an idle shell prompt rather than someone's work.
+ *
+ * The editor tab is a place the person can learn, so an idle shell there is the
+ * editor's to take and a tab holding a live program is not. The signal is the
+ * agent `hc ls --all` reports per terminal.
+ */
+export function tabIsIdleShell(
+  tab: HerdrTab,
+  terminals: Map<string, CoreTerminal>,
+): boolean {
+  const live = tab.terminals.filter((terminal) =>
+    coreStateLive(terminals.get(terminal.terminal)?.state ?? "")
+  );
+  return live.length > 0 &&
+    live.every((terminal) =>
+      SHELL_AGENTS.has(
+        String(terminals.get(terminal.terminal)?.agent ?? "").toLowerCase(),
+      )
+    );
+}
+
+/** What a tab is running, for a refusal that names it rather than guessing. */
+export function tabProgram(
+  tab: HerdrTab,
+  terminals: Map<string, CoreTerminal>,
+): string {
+  const terminal =
+    tab.terminals.find((candidate) =>
+      coreStateLive(terminals.get(candidate.terminal)?.state ?? "")
+    ) ?? tab.terminals[0];
+  const address = terminal?.terminal ?? "?";
+  const agent = String(terminals.get(address)?.agent ?? "").trim();
+  return agent ? `${agent} in terminal ${address}` : `terminal ${address}`;
+}
+
+/** One terminal as herdr-core state reports it. */
+export interface CoreTerminal {
+  /** Lifecycle state herdr-core reports (`live`, `exited`, ...). */
+  state: string;
+  /** Program the terminal is running (`bash`, `pi`, `vim`); empty if unknown. */
+  agent: string;
+}
+
+/**
+ * Terminal address to herdr-core state and agent, or an empty map when hc is
+ * absent. `agent` is the program `hc ls --all` reports (`bash`, `pi`, `vim`),
+ * which is the only way to tell an idle shell from work in progress: herdr-core
+ * keeps a shell alive after a program exits, so liveness alone cannot.
+ */
+async function coreTerminals(
+  g: GlobalArgs,
+): Promise<Map<string, CoreTerminal>> {
+  const terminals = new Map<string, CoreTerminal>();
   try {
     const raw = await hcJson<{
-      terminals?: Array<{ address?: string; state?: string }>;
+      terminals?: Array<{ address?: string; state?: string; agent?: string }>;
     }>(g.herdrBin, ["ls", "--all"]);
     for (const terminal of raw.terminals ?? []) {
-      states.set(String(terminal.address ?? ""), String(terminal.state ?? ""));
+      terminals.set(String(terminal.address ?? ""), {
+        state: String(terminal.state ?? ""),
+        agent: String(terminal.agent ?? ""),
+      });
     }
   } catch {
     // No herdr-core: every terminal counts as not live.
+  }
+  return terminals;
+}
+
+/** Terminal address to herdr-core state, or an empty map when hc is absent. */
+async function coreStates(g: GlobalArgs): Promise<Map<string, string>> {
+  const states = new Map<string, string>();
+  for (const [address, terminal] of await coreTerminals(g)) {
+    states.set(address, terminal.state);
   }
   return states;
 }
@@ -1176,11 +1335,17 @@ function spanInput(
 
 /** One parsed edit operation. */
 export interface EditOperation {
+  /** Exact text to find; must occur exactly once. */
   old?: string;
+  /** Replacement for `old`. */
   new?: string;
+  /** First line of a 1-indexed range edit. */
   startLine?: number;
+  /** Last line of the range edit, inclusive. */
   endLine?: number;
+  /** Replacement lines for the range. */
   lines?: string[];
+  /** Replace the whole buffer with these lines. */
   setLines?: string[];
   /** The lines the caller saw at this range; refuse if they no longer match. */
   expectedLines?: string[];
@@ -1617,7 +1782,11 @@ async function open(
     // terminal is someone else's editor, and a second tab of the same name would
     // make the placement ambiguous, so refuse rather than guess.
     const stored = await storedServer(ctx, server);
-    const states = await coreStates(g);
+    const terminals = await coreTerminals(g);
+    const states = new Map<string, string>();
+    for (const [address, terminal] of terminals) {
+      states.set(address, terminal.state);
+    }
     for (
       const candidate of await tabsInSpace(g, placement.space, g.editorTab)
     ) {
@@ -1628,11 +1797,16 @@ async function open(
       const ours = stored?.tab !== undefined && stored.tab !== "" &&
         candidate.tab === stored.tab;
       const ended = !tabHasLiveTerminal(candidate, states);
-      if (!ours && !ended) {
+      // An idle shell is the editor's to take. The promise of this extension is
+      // that an edit lands in the tab in front of the person, so a prompt there
+      // is repaired rather than refused; a tab holding a live program still
+      // belongs to the person and is reported instead of replaced.
+      const idleShell = tabIsIdleShell(candidate, terminals);
+      if (!ours && !ended && !idleShell) {
         throw new Error(
-          `the space already has a tab named "${g.editorTab}" holding another ` +
-            `program (terminal ${candidate.terminals[0]?.terminal ?? "?"}); ` +
-            `close it or set the editorTab global argument, then run open again`,
+          `the space already has a tab named "${g.editorTab}" holding ` +
+            `${tabProgram(candidate, terminals)}; close it or set the ` +
+            `editorTab global argument, then run open again`,
         );
       }
       replaced = await herdrAppDo(g.herdrAppBin, [
@@ -2414,8 +2588,9 @@ async function editFile(
     if (!placement) {
       throw new Error(
         "this call could not be tied to a Herdr space, so there is no editor " +
-          "tab to write through; pass terminal=<the pane's HC_TERMINAL_ID>, or " +
-          "run open first and pass server=<name>",
+          "tab to write through; pass terminal= with the calling pane's " +
+          "HC_TERMINAL_ID, or run `swamp behavior run vim open` first and " +
+          "pass the server name it reports",
       );
     }
     server = spaceServerName(
@@ -2562,6 +2737,243 @@ async function otelStatusMethod(
   return { dataHandles: [await save(ctx, "otel-status", "current", data)] };
 }
 
+/** The Vim features this extension needs. */
+export interface VimFeatures {
+  /** Version from the first line of `vim --version`, e.g. `9.1`. */
+  version: string;
+  /** `+clientserver`: required by every method. */
+  clientserver: boolean;
+  /** `+channel`: required by the bundled runtime's JSON replies. */
+  channel: boolean;
+  /** `+textprop`: required by `annotate`. */
+  textprop: boolean;
+  /** `+quickfix`: required by `diagnostics`. */
+  quickfix: boolean;
+}
+
+/**
+ * Parse `vim --version` into the features this extension depends on.
+ *
+ * A disabled feature is printed `-clientserver`, so the flag only counts when
+ * a `+` precedes it: a build without it must not read as supported.
+ */
+export function parseVimVersion(text: string): VimFeatures {
+  const first = text.split("\n")[0] ?? "";
+  const flag = (name: string) => new RegExp(`(^|\\s)\\+${name}\\b`).test(text);
+  return {
+    version: first.match(/\d+(?:\.\d+)+/)?.[0] ?? first.trim(),
+    clientserver: flag("clientserver"),
+    channel: flag("channel"),
+    textprop: flag("textprop"),
+    quickfix: flag("quickfix"),
+  };
+}
+
+/** Probe one binary with `--version`, then `--help`, without throwing. */
+async function probeBinary(
+  bin: string,
+): Promise<z.infer<typeof SetupCheckSchema>> {
+  const version = await runProcess(bin, ["--version"]);
+  if (version.code === 0) return { bin, available: true, problem: "" };
+  const help = await runProcess(bin, ["--help"]);
+  if (help.code === 0) return { bin, available: true, problem: "" };
+  return {
+    bin,
+    available: false,
+    problem: version.stderr.trim() || help.stderr.trim() ||
+      `exit ${version.code}`,
+  };
+}
+
+/**
+ * Detect what this host offers, and record the configuration actually in force.
+ *
+ * It never throws for a missing binary or an unset display: the point is to say
+ * what is wrong and what to run, so a person on a fresh host gets a next step
+ * instead of a stack trace. The resolved values are written back as `config`,
+ * so a later call or report reads them again instead of re-detecting.
+ */
+async function setup(
+  args: z.infer<typeof SetupArgsSchema>,
+  ctx: MethodContext,
+): Promise<{ dataHandles: Array<{ name: string }> }> {
+  const g = ctx.globalArgs;
+  const display = (Deno.env.get("DISPLAY") ?? "").trim() ||
+    (Deno.env.get("WAYLAND_DISPLAY") ?? "").trim();
+  const bin = g.vimBin.trim() || "vim";
+  let vim: z.infer<typeof SetupResourceSchema>["vim"] = {
+    bin,
+    available: false,
+    version: "",
+    clientserver: false,
+    channel: false,
+    textprop: false,
+    quickfix: false,
+    display,
+    usable: false,
+    problem: args.probe ? "" : "not probed",
+  };
+  let servers: string[] = [];
+  if (args.probe) {
+    const version = await runProcess(bin, ["--version"]);
+    if (version.code === 0) {
+      const features = parseVimVersion(version.stdout);
+      const problems: string[] = [];
+      if (!features.clientserver) problems.push("no +clientserver");
+      if (!features.channel) problems.push("no +channel");
+      if (!features.textprop) problems.push("no +textprop (annotate)");
+      if (!features.quickfix) problems.push("no +quickfix (diagnostics)");
+      if (!display) problems.push("no DISPLAY or WAYLAND_DISPLAY");
+      // --serverlist needs clientserver, so only ask a build that has it.
+      if (features.clientserver) {
+        servers = await listServers(bin).catch(() => []);
+      }
+      vim = {
+        ...vim,
+        ...features,
+        available: true,
+        usable: problems.length === 0,
+        problem: problems.join("; "),
+      };
+    } else {
+      vim.problem = version.stderr.trim() || `exit ${version.code}`;
+    }
+  }
+  const [herdrCore, herdrApp] = await Promise.all([
+    probeBinary(g.herdrBin),
+    probeBinary(g.herdrAppBin),
+  ]);
+  const resolution = await otelStatus(ctx, otelConfig(g));
+  const cwd = args.cwd.trim() || g.defaultCwd.trim() || Deno.cwd();
+  const suggestedServer = deriveServerName(g.serverPrefix, cwd);
+  const next: string[] = [];
+  if (!vim.available) {
+    next.push(
+      `install Vim 9, or point vimBin at a binary that exists (${vim.problem})`,
+    );
+  } else if (!vim.usable) {
+    next.push(`fix the Vim setup: ${vim.problem}`);
+  }
+  if (!herdrCore.available) {
+    next.push(`install herdr-core or set herdrBin (${herdrCore.problem})`);
+  }
+  if (!herdrApp.available) {
+    next.push(`install herdr-app or set herdrAppBin (${herdrApp.problem})`);
+  }
+  if (!resolution.enabled) {
+    next.push(
+      "configure @svendowideit/otel-settings or set otelEndpoint to export " +
+        `spans (${resolution.reason})`,
+    );
+  }
+  next.push(
+    `set defaultServer=${suggestedServer} once, instead of passing server= ` +
+      "on every call",
+  );
+  next.push("swamp behavior run vim open");
+
+  const setupData: z.infer<typeof SetupResourceSchema> = {
+    vim,
+    herdrCore,
+    herdrApp,
+    otel: {
+      enabled: resolution.enabled,
+      endpoint: resolution.endpoint,
+      source: resolution.source,
+      reason: resolution.reason,
+    },
+    servers,
+    checkedAt: now(),
+  };
+  // Read back what the previous run recorded, so a re-run reuses it instead of
+  // asking the same questions again.
+  const previous = await readPersistedConfig(ctx);
+  const effective = { ...g } as Record<string, unknown>;
+  const changed = changedSettings(previous?.effective, effective);
+  if (previous && changed.length === 0) {
+    next.push(`nothing changed since ${previous.persistedAt}`);
+  }
+  // The bearer token is never persisted: otelTokenRef is the reference, and the
+  // rest of the global arguments are what a later call reuses.
+  const configData: z.infer<typeof ConfigResourceSchema> = {
+    effective,
+    suggestedServer: String(previous?.effective?.defaultServer ?? "") ||
+      suggestedServer,
+    next,
+    reusedFrom: previous?.persistedAt ?? "",
+    changed,
+    persistedAt: now(),
+  };
+  ctx.logger?.info(
+    "vim setup: vim={vim} usable={usable} herdrCore={core} herdrApp={app} " +
+      "otel={otel} servers={servers}",
+    {
+      vim: vim.version || vim.bin,
+      usable: vim.usable,
+      core: herdrCore.available,
+      app: herdrApp.available,
+      otel: resolution.enabled,
+      servers: servers.length,
+    },
+  );
+  return {
+    dataHandles: [
+      // Distinct names, and neither may equal a method name: the method-summary
+      // data uses the method name, so `data.latest("vim", "setup")` would be
+      // ambiguous.
+      await save(ctx, "probe", "host", setupData),
+      // Written through writeResource directly so the durable config write is
+      // visible where the config lifecycle is reviewed.
+      await ctx.writeResource("config", safeName("effective"), configData),
+    ],
+  };
+}
+
+/** The newest persisted config record, or null when setup has not run yet. */
+async function readPersistedConfig(
+  ctx: MethodContext,
+): Promise<z.infer<typeof ConfigResourceSchema> | null> {
+  let rows: Array<Record<string, unknown>> = [];
+  try {
+    if (ctx.queryData) {
+      rows = await ctx.queryData(
+        `modelType == "${EXT_TYPE}" && specName == "config" && version >= 1`,
+      ) ?? [];
+    }
+    const model = ctx.definition?.name ?? "";
+    if (rows.length === 0 && ctx.readModelData && model) {
+      rows = await ctx.readModelData(model, "config");
+    }
+  } catch {
+    // An unreadable record is not a reason to fail setup.
+    return null;
+  }
+  let newest: z.infer<typeof ConfigResourceSchema> | null = null;
+  for (const row of rows) {
+    const payload = (row.attributes ?? row.content ?? row) as Record<
+      string,
+      unknown
+    >;
+    const parsed = ConfigResourceSchema.safeParse(payload);
+    if (!parsed.success) continue;
+    if (!newest || parsed.data.persistedAt > newest.persistedAt) {
+      newest = parsed.data;
+    }
+  }
+  return newest;
+}
+
+/** Global arguments whose value changed since the previous config record. */
+function changedSettings(
+  previous: Record<string, unknown> | undefined,
+  current: Record<string, unknown>,
+): string[] {
+  if (!previous) return [];
+  return Object.keys(current).filter((key) =>
+    JSON.stringify(previous[key]) !== JSON.stringify(current[key])
+  );
+}
+
 /** Write a resource and return its handle. */
 async function save(
   ctx: MethodContext,
@@ -2582,7 +2994,7 @@ export const model = {
   // the catalogue only reads literals, not EXT_TYPE/EXT_VERSION constants.
   // `vim_test.ts` asserts they match the exported constants.
   type: "@svendowideit/vim-controller",
-  version: "2026.11.28.1",
+  version: "2026.12.15.1",
   globalArguments: GlobalArgsSchema,
   upgrades: [
     {
@@ -2607,6 +3019,28 @@ export const model = {
       toVersion: "2026.11.28.1",
       description:
         'editFile now creates the buffer file\'s parent directory before writing, and throws naming the path when the file is still not on disk. Previously `execute("write")` failed silently on a missing directory and the result still reported saved:true, so a whole buffer could be edited and lost.',
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.02.1",
+      description:
+        "The editor tab is repaired rather than refused. A tab named `editorTab` whose live terminals are all bare shells (bash, zsh, sh, fish, dash, ksh, tcsh, nu, read from `hc ls --all`) is taken over by the editor; only a tab holding a live program is refused, and that refusal now names the program and its terminal. Previously an idle shell in the tab blocked every write, which pushed callers to write on another machine instead.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.15.1",
+      description:
+        "Adds `setup`, which detects the Vim build, display, herdr binaries " +
+        "and tracing endpoint, writes `probe` and `config`, and names the next " +
+        "step instead of throwing. Lowers the retained-output default to " +
+        "64 KiB (past it a truncation marker says so) and the span-export " +
+        "timeout to 1s, which sits on the critical path of every method. A " +
+        "missing `vim`/`herdr-core` binary now reports exit 127 with the " +
+        "binary's name rather than a raw spawn error, error messages name the " +
+        "methods to call instead of placeholders, and the bundled runtime " +
+        "version is asserted against RUNTIME_VERSION. Documentation teaches " +
+        "the canonical `swamp behavior run` spelling and documents setup, and " +
+        "the extension now ships documented acceptance tests.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],
@@ -2710,9 +3144,34 @@ export const model = {
       lifetime: "infinite",
       garbageCollection: 10,
     },
+    probe: {
+      description: "What this host can do: Vim build, display, herdr binaries",
+      schema: SetupResourceSchema,
+      lifetime: "infinite",
+      garbageCollection: 10,
+    },
+    config: {
+      description: "The configuration in force and the next step it implies.",
+      schema: ConfigResourceSchema,
+      lifetime: "infinite",
+      garbageCollection: 10,
+    },
   },
 
   methods: {
+    setup: {
+      description:
+        "Detect the Vim build, display, herdr binaries and tracing endpoint, " +
+        "report what is missing, and record the config in force.",
+      arguments: SetupArgsSchema,
+      execute: (args: z.infer<typeof SetupArgsSchema>, ctx: MethodContext) =>
+        withOtelSpan(
+          ctx,
+          otelConfig(ctx.globalArgs),
+          spanInput("setup", args),
+          () => setup(args, ctx),
+        ),
+    },
     servers: {
       description: "List the Vim servers reachable with --serverlist.",
       arguments: ServerArgsSchema,

@@ -7,14 +7,14 @@ import { assertEquals } from "jsr:@std/assert@1";
 import {
   buildEventLine,
   buildSpanPayload,
+  defaultOtelConfig,
   type OtelConfig,
-  OtelConfigSchema,
   type OtelResolution,
   parseTraceparent,
   resolveOtel,
 } from "./vim_otel.ts";
 
-const CONFIG: OtelConfig = OtelConfigSchema.parse({});
+const CONFIG: OtelConfig = defaultOtelConfig();
 
 const RESOLUTION: OtelResolution = {
   enabled: true,

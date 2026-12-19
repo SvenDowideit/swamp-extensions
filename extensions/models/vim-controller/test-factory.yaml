@@ -1,0 +1,129 @@
+# Acceptance tests for @svendowideit/vim-controller — the extension that edits
+# the Vim buffer a person is watching.
+#
+# Run it with:
+#   swamp behavior run @svendowideit/test-factory test tf \
+#     --input manifest=extensions/models/vim-controller/manifest.yaml \
+#     --input scenario=debian-systemd
+#
+# These tests need no desktop. The GUI path (a real Vim with +clientserver and
+# an X display) is out of scope here: what runs is what an agent hits first on a
+# fresh host — detection, tracing status, and the failure messages, which must
+# name the next method instead of a placeholder.
+
+extensions:
+  vim-controller: extensions/models/vim-controller
+
+tests:
+  - name: setup-detects-a-host-without-vim
+    confirms: >
+      `setup` runs on a host with no Vim at all, exits 0, reports the missing
+      binary and prints the next step, instead of throwing a spawn error.
+    cannot: >
+      must not throw, and must not report the extension as usable.
+    documents: README.md#setup
+    variables:
+      MISSING_BIN: /nonexistent/vim-controller-test
+    steps:
+      - name: create-a-model-pointing-at-a-missing-binary
+        run: >
+          swamp behavior create @svendowideit/vim-controller missing-vim
+          --global-arg vimBin=$MISSING_BIN
+        expect:
+          exitCode: 0
+          outputNotContains: ["error"]
+      - name: setup-still-succeeds
+        run: swamp behavior run missing-vim setup
+        expect:
+          exitCode: 0
+          outputContains: ["usable="]
+          outputNotContains: ["stack trace"]
+        timeoutSeconds: 120
+      - name: the-probe-records-the-missing-binary
+        run: >
+          swamp data query
+          'modelName == "missing-vim" && name == "host"'
+          --select content
+        expect:
+          exitCode: 0
+          outputContains: ["vim-controller-test", "usable"]
+        timeoutSeconds: 60
+
+  - name: setup-records-this-host
+    confirms: >
+      `setup` on an unmodified model writes both resources, reports a Vim
+      version line, and suggests the server name it derives from the cwd, so a
+      person can set defaultServer once instead of passing server= every call.
+    cannot: >
+      must not fail because the host lacks a display or a usable Vim build.
+    documents: README.md#setup
+    steps:
+      - name: create-a-default-model
+        run: swamp behavior create @svendowideit/vim-controller probe-host
+        expect:
+          exitCode: 0
+          outputNotContains: ["error"]
+      - name: setup-runs
+        run: swamp behavior run probe-host setup
+        expect:
+          exitCode: 0
+          outputContains: ["usable="]
+        timeoutSeconds: 120
+      - name: the-config-records-a-suggested-server
+        run: >
+          swamp data query
+          'modelName == "probe-host" && name == "effective"'
+          --select content
+        expect:
+          exitCode: 0
+          outputContains: ["suggestedServer", "next"]
+        timeoutSeconds: 60
+      - name: setup-is-idempotent
+        run: swamp behavior run probe-host setup
+        expect:
+          exitCode: 0
+          outputContains: ["usable="]
+        timeoutSeconds: 120
+
+  - name: otel-status-never-fails-without-a-collector
+    confirms: >
+      `otel-status` reports the resolved endpoint and why tracing is off,
+      instead of failing when no collector is configured or reachable.
+    cannot: >
+      must not exit non-zero, and must not try to export a span.
+    documents: README.md#examples
+    steps:
+      - name: create-a-default-model
+        run: swamp behavior create @svendowideit/vim-controller traces
+        expect:
+          exitCode: 0
+          outputNotContains: ["error"]
+      - name: status-is-a-report
+        run: swamp behavior run traces otel-status
+        expect:
+          exitCode: 0
+          outputContains: ["otel"]
+        timeoutSeconds: 60
+
+  - name: a-call-with-no-server-names-the-next-method
+    confirms: >
+      A method that needs a Vim server fails with a message that names the
+      `open` and `servers` methods, so the reader has a next step rather than a
+      placeholder to fill in.
+    cannot: >
+      must not contain a <name> placeholder, and must not exit zero.
+    documents: README.md#details
+    steps:
+      - name: create-a-default-model
+        run: swamp behavior create @svendowideit/vim-controller no-server
+        expect:
+          exitCode: 0
+          outputNotContains: ["error"]
+      - name: read-fails-with-guidance
+        run: swamp behavior run no-server read 2>&1
+        expect:
+          exitCode: 1
+          stdoutContains: ["open", "servers"]
+          stdoutNotContains: ["<name>"]
+        timeoutSeconds: 60
+

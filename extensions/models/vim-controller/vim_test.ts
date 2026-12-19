@@ -20,10 +20,14 @@ import {
   findTabsInSpace,
   findTerminalPlacement,
   model,
+  parseVimVersion,
   resolveFilePath,
+  RUNTIME_VERSION,
   sha256Hex,
   spaceServerName,
   tabHasLiveTerminal,
+  tabIsIdleShell,
+  tabProgram,
   unifiedDiff,
   vimArgv,
   vimEditCommand,
@@ -295,6 +299,53 @@ Deno.test("the model literals stay in step with the exported constants", () => {
   assertEquals(EXT_TYPE, "@svendowideit/vim-controller");
 });
 
+Deno.test("parseVimVersion reads the features the extension needs", () => {
+  const features = parseVimVersion(
+    "VIM - Vi IMproved 9.1 (2024 Jan 01, compiled Jan 02 2024)\n" +
+      "Huge version without GUI.  Features included (+) or not (-):\n" +
+      "+acl +clientserver +channel +quickfix +textprop -clipboard\n",
+  );
+  assertEquals(features.version, "9.1");
+  assertEquals(features.clientserver, true);
+  assertEquals(features.channel, true);
+  assertEquals(features.textprop, true);
+  assertEquals(features.quickfix, true);
+});
+
+Deno.test("parseVimVersion does not read a disabled feature as present", () => {
+  // A build without clientserver prints -clientserver; treating that as
+  // present would send every method into a server that cannot exist.
+  const features = parseVimVersion(
+    "VIM - Vi IMproved 9.0 (2022 Jun 28)\n" +
+      "Features included (+) or not (-):\n-clientserver -channel +quickfix\n",
+  );
+  assertEquals(features.version, "9.0");
+  assertEquals(features.clientserver, false);
+  assertEquals(features.channel, false);
+  assertEquals(features.quickfix, true);
+  assertEquals(features.textprop, false);
+});
+
+Deno.test("the model exposes setup and its resources", () => {
+  assert("setup" in model.methods);
+  // The probe resource may not be named `setup`: the method-summary data is
+  // named after the method, so data.latest("vim", "setup") would be ambiguous.
+  assert("probe" in model.resources);
+  assert("config" in model.resources);
+});
+
+Deno.test("the bundled Vim runtime reports RUNTIME_VERSION", async () => {
+  // ensureRuntime re-sources swamp_vim.vim only when the server's
+  // SwampVimRuntime() is below RUNTIME_VERSION, so a drift between the two
+  // silently keeps a stale runtime (or re-sources on every call).
+  const vim = await Deno.readTextFile(
+    new URL("./swamp_vim.vim", import.meta.url),
+  );
+  const match = vim.match(/function! SwampVimRuntime\(\)[\s\S]*?return (\d+)/);
+  assert(match, "swamp_vim.vim defines SwampVimRuntime()");
+  assertEquals(Number(match[1]), RUNTIME_VERSION);
+});
+
 Deno.test("autoOpenPlan reopens the tab on the file open last recorded", () => {
   const plan = autoOpenPlan(
     { file: "src/a.ts", cwd: "/repo" },
@@ -347,6 +398,61 @@ Deno.test("tabHasLiveTerminal treats an untracked terminal as dead", () => {
   assertEquals(
     tabHasLiveTerminal(tab, new Map([["t1", "finished"], ["t2", "finished"]])),
     false,
+  );
+});
+
+Deno.test("tabIsIdleShell takes a tab whose live terminals are all shells", () => {
+  const tab = {
+    tab: "t",
+    tabName: "Edit",
+    terminals: [
+      { terminal: "t1", pane: "p1", status: "" },
+      { terminal: "t2", pane: "p2", status: "" },
+    ],
+  };
+  const shell = new Map([
+    ["t1", { state: "live", agent: "bash" }],
+    ["t2", { state: "live", agent: "zsh" }],
+  ]);
+  assertEquals(tabIsIdleShell(tab, shell), true);
+  // One live program in the tab makes it the person's, not the editor's.
+  const busy = new Map([
+    ["t1", { state: "live", agent: "bash" }],
+    ["t2", { state: "live", agent: "pi" }],
+  ]);
+  assertEquals(tabIsIdleShell(tab, busy), false);
+  // A finished shell is not a live prompt either way.
+  const ended = new Map([
+    ["t1", { state: "finished", agent: "bash" }],
+    ["t2", { state: "finished", agent: "bash" }],
+  ]);
+  assertEquals(tabIsIdleShell(tab, ended), false);
+  // An unknown agent is not assumed to be a shell.
+  const unknown = new Map([
+    ["t1", { state: "live", agent: "" }],
+    ["t2", { state: "finished", agent: "bash" }],
+  ]);
+  assertEquals(tabIsIdleShell(tab, unknown), false);
+});
+
+Deno.test("tabProgram names the live program and its terminal", () => {
+  const tab = {
+    tab: "t",
+    tabName: "Edit",
+    terminals: [
+      { terminal: "t1", pane: "p1", status: "" },
+      { terminal: "t2", pane: "p2", status: "" },
+    ],
+  };
+  const terminals = new Map([
+    ["t1", { state: "finished", agent: "bash" }],
+    ["t2", { state: "live", agent: "pi" }],
+  ]);
+  assertEquals(tabProgram(tab, terminals), "pi in terminal t2");
+  // With no agent reported, the message names the terminal rather than lie.
+  assertEquals(
+    tabProgram(tab, new Map([["t2", { state: "live", agent: "" }]])),
+    "terminal t2",
   );
 });
 

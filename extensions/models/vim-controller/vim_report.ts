@@ -8,22 +8,37 @@
  * @module
  */
 
-type DataHandle = {
+/** One data artifact a method produced. */
+export type DataHandle = {
+  /** Data name as stored. */
   name: string;
+  /** Resource spec that produced it. */
   specName: string;
+  /** Data kind (`resource`, `file`, …). */
   kind: string;
+  /** Version number, when the store reports one. */
   version?: number;
 };
 
+/** The method-report context swamp passes to a report's render function. */
 export type MethodReportContext = {
+  /** Report scope; always `method` for this report. */
   scope: "method";
+  /** Model type that ran the method. */
   modelType: string;
+  /** Model id that ran the method. */
   modelId: string;
+  /** Method name. */
   methodName: string;
+  /** Whether the method run succeeded. */
   executionStatus: "succeeded" | "failed";
+  /** Failure message, when the run failed. */
   errorMessage?: string;
+  /** Data artifacts the run wrote. */
   dataHandles: DataHandle[];
+  /** Reads a data artifact's bytes back. */
   dataRepository: {
+    /** Return the content of one artifact version, or null when absent. */
     getContent: (
       type: string,
       modelId: string,
@@ -31,10 +46,12 @@ export type MethodReportContext = {
       version?: number,
     ) => Promise<Uint8Array | null>;
   };
+  /** Logger for the report's own messages. */
   logger: { info: (msg: string, props?: Record<string, unknown>) => void };
 };
 
-type Json = Record<string, unknown>;
+/** An arbitrary JSON object read from a data resource. */
+export type Json = Record<string, unknown>;
 
 /** Escape a value for a markdown table cell. */
 function cell(value: unknown): string {

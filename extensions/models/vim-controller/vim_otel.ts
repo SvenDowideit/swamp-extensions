@@ -37,7 +37,6 @@
 import { dirname } from "node:path";
 import { z } from "npm:zod@4";
 
-/** Global arguments shared by the herdr-core and Vim extensions. */
 export const OtelConfigSchema = z.object({
   otelEnabled: z.boolean().default(true).describe(
     "Export OTLP/HTTP spans for every method call. A missing or broken " +
@@ -64,8 +63,9 @@ export const OtelConfigSchema = z.object({
   otelServiceName: z.string().default("swamp-vim").describe(
     "service.name for exported spans.",
   ),
-  otelTimeoutMs: z.number().int().positive().default(2500).describe(
-    "Maximum time to spend posting one span.",
+  otelTimeoutMs: z.number().int().positive().default(1000).describe(
+    "Maximum time to spend posting one span; it is on the critical path of " +
+      "the method that emits it, so a dead collector costs this much, once.",
   ),
   otelDebug: z.boolean().default(false).describe(
     "Log the resolved endpoint and export failures at info level.",
@@ -77,8 +77,36 @@ export const OtelConfigSchema = z.object({
     .describe("JSONL event file shared with the pi addin and Herdr panel."),
 });
 
-/** Global OTEL arguments. */
-export type OtelConfig = z.infer<typeof OtelConfigSchema>;
+/** Global OTEL arguments, mirrored field-for-field by `OtelConfigSchema`. */
+export interface OtelConfig {
+  /** Export OTLP/HTTP spans for every method call. */
+  otelEnabled: boolean;
+  /** `@svendowideit/otel-settings` model name supplying the contract. */
+  otelModel: string;
+  /** Vault holding the OTLP gateway bearer token. */
+  otelVaultName: string;
+  /** Vault/environment key for the bearer token. */
+  otelTokenRef: string;
+  /** Explicit OTLP/HTTP traces endpoint override. */
+  otelEndpoint: string;
+  /** Preferred contract mesh. */
+  otelMesh: string;
+  /** service.name for exported spans. */
+  otelServiceName: string;
+  /** Maximum time to spend posting one span. */
+  otelTimeoutMs: number;
+  /** Log the resolved endpoint and export failures. */
+  otelDebug: boolean;
+  /** Append one JSONL event per method for the Herdr activity panel. */
+  eventLogEnabled: boolean;
+  /** JSONL event file shared with the pi addin and Herdr panel. */
+  eventLog: string;
+}
+
+/** The default tracing configuration, exactly as the schema produces it. */
+export function defaultOtelConfig(): OtelConfig {
+  return OtelConfigSchema.parse({});
+}
 
 /** The small part of swamp's method context this module needs. */
 export interface OtelContext {
@@ -155,8 +183,11 @@ export interface OtelEmitResult {
 
 /** The parsed W3C traceparent header. */
 export interface Traceparent {
+  /** 32-hex trace id. */
   traceId: string;
+  /** 16-hex parent span id. */
   spanId: string;
+  /** Whether the upstream sampler kept this trace. */
   sampled: boolean;
 }
 
@@ -466,17 +497,29 @@ export function errorMessage(error: unknown): string {
 
 /** The local activity event shared with the pi addin and the Herdr panel. */
 export interface AgentEvent {
+  /** ISO-8601 timestamp of the call. */
   ts: string;
+  /** Producer of the event (`vim`). */
   source: string;
+  /** How the call was routed (`vim` or `bypass`). */
   route: string;
+  /** Event kind (`method`). */
   kind: string;
+  /** Method name. */
   name: string;
+  /** Server or file the call acted on. */
   target: string;
+  /** Machine the call ran on; empty when local. */
   machine: string;
+  /** Whether the call succeeded. */
   outcome: "success" | "error";
+  /** Wall-clock duration in milliseconds. */
   durationMs: number;
+  /** Model instance name. */
   model: string;
+  /** Short human-readable summary. */
   detail: string;
+  /** Failure message, empty on success. */
   error: string;
 }
 

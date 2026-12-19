@@ -11,11 +11,11 @@ Vim is already a programmable editor when it is started with `--servername`:
 properties and read quickfix. This extension wraps that surface as swamp
 methods:
 
-- observe: `servers`, `status`, `read`, `diagnostics`
-- edit: `edit`, `write`, `undo`
-- show: `cursor`, `annotate`
+- observe: `servers`, `status`, `read`, `select`, `diff`, `diagnostics`
+- edit: `edit`, `editFile`, `openFile`, `write`, `undo`
+- show: `cursor`, `annotate`, `focus`
 - drive: `command`, `expr`, `keys`
-- lifecycle: `open`, `close`
+- lifecycle: `setup`, `open`, `close`
 - tracing: `otel-status`
 
 `open` starts Vim in a herdr-core terminal so the window stays open for a human
@@ -51,7 +51,7 @@ want automatic OTLP discovery:
 
 ```sh
 swamp extension pull @svendowideit/otel-settings
-swamp model @svendowideit/otel-settings method run render otel
+swamp behavior run otel render
 ```
 
 Without that contract, set `OTEL_EXPORTER_OTLP_ENDPOINT` (and optionally
@@ -69,7 +69,7 @@ Without that contract, set `OTEL_EXPORTER_OTLP_ENDPOINT` (and optionally
 | `serverPrefix` | `swamp-vim` | Prefix for a cwd-derived server name |
 | `defaultServer` | `""` | Server used when a method names none |
 | `defaultCwd` | `""` | cwd for `open` when the method gives none |
-| `maxOutputBytes` | `200000` | Maximum output retained in data |
+| `maxOutputBytes` | `65536` | Maximum output retained in data; a truncation marker says when it was cut |
 | `otelEnabled` | `true` | Export OTLP spans |
 | `otelModel` | `otel` | `@svendowideit/otel-settings` model name |
 | `otelVaultName` | `""` | Vault holding the OTLP bearer token |
@@ -77,7 +77,7 @@ Without that contract, set `OTEL_EXPORTER_OTLP_ENDPOINT` (and optionally
 | `otelEndpoint` | `""` | Explicit OTLP/HTTP traces endpoint |
 | `otelMesh` | `""` | Preferred contract mesh |
 | `otelServiceName` | `swamp-vim` | `service.name` for spans |
-| `otelTimeoutMs` | `2500` | Maximum time for one span POST |
+| `otelTimeoutMs` | `1000` | Maximum time for one span POST, on the critical path of the method |
 | `otelDebug` | `false` | Log the resolved endpoint and export errors |
 | `eventLogEnabled` | `true` | Append one JSONL event per method for the Herdr activity panel |
 | `eventLog` | `~/.local/state/swamp-agent-ide/events.jsonl` | Shared activity log read by the panel |
@@ -115,13 +115,53 @@ Edits are objects. Use one of:
 { "setLines": ["whole", "new", "buffer"] }
 ```
 
+## Setup
+
+Run setup once on a new host, before blaming a method for failing:
+
+```sh
+swamp behavior run vim setup
+```
+
+It reports the Vim version and the features this extension needs
+(`+clientserver`, `+channel`, `+textprop`, `+quickfix`), whether `DISPLAY` or
+`WAYLAND_DISPLAY` is set, whether `herdr-core` and `herdr-app` are on PATH, and
+what the OTLP endpoint resolved to. Two resources record the result: `probe`
+(what the host can do) and `config` (the configuration in force, the server name
+derived for this cwd, and the next step for anything missing).
+
+The configuration is persisted even when it is incomplete: `config` records
+every global argument in force, what changed since the previous run, and the
+record it reused. Setup enables nothing on its own — each capability is
+reported, then switched on by the setting it names — so a partially configured
+host is recorded step by step rather than asked twice.
+
+Read the records back when a method fails and you need to know why:
+
+```sh
+swamp data query \
+  'modelName == "vim" && name == "host"' \
+  --select content
+```
+
+`--input probe=false` records the configuration without running any binary, and
+putting the server name setup reports into `defaultServer` once means every
+later call reuses it instead of passing `--input server=` each time.
+
 ## Examples
+
+The examples below run the `vim` model instance; create it once with the
+command here, and skip this when an instance already exists:
+
+```sh
+swamp behavior create @svendowideit/vim-controller vim
+```
 
 See which Vim servers exist, then open a new one in this space's editor tab:
 
 ```sh
-swamp model @svendowideit/vim-controller method run servers vim
-swamp model @svendowideit/vim-controller method run open vim \
+swamp behavior run vim servers
+swamp behavior run vim open \
   --input file=src/index.ts --input cwd=$PWD
 ```
 
@@ -138,7 +178,7 @@ creating the file when it does not exist yet. This is the method to use when a
 file change must be visible in the buffer the person is watching:
 
 ```sh
-swamp model @svendowideit/vim-controller method run editFile vim \
+swamp behavior run vim editFile \
   --input file=src/other.ts \
   --input 'edits:json=[{"old":"old sentence","new":"new sentence"}]'
 ```
@@ -148,12 +188,12 @@ not running (never taking focus), and applies line ranges bottom-up. `force`
 defaults to true: on this path the buffer is the file, so an unsaved buffer is
 replaced rather than refused.
 
-Load a different file into the same editor, so the buffer the person is watching
-follows the work (a path that does not exist yet opens empty, and `write`
-creates it):
+Load a different file into the same editor, so the buffer the person is
+watching follows the work; a path that does not exist yet opens empty, and
+the following `write` creates it on disk:
 
 ```sh
-swamp model @svendowideit/vim-controller method run openFile vim \
+swamp behavior run vim openFile \
   --input server=swamp-vim-swamp-project --input file=src/other.ts
 ```
 
@@ -164,10 +204,10 @@ Ask for the editor to be shown when you want the person to look at it, and read
 where a server lives from `status`:
 
 ```sh
-swamp model @svendowideit/vim-controller method run focus vim \
+swamp behavior run vim focus \
   --input server=swamp-vim-swamp-project
 
-swamp model @svendowideit/vim-controller method run status vim \
+swamp behavior run vim status \
   --input server=swamp-vim-swamp-project
 ```
 
@@ -192,11 +232,11 @@ the person's, and the error says to close it or set `editorTab`.
 Read what the human sees, then replace one exact sentence:
 
 ```sh
-swamp model @svendowideit/vim-controller method run read vim \
-  --input server=swamp-demo --input mode=visible
+swamp behavior run vim read \
+  --input server=swamp-vim-swamp-project --input mode=visible
 
-swamp model @svendowideit/vim-controller method run edit vim \
-  --input server=swamp-demo \
+swamp behavior run vim edit \
+  --input server=swamp-vim-swamp-project \
   --input 'edits:json=[{"old":"old sentence","new":"new sentence"}]'
 ```
 
@@ -207,8 +247,8 @@ sequence, before/after hashes and a unified diff.
 Show where the agent is looking without moving the human's cursor:
 
 ```sh
-swamp model @svendowideit/vim-controller method run annotate vim \
-  --input server=swamp-demo \
+swamp behavior run vim annotate \
+  --input server=swamp-vim-swamp-project \
   --input line=12 --input text="▶ agent"
 ```
 
@@ -217,12 +257,12 @@ This draws a Vim text property after line 12; `clear=true` removes it.
 Select a visual range, or compare the buffer with the file on disk:
 
 ```sh
-swamp model @svendowideit/vim-controller method run select vim \
-  --input server=swamp-demo \
+swamp behavior run vim select \
+  --input server=swamp-vim-swamp-project \
   --input line1=10 --input col1=1 --input line2=14 --input col2=20
 
-swamp model @svendowideit/vim-controller method run diff vim \
-  --input server=swamp-demo
+swamp behavior run vim diff \
+  --input server=swamp-vim-swamp-project
 ```
 
 The first returns the selected lines; the second returns the unified diff between
@@ -231,26 +271,45 @@ the buffer and the saved file, without writing anything.
 Read diagnostics or run one Ex command:
 
 ```sh
-swamp model @svendowideit/vim-controller method run diagnostics vim \
-  --input server=swamp-demo
+swamp behavior run vim diagnostics \
+  --input server=swamp-vim-swamp-project
 
-swamp model @svendowideit/vim-controller method run command vim \
-  --input server=swamp-demo --input command="set number"
+swamp behavior run vim command \
+  --input server=swamp-vim-swamp-project --input command="set number"
 ```
 
 The first reads Vim's quickfix and location lists. The second runs one Ex
 command; shell escapes and process-starting commands need `allowShell=true`.
 
-Check tracing:
+Check tracing before blaming a slow edit:
 
 ```sh
-swamp model @svendowideit/vim-controller method run otel-status vim
-swamp model @svendowideit/vim-controller method run otel-status vim \
+swamp behavior run vim otel-status
+swamp behavior run vim otel-status \
   --input test=true
 ```
 
 The first says whether spans are enabled, where they go and why not. The second
 posts one test span and reports the HTTP result without failing the run.
+
+## Upgrade
+
+This extension installs nothing on the host, so updating the extension is
+the whole upgrade: the pull is idempotent and the bundled runtime is
+re-sourced automatically by the next method call that needs it.
+
+```sh
+swamp extension update
+```
+
+There is no service, daemon, cron entry or vault item to rebuild, and
+`.vimrc` is never edited. A Vim started before the upgrade keeps working: the
+next `open` in a space places that space's `Edit` tab, and `close` ends the old
+server.
+
+Upgrading from `2026.11.23.2`: a Vim started before that version still runs in
+a background terminal inside the pane that opened it. The next `open` in a
+space creates that space's `Edit` tab, so no cleanup step is required.
 
 ## Details
 
@@ -258,6 +317,7 @@ Model type: `@svendowideit/vim-controller`.
 
 | Method | Data written |
 | --- | --- |
+| `setup` | `probe`, `config` |
 | `servers` | `servers` |
 | `open` | `server` |
 | `status` | `server-status` |
@@ -329,16 +389,5 @@ live editor, use Neovim's socket RPC or the herdr-core file methods instead.
 That is good for pairing (the agent waits for the human) and bad for latency
 while the human is typing.
 
-## Upgrade
 
-```sh
-swamp extension update
-```
 
-Nothing is installed on the host. The bundled `swamp_vim.vim` is re-sourced
-when a server does not have the runtime yet.
-
-Upgrading from `2026.11.23.2`: a Vim started before the upgrade still runs in a
-background terminal inside the pane that opened it, and keeps working. The next
-`open` in a space creates that space's `Edit` tab; `close` ends the old server
-and closes a tab this extension placed, so no cleanup step is required.

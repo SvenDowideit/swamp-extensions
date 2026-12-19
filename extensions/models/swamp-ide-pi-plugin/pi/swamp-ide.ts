@@ -83,6 +83,7 @@ import {
   writeInputProblem,
   writeReceipt,
 } from "./swamp-ide-policy.ts";
+import { runImageCall } from "./swamp-ide-image-call.ts";
 import { acquireApprovalLock } from "./swamp-ide-lock.ts";
 
 const MODE = (process.env.SWAMP_IDE_MODE ?? "enforce").toLowerCase();
@@ -97,6 +98,38 @@ function localUserName() {
     return String(process.env.USER ?? "app").toLowerCase();
   }
 }
+/** Chat models this session can reach, for system=image describe. */
+function chatCandidates(ctx: any) {
+  const scoped = Array.isArray(ctx?.scopedModels) ? ctx.scopedModels : [];
+  const list = [...scoped];
+  const current = ctx?.model;
+  if (current && !list.some((m: any) =>
+    m?.provider === current.provider && m?.id === current.id
+  )) {
+    list.unshift(current);
+  }
+  return list.map((m: any) => ({
+    provider: String(m?.provider ?? ""),
+    id: String(m?.id ?? ""),
+    input: Array.isArray(m?.input) ? m.input : undefined,
+    model: m,
+  }));
+}
+
+/** Image models, which never appear in /model. */
+async function imageModelCandidates(ctx: any) {
+  try {
+    const available = await ctx?.modelRegistry?.getAvailableOfType?.("image");
+    return (available ?? []).map((m: any) => ({
+      provider: String(m?.provider ?? ""),
+      id: String(m?.id ?? ""),
+      model: m,
+    }));
+  } catch {
+    return [];
+  }
+}
+
 /** True when `machine` names this host (or is unset). */
 function isLocalMachineName(name) {
   const n = normalizeHost(name);
@@ -138,7 +171,7 @@ const ADDIN_LOADED_AT = new Date().toISOString();
  * labelled onto the terminal as `pi.version` at session start and checked
  * against the model's EXT_VERSION at install time.
  */
-const ADDIN_VERSION = "2026.12.14.1";
+const ADDIN_VERSION = "2026.12.16.3";
 const SERVE_ENABLED = process.env.SWAMP_IDE_SERVE !== "off";
 const SERVE_URL_RAW = (process.env.SWAMP_IDE_SERVE_URL ??
   process.env.SWAMP_SERVE_URL ?? "").trim();
@@ -2152,7 +2185,14 @@ export default function swampIde(pi) {
       "machine-remove, otel-status. " +
       "Methods (vim): servers, open, status, read, edit, write, cursor, " +
       "annotate, select, diff, command, expr, keys, diagnostics, undo, " +
-      "close, otel-status.",
+      "close, otel-status. " +
+      "Methods (image): show, capabilities, describe, generate. system=image " +
+      "puts a picture in front of a vision model AND in the pane: show takes " +
+      "input.paths (files) or input.ids (the image store) and returns the " +
+      "image itself. describe asks another model to put a picture into words, " +
+      "for when this session's model cannot see. generate makes a new picture " +
+      "from input.prompt. capabilities reports whether this model accepts " +
+      "images at all. Name regions as fractions of width and height.",
     promptSnippet:
       "Run swamp herdr-core/vim/swamp methods; the only tool in enforce mode",
     promptGuidelines: [
@@ -2163,6 +2203,8 @@ export default function swampIde(pi) {
       "When a swamp_ide result starts with an Authorization: line, quote that line verbatim in your response; do not paraphrase or invent an authorization explanation.",
       "Never use exec/run for grep, rg, find, fd, cat, head, tail, wc, sed or awk: those are refused before approval. Use system=herdr-core method=search (input.pattern plus input.paths) or method=file-read (input.path).",
       "If a call is refused for having a native method, make the call it names. Do not retry the same command with different flags.",
+      "To look at a picture, call system=image method=show with input.paths; the image arrives in your next turn and is drawn for the person. Do not re-show an image you have already seen: it stays in the history and costs tokens again on every turn.",
+      "In images, give regions as fractions of width and height (0..1 from the top-left), never pixels: the harness may resize, and fractions cannot move. system=image method=capabilities says whether this model can see images at all. If it cannot, system=image method=describe has another model put the picture into words, and method=generate makes one from a prompt.",
       "Never use sh -c, bash -c, or another shell wrapper for a swamp_ide exec/run. The approval must show the complete exact argv and your explanation; multi-step work must use a committed named script whose full contents were read and shown.",
     ],
     parameters: Type.Object({
@@ -2170,6 +2212,7 @@ export default function swampIde(pi) {
         Type.Literal("herdr-core"),
         Type.Literal("vim"),
         Type.Literal("swamp"),
+        Type.Literal("image"),
       ]),
       method: Type.String({ description: "The swamp method to run." }),
       input: Type.Optional(Type.Record(Type.String(), Type.Any())),
@@ -2191,6 +2234,26 @@ export default function swampIde(pi) {
     async execute(toolCallId, params, signal, _onUpdate, ctx) {
       const info = calls.get(toolCallId);
       const system = params.system;
+      if (system === "image") {
+        // Images never touch a swamp model: this route reads a file and hands
+        // back the block pi sends to the vision model, so it is answered here
+        // and never reaches the policy, the lease or a swamp process.
+        if (info) {
+          info.system = system;
+          info.method = params.method;
+          info.via = "image";
+        }
+        const image = await runImageCall({
+          method: params.method,
+          input: params.input as Record<string, unknown> | undefined,
+          cwd: ctx?.cwd ?? process.cwd(),
+          model: ctx?.model,
+          registry: ctx?.modelRegistry,
+          candidates: chatCandidates(ctx),
+          imageModels: await imageModelCandidates(ctx),
+        });
+        return { content: image.content, details: image.details };
+      }
       if (system === "swamp" && !params.model) {
         throw new Error("swamp_ide system=swamp requires model=<instance>");
       }

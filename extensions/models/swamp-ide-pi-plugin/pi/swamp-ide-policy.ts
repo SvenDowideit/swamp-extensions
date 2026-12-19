@@ -870,6 +870,26 @@ export function classifyCall(info: CallInfo): Decision {
     };
   }
 
+  if (system === "image") {
+    // An image call reads a file and returns a block; it writes nothing, so it
+    // needs no lease. Any method this build does not know is treated as a
+    // mutation so a future writer cannot slip through unclassified.
+    if (method === "show" || method === "capabilities") {
+      return {
+        mutating: false,
+        scope: "",
+        reason: "read-only image call",
+        ...extra,
+      };
+    }
+    return {
+      mutating: true,
+      scope: "image:" + auth + ":" + method,
+      reason: "unknown image method " + method,
+      ...extra,
+    };
+  }
+
   if (system === "swamp") {
     if (method === "status") {
       return {

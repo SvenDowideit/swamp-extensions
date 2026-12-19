@@ -115,7 +115,7 @@ export function summariseUsage(
 }
 
 /** The extension version; the model, the manifest and the addin must agree. */
-export const EXT_VERSION = "2026.12.14.1";
+export const EXT_VERSION = "2026.12.16.3";
 
 const GlobalArgsSchema = z.object({
   piBin: z.string().default("pi").describe("pi executable."),
@@ -700,6 +700,25 @@ async function install(
   }
   await Deno.writeTextFile(lockPath, lockSource);
 
+  // The image system is two more modules beside the addin. pi loads every file
+  // in the extensions directory, so these must carry the managed marker and be
+  // written (and later removed) with the addin, or an uninstall leaves a file
+  // pi reports as 'does not export a valid factory function'.
+  for (const name of ["swamp-ide-image.ts", "swamp-ide-image-call.ts"]) {
+    const modulePath = join(dirname(path), name);
+    const moduleSource = await Deno.readTextFile(
+      ctx.extensionFile("pi/" + name),
+    );
+    const moduleCurrent = await readText(modulePath);
+    if (moduleCurrent !== null && !managed(moduleCurrent) && !force) {
+      throw new Error(
+        modulePath + " exists and is not managed by " + MANAGED_MARKER +
+          "; pass --input force=true to replace it",
+      );
+    }
+    await Deno.writeTextFile(modulePath, moduleSource);
+  }
+
   const guardPath = guardPathFor();
   const guardSource = await Deno.readTextFile(
     ctx.extensionFile("pi/swamp-ide-guard.ts"),
@@ -728,6 +747,9 @@ async function install(
       await Deno.remove(
         join(dirname(projectPath), "swamp-ide-lock.ts"),
       ).catch(() => {});
+      for (const name of ["swamp-ide-image.ts", "swamp-ide-image-call.ts"]) {
+        await Deno.remove(join(dirname(projectPath), name)).catch(() => {});
+      }
     }
   }
 
@@ -806,6 +828,11 @@ async function uninstall(
   if (current !== null) await Deno.remove(path);
   if (policyCurrent !== null) await Deno.remove(policyPath);
   if (lockCurrent !== null) await Deno.remove(lockPath);
+  for (const name of ["swamp-ide-image.ts", "swamp-ide-image-call.ts"]) {
+    const modulePath = join(dirname(path), name);
+    const moduleCurrent = await readText(modulePath);
+    if (moduleCurrent !== null) await Deno.remove(modulePath);
+  }
   if (scope === "global" && guardCurrent !== null) {
     await Deno.remove(guardPath);
   }
@@ -1016,7 +1043,7 @@ async function set(
 /** The pi plugin installer/gate. */
 export const model = {
   type: "@svendowideit/swamp-ide-pi-plugin",
-  version: "2026.12.14.1",
+  version: "2026.12.16.3",
   globalArguments: GlobalArgsSchema,
   upgrades: [
     {
@@ -1162,6 +1189,50 @@ export const model = {
         "grants are kept, and a lease that is still large has its " +
         "soonest-expiring grants trimmed so it always fits. The approval " +
         "dialog's error log is capped the same way.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.16.1",
+      description:
+        "Adds system=image to swamp_ide, so a vision model can look at " +
+        "pictures. method=show reads input.paths (files) or input.ids (the " +
+        "image store) and returns the image as a block, which is the only " +
+        "thing that puts pixels in front of the model on its next turn and " +
+        "also draws them in the pane. A note beside each image states its " +
+        "original size and asks for regions as fractions of width and " +
+        "height, so a resize by the harness cannot move the model's " +
+        "coordinates. method=capabilities reports whether this model accepts " +
+        "image input at all, and show refuses with that reason instead of " +
+        "sending a block a text-only provider would drop. The call reads a " +
+        "file and writes nothing, so it needs no lease; the two bundled " +
+        "modules swamp-ide-image.ts and swamp-ide-image-call.ts install " +
+        "beside the addin.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.16.2",
+      description: "Adds system=image describe and generate. describe asks a " +
+        "vision-capable chat model to put a picture into words and returns " +
+        "that text, so a text-only session can still learn what an image " +
+        "shows; it refuses with a reason when no reachable model accepts " +
+        "images, and accepts provider and model to name one explicitly. " +
+        "generate asks an image model to make a picture from a prompt, with " +
+        "optional reference entries, and returns it as blocks beside a note " +
+        "saying to keep it with the image extension's open method. Neither " +
+        "writes into the store itself: the store stays the extension's.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.16.3",
+      description:
+        "Fixes pi refusing to start with 'Extension does not export a valid " +
+        "factory function: swamp-ide-image.ts' (and the same for " +
+        "swamp-ide-image-call.ts). pi auto-discovers every file in its " +
+        "extensions directory as an extension, so a library module that only " +
+        "exports named helpers stops the whole session loading. Both modules " +
+        "now export an inert factory that registers nothing, the same fix " +
+        "swamp-ide-policy.ts already carries, and a test asserts every module " +
+        "the installer writes declares one.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],

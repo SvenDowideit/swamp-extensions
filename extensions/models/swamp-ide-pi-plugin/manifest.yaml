@@ -1,6 +1,6 @@
 manifestVersion: 1
 name: "@svendowideit/swamp-ide-pi-plugin"
-version: "2026.12.14.1"
+version: "2026.12.16.3"
 description: >
   Install, enable and disable the pi addin that routes tool calls through
   @svendowideit/swamp-ide, and record every routed and bypassed call.
@@ -63,6 +63,27 @@ description: >
     assistant to quote that line verbatim instead of inventing an explanation.
     `@svendowideit/swamp-ide` calls `set` so one command enables or disables
     the whole system.
+
+    Pictures reach a vision model through the same tool. `system=image
+    method=show` reads `input.paths` (image files) or `input.ids` (entries in
+    the `@svendowideit/image` store) and returns the image itself as a block,
+    which is both what the model receives on its next turn and what pi draws in
+    the pane. A note beside each image states its original pixel size and asks
+    for regions as fractions of width and height, so a resize cannot move the
+    coordinates a later crop relies on. `method=capabilities` reports whether
+    the session's model accepts image input at all, and `show` refuses with
+    that reason instead of sending a block a text-only provider would drop. The
+    call reads a file and writes nothing, so it needs no lease; at most four
+    images of 8 MiB each, because a shown image stays in the conversation
+    history and is re-sent on every later turn.
+
+    Two more methods need pi's models rather than a file. `describe` asks a
+    vision-capable chat model to put the pictures into words and returns that
+    text, for a session whose own model takes text only; `generate` asks an
+    image model to make a picture from a prompt, with optional stored entries as
+    references, and returns it as blocks. Both refuse with a reason instead of
+    guessing when no reachable model fits, and neither writes into the store:
+    keeping a generated picture is the image extension's `open`.
 
     A capability policy gates the addin itself. Protected paths (the addin,
     guard, policy, session markers, Herdr mods/layouts, swamp-ide state and the
@@ -146,6 +167,8 @@ description: >
                                       (~/.local/state/swamp-agent-ide/lease.json)
       SWAMP_AGENT_IDE_EVENT_LOG       activity events the `usage` method folds
                                       (~/.local/state/swamp-agent-ide/events.jsonl)
+      SWAMP_IMAGE_STORE               directory `system=image` resolves `ids` in
+                                      (~/.local/state/swamp-image/store)
 
     `usage` takes one per-call argument: `limit`, how many recent activity events
     to fold (5000 by default; 0 reads the whole log).
@@ -158,6 +181,8 @@ description: >
     `~/.pi/agent/extensions/swamp-ide-guard.ts` +
     `~/.pi/agent/extensions/swamp-ide-policy.ts` +
     `~/.pi/agent/extensions/swamp-ide-lock.ts` +
+    `~/.pi/agent/extensions/swamp-ide-image.ts` +
+    `~/.pi/agent/extensions/swamp-ide-image-call.ts` +
     `~/.pi/agent/swamp-ide/<session>.enabled`, or the project-local files plus
     `.pi/swamp-ide/<session>.enabled`. The guard is always global so it can
     fail closed even when a project-local addin does not load. It does not edit
@@ -178,6 +203,8 @@ binaries:
   - pi/swamp-ide-guard.ts
   - pi/swamp-ide-policy.ts
   - pi/swamp-ide-lock.ts
+  - pi/swamp-ide-image.ts
+  - pi/swamp-ide-image-call.ts
 
 dependencies: []
 
@@ -187,6 +214,9 @@ additionalFiles:
   - swamp_ide_pi_plugin_test.ts
   - swamp_ide_policy_test.ts
   - swamp_ide_lock_test.ts
+  - swamp_ide_image_test.ts
+  - swamp_ide_image_ai_test.ts
+  - swamp_ide_binaries_test.ts
 
 platforms: []
 

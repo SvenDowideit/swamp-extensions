@@ -119,6 +119,41 @@ reached at all, the write falls back to herdr-core with
 `search` keep reading the disk: after a save the buffer and the file hold the
 same bytes, and a search has to span files no buffer has opened.
 
+## Images: showing a picture to a vision model
+
+The addin has a fourth system, `system=image`, and it is the only thing in an
+enforced session that can put pixels in front of a model. Two methods:
+
+| method | what it does |
+| --- | --- |
+| `show` | reads `input.paths` (image files) or `input.ids` (entries in the `@svendowideit/image` store) and returns the image as a content block |
+| `capabilities` | reports whether this session's model accepts image input, the limits, and the store path |
+| `describe` | asks a vision-capable chat model to put the picture into words and returns that text, for a session whose model is text-only |
+| `generate` | asks an image model to make a picture from a prompt, with optional stored entries as references |
+
+Why a block and not a path: an image block in a tool result is the only channel
+that both reaches the model on its next request and is rendered in the pane by
+pi. A path, a data resource or a store id is invisible to the model until
+something turns it into a block.
+
+```
+swamp_ide system=image method=show input={"paths":["~/Pictures/chart.png"]}
+swamp_ide system=image method=show input={"ids":["a1b2c3"],"caption":"before the fix"}
+swamp_ide system=image method=capabilities
+swamp_ide system=image method=describe input={"ids":["a1b2c3"],"prompt":"what is written on the badge?"}
+swamp_ide system=image method=generate input={"prompt":"a red fox in snow, watercolour"}
+```
+
+Each show also returns a note stating the image's original pixel size and
+asking for regions as fractions of width and height. The harness may resize an
+image before the model sees it, so fraction coordinates survive a resize while
+pixel coordinates do not. At most four images of 8 MiB each, and every shown
+image stays in the conversation history, so crop first and show once.
+
+A text-only model has no way to receive a block: `show` refuses with that
+reason instead of sending something the provider would drop. Switch model with
+`/model`, and use `capabilities` to check before relying on it.
+
 ## Permission policy
 
 The addin is not allowed to change the live setup by itself. A human-only lease
@@ -362,3 +397,20 @@ to `SWAMP_AGENT_IDE_SHELLOUT_LOG` as one JSON object per program. In pi:
 The same program and subcommand are attached to the OTLP span as
 `swamp.agent.shell.program`, `swamp.agent.shell.subcommand`, and
 `swamp.agent.shell.category`, so the dashboard can group them too.
+
+## TODO
+
+- **`describe` and `generate` have not been exercised against a provider yet.**
+  Their model choice, request shape and reply parsing are unit-tested; the
+  `registry.complete(...)` and `registry.generateImages(...)` calls are not. The
+  first real call is the test, and its error names which link broke.
+- **No screen-only display.** A text-only session cannot see a picture at all,
+  only read a `describe`. Drawing one without spending tokens needs pi-tui's
+  `Image` component plus a `details`-only renderer in the addin.
+- **Images are local only.** `show` reads this machine's files; a picture on
+  another machine waits on byte transport, which belongs to herdr-core.
+- **No Herdr panel.** `gpui-kit.image()` renders only from the Herdr app root,
+  so a viewer needs a mod plus app-root copies — deliberately out of scope.
+- **`show` caps at 4 images of 8 MiB each**, because a shown image stays in the
+  conversation history and is re-sent.
+- **Not published yet.** 2026.12.16.2 awaits its review record and push.

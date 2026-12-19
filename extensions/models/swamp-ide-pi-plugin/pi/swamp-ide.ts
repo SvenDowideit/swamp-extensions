@@ -171,7 +171,7 @@ const ADDIN_LOADED_AT = new Date().toISOString();
  * labelled onto the terminal as `pi.version` at session start and checked
  * against the model's EXT_VERSION at install time.
  */
-const ADDIN_VERSION = "2026.12.16.3";
+const ADDIN_VERSION = "2026.12.19.1";
 const SERVE_ENABLED = process.env.SWAMP_IDE_SERVE !== "off";
 const SERVE_URL_RAW = (process.env.SWAMP_IDE_SERVE_URL ??
   process.env.SWAMP_SERVE_URL ?? "").trim();
@@ -531,13 +531,13 @@ function truncate(value, max = 4000) {
   return text.length <= max ? text : `${text.slice(0, max)}…`;
 }
 
-/** Append one JSONL event, rotating the file when it grows past 2 MB. */
+/** Append one JSONL event, rotating the file when it grows past 256 KiB. */
 async function appendJsonl(path, event) {
   try {
     await mkdir(dirname(path), { recursive: true });
     await appendFile(path, JSON.stringify(event) + "\n", "utf8");
     const info = await stat(path);
-    if (info.size > 900_000) {
+    if (info.size > 262_144) {
       const text = await readFile(path, "utf8");
       const lines = text.split(/\r?\n/).filter(Boolean).slice(-1000);
       await writeFile(path, lines.join("\n") + "\n", "utf8");

@@ -115,7 +115,7 @@ export function summariseUsage(
 }
 
 /** The extension version; the model, the manifest and the addin must agree. */
-export const EXT_VERSION = "2026.12.16.3";
+export const EXT_VERSION = "2026.12.19.1";
 
 const GlobalArgsSchema = z.object({
   piBin: z.string().default("pi").describe("pi executable."),
@@ -1043,7 +1043,7 @@ async function set(
 /** The pi plugin installer/gate. */
 export const model = {
   type: "@svendowideit/swamp-ide-pi-plugin",
-  version: "2026.12.16.3",
+  version: "2026.12.19.1",
   globalArguments: GlobalArgsSchema,
   upgrades: [
     {
@@ -1232,7 +1232,20 @@ export const model = {
         "exports named helpers stops the whole session loading. Both modules " +
         "now export an inert factory that registers nothing, the same fix " +
         "swamp-ide-policy.ts already carries, and a test asserts every module " +
-        "the installer writes declares one.",
+        "the installer writes declares one. The activity log rotates at " +
+        "256 KiB instead of 900 KB, so the Herdr panel's whole-file read " +
+        "stays small; the comment that claimed 2 MB is corrected.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.19.1",
+      description:
+        "Both activity-log writers now rotate at 256 KiB instead of 900 KB: " +
+        "the addin's appendJsonl and the guard's own copy, which the first " +
+        "fix missed. The Herdr panel reads those files whole (readTextFile " +
+        "takes no offset), so a 900 KB file was copied and split on every " +
+        "refresh; at 256 KiB that work is bounded, and the stale comment " +
+        "claiming 2 MB now matches the code.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],

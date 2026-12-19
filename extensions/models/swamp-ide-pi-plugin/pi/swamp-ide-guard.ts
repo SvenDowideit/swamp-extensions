@@ -75,7 +75,7 @@ async function appendEvent(event: Record<string, unknown>) {
     await mkdir(dirname(EVENT_LOG), { recursive: true });
     await appendFile(EVENT_LOG, JSON.stringify(event) + "\n", "utf8");
     const info = await stat(EVENT_LOG);
-    if (info.size > 900_000) {
+    if (info.size > 262_144) {
       const text = await readFile(EVENT_LOG, "utf8");
       const lines = text.split(/\r?\n/).filter(Boolean).slice(-1000);
       await writeFile(EVENT_LOG, lines.join("\n") + "\n", "utf8");

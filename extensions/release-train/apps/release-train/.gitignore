@@ -1,3 +1,5 @@
 node_modules
 # written by swamp on app init, dev and build
 .swamp-platform
+# build output: the page is written by a release-train run, not by hand
+dist

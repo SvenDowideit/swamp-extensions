@@ -1,6 +1,6 @@
-import type { Row } from './rows.ts';
-import type { DiagramEdge } from './graphLayout.ts';
-import { BOX_H, GAP_Y } from './graphTokens.ts';
+import type { Row } from "./rows.ts";
+import type { DiagramEdge } from "./graphLayout.ts";
+import { BOX_H, GAP_Y } from "./graphTokens.ts";
 
 /** Position of every node inside its own layer. */
 function positions(layers: Row[][]): Map<string, number> {
@@ -20,7 +20,7 @@ export function median(values: number[]): number {
 }
 
 function scopeOf(row: Row): string {
-  return String(row.name).split('/')[0];
+  return String(row.name).split("/")[0];
 }
 
 function neighboursOf(edges: DiagramEdge[]): Map<string, string[]> {
@@ -99,7 +99,8 @@ function band(
   for (const level of levels) {
     const list = layers.get(level) ?? [];
     const kept = order.flatMap((key) =>
-      list.filter((row) => (set.get(String(row.name)) ?? -1) === key));
+      list.filter((row) => (set.get(String(row.name)) ?? -1) === key)
+    );
     if (kept.length === list.length) layers.set(level, kept);
   }
 }
@@ -210,7 +211,8 @@ export function place(
     rows.set(level, rowY);
     offset.set(level, -median(rowY));
     list.forEach((row, i) =>
-      y.set(String(row.name), rowY[i] + (offset.get(level) ?? 0)));
+      y.set(String(row.name), rowY[i] + (offset.get(level) ?? 0))
+    );
   }
   for (let sweep = 0; sweep < 10; sweep++) {
     const walk = sweep % 2 === 0 ? levels : [...levels].reverse();
@@ -222,13 +224,14 @@ export function place(
         const at = (near.get(String(row.name)) ?? [])
           .map((other) => y.get(other))
           .filter((value) => value !== undefined) as number[];
-        want.push(at.length > 0
-          ? median(at) - rowY[i]
-          : (offset.get(level) ?? 0));
+        want.push(
+          at.length > 0 ? median(at) - rowY[i] : (offset.get(level) ?? 0),
+        );
       });
       offset.set(level, median(want));
       list.forEach((row, i) =>
-        y.set(String(row.name), rowY[i] + (offset.get(level) ?? 0)));
+        y.set(String(row.name), rowY[i] + (offset.get(level) ?? 0))
+      );
     }
   }
   // move whole blocks (runs of one set) so each sits where its neighbours are,
@@ -261,9 +264,7 @@ export function place(
             .map((other) => y.get(other))
             .filter((value) => value !== undefined) as number[];
           const own = y.get(String(row.name)) ?? 0;
-          return at.length > 0
-            ? median(at) - (own - block.start)
-            : block.start;
+          return at.length > 0 ? median(at) - (own - block.start) : block.start;
         });
         const want = median(wants);
         const start = Math.max(want, cursor);
@@ -378,26 +379,29 @@ export function lanes(
     const lo = Math.min(a, b);
     const hi = Math.max(a, b);
     if (hi - lo < 2) continue;
-    const key = edge.from + '>' + edge.to;
+    const key = edge.from + ">" + edge.to;
     const skip: number[] = [];
     for (let level = lo + 1; level < hi; level++) skip.push(level);
     long.push({ key, levels: skip });
-    const want = ((placed.get(edge.from) ?? 0) + (placed.get(edge.to) ?? 0)) / 2;
+    const want = ((placed.get(edge.from) ?? 0) + (placed.get(edge.to) ?? 0)) /
+      2;
     for (const level of skip) {
       const list = layers.get(level) ?? [];
       let gap = 0;
-      while (gap < list.length && (placed.get(String(list[gap].name)) ?? 0) < want) {
+      while (
+        gap < list.length && (placed.get(String(list[gap].name)) ?? 0) < want
+      ) {
         gap++;
       }
-      const at = level + ':' + gap;
+      const at = level + ":" + gap;
       extra.set(at, (extra.get(at) ?? 0) + 10);
-      gaps.set(key + '@' + level, gap);
+      gaps.set(key + "@" + level, gap);
     }
   }
   const inGap = new Map<string, string[]>();
   for (const item of long) {
     for (const level of item.levels) {
-      const at = level + ':' + (gaps.get(item.key + '@' + level) ?? 0);
+      const at = level + ":" + (gaps.get(item.key + "@" + level) ?? 0);
       inGap.set(at, [...(inGap.get(at) ?? []), item.key]);
     }
   }
@@ -409,8 +413,10 @@ export function lanes(
       const list = layers.get(level) ?? [];
       let shift = 0;
       list.forEach((row, index) => {
-        if (index > 0) shift += extra.get(level + ':' + index) ?? 0;
-        if (shift > 0) y.set(String(row.name), (y.get(String(row.name)) ?? 0) + shift);
+        if (index > 0) shift += extra.get(level + ":" + index) ?? 0;
+        if (shift > 0) {
+          y.set(String(row.name), (y.get(String(row.name)) ?? 0) + shift);
+        }
       });
     }
   }
@@ -418,8 +424,8 @@ export function lanes(
   for (const item of long) {
     const points: Lane[] = [];
     for (const level of item.levels) {
-      const gap = gaps.get(item.key + '@' + level) ?? 0;
-      const keys = inGap.get(level + ':' + gap) ?? [];
+      const gap = gaps.get(item.key + "@" + level) ?? 0;
+      const keys = inGap.get(level + ":" + gap) ?? [];
       const rank = Math.max(0, keys.indexOf(item.key));
       const spread = rank - (keys.length - 1) / 2;
       points.push({ level, y: gapY(layers, y, level, gap) + spread * 7 });
@@ -449,4 +455,3 @@ function gapY(
   const below = y.get(String(list[gap].name)) ?? 0;
   return (above + BOX_H + below) / 2;
 }
-

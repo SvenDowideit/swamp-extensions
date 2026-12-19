@@ -80,11 +80,16 @@ description: >
       swamp report get @svendowideit/release-train-report \
         --workflow @svendowideit/release-train --markdown
 
-      # Open the same picture as a swamp app in the dashboard: dependency
-      # graph, extension matrix and publish plan, refreshed every hour by the
-      # workflow trigger. Approving is an operator action - it grants the app
-      # data:read, runs:read and permission to start this one workflow.
+      # Open the same picture as one standalone page: plain HTML with the
+      # stylesheet inline, plus app-theme.js beside it, so it opens from disk.
+      # Inside the dashboard that script takes the dashboard's theme and mode.
+      open release-train.html
+
+      # The dashboard app serves that very file, unchanged and unread: it asks
+      # for no data and can start nothing, so enabling it grants nothing.
+      # Rebuild it after a run so it picks up the page just written.
       swamp app approve @svendowideit/release-train
+      swamp app build extensions/release-train/apps/release-train
 
   CONFIGURE
 
@@ -103,6 +108,8 @@ description: >
       outputFile       Where the Mermaid diagram is written  (default release-train.mmd)
       markdownFile     Where the one-file dashboard is written (default release-train.md;
                        empty disables the write)
+      htmlFile         Where the self-contained HTML page is written
+                       (default release-train.html; empty disables the write)
 
     The channel advice is advisory only: release-train reports each channel's
     published version and suggests a target, but never publishes, bumps, or
@@ -113,7 +120,8 @@ description: >
     Nothing on the host — no services, daemons, cron triggers, or webhooks. It
     runs only when invoked and never modifies the extensions it analyses. It
     writes a Mermaid diagram to `outputFile`, the full one-file dashboard to
-    `markdownFile`, and its own swamp resources (`node`/`graph`/`plan`/`summary`).
+    `markdownFile`, a self-contained HTML page to `htmlFile`, and its own swamp
+    resources (`node`/`graph`/`plan`/`summary`).
 
 repository: https://github.com/svendowideit/swamp-extensions
 
@@ -144,8 +152,17 @@ additionalFiles:
   - LICENSE.txt
   - graph.ts
   - introspect.ts
+  - html_page.ts
+  - html_svg.ts
+  - html_tables.ts
+  - graphLayout.ts
+  - graphOrder.ts
+  - graphTokens.ts
+  - rows.ts
   - graph_test.ts
   - introspect_test.ts
+  - graph_layout_test.ts
+  - html_page_test.ts
   - release_train_test.ts
   - release_train_report_test.ts
   - acceptance/test-factory.yaml

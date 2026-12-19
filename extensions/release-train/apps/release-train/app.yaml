@@ -3,7 +3,9 @@ title: "Release train"
 entry: dist/index.html
 bridge: 1
 platform: "1.12"
-capabilities: [data:read, runs:read]
-run: ["@svendowideit/release-train"]
+# The page is generated with the analysis and served as it is: it reads no
+# data, starts no workflow and calls no method, so it asks for nothing.
+capabilities: []
+run: []
 methods: []
 

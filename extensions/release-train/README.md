@@ -271,30 +271,42 @@ swamp model @svendowideit/test-factory method run test tf \
 
 ## The app
 
-This extension also ships a swamp app that renders the same picture inside the
-dashboard: the dependency graph (columns left to right in publish order,
-coloured by publish state, optional dependencies dotted), the per-extension
-matrix, and the ordered publish plan. Approve it once per repository, then open
-**Release train** in the dashboard:
+The analysis also writes a page. `analyze` puts one HTML document at
+`release-train.html` (`htmlFile`) — the dependency graph drawn as inline SVG,
+the extension matrix and the publish plan already in the markup, the stylesheet
+inline — plus a 20-line `app-theme.js` beside it. Open it straight from disk:
 
-    swamp app approve @svendowideit/release-train
+    swamp workflow run @svendowideit/release-train
+    open release-train.html
 
-The app asks for `data:read`, `runs:read` and permission to start
-`@svendowideit/release-train` only. Its *Analyze now* button re-runs the
-workflow; the workflow's trigger refreshes it every hour:
-
-    swamp workflow trigger get @svendowideit/release-train
-
-Source lives in `apps/release-train/` here; the dashboard reads the built copy
-in `extensions/apps/release-train/`, which is git-ignored:
+The dashboard app serves that same document, byte for byte: the build reads
+`release-train.html` and hands it to Vite unchanged, so the page and the app
+cannot drift apart. Build it after a run:
 
     swamp app build extensions/release-train/apps/release-train
 
-The layout is `apps/release-train/src/graphLayout.ts` plus `graphOrder.ts`:
-columns are dependency depth, connected sets are banded and aligned to their
+The page asks for no capabilities — it reads no data, starts no workflow and
+calls no method. There is no filter button, no client-side state and no
+framework. The one script lives in `app-theme.js`, beside the page, because the
+frame's CSP forbids inline script: inside the dashboard it takes the host's
+theme tokens and mode, so the page follows the dashboard's theme and light/dark
+choice and follows a mode switch live. Opened from disk it returns at once and
+the page keeps its own colours. Anything else that later needs to differ
+between the file and the dashboard belongs there, not in a second renderer.
+
+App source is `apps/release-train/`: an `app.yaml`, a placeholder
+`index.html`, and a `vite.config.ts` whose only job is to serve the rendered
+page. The dashboard reads the built copy in `extensions/apps/release-train/`,
+which is git-ignored.
+
+Rendering lives in the extension, not in the app: `html_page.ts` (document
+and counts), `html_tables.ts` (both tables) and `html_svg.ts` (the diagram),
+over the layout in `graphLayout.ts`, `graphOrder.ts` and `graphTokens.ts`.
+Columns are dependency depth, connected sets are banded and aligned to their
 neighbours, crossings are reduced by a local search, and an edge that skips a
 column is routed through a reserved gap instead of across a box.
-`bun test` in the app folder, `bunx tsc --noEmit` to type-check.
+`~/.swamp/deno/deno test --allow-read --allow-write --allow-env
+graph_layout_test.ts` runs the layout tests.
 
 ## Workflow variants
 

@@ -41,6 +41,7 @@ import {
   renderMermaid,
   toNodeView,
 } from "./release_train_report.ts";
+import { renderPage, THEME_FILE, THEME_JS } from "./html_page.ts";
 
 // Re-exported so the exported `parseRegistryInfo`/`RegistryVersions` signatures
 // reference public types (the slow-type check rejects a private reference).
@@ -93,6 +94,9 @@ const GlobalArgsSchema = z.object({
   ),
   markdownFile: z.string().default("release-train.md").describe(
     "Path (relative to the repo root) the full dashboard is written to as one GitHub/gist-renderable markdown document. Empty disables the write; the same document is always available via `swamp report get @svendowideit/release-train-report --markdown`.",
+  ),
+  htmlFile: z.string().default("release-train.html").describe(
+    "Path (relative to the repo root) the self-contained HTML page is written to. It has its stylesheet inline and is the same document the dashboard app serves, so it opens straight from disk.",
   ),
 });
 
@@ -1405,7 +1409,7 @@ async function writeText(
 /** Model definition for the release-train dashboard. */
 export const model = {
   type: "@svendowideit/release-train",
-  version: "2026.10.23.1",
+  version: "2026.12.19.1",
   globalArguments: GlobalArgsSchema,
   upgrades: [
     {
@@ -1461,6 +1465,16 @@ export const model = {
       description:
         "Honour SWAMP_HOME when resolving the bundled Deno path fallback " +
         "(previously always HOME/.swamp/deno/deno).",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.19.1",
+      description:
+        "The dashboard is now one self-contained HTML page: `analyze` writes " +
+        "it to `htmlFile` (default release-train.html) with the stylesheet " +
+        "inline and no JavaScript, and the swamp app serves that same file " +
+        "unchanged. The app asks for no capabilities and starts no workflow. " +
+        "No resource schema changes.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],
@@ -1715,6 +1729,22 @@ export const model = {
             summaryRaw,
           );
           await writeText(context.repoDir, g.markdownFile, markdown);
+        }
+
+        if (g.htmlFile) {
+          const page = renderPage({
+            nodes: nodeRaws,
+            graph: graphRaw,
+            plan: planRaw,
+            summary: summaryRaw,
+          });
+          await writeText(context.repoDir, g.htmlFile, page);
+          const at = g.htmlFile.lastIndexOf("/") + 1;
+          await writeText(
+            context.repoDir,
+            g.htmlFile.slice(0, at) + THEME_FILE,
+            THEME_JS,
+          );
         }
 
         context.logger?.info(

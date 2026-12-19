@@ -1,6 +1,13 @@
-import type { Row } from './rows.ts';
-import { BOX_H, BOX_W, GAP_X, PAD, shortName, stateColour, stateKey } from './graphTokens.ts';
-import { arrange, lanes, place } from './graphOrder.ts';
+import type { Row } from "./rows.ts";
+import {
+  BOX_H,
+  BOX_W,
+  GAP_X,
+  PAD,
+  shortName,
+  stateColour,
+} from "./graphTokens.ts";
+import { arrange, lanes, place } from "./graphOrder.ts";
 
 export interface DiagramNode {
   key: string;
@@ -29,30 +36,27 @@ export interface Diagram {
 
 function collect(
   graph: Row | undefined,
-  actionOnly: boolean,
 ): { rows: Row[]; edges: DiagramEdge[] } {
   const rows: Row[] = [...(graph?.nodes ?? [])];
   for (const ext of graph?.externalNodes ?? []) {
     rows.push({
       ...ext,
-      publishState: 'external',
+      publishState: "external",
       onDiskVersion: ext.publishedStable,
     });
   }
-  const visible = actionOnly
-    ? rows.filter((row) => stateKey(row.publishState) !== 'uptodate')
-    : rows;
-  const names = new Set(visible.map((row) => String(row.name)));
+  const names = new Set(rows.map((row) => String(row.name)));
   const edges: DiagramEdge[] = (graph?.edges ?? [])
     .filter((e: Row) =>
-      e.from && e.to && names.has(String(e.from)) && names.has(String(e.to)))
+      e.from && e.to && names.has(String(e.from)) && names.has(String(e.to))
+    )
     .map((e: Row) => ({
       from: String(e.from),
       to: String(e.to),
       optional: Boolean(e.optional),
       external: Boolean(e.external),
     }));
-  return { rows: visible, edges };
+  return { rows, edges };
 }
 
 function depths(rows: Row[], edges: DiagramEdge[]): Map<string, number> {
@@ -78,17 +82,14 @@ function detailOf(row: Row): string {
   const bits: string[] = [];
   if (row.onDiskVersion) bits.push(String(row.onDiskVersion));
   if (row.channelAdvice?.channel) bits.push(String(row.channelAdvice.channel));
-  if (typeof row.hygiene?.docsScore === 'number') {
-    bits.push('docs ' + row.hygiene.docsScore);
+  if (typeof row.hygiene?.docsScore === "number") {
+    bits.push("docs " + row.hygiene.docsScore);
   }
-  return bits.join(' · ');
+  return bits.join(" · ");
 }
 
-export function layoutGraph(
-  graph: Row | undefined,
-  actionOnly = false,
-): Diagram {
-  const { rows, edges } = collect(graph, actionOnly);
+export function layoutGraph(graph: Row | undefined): Diagram {
+  const { rows, edges } = collect(graph);
   const depth = depths(rows, edges);
   const layers = new Map<number, Row[]>();
   for (const row of rows) {
@@ -101,7 +102,7 @@ export function layoutGraph(
   const laid = lanes(layers, edges, place(layers, edges));
   const ys = laid.y;
   for (const edge of edges) {
-    const via = laid.via.get(edge.from + '>' + edge.to);
+    const via = laid.via.get(edge.from + ">" + edge.to);
     if (via) edge.via = via;
   }
   const nodes: DiagramNode[] = [];
@@ -114,7 +115,7 @@ export function layoutGraph(
         key: String(row.name),
         label: shortName(row.name),
         detail: detailOf(row),
-        state: String(row.publishState ?? ''),
+        state: String(row.publishState ?? ""),
         colour: stateColour(row.publishState),
         x: PAD + level * (BOX_W + GAP_X),
         y: PAD + (ys.get(String(row.name)) ?? 0),
@@ -138,10 +139,8 @@ export function edgePath(from: DiagramNode, to: DiagramNode): string {
   const x2 = to.x + BOX_W;
   const y2 = to.y + BOX_H / 2;
   const bend = Math.max(24, (x1 - x2) / 2);
-  return 'M ' + x1 + ' ' + y1 +
-    ' C ' + (x1 - bend) + ' ' + y1 +
-    ', ' + (x2 + bend) + ' ' + y2 +
-    ', ' + x2 + ' ' + y2;
+  return "M " + x1 + " " + y1 +
+    " C " + (x1 - bend) + " " + y1 +
+    ", " + (x2 + bend) + " " + y2 +
+    ", " + x2 + " " + y2;
 }
-
-

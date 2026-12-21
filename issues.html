@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6048"><span class="tier A">A</span>Registry: run each helper job as a user of its own in a runn</a><a href="#issue-6183"><span class="tier A">A</span>Azure: provider methods for operations whose path parameters</a><a href="#issue-6174"><span class="tier A">A</span>Azure phase 2: operations below resources that need new reso</a><a href="#issue-6180"><span class="tier A">A</span>Stalled binary downloads hang runs, and scratch-path redacti</a><a href="#issue-6149"><span class="tier A">A</span>serve host: apps load blank under /w/&lt;name&gt;; the app frame&#39;s</a><a href="#issue-6168"><span class="tier A">A</span>Azure: operations below existing resources that no model exp</a><a href="#issue-6167"><span class="tier A">A</span>command_routes_rules_test fails when SWAMP_EXPERIMENTAL_SERV</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6182"><span class="tier A">A</span>registry: make runner jobs observable: log routed jobs at in</a><a href="#issue-6191"><span class="tier A">A</span>audit log --follow tells you to upgrade a current serve: it </a><a href="#issue-6084"><span class="tier A">A</span>A signal can start a workflow: a workflow trigger declares a</a><a href="#issue-6177"><span class="tier A">A</span>Catalog reads by model identity scan the whole table: readMo</a><a href="#issue-6185"><span class="tier A">A</span>Azure: operations of resource types without a GET become met</a><a href="#issue-6048"><span class="tier A">A</span>Registry: run each helper job as a user of its own in a runn</a><a href="#issue-6183"><span class="tier A">A</span>Azure: provider methods for operations whose path parameters</a></aside><div>
 
 <article class="item" id="issue-6160">
 <h2><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the manual and the Security Model page</h2>
@@ -109,6 +109,46 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
 </article>
+<article class="item" id="issue-6182">
+<h2><span class="tier A">A</span>registry: make runner jobs observable: log routed jobs at info and export the runner&#39;s spans</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-21T20:56:28.445Z">2026-12-21T20:56:28.445Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6182" rel="noopener">lab#6182</a></div>
+</article>
+<article class="item" id="issue-6191">
+<h2><span class="tier A">A</span>audit log --follow tells you to upgrade a current serve: it reads the newest-path cursor added in swamp-club#6040 as an older serve</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-21T20:55:54.998Z">2026-12-21T20:55:54.998Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6191" rel="noopener">lab#6191</a></div>
+</article>
+<article class="item" id="issue-6084">
+<h2><span class="tier A">A</span>A signal can start a workflow: a workflow trigger declares a signal key, and a signal wakes the item&#39;s run, is held for it, or starts one (signals slice S2)</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-21T20:18:52.243Z">2026-12-21T20:18:52.243Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6084" rel="noopener">lab#6084</a></div>
+</article>
+<article class="item" id="issue-6177">
+<h2><span class="tier A">A</span>Catalog reads by model identity scan the whole table: readModelData costs ~100 ms per call at 1M rows</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-21T20:18:01.826Z">2026-12-21T20:18:01.826Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6177" rel="noopener">lab#6177</a></div>
+</article>
+<article class="item" id="issue-6185">
+<h2><span class="tier A">A</span>Azure: operations of resource types without a GET become methods of their parent</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-21T20:17:36.553Z">2026-12-21T20:17:36.553Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6185" rel="noopener">lab#6185</a></div>
+</article>
 <article class="item" id="issue-6048">
 <h2><span class="tier A">A</span>Registry: run each helper job as a user of its own in a runner container (registry sandbox 2 of 3)</h2>
 <p class="lede">Shipped feature</p>
@@ -125,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6183" rel="noopener">lab#6183</a></div>
 </article>
-<article class="item" id="issue-6174">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6174">
 <h2><span class="tier A">A</span>Azure phase 2: operations below resources that need new resource rules (Sentinel and others)</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-21T19:12:28.567Z">2026-12-21T19:12:28.567Z</time></span></div>
@@ -165,7 +205,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6167" rel="noopener">lab#6167</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6170">
+<article class="item" id="issue-6170">
 <h2><span class="tier A">A</span>serve host: a hosted workspace&#39;s apps answer a bare &quot;Not found&quot; because its serve only routes /app-files with its own dashboard on</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-21T17:28:58.622Z">2026-12-21T17:28:58.622Z</time></span></div>
@@ -4950,37 +4990,45 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-6084">
-<h2><span class="tier B">B</span>A signal can start a workflow: a workflow trigger declares a signal key, and a signal wakes the item&#39;s run, is held for it, or starts one (signals slice S2)</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-21T20:00:07.409Z">2026-12-21T20:00:07.409Z</time></span></div>
+<article class="item" id="issue-6192">
+<h2><span class="tier B">B</span>Lifecycle triggers can declare a signal action: the definition, load checks, type describe and the real SignalSender wired in serve (slice L4b)</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-21T20:54:05.540Z">2026-12-21T20:54:05.540Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6084" rel="noopener">lab#6084</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6192" rel="noopener">lab#6192</a></div>
 </article>
-<article class="item" id="issue-6182">
-<h2><span class="tier B">B</span>registry: make runner jobs observable: log routed jobs at info and export the runner&#39;s spans</h2>
+<article class="item" id="issue-6190">
+<h2><span class="tier B">B</span>Azure: operations whose path parameters span segments (role and deny assignments on any resource)</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-21T19:56:39.811Z">2026-12-21T19:56:39.811Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-21T20:52:29.496Z">2026-12-21T20:52:29.496Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6182" rel="noopener">lab#6182</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6190" rel="noopener">lab#6190</a></div>
+</article>
+<article class="item" id="issue-6127">
+<h2><span class="tier B">B</span>Registry runner: admit only as many jobs as its memory limit holds</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-21T20:40:02.572Z">2026-12-21T20:40:02.572Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6127" rel="noopener">lab#6127</a></div>
 </article>
 <article class="item" id="issue-5747">
 <h2><span class="tier B">B</span>serve stops answering WebSocket keepalives when ~100 workers connect within a minute or two; every client drops</h2>
-<p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-21T19:54:33.248Z">2026-12-21T19:54:33.248Z</time></span></div>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-21T20:32:17.728Z">2026-12-21T20:32:17.728Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5747" rel="noopener">lab#5747</a></div>
 </article>
-<article class="item" id="issue-6185">
-<h2><span class="tier B">B</span>Azure: operations of resource types without a GET become methods of their parent</h2>
+<article class="item" id="issue-6176">
+<h2><span class="tier B">B</span>serve host: a hosted workspace&#39;s /w/&lt;name&gt;/dashboard is blank; its bundle loads from the host root&#39;s /dashboard/assets/</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-21T19:54:11.725Z">2026-12-21T19:54:11.725Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-21T20:15:43.590Z">2026-12-21T20:15:43.590Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6185" rel="noopener">lab#6185</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6176" rel="noopener">lab#6176</a></div>
 </article>
 <article class="item" id="issue-6178">
 <h2><span class="tier B">B</span>A forEach step that depends on another forEach scans the job&#39;s step list once per iteration, so a 5000×5000 run spends 49 s in status lookups</h2>
@@ -4989,22 +5037,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6178" rel="noopener">lab#6178</a></div>
-</article>
-<article class="item" id="issue-6176">
-<h2><span class="tier B">B</span>serve host: a hosted workspace&#39;s /w/&lt;name&gt;/dashboard is blank; its bundle loads from the host root&#39;s /dashboard/assets/</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-21T18:49:34.026Z">2026-12-21T18:49:34.026Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6176" rel="noopener">lab#6176</a></div>
-</article>
-<article class="item" id="issue-6177">
-<h2><span class="tier B">B</span>Catalog reads by model identity scan the whole table: readModelData costs ~100 ms per call at 1M rows</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-21T18:46:26.560Z">2026-12-21T18:46:26.560Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6177" rel="noopener">lab#6177</a></div>
 </article>
 <article class="item" id="issue-6171">
 <h2><span class="tier B">B</span>Sign every release with Ed25519 (SSH format) and ML-DSA-65, checked by swamp update and the install scripts</h2>
@@ -5102,7 +5134,55 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6049">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6194">
+<h2><span class="tier C">C</span>registry: the runner&#39;s job log lines carry the caller&#39;s trace id</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-21T20:58:28.559Z">2026-12-21T20:58:28.559Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6194" rel="noopener">lab#6194</a></div>
+</article>
+<article class="item" id="issue-6193">
+<h2><span class="tier C">C</span>doctor extensions warns when a lifecycle signal trigger workflow has no signal grant for service:lifecycle-trigger (slice L4c)</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-21T20:50:28.539Z">2026-12-21T20:50:28.539Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6193" rel="noopener">lab#6193</a></div>
+</article>
+<article class="item" id="issue-6189">
+<h2><span class="tier C">C</span>Docs: usage-telemetry-events — triggerSource signal</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-21T20:14:43.678Z">2026-12-21T20:14:43.678Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6189" rel="noopener">lab#6189</a></div>
+</article>
+<article class="item" id="issue-6188">
+<h2><span class="tier C">C</span>Docs: swamp-serve — the started reply, start refusals and the service:signal-trigger grant</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-21T20:14:42.628Z">2026-12-21T20:14:42.628Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6188" rel="noopener">lab#6188</a></div>
+</article>
+<article class="item" id="issue-6187">
+<h2><span class="tier C">C</span>Docs: workflows reference — the signal trigger (trigger.signal)</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-21T20:14:41.537Z">2026-12-21T20:14:41.537Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6187" rel="noopener">lab#6187</a></div>
+</article>
+<article class="item" id="issue-6186">
+<h2><span class="tier C">C</span>How should we safely authenticate Swamp in CI when checks execute candidate code?</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-21T20:06:07.404Z">2026-12-21T20:06:07.404Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6186" rel="noopener">lab#6186</a></div>
+</article>
+<article class="item" id="issue-6049">
 <h2><span class="tier C">C</span>Registry: compare its scores with the live ones, without writing (registry sandbox 3 of 3)</h2>
 <p class="lede">Open issue</p>
 <div class="meta"><span><time datetime="2026-12-21T19:46:18.244Z">2026-12-21T19:46:18.244Z</time></span></div>
@@ -5277,14 +5357,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6146" rel="noopener">lab#6146</a></div>
-</article>
-<article class="item" id="issue-6127">
-<h2><span class="tier C">C</span>Registry runner: admit only as many jobs as its memory limit holds</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-19T01:41:34.173Z">2026-12-19T01:41:34.173Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6127" rel="noopener">lab#6127</a></div>
 </article>
 <article class="item" id="issue-6129">
 <h2><span class="tier C">C</span>Typed vault delivery reads a secret once where swamp-uat expects a probe read and a load read, for a vault without has()</h2>
@@ -6647,13 +6719,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>822 items across 1 source(s) in this window:
-5 critical, 605 notable, 19 routine,
-193 minor.</p>
-<ul><li><strong>issues</strong> — 822</li></ul></section>
+<p>831 items across 1 source(s) in this window:
+5 critical, 610 notable, 18 routine,
+198 minor.</p>
+<ul><li><strong>issues</strong> — 831</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-21T20:02:38.576Z">2026-12-21T20:02:38.576Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-21T21:02:42.225Z">2026-12-21T21:02:42.225Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

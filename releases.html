@@ -93,7 +93,7 @@ footer .ver{color:var(--acc)}
 </ul>
 <p><strong>Push declares its archive size (#5666)</strong></p>
 <p><code>extension push</code> sends <code>archiveSize</code> (the archive&#39;s byte length) on the</p></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/extensions.md" rel="noopener">design/primitives/extensions.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/auth-gate.md" rel="noopener">design/surfaces/auth-gate.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/auth-gate.md" rel="noopener">design/surfaces/auth-gate.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261218.210345.0-sha.dceb4dd9" rel="noopener">release v20261218.210345.0-sha.dceb4dd9</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/dceb4dd934c34c68ca0e6c0980e7382836cb7d59" rel="noopener">dceb4dd9</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4486" rel="noopener">#4486</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5666" rel="noopener">#5666</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/6111" rel="noopener">#6111</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/6113" rel="noopener">#6113</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261221-022613-0-sha-6281efde">
@@ -145,7 +145,7 @@ footer .ver{color:var(--acc)}
 <p>|---|---|---|</p>
 <p>| v2 on S3 | no warning | warns |</p>
 <p>| v2 on S3 with <code>--advertise-address</code> |</p></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastores.md" rel="noopener">design/enablers/datastores.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261220.234414.0-sha.4332d1f6" rel="noopener">release v20261220.234414.0-sha.4332d1f6</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/4332d1f61442ee42b6ca68c1eec20517db8c9ed8" rel="noopener">4332d1f6</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4505" rel="noopener">#4505</a>𝗔 <a href="https://swamp-club.com/lab/6153" rel="noopener">lab#6153</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261220-202409-0-sha-5cba2eb1">
@@ -554,7 +554,7 @@ footer .ver{color:var(--acc)}
 <li><code>packages/dashboard/src/client/host_recent_requests.ts</code>: <code>readRecentRequests</code> reads the rows with one <code>audit.query</code> (<code>newest</code>, limit 5). A refused request&#39;s own response event records only that it failed, so for failed rows a second <code>audit.query</code> reads the access denials in their span and joins each row to the denial the same request wrote, by request id and principal, within 5 s before the response. The reason is fixed text keyed on the denial&#39;s code, never a string from the log. A failure with no denial shows <strong>Failed</strong>; one whose denials the read could not cover (a failed or truncated read, or a full page older than the row) shows <strong>Not completed</strong>.</li>
 <li><code>host_console_activity.ts</code>: <code>WORKSPACE_LIFECYCLE_ACTIONS</code> split out; the Activity view&#39;s filter is unchanged. Sign-ins are left out of the Hos</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/host-console.md" rel="noopener">design/surfaces/host-console.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261218.210942.0-sha.6b9d1d0c" rel="noopener">release v20261218.210942.0-sha.6b9d1d0c</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/6b9d1d0c9c177413f3c02d8b187c4f656b3d03e6" rel="noopener">6b9d1d0c</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4487" rel="noopener">#4487</a>𝗔 <a href="https://swamp-club.com/lab/6083" rel="noopener">lab#6083</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261218-202731-0-sha-0681e1ee">
@@ -816,7 +816,7 @@ footer .ver{color:var(--acc)}
 <li><strong>Pairing:</strong> the root uses the time only for a status in backoff with the same <code>updatedAt</code>, and the writer gives each status write of a workspace a strictly later <code>updatedAt</code>, so a leftover retry file never applies to a newer status. A link, a non-regular file, a file over 1 KiB or a malformed one reads as null, never as an error naming a host path.</li>
 <li><strong>Failures stay contained.</strong> A retry file the host cannot write is logged and the status</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-via-host.md" rel="noopener">design/surfaces/serve-via-host.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261218.181217.0-sha.37ac8d5d" rel="noopener">release v20261218.181217.0-sha.37ac8d5d</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/37ac8d5d1a985d8b701be3f632075a893771bdd0" rel="noopener">37ac8d5d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4471" rel="noopener">#4471</a>𝗔 <a href="https://swamp-club.com/lab/6081" rel="noopener">lab#6081</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261218-174720-0-sha-77768763">
@@ -1067,7 +1067,7 @@ footer .ver{color:var(--acc)}
 <li><strong>AGENTS.md:</strong> the LogTape bullet now says never to interpolate prose.</li>
 </ul>
 <p>TTY output and OTel log bodies a</p></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/AGENTS.md" rel="noopener">AGENTS.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261218.000746.0-sha.660b82d8" rel="noopener">release v20261218.000746.0-sha.660b82d8</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/660b82d81b45a4ee3df9c7bbe9dfe7fa8c76ab69" rel="noopener">660b82d8</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4461" rel="noopener">#4461</a>𝗔 <a href="https://swamp-club.com/lab/6054" rel="noopener">lab#6054</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261217-233314-0-sha-096bf2ae">
@@ -10059,7 +10059,7 @@ footer .ver{color:var(--acc)}
 <ul><li><strong>fix</strong> — 220</li><li><strong>feat</strong> — 169</li><li><strong>docs</strong> — 12</li><li><strong>test</strong> — 7</li><li><strong>perf</strong> — 6</li><li><strong>changes</strong> — 5</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-21T16:02:36.802Z">2026-12-21T16:02:36.802Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-21T17:01:42.937Z">2026-12-21T17:01:42.937Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

@@ -77,6 +77,40 @@ footer .ver{color:var(--acc)}
 <p class="lede">Documentation changed in the This month window, newest first. The activity leaderboard is on the
 <a href="leaderboard.html">Leaderboard</a> page.</p>
 <article class="item doc-item">
+<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastores.md" rel="noopener">design/enablers/datastores.md</a></h2>
+<div class="meta"><span>swamp-club/swamp</span><span>5 changes</span><span>updated <time datetime="2026-12-20T23:43:52Z">2026-12-20T23:43:52Z</time></span><span><a href="https://swamp-club.com/manual/reference/datastore-configuration" rel="noopener">published manual</a></span></div>
+<ul class="doc-changes"><li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-20T23:43:52Z">2026-12-20T23:43:52Z</time></span>
+<span class="doc-title">the co-located token key warning is given on any datastore whose control plane is shared, v2 as well as v3 (swamp-club#6153) (#4505)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/4332d1f61442ee42b6ca68c1eec20517db8c9ed8" rel="noopener">4332d1f6</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4505" rel="noopener">#4505</a>𝗔 <a href="https://swamp-club.com/lab/6153" rel="noopener">lab#6153</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-17T22:38:34Z">2026-12-17T22:38:34Z</time></span>
+<span class="doc-title">a rollback or orphan reclaim of a version never staged stages nothing for it, and serve refuses a forwarded commit naming a version more than a million above the mark (swamp-club#6027, #6029, #6030) (#4453)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/fd47a6ceefe733e43c20902c709da985c505a487" rel="noopener">fd47a6ce</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4453" rel="noopener">#4453</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/6029" rel="noopener">#6029</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/6030" rel="noopener">#6030</a>𝗔 <a href="https://swamp-club.com/lab/6027" rel="noopener">lab#6027</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-16T18:10:30Z">2026-12-16T18:10:30Z</time></span>
+<span class="doc-title">on a multi-node serve, every node fetches the extensions a peer pulled or upgraded and loads them without a restart (swamp-club#5958) (#4420)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/cb2b0bf567dc68c81404cfff2572523aba6060b8" rel="noopener">cb2b0bf5</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4420" rel="noopener">#4420</a>𝗔 <a href="https://swamp-club.com/lab/5958" rel="noopener">lab#5958</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-15T01:54:58Z">2026-12-15T01:54:58Z</time></span>
+<span class="doc-title">a full-read migrate-v3 rehearse sends a lost object the cache still holds to a restore, not to doctor datastores --repair, and doctor reports a restore-only state as v2_index_damage_restore_needed (swamp-club#5867) (#4385)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ad4deb73e46899f5a77ea702cfe5a79446bec35a" rel="noopener">ad4deb73</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4385" rel="noopener">#4385</a>𝗔 <a href="https://swamp-club.com/lab/5867" rel="noopener">lab#5867</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-09T16:48:30Z">2026-12-09T16:48:30Z</time></span>
+<span class="doc-title">a slow sign-in no longer shows a false error, and login mints push only their own token paths (swamp-club#5585, swamp-club#5584) (#4265)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/5f133c0df1305d863b3dfde174cab8f4492f2bcb" rel="noopener">5f133c0d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4265" rel="noopener">#4265</a></span>
+</li></ul>
+</article>
+<article class="item doc-item">
 <h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/lifecycle-timers-triggers.md" rel="noopener">design/enablers/lifecycle-timers-triggers.md</a></h2>
 <div class="meta"><span>swamp-club/swamp</span><span>3 changes</span><span>updated <time datetime="2026-12-20T20:29:29Z">2026-12-20T20:29:29Z</time></span><span><span class="dim">no published page</span></span></div>
 <ul class="doc-changes"><li class="doc-change">
@@ -776,40 +810,6 @@ footer .ver{color:var(--acc)}
 <span class="doc-date"><time datetime="2026-12-15T01:54:58Z">2026-12-15T01:54:58Z</time></span>
 <span class="doc-title">a full-read migrate-v3 rehearse sends a lost object the cache still holds to a restore, not to doctor datastores --repair, and doctor reports a restore-only state as v2_index_damage_restore_needed (swamp-club#5867) (#4385)</span>
 <span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ad4deb73e46899f5a77ea702cfe5a79446bec35a" rel="noopener">ad4deb73</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4385" rel="noopener">#4385</a>𝗔 <a href="https://swamp-club.com/lab/5867" rel="noopener">lab#5867</a></span>
-</li></ul>
-</article>
-<article class="item doc-item">
-<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastores.md" rel="noopener">design/enablers/datastores.md</a></h2>
-<div class="meta"><span>swamp-club/swamp</span><span>5 changes</span><span>updated <time datetime="2026-12-18T18:41:08Z">2026-12-18T18:41:08Z</time></span><span><a href="https://swamp-club.com/manual/reference/datastore-configuration" rel="noopener">published manual</a></span></div>
-<ul class="doc-changes"><li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-18T18:41:08Z">2026-12-18T18:41:08Z</time></span>
-<span class="doc-title">datastore log --server lists a served datastore&#39;s commits as an admin, a bucket migrate-v3 revert lists what it leaves in v3, and the listing code&#39;s review notes (swamp-club#6061, swamp-club#6062, swamp-club#6063) (#4475)</span>
-<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261218.183448.0-sha.46c97e97" rel="noopener">release v20261218.183448.0-sha.46c97e97</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/46c97e97188331b0e33bd76dcfa9b12745f43db7" rel="noopener">46c97e97</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4475" rel="noopener">#4475</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4463" rel="noopener">#4463</a>𝗔 <a href="https://swamp-club.com/lab/6061" rel="noopener">lab#6061</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-17T22:38:34Z">2026-12-17T22:38:34Z</time></span>
-<span class="doc-title">a rollback or orphan reclaim of a version never staged stages nothing for it, and serve refuses a forwarded commit naming a version more than a million above the mark (swamp-club#6027, #6029, #6030) (#4453)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/fd47a6ceefe733e43c20902c709da985c505a487" rel="noopener">fd47a6ce</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4453" rel="noopener">#4453</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/6029" rel="noopener">#6029</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/6030" rel="noopener">#6030</a>𝗔 <a href="https://swamp-club.com/lab/6027" rel="noopener">lab#6027</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-16T18:10:30Z">2026-12-16T18:10:30Z</time></span>
-<span class="doc-title">on a multi-node serve, every node fetches the extensions a peer pulled or upgraded and loads them without a restart (swamp-club#5958) (#4420)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/cb2b0bf567dc68c81404cfff2572523aba6060b8" rel="noopener">cb2b0bf5</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4420" rel="noopener">#4420</a>𝗔 <a href="https://swamp-club.com/lab/5958" rel="noopener">lab#5958</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-15T01:54:58Z">2026-12-15T01:54:58Z</time></span>
-<span class="doc-title">a full-read migrate-v3 rehearse sends a lost object the cache still holds to a restore, not to doctor datastores --repair, and doctor reports a restore-only state as v2_index_damage_restore_needed (swamp-club#5867) (#4385)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ad4deb73e46899f5a77ea702cfe5a79446bec35a" rel="noopener">ad4deb73</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4385" rel="noopener">#4385</a>𝗔 <a href="https://swamp-club.com/lab/5867" rel="noopener">lab#5867</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-09T16:48:30Z">2026-12-09T16:48:30Z</time></span>
-<span class="doc-title">a slow sign-in no longer shows a false error, and login mints push only their own token paths (swamp-club#5585, swamp-club#5584) (#4265)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/5f133c0df1305d863b3dfde174cab8f4492f2bcb" rel="noopener">5f133c0d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4265" rel="noopener">#4265</a></span>
 </li></ul>
 </article>
 <article class="item doc-item">
@@ -1980,7 +1980,7 @@ footer .ver{color:var(--acc)}
 </article>
 </main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-20T23:02:29.507Z">2026-12-20T23:02:29.507Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-21T00:02:27.753Z">2026-12-21T00:02:27.753Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

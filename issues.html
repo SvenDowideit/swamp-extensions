@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6128"><span class="tier A">A</span>Registry: a collective token can&#39;t see its own private exten</a><a href="#issue-6212"><span class="tier A">A</span>swamp doctor extensions says a timer never arms when its sta</a><a href="#issue-6193"><span class="tier A">A</span>doctor extensions warns when a lifecycle signal trigger work</a><a href="#issue-6201"><span class="tier A">A</span>Registry score compare: an admin page that runs it and downl</a><a href="#issue-6197"><span class="tier A">A</span>doctor extensions misses a trigger loop when another method </a><a href="#issue-6216"><span class="tier A">A</span>Scheduled flaky-test detection is failing</a><a href="#issue-6215"><span class="tier A">A</span>Swampify in the start page prints a line while its readers r</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6226"><span class="tier A">A</span>verify-build fails at checkout on a Homebrew or nix Deno: de</a><a href="#issue-6224"><span class="tier A">A</span>Registry local stack&#39;s club container has no REGISTRY_SERVIC</a><a href="#issue-6205"><span class="tier A">A</span>Registry image built on an arm64 host mixes architectures an</a><a href="#issue-6203"><span class="tier A">A</span>Lifecycle signals can still be lost without a warning: stop </a><a href="#issue-6128"><span class="tier A">A</span>Registry: a collective token can&#39;t see its own private exten</a><a href="#issue-6212"><span class="tier A">A</span>swamp doctor extensions says a timer never arms when its sta</a><a href="#issue-6193"><span class="tier A">A</span>doctor extensions warns when a lifecycle signal trigger work</a></aside><div>
 
 <article class="item" id="issue-6160">
 <h2><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the manual and the Security Model page</h2>
@@ -109,6 +109,38 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
 </article>
+<article class="item" id="issue-6226">
+<h2><span class="tier A">A</span>verify-build fails at checkout on a Homebrew or nix Deno: deno upgrade is compiled out</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-22T17:58:04.563Z">2026-12-22T17:58:04.563Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6226" rel="noopener">lab#6226</a></div>
+</article>
+<article class="item" id="issue-6224">
+<h2><span class="tier A">A</span>Registry local stack&#39;s club container has no REGISTRY_SERVICE_URL, so the collective extensions API answers 503</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-22T17:48:48.408Z">2026-12-22T17:48:48.408Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6224" rel="noopener">lab#6224</a></div>
+</article>
+<article class="item" id="issue-6205">
+<h2><span class="tier A">A</span>Registry image built on an arm64 host mixes architectures and fails to start</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-22T17:23:43.107Z">2026-12-22T17:23:43.107Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6205" rel="noopener">lab#6205</a></div>
+</article>
+<article class="item" id="issue-6203">
+<h2><span class="tier A">A</span>Lifecycle signals can still be lost without a warning: stop mid-batch, serve --json, and two triggers on one event (follow-up to #6192)</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-22T17:05:21.925Z">2026-12-22T17:05:21.925Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6203" rel="noopener">lab#6203</a></div>
+</article>
 <article class="item" id="issue-6128">
 <h2><span class="tier A">A</span>Registry: a collective token can&#39;t see its own private extensions on legacy-id collectives</h2>
 <p class="lede">Shipped bug fix</p>
@@ -133,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6193" rel="noopener">lab#6193</a></div>
 </article>
-<article class="item" id="issue-6201">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6201">
 <h2><span class="tier A">A</span>Registry score compare: an admin page that runs it and downloads the results</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-22T14:34:27.441Z">2026-12-22T14:34:27.441Z</time></span></div>
@@ -165,7 +197,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6215" rel="noopener">lab#6215</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-5501">
+<article class="item" id="issue-5501">
 <h2><span class="tier A">A</span>fix(behavior): behavior search takes a query of several arguments, as workflow search does</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-22T01:57:34.192Z">2026-12-22T01:57:34.192Z</time></span></div>
@@ -5206,29 +5238,29 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-6205">
-<h2><span class="tier B">B</span>Registry image built on an arm64 host mixes architectures and fails to start</h2>
+<article class="item" id="issue-6228">
+<h2><span class="tier B">B</span>doctor datastores --repair --salvage deletes raw data without salvaging it when every version of a name lost its metadata</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-22T16:59:00.242Z">2026-12-22T16:59:00.242Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-22T18:07:26.236Z">2026-12-22T18:07:26.236Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6205" rel="noopener">lab#6205</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6228" rel="noopener">lab#6228</a></div>
+</article>
+<article class="item" id="issue-6229">
+<h2><span class="tier B">B</span>Lifecycle triggers ignore a new behavior&#39;s transitions until the next rebuild, up to 5 minutes</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-22T17:56:26.723Z">2026-12-22T17:56:26.723Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6229" rel="noopener">lab#6229</a></div>
 </article>
 <article class="item" id="issue-6222">
 <h2><span class="tier B">B</span>Registry: a paying legacy-id collective reads as unpaid in the private-publish and make-private checks</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-22T16:56:25.412Z">2026-12-22T16:56:25.412Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-22T17:33:49.165Z">2026-12-22T17:33:49.165Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6222" rel="noopener">lab#6222</a></div>
-</article>
-<article class="item" id="issue-6203">
-<h2><span class="tier B">B</span>Lifecycle signals can still be lost without a warning: stop mid-batch, serve --json, and two triggers on one event (follow-up to #6192)</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-22T16:48:40.088Z">2026-12-22T16:48:40.088Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6203" rel="noopener">lab#6203</a></div>
 </article>
 <article class="item" id="issue-6171">
 <h2><span class="tier B">B</span>Sign every release with Ed25519 (SSH format) and ML-DSA-65, checked by swamp update and the install scripts</h2>
@@ -5326,29 +5358,37 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6225">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6231">
+<h2><span class="tier C">C</span>Docs: a running method survives a planned serve restart or takeover (datastore-configuration, behavior leases)</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-22T17:53:27.260Z">2026-12-22T17:53:27.260Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6231" rel="noopener">lab#6231</a></div>
+</article>
+<article class="item" id="issue-6230">
+<h2><span class="tier C">C</span>A method that finishes while a single serve restarts exits 75 and loses its result, instead of waiting for serve to come back</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-22T17:53:25.794Z">2026-12-22T17:53:25.794Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6230" rel="noopener">lab#6230</a></div>
+</article>
+<article class="item" id="issue-6227">
+<h2><span class="tier C">C</span>Flaky: v3 replica check broken-lineage case fails with &#39;database disk image is malformed&#39; when the next write restores the copy</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-22T17:26:49.965Z">2026-12-22T17:26:49.965Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6227" rel="noopener">lab#6227</a></div>
+</article>
+<article class="item" id="issue-6225">
 <h2><span class="tier C">C</span>App: a paying legacy-id collective reads as unpaid in the private-publish and make-private checks</h2>
 <p class="lede">Open issue</p>
 <div class="meta"><span><time datetime="2026-12-22T16:54:32.780Z">2026-12-22T16:54:32.780Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6225" rel="noopener">lab#6225</a></div>
-</article>
-<article class="item" id="issue-6226">
-<h2><span class="tier C">C</span>verify-build fails at checkout on a Homebrew or nix Deno: deno upgrade is compiled out</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-22T16:52:33.553Z">2026-12-22T16:52:33.553Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6226" rel="noopener">lab#6226</a></div>
-</article>
-<article class="item" id="issue-6224">
-<h2><span class="tier C">C</span>Registry local stack&#39;s club container has no REGISTRY_SERVICE_URL, so the collective extensions API answers 503</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-22T16:50:51.016Z">2026-12-22T16:50:51.016Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6224" rel="noopener">lab#6224</a></div>
 </article>
 <article class="item" id="issue-6002">
 <h2><span class="tier C">C</span>Make Landlock available to the registry pods on the production GKE cluster</h2>
@@ -6911,13 +6951,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>855 items across 1 source(s) in this window:
-5 critical, 637 notable, 15 routine,
-198 minor.</p>
-<ul><li><strong>issues</strong> — 855</li></ul></section>
+<p>860 items across 1 source(s) in this window:
+5 critical, 641 notable, 15 routine,
+199 minor.</p>
+<ul><li><strong>issues</strong> — 860</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-22T17:02:24.799Z">2026-12-22T17:02:24.799Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-22T18:09:52.207Z">2026-12-22T18:09:52.207Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

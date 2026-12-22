@@ -2440,7 +2440,7 @@ footer .ver{color:var(--acc)}
 <li>Live test on the compiled binary: start <code>swamp start</code>, hold a hub request open with a body that never completes, then send SIGINT. The installed release stays alive with no listening socket and one held connection (the reported state); the fixed binary exits 5 s after the stop and logs the warning.</li>
 <li>verify-build, verify-reviews and</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/start.md" rel="noopener">design/surfaces/start.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261216.003515.0-sha.7b7ed779" rel="noopener">release v20261216.003515.0-sha.7b7ed779</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/7b7ed77994785b6a7cae1360a9c76d717129a5e2" rel="noopener">7b7ed779</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4408" rel="noopener">#4408</a>𝗔 <a href="https://swamp-club.com/lab/5760" rel="noopener">lab#5760</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261215-235934-0-sha-33887da0">
@@ -9892,7 +9892,33 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/contributing/startup-benchmarks.md" rel="noopener">contributing/startup-benchmarks.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261201.225246.0-sha.958c8108" rel="noopener">release v20261201.225246.0-sha.958c8108</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/958c81080154e72c02a74f2e9ee0269020596d2f" rel="noopener">958c8108</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4094" rel="noopener">#4094</a>𝗔 <a href="https://swamp-club.com/lab/5254" rel="noopener">lab#5254</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261221-172748-0-sha-21260245">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261222-001953-0-sha-43ac6caf">
+<h2><span class="tier C">C</span>swamp 20261222.001953.0-sha.43ac6caf</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-22T00:25:10Z">2026-12-22T00:25:10Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(start): a guided start flow behind SWAMP_EXPERIMENTAL_FLOW, with the agent and Swampify in the page (swamp-club#6207) (#4530)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>A guided <code>swamp start</code> flow you opt into with <code>SWAMP_EXPERIMENTAL_FLOW=1</code>, so we can ask people to try it. Without the variable nothing changes: no flag, no help text, and today&#39;s start page and root help are as they were.</p>
+<p>With <code>SWAMP_EXPERIMENTAL_FLOW=1</code>:</p>
+<ul>
+<li><strong><code>swamp</code></strong> on its own shows a welcome screen.</li>
+<li><strong><code>swamp start</code></strong> runs the agent in a terminal inside the page, beside a panel that follows its work. The terminal is served only on loopback, with the session token and an Origin check that trusts no proxy host; its tty path lives in a private temp folder.</li>
+<li><strong>Swampify in the page.</strong> The kick-off carries the line <code>Run: in the swamp start page, with the user&#39;s consent</code>; start prepares <code>@swamp/agent-sessions</code> (describe, then pull only if needed) outside the request queue, and only in a trusted workspace. The panel shows the offer, the pick and the comparison as the agent writes them. The skill side shipped in swamp-extensions#856 (<code>@swamp/agent-sessions</code> 2026.12.21.2).</li>
+<li><strong>Search across workspaces</strong> on the picker, the home view and the problem screen (&quot;You may already have this&quot;).</li>
+<li>Next-step hints, picker empty states and the summarise hint; <code>model</code> is hidden from root help (still routable).</li>
+</ul>
+<h4 class="body-h">Safety</h4>
+<ul>
+<li>Workspace data (last runs, Swampify progress) is read only once a workspace is trusted.</li>
+<li>Only the start s</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261222.001953.0-sha.43ac6caf" rel="noopener">release v20261222.001953.0-sha.43ac6caf</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/43ac6caf" rel="noopener">43ac6caf</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4530" rel="noopener">#4530</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261221-172748-0-sha-21260245">
 <h2><span class="tier C">C</span>command route rules pass whatever SWAMP_EXPERIMENTAL_SERVE_VIA_HOST the shell exports (swamp-club#6167) (#4517)</h2>
 <p class="lede">`test` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-21T17:33:47Z">2026-12-21T17:33:47Z</time></span><span>cli</span><span>test</span></div>
@@ -10401,13 +10427,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261202.215009.0-sha.1af75aef" rel="noopener">release v20261202.215009.0-sha.1af75aef</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5341" rel="noopener">#5341</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5342" rel="noopener">#5342</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>435 items across 1 source(s) in this window:
+<p>436 items across 1 source(s) in this window:
 1 critical, 404 notable, 10 routine,
-20 minor.</p>
+21 minor.</p>
 <ul><li><strong>fix</strong> — 230</li><li><strong>feat</strong> — 175</li><li><strong>docs</strong> — 12</li><li><strong>perf</strong> — 9</li><li><strong>test</strong> — 8</li><li><strong>refactor</strong> — 1</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-22T00:02:33.535Z">2026-12-22T00:02:33.535Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-22T01:02:21.167Z">2026-12-22T01:02:21.167Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

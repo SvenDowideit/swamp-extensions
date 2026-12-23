@@ -67,23 +67,23 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6359"><span class="tier A">A</span>behavior create on a v3 datastore drops the auto-resolver hi</a><a href="#issue-6339"><span class="tier A">A</span>v3: a write another process has already read is removed afte</a><a href="#issue-6316"><span class="tier A">A</span>behavior create can answer &quot;Unknown behavior type&quot; for a typ</a><a href="#issue-6245"><span class="tier A">A</span>swamp extension trust has rm but no remove alias, unlike add</a><a href="#issue-6351"><span class="tier A">A</span>factory: the plan ledger (versioned plans, reviewed by the e</a><a href="#issue-6354"><span class="tier A">A</span>The host console&#39;s Host view and workspace inspector are eas</a><a href="#issue-6353"><span class="tier A">A</span>The host console shows a workspace&#39;s first-time OAuth approv</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6350"><span class="tier A">A</span>serve: release its own signal claims at startup after a cras</a><a href="#issue-6360"><span class="tier A">A</span>factory: a worker can&#39;t change the plan it&#39;s checked against</a><a href="#issue-6357"><span class="tier A">A</span>serve: a clean stop frees a signal-started run&#39;s item althou</a><a href="#issue-6359"><span class="tier A">A</span>behavior create on a v3 datastore drops the auto-resolver hi</a><a href="#issue-6339"><span class="tier A">A</span>v3: a write another process has already read is removed afte</a><a href="#issue-6316"><span class="tier A">A</span>behavior create can answer &quot;Unknown behavior type&quot; for a typ</a><a href="#issue-6245"><span class="tier A">A</span>swamp extension trust has rm but no remove alias, unlike add</a></aside><div>
 
-<article class="item" id="issue-6160">
-<h2><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the manual and the Security Model page</h2>
-<p class="lede">Security-related change</p>
-<div class="meta"><span><time datetime="2026-12-21T21:40:07.630Z">2026-12-21T21:40:07.630Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6160" rel="noopener">lab#6160</a></div>
-</article>
 <article class="item" id="issue-6104">
 <h2><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository configuration and security model pages</h2>
 <p class="lede">Security-related change</p>
-<div class="meta"><span><time datetime="2026-12-18T22:09:32.296Z">2026-12-18T22:09:32.296Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-23T20:56:12.670Z">2026-12-23T20:56:12.670Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6104" rel="noopener">lab#6104</a></div>
+</article>
+<article class="item" id="issue-6160">
+<h2><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the manual and the Security Model page</h2>
+<p class="lede">Security-related change</p>
+<div class="meta"><span><time datetime="2026-12-23T20:56:11.593Z">2026-12-23T20:56:11.593Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6160" rel="noopener">lab#6160</a></div>
 </article>
 <article class="item" id="issue-6020">
 <h2><span class="tier S">S</span>Docs: the worker security and extension trust pages claim protections Swamp does not provide</h2>
@@ -108,6 +108,30 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-6350">
+<h2><span class="tier A">A</span>serve: release its own signal claims at startup after a crash, instead of holding the item for an hour</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-23T20:51:46.909Z">2026-12-23T20:51:46.909Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6350" rel="noopener">lab#6350</a></div>
+</article>
+<article class="item" id="issue-6360">
+<h2><span class="tier A">A</span>factory: a worker can&#39;t change the plan it&#39;s checked against, and the plan ledger recovers its own file</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-23T20:40:16.448Z">2026-12-23T20:40:16.448Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6360" rel="noopener">lab#6360</a></div>
+</article>
+<article class="item" id="issue-6357">
+<h2><span class="tier A">A</span>serve: a clean stop frees a signal-started run&#39;s item although the run is continued, so the item can get two runs</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-23T20:20:01.480Z">2026-12-23T20:20:01.480Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6357" rel="noopener">lab#6357</a></div>
 </article>
 <article class="item" id="issue-6359">
 <h2><span class="tier A">A</span>behavior create on a v3 datastore drops the auto-resolver hint when it fails, so &quot;Unknown behavior type&quot; gives no reason</h2>
@@ -141,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6245" rel="noopener">lab#6245</a></div>
 </article>
-<article class="item" id="issue-6351">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6351">
 <h2><span class="tier A">A</span>factory: the plan ledger (versioned plans, reviewed by the existing checkers)</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-23T18:23:12.782Z">2026-12-23T18:23:12.782Z</time></span></div>
@@ -165,7 +189,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6353" rel="noopener">lab#6353</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6336">
+<article class="item" id="issue-6336">
 <h2><span class="tier A">A</span>serve.yaml: a syslog audit sink&#39;s hostname is accepted but ignored</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-23T16:55:31.040Z">2026-12-23T16:55:31.040Z</time></span></div>
@@ -5822,29 +5846,141 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-6350">
-<h2><span class="tier B">B</span>serve: release its own signal claims at startup after a crash, instead of holding the item for an hour</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-23T19:55:52.769Z">2026-12-23T19:55:52.769Z</time></span></div>
+<article class="item" id="issue-6213">
+<h2><span class="tier B">B</span>Docs: behavior search takes a query of several arguments</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-23T20:56:17.216Z">2026-12-23T20:56:17.216Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6350" rel="noopener">lab#6350</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6213" rel="noopener">lab#6213</a></div>
 </article>
-<article class="item" id="issue-6357">
-<h2><span class="tier B">B</span>serve: a clean stop frees a signal-started run&#39;s item although the run is continued, so the item can get two runs</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-23T19:48:38.178Z">2026-12-23T19:48:38.178Z</time></span></div>
+<article class="item" id="issue-6355">
+<h2><span class="tier B">B</span>Docs: audit sinks page is missing the syslog hostname key</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-23T20:56:16.966Z">2026-12-23T20:56:16.966Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6357" rel="noopener">lab#6357</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6355" rel="noopener">lab#6355</a></div>
 </article>
-<article class="item" id="issue-6360">
-<h2><span class="tier B">B</span>factory: a worker can&#39;t change the plan it&#39;s checked against, and the plan ledger recovers its own file</h2>
+<article class="item" id="issue-6334">
+<h2><span class="tier B">B</span>Docs: swamp workflow recover --server, recovering an interrupted run through a running serve</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-23T20:56:16.438Z">2026-12-23T20:56:16.438Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6334" rel="noopener">lab#6334</a></div>
+</article>
+<article class="item" id="issue-6348">
+<h2><span class="tier B">B</span>Docs: run history statuses, and run doctor --fix now corrects run history</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-23T20:56:15.915Z">2026-12-23T20:56:15.915Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6348" rel="noopener">lab#6348</a></div>
+</article>
+<article class="item" id="issue-6352">
+<h2><span class="tier B">B</span>Docs: list context.definitionRepository in the extension behavior reference, and correct context.modelType</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-23T20:56:15.395Z">2026-12-23T20:56:15.395Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6352" rel="noopener">lab#6352</a></div>
+</article>
+<article class="item" id="issue-6363">
+<h2><span class="tier B">B</span>factory: the lease ledger (exclusive use of a workspace, build cache or environment)</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-23T19:47:50.774Z">2026-12-23T19:47:50.774Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-23T20:56:15.103Z">2026-12-23T20:56:15.103Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6360" rel="noopener">lab#6360</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6363" rel="noopener">lab#6363</a></div>
+</article>
+<article class="item" id="issue-6231">
+<h2><span class="tier B">B</span>Docs: a running method survives a planned serve restart or takeover (datastore-configuration, behavior leases)</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-23T20:56:14.876Z">2026-12-23T20:56:14.876Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6231" rel="noopener">lab#6231</a></div>
+</article>
+<article class="item" id="issue-6296">
+<h2><span class="tier B">B</span>Docs: workflows reference should say unknown step task keys warn, not fail</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-23T20:56:14.320Z">2026-12-23T20:56:14.320Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6296" rel="noopener">lab#6296</a></div>
+</article>
+<article class="item" id="issue-6299">
+<h2><span class="tier B">B</span>Docs: setting tags on a behavior when it is created</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-23T20:56:13.772Z">2026-12-23T20:56:13.772Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6299" rel="noopener">lab#6299</a></div>
+</article>
+<article class="item" id="issue-6303">
+<h2><span class="tier B">B</span>Docs: context.calledBy, how a behavior method sees and restricts its callers</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-23T20:56:13.197Z">2026-12-23T20:56:13.197Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6303" rel="noopener">lab#6303</a></div>
+</article>
+<article class="item" id="issue-6121">
+<h2><span class="tier B">B</span>Docs: --behavior-type on swamp data commands, and the refusal of a name several behavior types share</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-23T20:56:12.116Z">2026-12-23T20:56:12.116Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6121" rel="noopener">lab#6121</a></div>
+</article>
+<article class="item" id="issue-6187">
+<h2><span class="tier B">B</span>Docs: workflows reference — the signal trigger (trigger.signal)</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-23T20:56:10.916Z">2026-12-23T20:56:10.916Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6187" rel="noopener">lab#6187</a></div>
+</article>
+<article class="item" id="issue-6188">
+<h2><span class="tier B">B</span>Docs: swamp-serve — the started reply, start refusals and the service:signal-trigger grant</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-23T20:56:10.403Z">2026-12-23T20:56:10.403Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6188" rel="noopener">lab#6188</a></div>
+</article>
+<article class="item" id="issue-6189">
+<h2><span class="tier B">B</span>Docs: usage-telemetry-events — triggerSource signal</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-23T20:56:09.819Z">2026-12-23T20:56:09.819Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6189" rel="noopener">lab#6189</a></div>
+</article>
+<article class="item" id="issue-6211">
+<h2><span class="tier B">B</span>Docs: the app reference covers downloads:write and app platform 1.15</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-23T20:56:09.288Z">2026-12-23T20:56:09.288Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6211" rel="noopener">lab#6211</a></div>
+</article>
+<article class="item" id="issue-6361">
+<h2><span class="tier B">B</span>serve: a clean stop fails a step it cuts off when the run also has an open signal wait, so the run ends failed instead of continuing</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-23T20:55:11.775Z">2026-12-23T20:55:11.775Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6361" rel="noopener">lab#6361</a></div>
+</article>
+<article class="item" id="issue-6364">
+<h2><span class="tier B">B</span>factory: rule deciders can take precedence over AI deciders and cap their answers</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-23T20:51:10.293Z">2026-12-23T20:51:10.293Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6364" rel="noopener">lab#6364</a></div>
 </article>
 <article class="item" id="issue-6171">
 <h2><span class="tier B">B</span>Sign every release with Ed25519 (SSH format) and ML-DSA-65, checked by swamp update and the install scripts</h2>
@@ -5926,7 +6062,15 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6358">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6362">
+<h2><span class="tier C">C</span>remote workers: support context.runModel, so a method on a worker can write another behavior&#39;s data</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-23T20:39:15.220Z">2026-12-23T20:39:15.220Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6362" rel="noopener">lab#6362</a></div>
+</article>
+<article class="item" id="issue-6358">
 <h2><span class="tier C">C</span>swamp extension source has rm but no remove alias, unlike extension rm and extension trust rm</h2>
 <p class="lede">Open issue</p>
 <div class="meta"><span><time datetime="2026-12-23T18:37:04.060Z">2026-12-23T18:37:04.060Z</time></span></div>
@@ -5941,14 +6085,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6356" rel="noopener">lab#6356</a></div>
-</article>
-<article class="item" id="issue-6355">
-<h2><span class="tier C">C</span>Docs: audit sinks page is missing the syslog hostname key</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-23T17:01:19.406Z">2026-12-23T17:01:19.406Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6355" rel="noopener">lab#6355</a></div>
 </article>
 <article class="item" id="issue-5904">
 <h2><span class="tier C">C</span>serve registers its OAuth client with the operator&#39;s stored login, and host.yaml oauth-client gains a provider</h2>
@@ -5990,14 +6126,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5906" rel="noopener">lab#5906</a></div>
 </article>
-<article class="item" id="issue-6352">
-<h2><span class="tier C">C</span>Docs: list context.definitionRepository in the extension behavior reference, and correct context.modelType</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-23T15:47:27.702Z">2026-12-23T15:47:27.702Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6352" rel="noopener">lab#6352</a></div>
-</article>
 <article class="item" id="issue-5090">
 <h2><span class="tier C">C</span>serve: sign in through a generic OIDC provider (or a trusted proxy header)</h2>
 <p class="lede">Open issue</p>
@@ -6005,22 +6133,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5090" rel="noopener">lab#5090</a></div>
-</article>
-<article class="item" id="issue-6334">
-<h2><span class="tier C">C</span>Docs: swamp workflow recover --server, recovering an interrupted run through a running serve</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-23T15:28:03.295Z">2026-12-23T15:28:03.295Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6334" rel="noopener">lab#6334</a></div>
-</article>
-<article class="item" id="issue-6348">
-<h2><span class="tier C">C</span>Docs: run history statuses, and run doctor --fix now corrects run history</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-23T15:27:49.595Z">2026-12-23T15:27:49.595Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6348" rel="noopener">lab#6348</a></div>
 </article>
 <article class="item" id="issue-6344">
 <h2><span class="tier C">C</span>The host console shows what each workspace is doing: active runs, workers, next schedule and health</h2>
@@ -6102,14 +6214,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6312" rel="noopener">lab#6312</a></div>
 </article>
-<article class="item" id="issue-6303">
-<h2><span class="tier C">C</span>Docs: context.calledBy, how a behavior method sees and restricts its callers</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-23T01:42:39.977Z">2026-12-23T01:42:39.977Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6303" rel="noopener">lab#6303</a></div>
-</article>
 <article class="item" id="issue-6309">
 <h2><span class="tier C">C</span>Dependency trust: charge URL imports that survive bundling into a swamp app&#39;s dist/</h2>
 <p class="lede">Open issue</p>
@@ -6133,22 +6237,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6301" rel="noopener">lab#6301</a></div>
-</article>
-<article class="item" id="issue-6296">
-<h2><span class="tier C">C</span>Docs: workflows reference should say unknown step task keys warn, not fail</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-22T23:40:01.990Z">2026-12-22T23:40:01.990Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6296" rel="noopener">lab#6296</a></div>
-</article>
-<article class="item" id="issue-6299">
-<h2><span class="tier C">C</span>Docs: setting tags on a behavior when it is created</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-22T23:39:55.979Z">2026-12-22T23:39:55.979Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6299" rel="noopener">lab#6299</a></div>
 </article>
 <article class="item" id="issue-6115">
 <h2><span class="tier C">C</span>Run swamp-uat&#39;s PR check for swamp-club on ops: router route, club-check workflow, commit status</h2>
@@ -6382,14 +6470,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6239" rel="noopener">lab#6239</a></div>
 </article>
-<article class="item" id="issue-6231">
-<h2><span class="tier C">C</span>Docs: a running method survives a planned serve restart or takeover (datastore-configuration, behavior leases)</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-22T18:40:51.406Z">2026-12-22T18:40:51.406Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6231" rel="noopener">lab#6231</a></div>
-</article>
 <article class="item" id="issue-6230">
 <h2><span class="tier C">C</span>A method that finishes while a single serve restarts exits 75 and loses its result, instead of waiting for serve to come back</h2>
 <p class="lede">Open issue</p>
@@ -6454,38 +6534,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6218" rel="noopener">lab#6218</a></div>
 </article>
-<article class="item" id="issue-6213">
-<h2><span class="tier C">C</span>Docs: behavior search takes a query of several arguments</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-22T01:59:42.519Z">2026-12-22T01:59:42.519Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6213" rel="noopener">lab#6213</a></div>
-</article>
-<article class="item" id="issue-6211">
-<h2><span class="tier C">C</span>Docs: the app reference covers downloads:write and app platform 1.15</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-22T01:23:49.676Z">2026-12-22T01:23:49.676Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6211" rel="noopener">lab#6211</a></div>
-</article>
-<article class="item" id="issue-6187">
-<h2><span class="tier C">C</span>Docs: workflows reference — the signal trigger (trigger.signal)</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-21T21:39:17.213Z">2026-12-21T21:39:17.213Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6187" rel="noopener">lab#6187</a></div>
-</article>
-<article class="item" id="issue-6188">
-<h2><span class="tier C">C</span>Docs: swamp-serve — the started reply, start refusals and the service:signal-trigger grant</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-21T21:39:13.241Z">2026-12-21T21:39:13.241Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6188" rel="noopener">lab#6188</a></div>
-</article>
 <article class="item" id="issue-6043">
 <h2><span class="tier C">C</span>Lifecycle definitions refuse unknown fields: unknown_field becomes a lifecycle_invalid error (slice 0b)</h2>
 <p class="lede">Open issue</p>
@@ -6493,14 +6541,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6043" rel="noopener">lab#6043</a></div>
-</article>
-<article class="item" id="issue-6189">
-<h2><span class="tier C">C</span>Docs: usage-telemetry-events — triggerSource signal</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-21T20:14:43.678Z">2026-12-21T20:14:43.678Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6189" rel="noopener">lab#6189</a></div>
 </article>
 <article class="item" id="issue-6186">
 <h2><span class="tier C">C</span>How should we safely authenticate Swamp in CI when checks execute candidate code?</h2>
@@ -6669,14 +6709,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6088" rel="noopener">lab#6088</a></div>
-</article>
-<article class="item" id="issue-6121">
-<h2><span class="tier C">C</span>Docs: --behavior-type on swamp data commands, and the refusal of a name several behavior types share</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-18T23:57:33.812Z">2026-12-18T23:57:33.812Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6121" rel="noopener">lab#6121</a></div>
 </article>
 <article class="item" id="issue-6125">
 <h2><span class="tier C">C</span>UAT: v3 datastore status schema rejects commitLog.headCursor, which swamp added in Lab 5782</h2>
@@ -7839,13 +7871,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>971 items across 1 source(s) in this window:
-5 critical, 714 notable, 13 routine,
-239 minor.</p>
-<ul><li><strong>issues</strong> — 971</li></ul></section>
+<p>975 items across 1 source(s) in this window:
+5 critical, 717 notable, 27 routine,
+226 minor.</p>
+<ul><li><strong>issues</strong> — 975</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-23T20:02:58.793Z">2026-12-23T20:02:58.793Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-23T21:02:03.523Z">2026-12-23T21:02:03.523Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

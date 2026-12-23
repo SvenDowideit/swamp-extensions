@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6294"><span class="tier A">A</span>verify-reviews and CI skip the adversarial review for packag</a><a href="#issue-6240"><span class="tier A">A</span>Registry: rescore every version scored before a given date (</a><a href="#issue-6281"><span class="tier A">A</span>The host console&#39;s details panel becomes a full-height inspe</a><a href="#issue-6276"><span class="tier A">A</span>workflow validate accepts unknown keys inside a step&#39;s task </a><a href="#issue-6286"><span class="tier A">A</span>Registry gate flake: scoring.Settle returns the raw MaxTimeM</a><a href="#issue-6280"><span class="tier A">A</span>The host console&#39;s workspace rows open details on click, end</a><a href="#issue-6288"><span class="tier A">A</span>Registry gate: the scoring Settle timeout test fails when Mo</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6293"><span class="tier A">A</span>Admin console: a Registry Rescore tab to start, watch and st</a><a href="#issue-6298"><span class="tier A">A</span>Lock queue ticket creation fails with &#39;Invalid argument (os </a><a href="#issue-6277"><span class="tier A">A</span>Let a workflow step and behavior create set tags on the beha</a><a href="#issue-6294"><span class="tier A">A</span>verify-reviews and CI skip the adversarial review for packag</a><a href="#issue-6240"><span class="tier A">A</span>Registry: rescore every version scored before a given date (</a><a href="#issue-6281"><span class="tier A">A</span>The host console&#39;s details panel becomes a full-height inspe</a><a href="#issue-6276"><span class="tier A">A</span>workflow validate accepts unknown keys inside a step&#39;s task </a></aside><div>
 
 <article class="item" id="issue-6160">
 <h2><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the manual and the Security Model page</h2>
@@ -109,6 +109,30 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
 </article>
+<article class="item" id="issue-6293">
+<h2><span class="tier A">A</span>Admin console: a Registry Rescore tab to start, watch and stop a registry rescore run (follows Lab 6240)</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-22T23:48:14.029Z">2026-12-22T23:48:14.029Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6293" rel="noopener">lab#6293</a></div>
+</article>
+<article class="item" id="issue-6298">
+<h2><span class="tier A">A</span>Lock queue ticket creation fails with &#39;Invalid argument (os error 22)&#39; under contention, failing the write</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-22T23:18:02.376Z">2026-12-22T23:18:02.376Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6298" rel="noopener">lab#6298</a></div>
+</article>
+<article class="item" id="issue-6277">
+<h2><span class="tier A">A</span>Let a workflow step and behavior create set tags on the behavior they create</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-22T23:04:49.700Z">2026-12-22T23:04:49.700Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6277" rel="noopener">lab#6277</a></div>
+</article>
 <article class="item" id="issue-6294">
 <h2><span class="tier A">A</span>verify-reviews and CI skip the adversarial review for packages/extension-scoring, the package that decides registry trust scores</h2>
 <p class="lede">Shipped bug fix</p>
@@ -141,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6276" rel="noopener">lab#6276</a></div>
 </article>
-<article class="item" id="issue-6286">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6286">
 <h2><span class="tier A">A</span>Registry gate flake: scoring.Settle returns the raw MaxTimeMSExpired error instead of ErrNotSettled when the server times out first</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-22T22:25:11.935Z">2026-12-22T22:25:11.935Z</time></span></div>
@@ -165,7 +189,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6288" rel="noopener">lab#6288</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6275">
+<article class="item" id="issue-6275">
 <h2><span class="tier A">A</span>Registry: accept, index and show audit sinks published by extensions</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-22T22:07:44.068Z">2026-12-22T22:07:44.068Z</time></span></div>
@@ -5502,21 +5526,21 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-6277">
-<h2><span class="tier B">B</span>Let a workflow step and behavior create set tags on the behavior they create</h2>
+<article class="item" id="issue-6290">
+<h2><span class="tier B">B</span>A method can see which behavior called it through runModel</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-22T23:00:28.150Z">2026-12-22T23:00:28.150Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-22T23:47:47.201Z">2026-12-22T23:47:47.201Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6277" rel="noopener">lab#6277</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6290" rel="noopener">lab#6290</a></div>
 </article>
-<article class="item" id="issue-6298">
-<h2><span class="tier B">B</span>Lock queue ticket creation fails with &#39;Invalid argument (os error 22)&#39; under contention, failing the write</h2>
+<article class="item" id="issue-6300">
+<h2><span class="tier B">B</span>Resolving a behavior&#39;s latest data version can return an older version than one the same workflow run already wrote</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-22T22:57:24.225Z">2026-12-22T22:57:24.225Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-22T23:45:22.940Z">2026-12-22T23:45:22.940Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6298" rel="noopener">lab#6298</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6300" rel="noopener">lab#6300</a></div>
 </article>
 <article class="item" id="issue-6292">
 <h2><span class="tier B">B</span>factory: checker slot and verify workflow (Milestone A)</h2>
@@ -5630,21 +5654,45 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6115">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6302">
+<h2><span class="tier C">C</span>Flaky test: serve_host_workspace_log_test &#39;a follow ends when its workspace leaves the registry&#39; gets log_unavailable instead of not_found under load</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-22T23:47:59.093Z">2026-12-22T23:47:59.093Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6302" rel="noopener">lab#6302</a></div>
+</article>
+<article class="item" id="issue-6301">
+<h2><span class="tier C">C</span>doctor datastores: list data names whose latest points below their greatest live version</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-22T23:40:19.054Z">2026-12-22T23:40:19.054Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6301" rel="noopener">lab#6301</a></div>
+</article>
+<article class="item" id="issue-6296">
+<h2><span class="tier C">C</span>Docs: workflows reference should say unknown step task keys warn, not fail</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-22T23:40:01.990Z">2026-12-22T23:40:01.990Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6296" rel="noopener">lab#6296</a></div>
+</article>
+<article class="item" id="issue-6299">
+<h2><span class="tier C">C</span>Docs: setting tags on a behavior when it is created</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-22T23:39:55.979Z">2026-12-22T23:39:55.979Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6299" rel="noopener">lab#6299</a></div>
+</article>
+<article class="item" id="issue-6115">
 <h2><span class="tier C">C</span>Run swamp-uat&#39;s PR check for swamp-club on ops: router route, club-check workflow, commit status</h2>
 <p class="lede">Open issue</p>
 <div class="meta"><span><time datetime="2026-12-22T22:56:35.729Z">2026-12-22T22:56:35.729Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6115" rel="noopener">lab#6115</a></div>
-</article>
-<article class="item" id="issue-6296">
-<h2><span class="tier C">C</span>Docs: workflows reference should say unknown step task keys warn, not fail</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-22T22:24:55.721Z">2026-12-22T22:24:55.721Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6296" rel="noopener">lab#6296</a></div>
 </article>
 <article class="item" id="issue-6295">
 <h2><span class="tier C">C</span>Registry: apply the URL import cross-check from extension-scoring 0.20261222.14 (pin bump plus score-archive.ts wiring, one PR)</h2>
@@ -5662,14 +5710,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5917" rel="noopener">lab#5917</a></div>
 </article>
-<article class="item" id="issue-6293">
-<h2><span class="tier C">C</span>Admin console: a Registry Rescore tab to start, watch and stop a registry rescore run (follows Lab 6240)</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-22T22:11:35.224Z">2026-12-22T22:11:35.224Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6293" rel="noopener">lab#6293</a></div>
-</article>
 <article class="item" id="issue-6245">
 <h2><span class="tier C">C</span>swamp extension trust has rm but no remove alias, unlike add</h2>
 <p class="lede">Open issue</p>
@@ -5677,14 +5717,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6245" rel="noopener">lab#6245</a></div>
-</article>
-<article class="item" id="issue-6290">
-<h2><span class="tier C">C</span>A method can see which behavior called it through runModel</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-22T21:51:57.603Z">2026-12-22T21:51:57.603Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6290" rel="noopener">lab#6290</a></div>
 </article>
 <article class="item" id="issue-6274">
 <h2><span class="tier C">C</span>swamp-uat&#39;s registry whoami test asserts a cancelled-in-trial team still reports its trial, which swamp-club#1752 deliberately ended</h2>
@@ -7415,13 +7447,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>918 items across 1 source(s) in this window:
-5 critical, 674 notable, 16 routine,
-223 minor.</p>
-<ul><li><strong>issues</strong> — 918</li></ul></section>
+<p>922 items across 1 source(s) in this window:
+5 critical, 677 notable, 16 routine,
+224 minor.</p>
+<ul><li><strong>issues</strong> — 922</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-22T23:02:33.576Z">2026-12-22T23:02:33.576Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-23T00:02:17.427Z">2026-12-23T00:02:17.427Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

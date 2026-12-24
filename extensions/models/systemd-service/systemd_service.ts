@@ -681,7 +681,9 @@ async function daemonReload(scope: "user" | "system"): Promise<void> {
   const reload = await systemctl(scope, ["daemon-reload"]);
   if (reload.code !== 0) {
     throw new Error(
-      `systemctl ${scope === "system" ? "" : "--user "}daemon-reload failed (${reload.code}): ${
+      `systemctl ${
+        scope === "system" ? "" : "--user "
+      }daemon-reload failed (${reload.code}): ${
         reload.stderr || reload.stdout
       }`,
     );
@@ -764,7 +766,11 @@ async function cgroupPids(
   serviceName: string,
   scope: "user" | "system",
 ): Promise<number[]> {
-  const result = await systemctl(scope, ["show", serviceName, "-pControlGroup"]);
+  const result = await systemctl(scope, [
+    "show",
+    serviceName,
+    "-pControlGroup",
+  ]);
   if (result.code !== 0) return [];
   const path = result.stdout.split("\n")
     .find((l) => l.startsWith("ControlGroup="))
@@ -911,7 +917,7 @@ export const model = {
     {
       toVersion: "2026.12.24.1",
       description:
-        "Adds a `scope` global argument (default 'user') so the same methods manage systemd *system* services, not just user services. 'system' targets /etc/systemd/system via the system manager (no --user, no lingering); the unit's WantedBy becomes multi-user.target and startService skips loginctl linger. `unitDir` is now optional and defaults by scope (user -> ~/.config/systemd/user, system -> /etc/systemd/system); an explicit unitDir always wins. Existing user-scope behavior is unchanged. System scope requires the runtime to write /etc/systemd/system and run system systemctl (root or a sudoers policy).",
+        "Adds a `scope` global argument (default 'user', backward-compatible) so these methods also manage systemd *system* services. 'system' targets /etc/systemd/system via the system manager (no --user, no lingering); WantedBy becomes multi-user.target and startService skips loginctl linger. `unitDir` is now optional, defaulting by scope; an explicit unitDir wins. System scope needs the runtime to write /etc/systemd/system and run system systemctl (root or a sudoers policy).",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],
@@ -1062,17 +1068,29 @@ export const model = {
           );
         }
 
-        const enable = await systemctl(g.scope, ["enable", "--now", args.serviceName]);
+        const enable = await systemctl(g.scope, [
+          "enable",
+          "--now",
+          args.serviceName,
+        ]);
         if (enable.code !== 0) {
           throw new Error(
-            `systemctl --user enable --now ${args.serviceName} failed (${enable.code}): ${
+            `systemctl ${
+              g.scope === "system" ? "" : "--user "
+            }enable --now ${args.serviceName} failed (${enable.code}): ${
               enable.stderr || enable.stdout
             }`,
           );
         }
 
-        const active = await systemctl(g.scope, ["is-active", args.serviceName]);
-        const enabled = await systemctl(g.scope, ["is-enabled", args.serviceName]);
+        const active = await systemctl(g.scope, [
+          "is-active",
+          args.serviceName,
+        ]);
+        const enabled = await systemctl(g.scope, [
+          "is-enabled",
+          args.serviceName,
+        ]);
         if (active.code !== 0) {
           throw new Error(
             `Service ${args.serviceName} is not active: ${
@@ -1112,7 +1130,9 @@ export const model = {
           // idempotent (a re-run must not fail); any other error still throws.
           if (!isAlreadyStopped(stop)) {
             throw new Error(
-              `systemctl --user stop ${args.serviceName} failed (${stop.code}): ${
+              `systemctl ${
+                g.scope === "system" ? "" : "--user "
+              }stop ${args.serviceName} failed (${stop.code}): ${
                 stop.stderr || stop.stdout
               }`,
             );
@@ -1142,14 +1162,22 @@ export const model = {
         const restart = await systemctl(g.scope, ["restart", args.serviceName]);
         if (restart.code !== 0) {
           throw new Error(
-            `systemctl --user restart ${args.serviceName} failed (${restart.code}): ${
+            `systemctl ${
+              g.scope === "system" ? "" : "--user "
+            }restart ${args.serviceName} failed (${restart.code}): ${
               restart.stderr || restart.stdout
             }`,
           );
         }
 
-        const active = await systemctl(g.scope, ["is-active", args.serviceName]);
-        const enabled = await systemctl(g.scope, ["is-enabled", args.serviceName]);
+        const active = await systemctl(g.scope, [
+          "is-active",
+          args.serviceName,
+        ]);
+        const enabled = await systemctl(g.scope, [
+          "is-enabled",
+          args.serviceName,
+        ]);
         if (active.code !== 0) {
           throw new Error(
             `Service ${args.serviceName} is not active after restart: ${

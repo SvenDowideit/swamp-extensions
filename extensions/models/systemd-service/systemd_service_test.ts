@@ -22,6 +22,7 @@ import {
   renderAuditTable,
   renderServiceUnit,
   resolveCgroupRoot,
+  resolveUnitDir,
   stateFor,
   SYSTEMD_DEFAULT_PATH,
 } from "./systemd_service.ts";
@@ -98,6 +99,57 @@ Deno.test("renderServiceUnit includes description, working dir, and env", () => 
   assertStringIncludes(unit, "Restart=always");
   assertStringIncludes(unit, "RestartSec=2");
   assertStringIncludes(unit, "After=multi-user.target");
+});
+
+Deno.test("renderServiceUnit: scope chooses the WantedBy target", () => {
+  const common = {
+    serviceName: "blocky",
+    command: "/usr/local/bin/blocky -config /etc/blocky.yml",
+    environment: [],
+    restart: "always",
+    restartSec: "5",
+    after: ["network-online.target"],
+    wants: ["network-online.target"],
+  };
+  // system scope -> the system manager's server target
+  assertStringIncludes(
+    renderServiceUnit({ ...common, scope: "system" }),
+    "WantedBy=multi-user.target",
+  );
+  // user scope (explicit) and the default -> the user manager's default target
+  assertStringIncludes(
+    renderServiceUnit({ ...common, scope: "user" }),
+    "WantedBy=default.target",
+  );
+  assertStringIncludes(
+    renderServiceUnit({ ...common }),
+    "WantedBy=default.target",
+  );
+  // system scope must not emit the user target
+  assertEquals(
+    renderServiceUnit({ ...common, scope: "system" }).includes(
+      "WantedBy=default.target",
+    ),
+    false,
+  );
+});
+
+Deno.test("resolveUnitDir resolves by scope; an explicit unitDir wins", () => {
+  const home = Deno.env.get("HOME") ?? "";
+  const base = { denoPath: "/x/deno", cgroupRoot: "/sys/fs/cgroup" };
+  assertEquals(
+    resolveUnitDir({ ...base, scope: "user" }),
+    `${home}/.config/systemd/user`,
+  );
+  assertEquals(
+    resolveUnitDir({ ...base, scope: "system" }),
+    "/etc/systemd/system",
+  );
+  // An explicit unitDir always wins, regardless of scope.
+  assertEquals(
+    resolveUnitDir({ ...base, scope: "system", unitDir: "/custom/dir" }),
+    "/custom/dir",
+  );
 });
 
 Deno.test("assertValidServiceName accepts ordinary unit names", () => {

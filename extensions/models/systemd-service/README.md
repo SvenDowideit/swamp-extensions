@@ -22,6 +22,15 @@ starts them when you log in. `startService` therefore also enables **user
 lingering** (`loginctl enable-linger`) so your systemd manager and its enabled
 user services start at boot — the way you'd expect a server to behave.
 
+**System services.** Set the global arg `scope=system` to manage systemd
+*system* units instead of user units — for daemons that need root or privileged
+ports (`<1024`), `CAP_NET_ADMIN`, or to run without a login session. With
+`scope=system` the units are written to `/etc/systemd/system`, managed via the
+system manager (no `--user`, no lingering), and the unit's `WantedBy` becomes
+`multi-user.target`. This requires the swamp runtime to be able to write
+`/etc/systemd/system` and run system `systemctl` (i.e. running as root or with a
+sudoers policy). User scope remains the default and is unchanged.
+
 Side effects: it writes one unit file per service at
 `<unitDir>/<serviceName>.service`, runs `systemctl --user daemon-reload`, and —
 when you start a service — enables it and user lingering. `audit` only reads
@@ -44,8 +53,9 @@ Global arguments (set at model creation with `--global-arg key=value`):
 
 | Argument | Default | Description |
 | -------- | ------- | ----------- |
+| `scope` | `user` | `user` manages systemd user units (unchanged). `system` manages system units under `/etc/systemd/system` via the system manager — for daemons needing root or privileged ports. |
 | `denoPath` | `~/.swamp/deno/deno` | Path to the Deno binary used to run Deno services (defaults to swamp's bundled Deno). |
-| `unitDir` | `~/.config/systemd/user` | Directory where systemd user unit files are written. |
+| `unitDir` | by scope | Directory where unit files are written. Defaults: user → `~/.config/systemd/user`, system → `/etc/systemd/system`. Set explicitly to override. |
 | `cgroupRoot` | `/sys/fs/cgroup` | cgroup v2 mount point. `audit` reads a unit's `<ControlGroup>/cgroup.procs` to attribute live listening ports to its process tree. |
 
 `createService` arguments:

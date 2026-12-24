@@ -45,8 +45,17 @@ const GlobalArgsSchema = z.object({
   denoPath: z.string().default("~/.swamp/deno/deno").describe(
     "Path to the Deno binary used to run Deno services (defaults to swamp's bundled Deno)",
   ),
-  unitDir: z.string().default("~/.config/systemd/user").describe(
-    "Directory where systemd user unit files are written",
+  scope: z.enum(["user", "system"]).default("user").describe(
+    "Which systemd manager the services target. 'user' (default) manages " +
+      "systemd *user* units under ~/.config/systemd/user (unchanged behavior). " +
+      "'system' manages system units under /etc/systemd/system via the system " +
+      "manager (no --user, no lingering) — for daemons that need root or " +
+      "privileged ports. System scope requires the runtime to write " +
+      "/etc/systemd/system and run system systemctl (root or a sudoers policy).",
+  ),
+  unitDir: z.string().optional().describe(
+    "Directory where unit files are written. Defaults by scope: user -> " +
+      "~/.config/systemd/user, system -> /etc/systemd/system. Set to override.",
   ),
   cgroupRoot: z.string().default("/sys/fs/cgroup").describe(
     "Mount point of the cgroup v2 hierarchy, used by `audit` to map a unit to its processes",
@@ -54,6 +63,18 @@ const GlobalArgsSchema = z.object({
 }).strict();
 
 type GlobalArgs = z.infer<typeof GlobalArgsSchema>;
+
+/**
+ * Resolve the unit directory for the configured scope. An explicit `unitDir`
+ * wins; otherwise the scope decides (user -> ~/.config/systemd/user, system
+ * -> /etc/systemd/system). expandHome is applied to user-relative paths.
+ */
+export function resolveUnitDir(g: GlobalArgs): string {
+  if (g.unitDir) return expandHome(g.unitDir);
+  return g.scope === "system"
+    ? "/etc/systemd/system"
+    : expandHome("~/.config/systemd/user");
+}
 
 const CreateServiceArgsSchema = z.object({
   serviceName: z.string().min(1).describe(
@@ -380,6 +401,7 @@ export function renderServiceUnit(opts: {
   after: string[];
   wants: string[];
   hardening?: boolean;
+  scope?: "user" | "system";
 }): string {
   const {
     serviceName,
@@ -392,6 +414,7 @@ export function renderServiceUnit(opts: {
     after,
     wants,
     hardening = true,
+    scope = "user",
   } = opts;
   assertValidServiceName(serviceName);
   assertNoNewlines("command", command);
@@ -423,7 +446,7 @@ export function renderServiceUnit(opts: {
   lines.push(
     ``,
     `[Install]`,
-    `WantedBy=default.target`,
+    `WantedBy=${scope === "system" ? "multi-user.target" : "default.target"}`,
     ``,
   );
   return lines.join("\n");
@@ -461,10 +484,17 @@ async function runCmd(
   }
 }
 
+/**
+ * Run a `systemctl` command for the given scope. 'user' targets the systemd
+ * user manager (prepends `--user`); 'system' targets the system manager (no
+ * `--user`). This single chokepoint is what makes user vs system scope work.
+ */
 async function systemctl(
+  scope: "user" | "system",
   args: string[],
 ): Promise<CmdResult> {
-  return await runCmd("systemctl", ["--user", ...args]);
+  const prefix = scope === "system" ? [] : ["--user"]; // a missing scope means user (matches the schema default)
+  return await runCmd("systemctl", [...prefix, ...args]);
 }
 
 /**
@@ -647,11 +677,11 @@ async function writeUnitFile(
   await Deno.writeTextFile(unitPath, content);
 }
 
-async function daemonReload(): Promise<void> {
-  const reload = await systemctl(["daemon-reload"]);
+async function daemonReload(scope: "user" | "system"): Promise<void> {
+  const reload = await systemctl(scope, ["daemon-reload"]);
   if (reload.code !== 0) {
     throw new Error(
-      `systemctl --user daemon-reload failed (${reload.code}): ${
+      `systemctl ${scope === "system" ? "" : "--user "}daemon-reload failed (${reload.code}): ${
         reload.stderr || reload.stdout
       }`,
     );
@@ -674,8 +704,9 @@ const SHOW_PROPS = [
  */
 async function showUnit(
   serviceName: string,
+  scope: "user" | "system",
 ): Promise<Record<string, string>> {
-  const result = await systemctl([
+  const result = await systemctl(scope, [
     "show",
     serviceName,
     ...SHOW_PROPS.map((p) => `-p${p}`),
@@ -731,8 +762,9 @@ export function parseCgroupPids(contents: string): number[] {
 async function cgroupPids(
   cgroupRoot: string,
   serviceName: string,
+  scope: "user" | "system",
 ): Promise<number[]> {
-  const result = await systemctl(["show", serviceName, "-pControlGroup"]);
+  const result = await systemctl(scope, ["show", serviceName, "-pControlGroup"]);
   if (result.code !== 0) return [];
   const path = result.stdout.split("\n")
     .find((l) => l.startsWith("ControlGroup="))
@@ -831,7 +863,7 @@ type MethodContext = {
  */
 export const model = {
   type: "@svendowideit/systemd-service",
-  version: "2026.11.28.1",
+  version: "2026.12.24.1",
   globalArguments: GlobalArgsSchema,
   upgrades: [
     {
@@ -876,6 +908,12 @@ export const model = {
         "Adds `enableEnsureBinariesPath` to createService (default true): the ExecStart binary's directory is prepended to the unit's PATH when it is not already there, so a service installed in a user directory can spawn sibling tools such as herdr-core. A caller-supplied PATH is only prepended to; without one the directory is placed before the systemd default PATH. Set false for the previous inherited-PATH behavior. No global arguments changed.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
+    {
+      toVersion: "2026.12.24.1",
+      description:
+        "Adds a `scope` global argument (default 'user') so the same methods manage systemd *system* services, not just user services. 'system' targets /etc/systemd/system via the system manager (no --user, no lingering); the unit's WantedBy becomes multi-user.target and startService skips loginctl linger. `unitDir` is now optional and defaults by scope (user -> ~/.config/systemd/user, system -> /etc/systemd/system); an explicit unitDir always wins. Existing user-scope behavior is unchanged. System scope requires the runtime to write /etc/systemd/system and run system systemctl (root or a sudoers policy).",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
   ],
   resources: {
     service: {
@@ -908,7 +946,7 @@ export const model = {
         context: MethodContext,
       ): Promise<{ dataHandles: [{ name: string }] }> => {
         const g = context.globalArgs;
-        const unitDir = expandHome(g.unitDir);
+        const unitDir = resolveUnitDir(g);
         const unitPath = `${unitDir}/${args.serviceName}.service`;
 
         // systemd does not expand `~` in ExecStart, so expand it here.
@@ -940,6 +978,7 @@ export const model = {
           after: args.after,
           wants: args.wants,
           hardening: args.hardening,
+          scope: g.scope,
         });
 
         let written = false;
@@ -963,7 +1002,7 @@ export const model = {
           );
         }
 
-        await daemonReload();
+        await daemonReload(g.scope);
 
         const handle = await context.writeResource("create", "current", {
           serviceName: args.serviceName,
@@ -984,9 +1023,13 @@ export const model = {
         context: MethodContext,
       ): Promise<{ dataHandles: [{ name: string }] }> => {
         const g = context.globalArgs;
-        const unitDir = expandHome(g.unitDir);
+        const unitDir = resolveUnitDir(g);
 
-        if (args.linger) {
+        // Lingering is a user-manager concept: a user service starts at boot
+        // only because the user's systemd manager is kept alive (linger).
+        // System units start at boot directly (WantedBy=multi-user.target), so
+        // lingering is skipped for system scope.
+        if (g.scope !== "system" && args.linger) {
           // Target the user we are actually running as: loginctl with no
           // username arg does not resolve the current user in every container.
           const user = (await runCmd("id", ["-un"])).stdout.trim();
@@ -1019,7 +1062,7 @@ export const model = {
           );
         }
 
-        const enable = await systemctl(["enable", "--now", args.serviceName]);
+        const enable = await systemctl(g.scope, ["enable", "--now", args.serviceName]);
         if (enable.code !== 0) {
           throw new Error(
             `systemctl --user enable --now ${args.serviceName} failed (${enable.code}): ${
@@ -1028,8 +1071,8 @@ export const model = {
           );
         }
 
-        const active = await systemctl(["is-active", args.serviceName]);
-        const enabled = await systemctl(["is-enabled", args.serviceName]);
+        const active = await systemctl(g.scope, ["is-active", args.serviceName]);
+        const enabled = await systemctl(g.scope, ["is-enabled", args.serviceName]);
         if (active.code !== 0) {
           throw new Error(
             `Service ${args.serviceName} is not active: ${
@@ -1061,7 +1104,8 @@ export const model = {
         args: z.infer<typeof ServiceNameArgsSchema>,
         context: MethodContext,
       ): Promise<{ dataHandles: [] }> => {
-        const stop = await systemctl(["stop", args.serviceName]);
+        const g = context.globalArgs;
+        const stop = await systemctl(g.scope, ["stop", args.serviceName]);
         if (stop.code !== 0) {
           // Stopping an already-stopped or never-created unit exits 5 with
           // "Unit … not loaded". Treat that as success so `stopService` is
@@ -1090,12 +1134,12 @@ export const model = {
         context: MethodContext,
       ): Promise<{ dataHandles: [{ name: string }] }> => {
         const g = context.globalArgs;
-        const unitDir = expandHome(g.unitDir);
+        const unitDir = resolveUnitDir(g);
 
         // `restart` starts the unit if it is not running and restarts it if it
         // is, so this is safe after an executable upgrade (which does not
         // restart an already-active unit on its own).
-        const restart = await systemctl(["restart", args.serviceName]);
+        const restart = await systemctl(g.scope, ["restart", args.serviceName]);
         if (restart.code !== 0) {
           throw new Error(
             `systemctl --user restart ${args.serviceName} failed (${restart.code}): ${
@@ -1104,8 +1148,8 @@ export const model = {
           );
         }
 
-        const active = await systemctl(["is-active", args.serviceName]);
-        const enabled = await systemctl(["is-enabled", args.serviceName]);
+        const active = await systemctl(g.scope, ["is-active", args.serviceName]);
+        const enabled = await systemctl(g.scope, ["is-enabled", args.serviceName]);
         if (active.code !== 0) {
           throw new Error(
             `Service ${args.serviceName} is not active after restart: ${
@@ -1143,13 +1187,13 @@ export const model = {
         context: MethodContext,
       ): Promise<{ dataHandles: [] }> => {
         const g = context.globalArgs;
-        const unitDir = expandHome(g.unitDir);
+        const unitDir = resolveUnitDir(g);
         assertValidServiceName(args.serviceName);
         const unitPath = `${unitDir}/${args.serviceName}.service`;
 
         // Best-effort stop/disable: the service may not exist or be running.
-        await systemctl(["stop", args.serviceName]);
-        await systemctl(["disable", args.serviceName]);
+        await systemctl(g.scope, ["stop", args.serviceName]);
+        await systemctl(g.scope, ["disable", args.serviceName]);
 
         try {
           await Deno.remove(unitPath);
@@ -1158,7 +1202,7 @@ export const model = {
           // unit file already gone
         }
 
-        await daemonReload();
+        await daemonReload(g.scope);
         context.logger?.info("Removed service {serviceName}", {
           serviceName: args.serviceName,
         });
@@ -1174,11 +1218,11 @@ export const model = {
         context: MethodContext,
       ): Promise<{ dataHandles: [{ name: string }] }> => {
         const g = context.globalArgs;
-        const unitDir = expandHome(g.unitDir);
+        const unitDir = resolveUnitDir(g);
         const serviceName = context.definition.name;
 
-        const active = await systemctl(["is-active", serviceName]);
-        const enabled = await systemctl(["is-enabled", serviceName]);
+        const active = await systemctl(g.scope, ["is-active", serviceName]);
+        const enabled = await systemctl(g.scope, ["is-enabled", serviceName]);
 
         context.logger?.info(
           "Service {serviceName} active: {active}, enabled: {enabled}",
@@ -1209,7 +1253,7 @@ export const model = {
         context: MethodContext,
       ): Promise<{ dataHandles: [{ name: string }] }> => {
         const g = context.globalArgs;
-        const unitDir = expandHome(g.unitDir);
+        const unitDir = resolveUnitDir(g);
         const scope = (args.serviceName ?? "all").trim() || "all";
 
         // Every definition of this type, so a model with no service data yet
@@ -1328,7 +1372,7 @@ export const model = {
           const unitPath = `${unitDir}/${serviceName}.service`;
           expectedUnits.add(`${serviceName}.service`);
 
-          const show = await showUnit(serviceName);
+          const show = await showUnit(serviceName, g.scope);
           const state = stateFor(show);
           const exists = state !== "not-found";
           const mainPid = Number(show.MainPID ?? "0") || 0;
@@ -1354,6 +1398,7 @@ export const model = {
             const pid of await cgroupPids(
               resolveCgroupRoot(g.cgroupRoot),
               serviceName,
+              g.scope,
             )
           ) {
             pids.add(pid);

@@ -1,6 +1,6 @@
 manifestVersion: 1
 name: "@svendowideit/systemd-service"
-version: "2026.11.28.1"
+version: "2026.12.24.1"
 description: >
   Generic systemd *user* service management: idempotently create, start, stop,
   restart, and remove a persistent user service for any command line — and

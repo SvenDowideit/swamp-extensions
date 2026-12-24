@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6380"><span class="tier A">A</span>factory: repair with the worker (an agent fixes failing chec</a><a href="#issue-6378"><span class="tier A">A</span>factory: item knows the kit&#39;s newer ledgers (signals and out</a><a href="#issue-6379"><span class="tier A">A</span>factory: a checker on a remote worker checks an empty scratc</a><a href="#issue-6374"><span class="tier A">A</span>factory: the worker slot (an agent does the work inside a he</a><a href="#issue-6376"><span class="tier A">A</span>factory: the output slot (make an outside object match what </a><a href="#issue-6367"><span class="tier A">A</span>workflow validate reports missing inputs when a step passes </a><a href="#issue-6365"><span class="tier A">A</span>v3: after serve&#39;s first retention pass, a data name&#39;s latest</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6383"><span class="tier A">A</span>serve: old extension versions are never freed, so frequent r</a><a href="#issue-6358"><span class="tier A">A</span>swamp extension source has rm but no remove alias, unlike ex</a><a href="#issue-6230"><span class="tier A">A</span>A method that finishes while a single serve restarts exits 7</a><a href="#issue-6380"><span class="tier A">A</span>factory: repair with the worker (an agent fixes failing chec</a><a href="#issue-6378"><span class="tier A">A</span>factory: item knows the kit&#39;s newer ledgers (signals and out</a><a href="#issue-6379"><span class="tier A">A</span>factory: a checker on a remote worker checks an empty scratc</a><a href="#issue-6374"><span class="tier A">A</span>factory: the worker slot (an agent does the work inside a he</a></aside><div>
 
 <article class="item" id="issue-6104">
 <h2><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository configuration and security model pages</h2>
@@ -109,6 +109,30 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
 </article>
+<article class="item" id="issue-6383">
+<h2><span class="tier A">A</span>serve: old extension versions are never freed, so frequent reloads end every node with a V8 out-of-memory crash</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-24T16:58:14.034Z">2026-12-24T16:58:14.034Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6383" rel="noopener">lab#6383</a></div>
+</article>
+<article class="item" id="issue-6358">
+<h2><span class="tier A">A</span>swamp extension source has rm but no remove alias, unlike extension rm and extension trust rm</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-24T16:55:54.264Z">2026-12-24T16:55:54.264Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6358" rel="noopener">lab#6358</a></div>
+</article>
+<article class="item" id="issue-6230">
+<h2><span class="tier A">A</span>A method that finishes while a single serve restarts exits 75 and loses its result, instead of waiting for serve to come back</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-24T16:17:47.158Z">2026-12-24T16:17:47.158Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6230" rel="noopener">lab#6230</a></div>
+</article>
 <article class="item" id="issue-6380">
 <h2><span class="tier A">A</span>factory: repair with the worker (an agent fixes failing checks, inside the same protections)</h2>
 <p class="lede">Shipped feature</p>
@@ -141,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6374" rel="noopener">lab#6374</a></div>
 </article>
-<article class="item" id="issue-6376">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6376">
 <h2><span class="tier A">A</span>factory: the output slot (make an outside object match what the factory decided, idempotent and crash-safe)</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-24T09:50:53.041Z">2026-12-24T09:50:53.041Z</time></span></div>
@@ -165,7 +189,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6365" rel="noopener">lab#6365</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6375">
+<article class="item" id="issue-6375">
 <h2><span class="tier A">A</span>agent-runner: a supervisor that ends the agent with its parent, a required sandbox, and cost and time limits</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-24T01:46:11.106Z">2026-12-24T01:46:11.106Z</time></span></div>
@@ -6102,13 +6126,21 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-6383">
-<h2><span class="tier B">B</span>serve: old extension versions are never freed, so frequent reloads end every node with a V8 out-of-memory crash</h2>
+<article class="item" id="issue-6377">
+<h2><span class="tier B">B</span>factory: checkers, deciders and plan write misread runModel answers on a remote worker (values arrive empty)</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-24T15:59:14.522Z">2026-12-24T15:59:14.522Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-24T17:03:24.597Z">2026-12-24T17:03:24.597Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6383" rel="noopener">lab#6383</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6377" rel="noopener">lab#6377</a></div>
+</article>
+<article class="item" id="issue-6219">
+<h2><span class="tier B">B</span>swamp doctor extensions says timers loop forever when a transition limit ends the loop</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-24T17:01:27.476Z">2026-12-24T17:01:27.476Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6219" rel="noopener">lab#6219</a></div>
 </article>
 <article class="item" id="issue-6384">
 <h2><span class="tier B">B</span>factory: fixes from the full verification run (stale notes, output-http hosts and 503s, README limits)</h2>
@@ -6117,22 +6149,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6384" rel="noopener">lab#6384</a></div>
-</article>
-<article class="item" id="issue-6377">
-<h2><span class="tier B">B</span>factory: checkers, deciders and plan write misread runModel answers on a remote worker (values arrive empty)</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-24T15:43:36.539Z">2026-12-24T15:43:36.539Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6377" rel="noopener">lab#6377</a></div>
-</article>
-<article class="item" id="issue-6230">
-<h2><span class="tier B">B</span>A method that finishes while a single serve restarts exits 75 and loses its result, instead of waiting for serve to come back</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-24T15:43:30.860Z">2026-12-24T15:43:30.860Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6230" rel="noopener">lab#6230</a></div>
 </article>
 <article class="item" id="issue-6171">
 <h2><span class="tier B">B</span>Sign every release with Ed25519 (SSH format) and ML-DSA-65, checked by swamp update and the install scripts</h2>
@@ -6217,10 +6233,34 @@ footer .ver{color:var(--acc)}
 <section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6385">
 <h2><span class="tier C">C</span>serve: load extension code in something disposable, so a reload frees the version it replaced</h2>
 <p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-24T15:18:38.882Z">2026-12-24T15:18:38.882Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-24T17:01:51.597Z">2026-12-24T17:01:51.597Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6385" rel="noopener">lab#6385</a></div>
+</article>
+<article class="item" id="issue-6388">
+<h2><span class="tier C">C</span>swamp agent rm and swamp serve workspace rm have no remove alias, unlike the extension rm commands</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-24T16:59:27.363Z">2026-12-24T16:59:27.363Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6388" rel="noopener">lab#6388</a></div>
+</article>
+<article class="item" id="issue-6387">
+<h2><span class="tier C">C</span>Docs: extension trust rm and extension source rm accept remove as an alias</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-24T16:59:25.859Z">2026-12-24T16:59:25.859Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6387" rel="noopener">lab#6387</a></div>
+</article>
+<article class="item" id="issue-6386">
+<h2><span class="tier C">C</span>Docs: a method that finishes while a single serve restarts now waits and saves its result</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-24T16:19:23.603Z">2026-12-24T16:19:23.603Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6386" rel="noopener">lab#6386</a></div>
 </article>
 <article class="item" id="issue-6381">
 <h2><span class="tier C">C</span>a behavior created by context.runModel with a modelType lands in the clone&#39;s models/ folder, so other clones can&#39;t see it and create a second one with the same name</h2>
@@ -6253,14 +6293,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6373" rel="noopener">lab#6373</a></div>
-</article>
-<article class="item" id="issue-6358">
-<h2><span class="tier C">C</span>swamp extension source has rm but no remove alias, unlike extension rm and extension trust rm</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-23T18:37:04.060Z">2026-12-23T18:37:04.060Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6358" rel="noopener">lab#6358</a></div>
 </article>
 <article class="item" id="issue-5904">
 <h2><span class="tier C">C</span>serve registers its OAuth client with the operator&#39;s stored login, and host.yaml oauth-client gains a provider</h2>
@@ -6677,14 +6709,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5900" rel="noopener">lab#5900</a></div>
-</article>
-<article class="item" id="issue-6219">
-<h2><span class="tier C">C</span>swamp doctor extensions says timers loop forever when a transition limit ends the loop</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-22T15:59:02.055Z">2026-12-22T15:59:02.055Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6219" rel="noopener">lab#6219</a></div>
 </article>
 <article class="item" id="issue-6218">
 <h2><span class="tier C">C</span>ci-uat: cap release UAT runs to GKE capacity, with one newest-wins pending slot</h2>
@@ -8031,13 +8055,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>995 items across 1 source(s) in this window:
-5 critical, 749 notable, 14 routine,
-227 minor.</p>
-<ul><li><strong>issues</strong> — 995</li></ul></section>
+<p>998 items across 1 source(s) in this window:
+5 critical, 752 notable, 13 routine,
+228 minor.</p>
+<ul><li><strong>issues</strong> — 998</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-24T16:02:27.749Z">2026-12-24T16:02:27.749Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-24T17:05:35.569Z">2026-12-24T17:05:35.569Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

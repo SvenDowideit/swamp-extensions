@@ -77,6 +77,100 @@ footer .ver{color:var(--acc)}
 <p class="lede">Documentation changed in the This month window, newest first. The activity leaderboard is on the
 <a href="leaderboard.html">Leaderboard</a> page.</p>
 <article class="item doc-item">
+<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastores.md" rel="noopener">design/enablers/datastores.md</a></h2>
+<div class="meta"><span>swamp-club/swamp</span><span>7 changes</span><span>updated <time datetime="2026-12-23T23:47:37Z">2026-12-23T23:47:37Z</time></span><span><a href="https://swamp-club.com/manual/reference/datastore-configuration" rel="noopener">published manual</a></span></div>
+<ul class="doc-changes"><li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-23T23:47:37Z">2026-12-23T23:47:37Z</time></span>
+<span class="doc-title">a data name&#39;s latest never steps back while serve catches up on its own commits (swamp-club#6365) (#4601)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/88c7e6be85c41fbaded8d31988055b665102b012" rel="noopener">88c7e6be</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4601" rel="noopener">#4601</a>𝗔 <a href="https://swamp-club.com/lab/6365" rel="noopener">lab#6365</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-23T04:20:31Z">2026-12-23T04:20:31Z</time></span>
+<span class="doc-title">a new team checkout can read a large datastore, because serve bounds each page of commits by size and time (swamp-club#6310) (#4570)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/880b5727794e61fd2a2e2b4a552369b16663271b" rel="noopener">880b5727</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4570" rel="noopener">#4570</a></span>
+</li>
+<li class="doc-change">
+<span class="tier B">B</span>
+<span class="doc-date"><time datetime="2026-12-21T16:57:25Z">2026-12-21T16:57:25Z</time></span>
+<span class="doc-title">main.ts dispatches helper processes before it loads the CLI, so the telemetry sender, Litestream supervisor, bundle probe host and log relay start in a fraction of the time and memory (swamp-club#6157) (#4515)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/50917ebfdc8337809e691b253c6cb2383bcc00b6" rel="noopener">50917ebf</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4515" rel="noopener">#4515</a>𝗔 <a href="https://swamp-club.com/lab/6157" rel="noopener">lab#6157</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-20T23:43:52Z">2026-12-20T23:43:52Z</time></span>
+<span class="doc-title">the co-located token key warning is given on any datastore whose control plane is shared, v2 as well as v3 (swamp-club#6153) (#4505)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/4332d1f61442ee42b6ca68c1eec20517db8c9ed8" rel="noopener">4332d1f6</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4505" rel="noopener">#4505</a>𝗔 <a href="https://swamp-club.com/lab/6153" rel="noopener">lab#6153</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-17T22:38:34Z">2026-12-17T22:38:34Z</time></span>
+<span class="doc-title">a rollback or orphan reclaim of a version never staged stages nothing for it, and serve refuses a forwarded commit naming a version more than a million above the mark (swamp-club#6027, #6029, #6030) (#4453)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/fd47a6ceefe733e43c20902c709da985c505a487" rel="noopener">fd47a6ce</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4453" rel="noopener">#4453</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/6029" rel="noopener">#6029</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/6030" rel="noopener">#6030</a>𝗔 <a href="https://swamp-club.com/lab/6027" rel="noopener">lab#6027</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-16T18:10:30Z">2026-12-16T18:10:30Z</time></span>
+<span class="doc-title">on a multi-node serve, every node fetches the extensions a peer pulled or upgraded and loads them without a restart (swamp-club#5958) (#4420)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/cb2b0bf567dc68c81404cfff2572523aba6060b8" rel="noopener">cb2b0bf5</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4420" rel="noopener">#4420</a>𝗔 <a href="https://swamp-club.com/lab/5958" rel="noopener">lab#5958</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-15T01:54:58Z">2026-12-15T01:54:58Z</time></span>
+<span class="doc-title">a full-read migrate-v3 rehearse sends a lost object the cache still holds to a restore, not to doctor datastores --repair, and doctor reports a restore-only state as v2_index_damage_restore_needed (swamp-club#5867) (#4385)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ad4deb73e46899f5a77ea702cfe5a79446bec35a" rel="noopener">ad4deb73</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4385" rel="noopener">#4385</a>𝗔 <a href="https://swamp-club.com/lab/5867" rel="noopener">lab#5867</a></span>
+</li></ul>
+</article>
+<article class="item doc-item">
+<h2><a href="https://github.com/swamp-club/swamp-extensions/blob/main/factory/README.md" rel="noopener">factory/README.md</a></h2>
+<div class="meta"><span>swamp-club/swamp-extensions</span><span>1 change</span><span>updated <time datetime="2026-12-23T23:34:15Z">2026-12-23T23:34:15Z</time></span><span><span class="dim">no published page</span></span></div>
+<ul class="doc-changes"><li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-23T23:34:15Z">2026-12-23T23:34:15Z</time></span>
+<span class="doc-title">the lease ledger (swamp-club#6363) (#878)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp-extensions/commit/e5dc6a89adcb00062500cdec8b55b0ccb8f7cf77" rel="noopener">e5dc6a89</a>𝗣 <a href="https://github.com/swamp-club/swamp-extensions/pull/878" rel="noopener">#878</a>𝗔 <a href="https://swamp-club.com/lab/6363" rel="noopener">lab#6363</a></span>
+</li></ul>
+</article>
+<article class="item doc-item">
+<h2><a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/reference.md" rel="noopener">.claude/skills/swamp/references/workflow/reference.md</a></h2>
+<div class="meta"><span>swamp-club/swamp</span><span>2 changes</span><span>updated <time datetime="2026-12-23T23:27:45Z">2026-12-23T23:27:45Z</time></span><span><span class="dim">no published page</span></span></div>
+<ul class="doc-changes"><li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-23T23:27:45Z">2026-12-23T23:27:45Z</time></span>
+<span class="doc-title">workflow validate reports required inputs as not checked when a step gives its inputs as one expression (swamp-club#6367) (#4600)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/0b105da58e72de727e5c353db4cce1f7dc5c0108" rel="noopener">0b105da5</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4600" rel="noopener">#4600</a>𝗔 <a href="https://swamp-club.com/lab/6367" rel="noopener">lab#6367</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-18T22:50:54Z">2026-12-18T22:50:54Z</time></span>
+<span class="doc-title">wait_for_signal takes a scope, so many runs wait on one key, one per item (swamp-club#6052) (#4493)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/d2a761f3eb0e068bd81917b7681c2e69981c664b" rel="noopener">d2a761f3</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4493" rel="noopener">#4493</a>𝗔 <a href="https://swamp-club.com/lab/6052" rel="noopener">lab#6052</a></span>
+</li></ul>
+</article>
+<article class="item doc-item">
+<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/workflows.md" rel="noopener">design/primitives/workflows.md</a></h2>
+<div class="meta"><span>swamp-club/swamp</span><span>3 changes</span><span>updated <time datetime="2026-12-23T23:27:45Z">2026-12-23T23:27:45Z</time></span><span><a href="https://swamp-club.com/manual/explanation/the-workflow-execution-model" rel="noopener">published manual</a></span></div>
+<ul class="doc-changes"><li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-23T23:27:45Z">2026-12-23T23:27:45Z</time></span>
+<span class="doc-title">workflow validate reports required inputs as not checked when a step gives its inputs as one expression (swamp-club#6367) (#4600)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/0b105da58e72de727e5c353db4cce1f7dc5c0108" rel="noopener">0b105da5</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4600" rel="noopener">#4600</a>𝗔 <a href="https://swamp-club.com/lab/6367" rel="noopener">lab#6367</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-18T22:50:54Z">2026-12-18T22:50:54Z</time></span>
+<span class="doc-title">wait_for_signal takes a scope, so many runs wait on one key, one per item (swamp-club#6052) (#4493)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/d2a761f3eb0e068bd81917b7681c2e69981c664b" rel="noopener">d2a761f3</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4493" rel="noopener">#4493</a>𝗔 <a href="https://swamp-club.com/lab/6052" rel="noopener">lab#6052</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-18T16:39:21Z">2026-12-18T16:39:21Z</time></span>
+<span class="doc-title">a parent&#39;s steps after a nested child a lifecycle signal woke carry the child&#39;s chain, and a person&#39;s wake in the child clears it (swamp-club#6087) (#4467)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ceebfd3ac42ce0449b9674a989e809658e69d48f" rel="noopener">ceebfd3a</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4467" rel="noopener">#4467</a>𝗔 <a href="https://swamp-club.com/lab/6087" rel="noopener">lab#6087</a></span>
+</li></ul>
+</article>
+<article class="item doc-item">
 <h2><a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension/references/model/api.md" rel="noopener">.claude/skills/swamp/references/extension/references/model/api.md</a></h2>
 <div class="meta"><span>swamp-club/swamp</span><span>2 changes</span><span>updated <time datetime="2026-12-23T22:34:17Z">2026-12-23T22:34:17Z</time></span><span><span class="dim">no published page</span></span></div>
 <ul class="doc-changes"><li class="doc-change">
@@ -169,16 +263,6 @@ footer .ver{color:var(--acc)}
 </li></ul>
 </article>
 <article class="item doc-item">
-<h2><a href="https://github.com/swamp-club/swamp-extensions/blob/main/factory/README.md" rel="noopener">factory/README.md</a></h2>
-<div class="meta"><span>swamp-club/swamp-extensions</span><span>1 change</span><span>updated <time datetime="2026-12-23T22:02:12Z">2026-12-23T22:02:12Z</time></span><span><span class="dim">no published page</span></span></div>
-<ul class="doc-changes"><li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-23T22:02:12Z">2026-12-23T22:02:12Z</time></span>
-<span class="doc-title">rules can go before an AI and cap it (swamp-club#6364) (#877)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp-extensions/commit/b115022516ee41a42e7c44e1e5c08ea4f21be93f" rel="noopener">b1150225</a>𝗣 <a href="https://github.com/swamp-club/swamp-extensions/pull/877" rel="noopener">#877</a>𝗔 <a href="https://swamp-club.com/lab/6364" rel="noopener">lab#6364</a></span>
-</li></ul>
-</article>
-<article class="item doc-item">
 <h2><a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/serve.md" rel="noopener">design/primitives/serve.md</a></h2>
 <div class="meta"><span>swamp-club/swamp</span><span>5 changes</span><span>updated <time datetime="2026-12-23T21:22:27Z">2026-12-23T21:22:27Z</time></span><span><a href="https://swamp-club.com/manual/explanation/swamp-serve" rel="noopener">published manual</a></span></div>
 <ul class="doc-changes"><li class="doc-change">
@@ -210,28 +294,6 @@ footer .ver{color:var(--acc)}
 <span class="doc-date"><time datetime="2026-12-15T01:38:06Z">2026-12-15T01:38:06Z</time></span>
 <span class="doc-title">--no-lifecycle-timers and --no-lifecycle-triggers (and serve.yaml) keep the lifecycle services from being built, mirroring --no-schedule (swamp-club#5869) (#4384)</span>
 <span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/6a75507761f4b78693e8e548d31480d7d16570fb" rel="noopener">6a755077</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4384" rel="noopener">#4384</a>𝗔 <a href="https://swamp-club.com/lab/5869" rel="noopener">lab#5869</a></span>
-</li></ul>
-</article>
-<article class="item doc-item">
-<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/workflows.md" rel="noopener">design/primitives/workflows.md</a></h2>
-<div class="meta"><span>swamp-club/swamp</span><span>3 changes</span><span>updated <time datetime="2026-12-23T21:22:27Z">2026-12-23T21:22:27Z</time></span><span><a href="https://swamp-club.com/manual/explanation/the-workflow-execution-model" rel="noopener">published manual</a></span></div>
-<ul class="doc-changes"><li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-23T21:22:27Z">2026-12-23T21:22:27Z</time></span>
-<span class="doc-title">a clean stop continues a run that also waits for an approval or signal (swamp-club#6361) (#4597)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1204ae02bebf2a851d4a4d9413e8527338767aee" rel="noopener">1204ae02</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4597" rel="noopener">#4597</a>𝗔 <a href="https://swamp-club.com/lab/6361" rel="noopener">lab#6361</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-18T22:50:54Z">2026-12-18T22:50:54Z</time></span>
-<span class="doc-title">wait_for_signal takes a scope, so many runs wait on one key, one per item (swamp-club#6052) (#4493)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/d2a761f3eb0e068bd81917b7681c2e69981c664b" rel="noopener">d2a761f3</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4493" rel="noopener">#4493</a>𝗔 <a href="https://swamp-club.com/lab/6052" rel="noopener">lab#6052</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-18T16:39:21Z">2026-12-18T16:39:21Z</time></span>
-<span class="doc-title">a parent&#39;s steps after a nested child a lifecycle signal woke carry the child&#39;s chain, and a person&#39;s wake in the child clears it (swamp-club#6087) (#4467)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ceebfd3ac42ce0449b9674a989e809658e69d48f" rel="noopener">ceebfd3a</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4467" rel="noopener">#4467</a>𝗔 <a href="https://swamp-club.com/lab/6087" rel="noopener">lab#6087</a></span>
 </li></ul>
 </article>
 <article class="item doc-item">
@@ -298,52 +360,6 @@ footer .ver{color:var(--acc)}
 <span class="doc-date"><time datetime="2026-12-21T16:57:25Z">2026-12-21T16:57:25Z</time></span>
 <span class="doc-title">main.ts dispatches helper processes before it loads the CLI, so the telemetry sender, Litestream supervisor, bundle probe host and log relay start in a fraction of the time and memory (swamp-club#6157) (#4515)</span>
 <span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/50917ebfdc8337809e691b253c6cb2383bcc00b6" rel="noopener">50917ebf</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4515" rel="noopener">#4515</a>𝗔 <a href="https://swamp-club.com/lab/6157" rel="noopener">lab#6157</a></span>
-</li></ul>
-</article>
-<article class="item doc-item">
-<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastores.md" rel="noopener">design/enablers/datastores.md</a></h2>
-<div class="meta"><span>swamp-club/swamp</span><span>7 changes</span><span>updated <time datetime="2026-12-23T19:02:03Z">2026-12-23T19:02:03Z</time></span><span><a href="https://swamp-club.com/manual/reference/datastore-configuration" rel="noopener">published manual</a></span></div>
-<ul class="doc-changes"><li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-23T19:02:03Z">2026-12-23T19:02:03Z</time></span>
-<span class="doc-title">a data version a killed command finished writing on format 3 is kept, and its number is not used again (swamp-club#6339) (#4593)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/c77db1d312f1b3ea76d121e1cc890bff9ca52984" rel="noopener">c77db1d3</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4593" rel="noopener">#4593</a>𝗔 <a href="https://swamp-club.com/lab/6339" rel="noopener">lab#6339</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-23T04:20:31Z">2026-12-23T04:20:31Z</time></span>
-<span class="doc-title">a new team checkout can read a large datastore, because serve bounds each page of commits by size and time (swamp-club#6310) (#4570)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/880b5727794e61fd2a2e2b4a552369b16663271b" rel="noopener">880b5727</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4570" rel="noopener">#4570</a></span>
-</li>
-<li class="doc-change">
-<span class="tier B">B</span>
-<span class="doc-date"><time datetime="2026-12-21T16:57:25Z">2026-12-21T16:57:25Z</time></span>
-<span class="doc-title">main.ts dispatches helper processes before it loads the CLI, so the telemetry sender, Litestream supervisor, bundle probe host and log relay start in a fraction of the time and memory (swamp-club#6157) (#4515)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/50917ebfdc8337809e691b253c6cb2383bcc00b6" rel="noopener">50917ebf</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4515" rel="noopener">#4515</a>𝗔 <a href="https://swamp-club.com/lab/6157" rel="noopener">lab#6157</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-20T23:43:52Z">2026-12-20T23:43:52Z</time></span>
-<span class="doc-title">the co-located token key warning is given on any datastore whose control plane is shared, v2 as well as v3 (swamp-club#6153) (#4505)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/4332d1f61442ee42b6ca68c1eec20517db8c9ed8" rel="noopener">4332d1f6</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4505" rel="noopener">#4505</a>𝗔 <a href="https://swamp-club.com/lab/6153" rel="noopener">lab#6153</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-17T22:38:34Z">2026-12-17T22:38:34Z</time></span>
-<span class="doc-title">a rollback or orphan reclaim of a version never staged stages nothing for it, and serve refuses a forwarded commit naming a version more than a million above the mark (swamp-club#6027, #6029, #6030) (#4453)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/fd47a6ceefe733e43c20902c709da985c505a487" rel="noopener">fd47a6ce</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4453" rel="noopener">#4453</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/6029" rel="noopener">#6029</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/6030" rel="noopener">#6030</a>𝗔 <a href="https://swamp-club.com/lab/6027" rel="noopener">lab#6027</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-16T18:10:30Z">2026-12-16T18:10:30Z</time></span>
-<span class="doc-title">on a multi-node serve, every node fetches the extensions a peer pulled or upgraded and loads them without a restart (swamp-club#5958) (#4420)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/cb2b0bf567dc68c81404cfff2572523aba6060b8" rel="noopener">cb2b0bf5</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4420" rel="noopener">#4420</a>𝗔 <a href="https://swamp-club.com/lab/5958" rel="noopener">lab#5958</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-15T01:54:58Z">2026-12-15T01:54:58Z</time></span>
-<span class="doc-title">a full-read migrate-v3 rehearse sends a lost object the cache still holds to a restore, not to doctor datastores --repair, and doctor reports a restore-only state as v2_index_damage_restore_needed (swamp-club#5867) (#4385)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/ad4deb73e46899f5a77ea702cfe5a79446bec35a" rel="noopener">ad4deb73</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4385" rel="noopener">#4385</a>𝗔 <a href="https://swamp-club.com/lab/5867" rel="noopener">lab#5867</a></span>
 </li></ul>
 </article>
 <article class="item doc-item">
@@ -622,22 +638,6 @@ footer .ver{color:var(--acc)}
 <span class="doc-date"><time datetime="2026-12-23T14:03:49Z">2026-12-23T14:03:49Z</time></span>
 <span class="doc-title">workflow recover takes --server, so an interrupted run can be recovered while serve holds a v3 repo (swamp-club#6323) (#4576)</span>
 <span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261223.135839.0-sha.94d916ce" rel="noopener">release v20261223.135839.0-sha.94d916ce</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/94d916ce3b0d9a1b50451dfc79685732d6391584" rel="noopener">94d916ce</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4576" rel="noopener">#4576</a>𝗔 <a href="https://swamp-club.com/lab/6323" rel="noopener">lab#6323</a></span>
-</li></ul>
-</article>
-<article class="item doc-item">
-<h2><a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/reference.md" rel="noopener">.claude/skills/swamp/references/workflow/reference.md</a></h2>
-<div class="meta"><span>swamp-club/swamp</span><span>2 changes</span><span>updated <time datetime="2026-12-23T14:03:49Z">2026-12-23T14:03:49Z</time></span><span><span class="dim">no published page</span></span></div>
-<ul class="doc-changes"><li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-23T14:03:49Z">2026-12-23T14:03:49Z</time></span>
-<span class="doc-title">workflow recover takes --server, so an interrupted run can be recovered while serve holds a v3 repo (swamp-club#6323) (#4576)</span>
-<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261223.135839.0-sha.94d916ce" rel="noopener">release v20261223.135839.0-sha.94d916ce</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/94d916ce3b0d9a1b50451dfc79685732d6391584" rel="noopener">94d916ce</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4576" rel="noopener">#4576</a>𝗔 <a href="https://swamp-club.com/lab/6323" rel="noopener">lab#6323</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-18T22:50:54Z">2026-12-18T22:50:54Z</time></span>
-<span class="doc-title">wait_for_signal takes a scope, so many runs wait on one key, one per item (swamp-club#6052) (#4493)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/d2a761f3eb0e068bd81917b7681c2e69981c664b" rel="noopener">d2a761f3</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4493" rel="noopener">#4493</a>𝗔 <a href="https://swamp-club.com/lab/6052" rel="noopener">lab#6052</a></span>
 </li></ul>
 </article>
 <article class="item doc-item">
@@ -2092,7 +2092,7 @@ footer .ver{color:var(--acc)}
 </article>
 </main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-23T23:02:37.355Z">2026-12-23T23:02:37.355Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-24T00:02:24.849Z">2026-12-24T00:02:24.849Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

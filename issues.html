@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6375"><span class="tier A">A</span>agent-runner: a supervisor that ends the agent with its pare</a><a href="#issue-6368"><span class="tier A">A</span>factory: the source slot (turn outside events into items, de</a><a href="#issue-6369"><span class="tier A">A</span>two concurrent first runs of a new behavior aren&#39;t serialize</a><a href="#issue-6372"><span class="tier A">A</span>v3 on S3: after a SIGKILL, a read-only command leaves a kill</a><a href="#issue-6365"><span class="tier A">A</span>v3: after serve&#39;s first retention pass, a data name&#39;s latest</a><a href="#issue-6370"><span class="tier A">A</span>v3: a SIGKILL during a behavior&#39;s first run by type keeps it</a><a href="#issue-6363"><span class="tier A">A</span>factory: the lease ledger (exclusive use of a workspace, bui</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6367"><span class="tier A">A</span>workflow validate reports missing inputs when a step passes </a><a href="#issue-6365"><span class="tier A">A</span>v3: after serve&#39;s first retention pass, a data name&#39;s latest</a><a href="#issue-6375"><span class="tier A">A</span>agent-runner: a supervisor that ends the agent with its pare</a><a href="#issue-6368"><span class="tier A">A</span>factory: the source slot (turn outside events into items, de</a><a href="#issue-6369"><span class="tier A">A</span>two concurrent first runs of a new behavior aren&#39;t serialize</a><a href="#issue-6372"><span class="tier A">A</span>v3 on S3: after a SIGKILL, a read-only command leaves a kill</a><a href="#issue-6370"><span class="tier A">A</span>v3: a SIGKILL during a behavior&#39;s first run by type keeps it</a></aside><div>
 
 <article class="item" id="issue-6104">
 <h2><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository configuration and security model pages</h2>
@@ -109,6 +109,22 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
 </article>
+<article class="item" id="issue-6367">
+<h2><span class="tier A">A</span>workflow validate reports missing inputs when a step passes its inputs as one expression</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-24T02:03:48.745Z">2026-12-24T02:03:48.745Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6367" rel="noopener">lab#6367</a></div>
+</article>
+<article class="item" id="issue-6365">
+<h2><span class="tier A">A</span>v3: after serve&#39;s first retention pass, a data name&#39;s latest marker steps back through its history, so latest-reads can return an older version</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-24T02:03:47.565Z">2026-12-24T02:03:47.565Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6365" rel="noopener">lab#6365</a></div>
+</article>
 <article class="item" id="issue-6375">
 <h2><span class="tier A">A</span>agent-runner: a supervisor that ends the agent with its parent, a required sandbox, and cost and time limits</h2>
 <p class="lede">Shipped feature</p>
@@ -141,14 +157,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6372" rel="noopener">lab#6372</a></div>
 </article>
-<article class="item" id="issue-6365">
-<h2><span class="tier A">A</span>v3: after serve&#39;s first retention pass, a data name&#39;s latest marker steps back through its history, so latest-reads can return an older version</h2>
-<p class="lede">Shipped bug fix</p>
-<div class="meta"><span><time datetime="2026-12-24T00:52:40.394Z">2026-12-24T00:52:40.394Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6365" rel="noopener">lab#6365</a></div>
-</article>
 <article class="item" id="issue-6370">
 <h2><span class="tier A">A</span>v3: a SIGKILL during a behavior&#39;s first run by type keeps its data but loses its definition, stranding the name</h2>
 <p class="lede">Shipped bug fix</p>
@@ -157,21 +165,13 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6370" rel="noopener">lab#6370</a></div>
 </article>
-<article class="item" id="issue-6363">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6363">
 <h2><span class="tier A">A</span>factory: the lease ledger (exclusive use of a workspace, build cache or environment)</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-23T23:43:35.165Z">2026-12-23T23:43:35.165Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6363" rel="noopener">lab#6363</a></div>
-</article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6367">
-<h2><span class="tier A">A</span>workflow validate reports missing inputs when a step passes its inputs as one expression</h2>
-<p class="lede">Shipped bug fix</p>
-<div class="meta"><span><time datetime="2026-12-23T23:28:57.202Z">2026-12-23T23:28:57.202Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6367" rel="noopener">lab#6367</a></div>
 </article>
 <article class="item" id="issue-6339">
 <h2><span class="tier A">A</span>v3: a write another process has already read is removed after a SIGKILL, and its version number is used again</h2>
@@ -6065,7 +6065,7 @@ footer .ver{color:var(--acc)}
 <article class="item" id="issue-6374">
 <h2><span class="tier B">B</span>factory: the worker slot (an agent does the work inside a held lease, and the worker commits)</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-24T01:46:13.556Z">2026-12-24T01:46:13.556Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-24T02:19:44.303Z">2026-12-24T02:19:44.303Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6374" rel="noopener">lab#6374</a></div>
@@ -6073,7 +6073,7 @@ footer .ver{color:var(--acc)}
 <article class="item" id="issue-6376">
 <h2><span class="tier B">B</span>factory: the output slot (make an outside object match what the factory decided, idempotent and crash-safe)</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-24T01:33:16.896Z">2026-12-24T01:33:16.896Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-24T02:18:23.410Z">2026-12-24T02:18:23.410Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6376" rel="noopener">lab#6376</a></div>
@@ -6158,7 +6158,23 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6366">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6378">
+<h2><span class="tier C">C</span>factory: item knows the kit&#39;s newer ledgers, and has a method that saves nothing</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-24T02:59:59.892Z">2026-12-24T02:59:59.892Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6378" rel="noopener">lab#6378</a></div>
+</article>
+<article class="item" id="issue-6377">
+<h2><span class="tier C">C</span>factory: checkers, deciders and plan write misread runModel answers on a remote worker (values arrive empty)</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-24T02:10:17.986Z">2026-12-24T02:10:17.986Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6377" rel="noopener">lab#6377</a></div>
+</article>
+<article class="item" id="issue-6366">
 <h2><span class="tier C">C</span>Docs: context.runModel now works from a method on a remote worker</h2>
 <p class="lede">Open issue</p>
 <div class="meta"><span><time datetime="2026-12-23T23:30:31.465Z">2026-12-23T23:30:31.465Z</time></span></div>
@@ -7959,13 +7975,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>986 items across 1 source(s) in this window:
+<p>988 items across 1 source(s) in this window:
 5 critical, 744 notable, 12 routine,
-225 minor.</p>
-<ul><li><strong>issues</strong> — 986</li></ul></section>
+227 minor.</p>
+<ul><li><strong>issues</strong> — 988</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-24T02:02:28.251Z">2026-12-24T02:02:28.251Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-24T03:02:29.420Z">2026-12-24T03:02:29.420Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

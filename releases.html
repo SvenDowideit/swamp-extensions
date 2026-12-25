@@ -291,7 +291,7 @@ footer .ver{color:var(--acc)}
 <li>Checked by hand that root help, <code>help --json</code> and bash completions list <code>model</code> in both flows.</li>
 <li>Verification passed: build 11/11 (</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/start/guide.md" rel="noopener">.claude/skills/swamp/references/start/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/start.md" rel="noopener">design/surfaces/start.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/start/guide.md" rel="noopener">.claude/skills/swamp/references/start/guide.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261224.210250.0-sha.826fd266" rel="noopener">release v20261224.210250.0-sha.826fd266</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/826fd26695e164ec166d046501bb2b513a5249d6" rel="noopener">826fd266</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4611" rel="noopener">#4611</a>𝗔 <a href="https://swamp-club.com/lab/6391" rel="noopener">lab#6391</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261224-204252-0-sha-c416e749">
@@ -12306,7 +12306,60 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/contributing/startup-benchmarks.md" rel="noopener">contributing/startup-benchmarks.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261201.225246.0-sha.958c8108" rel="noopener">release v20261201.225246.0-sha.958c8108</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/958c81080154e72c02a74f2e9ee0269020596d2f" rel="noopener">958c8108</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4094" rel="noopener">#4094</a>𝗔 <a href="https://swamp-club.com/lab/5254" rel="noopener">lab#5254</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261225-163949-0-sha-e70f4d04">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261225-173211-0-sha-2d628c51">
+<h2><span class="tier C">C</span>swamp 20261225.173211.0-sha.2d628c51</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-25T17:37:52Z">2026-12-25T17:37:52Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(start): the trust banner shows only while Claude Code is asking, and its button answers only that prompt (swamp-club#6413) (#4622)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Rejoining a running agent in <code>swamp start</code> brought back the banner &quot;Claude Code is asking to trust this folder&quot;, even for a folder already trusted. Its button sent <code>↓</code> and <code>Enter</code> to whatever the agent was asking, so it could confirm a choice nobody had read. (swamp-club#6413)</p>
+<p>The page looked for the trust question anywhere in the terminal output, and a rejoin replays that output.</p>
+<ul>
+<li><code>/start/pty</code> now sends a <code>replayed</code> frame after the kept output, so the page knows where history ends.</li>
+<li>From there the page reads the drawn screen. The banner shows only while the trust prompt is the question on screen, and goes when it does.</li>
+<li><strong>Trust this folder</strong> does nothing when the prompt is not there, and sends <code>Enter</code> only once the screen shows Yes highlighted.</li>
+</ul>
+<p>Known limits: the match depends on Claude Code&#39;s wording, so a reworded prompt shows no banner and is answered in the terminal. If another tab answers the prompt in the instant after a click, the <code>Enter</code> can still reach the next question.</p>
+<h4 class="body-h">Test Plan</h4>
+<ul>
+<li>Unit tests for the screen reader and the key decisions, and an integration test for the order of the <code>replayed</code> frame.</li>
+<li>The old and new pages run from source against Claude Code 2.1.358 on macOS, with a stand-in sign-in. Rejoining with the <code>/theme</code> menu open, the old page showed the banner and its button change</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261225.173211.0-sha.2d628c51" rel="noopener">release v20261225.173211.0-sha.2d628c51</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/2d628c51" rel="noopener">2d628c51</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4622" rel="noopener">#4622</a>𝗔 <a href="https://swamp-club.com/lab/6413" rel="noopener">lab#6413</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261225-172204-0-sha-37d1451d">
+<h2><span class="tier C">C</span>swamp 20261225.172204.0-sha.37d1451d</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-25T17:27:04Z">2026-12-25T17:27:04Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(skills): the factory guide says a person&#39;s approval is in the kit, through the decision ledger&#39;s override (swamp-club#6416) (#4621)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>An agent following the factory guide said the kit has no person approval, and planned to write its own. The guide&#39;s &quot;Not in the kit yet&quot; line listed approval first, though the decision ledger already does it, as the change-review recipe shows.</p>
+<ul>
+<li><strong>guide.md:</strong> a person&#39;s approval is in the kit. Ask a decision question whose rules answer that a person must decide (<code>needed</code>); the people named in <code>overrideWhen</code> (signed in to serve) replace that answer with <code>approved</code> or <code>rejected</code> through <code>override</code>. A question needs at least one decider. The &quot;not yet&quot; list keeps only what is missing, adding opening a pull request and making the worker&#39;s clone.</li>
+<li><strong>recipes.md:</strong> the software factory recipe pulls <code>decision</code> and <code>decider-rules</code>. Its <code>approving</code> state asks decider-rules <code>approve_plan</code>, which a person overrides.</li>
+</ul>
+<h4 class="body-h">Test Plan</h4>
+<ul>
+<li>A run of a sample factory request showed the misreading.</li>
+<li>verify-build, verify-reviews (code review <code>pass</code>, after a first review caught the missing pulls and the person-only question, both fixed) and verify-skills pass on this commit; the attestation is posted.</li>
+</ul>
+<p>🤖 Generated with <a href="https://claude.com/claude-code" rel="noopener">Claude Code</a></p>
+<p>---</p>
+<h4 class="body-h">Installation</h4>
+<p><strong>macOS (Apple Silicon):</strong></p>
+<p>```bash</p>
+<p>curl -L <a href="https://github.com/swamp-club/swamp/releases/download/v20261225.172204.0-sha.37d1451d/swamp-darwin-aa" rel="noopener">https://github.com/swamp-club/swamp/releases/download/v20261225.172204.0-sha.37d1451d/swamp-darwin-aa</a></p></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261225.172204.0-sha.37d1451d" rel="noopener">release v20261225.172204.0-sha.37d1451d</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/37d1451d" rel="noopener">37d1451d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4621" rel="noopener">#4621</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261225-163949-0-sha-e70f4d04">
 <h2><span class="tier C">C</span>swamp 20261225.163949.0-sha.e70f4d04</h2>
 <p class="lede">Change (untyped) · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-25T16:45:15Z">2026-12-25T16:45:15Z</time></span></div>
@@ -12945,13 +12998,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261202.215009.0-sha.1af75aef" rel="noopener">release v20261202.215009.0-sha.1af75aef</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5341" rel="noopener">#5341</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5342" rel="noopener">#5342</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>524 items across 1 source(s) in this window:
+<p>526 items across 1 source(s) in this window:
 1 critical, 488 notable, 11 routine,
-24 minor.</p>
-<ul><li><strong>fix</strong> — 288</li><li><strong>feat</strong> — 201</li><li><strong>docs</strong> — 13</li><li><strong>perf</strong> — 9</li><li><strong>test</strong> — 9</li><li><strong>changes</strong> — 2</li></ul></section>
+26 minor.</p>
+<ul><li><strong>fix</strong> — 288</li><li><strong>feat</strong> — 201</li><li><strong>docs</strong> — 13</li><li><strong>perf</strong> — 9</li><li><strong>test</strong> — 9</li><li><strong>changes</strong> — 4</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-25T17:03:14.017Z">2026-12-25T17:03:14.017Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-25T18:02:54.204Z">2026-12-25T18:02:54.204Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

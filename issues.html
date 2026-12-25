@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6413"><span class="tier A">A</span>swamp start: stale trust banner on rejoin sends keys to what</a><a href="#issue-6411"><span class="tier A">A</span>Push listing marks an argument required when its schema is w</a><a href="#issue-6410"><span class="tier A">A</span>registry: a NUL byte in the search namespace answers 500, so</a><a href="#issue-6408"><span class="tier A">A</span>factory: republish seven extensions for complete argument li</a><a href="#issue-6409"><span class="tier A">A</span>swamp-club: /extensions returns 503 when the registry reject</a><a href="#issue-6407"><span class="tier A">A</span>Registry listing leaves out arguments whose schema is import</a><a href="#issue-6381"><span class="tier A">A</span>a behavior created by context.runModel with a modelType land</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6419"><span class="tier A">A</span>factory: smooth work on a remote worker: cut-off attempts, a</a><a href="#issue-6413"><span class="tier A">A</span>swamp start: stale trust banner on rejoin sends keys to what</a><a href="#issue-6411"><span class="tier A">A</span>Push listing marks an argument required when its schema is w</a><a href="#issue-6410"><span class="tier A">A</span>registry: a NUL byte in the search namespace answers 500, so</a><a href="#issue-6408"><span class="tier A">A</span>factory: republish seven extensions for complete argument li</a><a href="#issue-6409"><span class="tier A">A</span>swamp-club: /extensions returns 503 when the registry reject</a><a href="#issue-6407"><span class="tier A">A</span>Registry listing leaves out arguments whose schema is import</a></aside><div>
 
 <article class="item" id="issue-6104">
 <h2><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository configuration and security model pages</h2>
@@ -108,6 +108,14 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-6419">
+<h2><span class="tier A">A</span>factory: smooth work on a remote worker: cut-off attempts, a slow verify, and one CLI per machine</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-25T21:34:06.569Z">2026-12-25T21:34:06.569Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6419" rel="noopener">lab#6419</a></div>
 </article>
 <article class="item" id="issue-6413">
 <h2><span class="tier A">A</span>swamp start: stale trust banner on rejoin sends keys to whatever the agent is asking</h2>
@@ -157,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6407" rel="noopener">lab#6407</a></div>
 </article>
-<article class="item" id="issue-6381">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6381">
 <h2><span class="tier A">A</span>a behavior created by context.runModel with a modelType lands in the clone&#39;s models/ folder, so other clones can&#39;t see it and create a second one with the same name</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-25T02:35:49.893Z">2026-12-25T02:35:49.893Z</time></span></div>
@@ -165,7 +173,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6381" rel="noopener">lab#6381</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6397">
+<article class="item" id="issue-6397">
 <h2><span class="tier A">A</span>factory: clear descriptions, READMEs and registry pages for all 17 extensions</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-25T01:33:04.595Z">2026-12-25T01:33:04.595Z</time></span></div>
@@ -6310,29 +6318,21 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-6420">
-<h2><span class="tier B">B</span>A remote worker that misses pongs for 30 s loses its running step and fails the run</h2>
-<p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-25T19:33:46.545Z">2026-12-25T19:33:46.545Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6420" rel="noopener">lab#6420</a></div>
-</article>
-<article class="item" id="issue-6419">
-<h2><span class="tier B">B</span>factory: smooth work on a remote worker: cut-off attempts, a slow verify, and one CLI per machine</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-25T19:05:27.629Z">2026-12-25T19:05:27.629Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6419" rel="noopener">lab#6419</a></div>
-</article>
 <article class="item" id="issue-6421">
 <h2><span class="tier B">B</span>serve&#39;s 8-hour session close kills a remote worker&#39;s running step and fails the run</h2>
-<p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-25T17:44:27.467Z">2026-12-25T17:44:27.467Z</time></span></div>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-25T21:07:35.034Z">2026-12-25T21:07:35.034Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6421" rel="noopener">lab#6421</a></div>
+</article>
+<article class="item" id="issue-6420">
+<h2><span class="tier B">B</span>A remote worker that misses pongs for 30 s loses its running step and fails the run</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-25T21:07:34.392Z">2026-12-25T21:07:34.392Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6420" rel="noopener">lab#6420</a></div>
 </article>
 <article class="item" id="issue-6418">
 <h2><span class="tier B">B</span>factory: prepare an item&#39;s workspace on any machine, and deliver its commit from there</h2>
@@ -8280,12 +8280,12 @@ footer .ver{color:var(--acc)}
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
 <p>1026 items across 1 source(s) in this window:
-5 critical, 775 notable, 15 routine,
+5 critical, 776 notable, 14 routine,
 231 minor.</p>
 <ul><li><strong>issues</strong> — 1026</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-25T21:02:57.858Z">2026-12-25T21:02:57.858Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-25T22:08:52.329Z">2026-12-25T22:08:52.329Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

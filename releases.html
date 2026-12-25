@@ -1392,7 +1392,7 @@ footer .ver{color:var(--acc)}
 <li><strong>Push requires <code>minSwampVersion</code></strong> on an extension with audit sinks, so an older swamp refuses to install it.</li>
 <li><strong>Scoring</strong> counts <code>auditSinks</code> entries a</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/SKILL.md" rel="noopener">.claude/skills/swamp/SKILL.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension/reference.md" rel="noopener">.claude/skills/swamp/references/extension/reference.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension/reference.md" rel="noopener">.claude/skills/swamp/references/extension/reference.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261223.121841.0-sha.134afef0" rel="noopener">release v20261223.121841.0-sha.134afef0</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/134afef0be6efeb9bb3cb70f3b95c153fffc5e11" rel="noopener">134afef0</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4572" rel="noopener">#4572</a>𝗔 <a href="https://swamp-club.com/lab/6242" rel="noopener">lab#6242</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261223-084708-0-sha-ca29c55a">
@@ -12306,7 +12306,74 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/contributing/startup-benchmarks.md" rel="noopener">contributing/startup-benchmarks.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261201.225246.0-sha.958c8108" rel="noopener">release v20261201.225246.0-sha.958c8108</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/958c81080154e72c02a74f2e9ee0269020596d2f" rel="noopener">958c8108</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4094" rel="noopener">#4094</a>𝗔 <a href="https://swamp-club.com/lab/5254" rel="noopener">lab#5254</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261224-214850-0-sha-7a4dad57">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261225-163949-0-sha-e70f4d04">
+<h2><span class="tier C">C</span>swamp 20261225.163949.0-sha.e70f4d04</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-25T16:45:15Z">2026-12-25T16:45:15Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(skills): the factory guide&#39;s alert triage recipe and view-app reference, from a blind test (swamp-club#6415) (#4620)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>A separate session built the factory guide&#39;s lights-off alert triage recipe, and its view app, from the guide alone. Both work, but the guide was wrong or silent in places. This fixes them, taking each answer from the factory that ran.</p>
+<ul>
+<li><strong>recipes.md:</strong> the alert triage recipe now covers:</li>
+<li>a state table;</li>
+<li>asking the deciders about the item rather than the event: copy the labels from the signals note with <code>set_field</code>, then <code>advance</code> an <code>incident</code> subject;</li>
+<li>a move workflow for resolve and reopen, called after intake and at the end of triage;</li>
+<li>a flapping <code>limit</code>, and a close timer past <code>windowMinutes</code>;</li>
+<li><code>nonWorkingStages</code>;</li>
+<li>the corrected parts table.</li>
+<li><strong>process-and-stages.md:</strong></li>
+<li>no automatic move may leave <code>needs_attention</code>;</li>
+<li><code>nonWorkingStages</code> for <code>process@1</code>;</li>
+<li>the bracket form for hyphenated step names.</li>
+<li><strong>operations.md:</strong> grants while a local serve holds the datastore need <code>--server</code> and an admin token.</li>
+<li><strong>guide.md:</strong> questions for items that come back.</li>
+<li><strong>view-app.md:</strong></li>
+<li><code>alsoStage</code> for moves a person and a stage both make;</li>
+<li>moves made by any workflow;</li>
+<li>output triggers kept apart from stages;</li>
+<li>intake runs;</li>
+<li>the process page checked over several items;</li>
+<li>no time slack when matching runs.</li>
+</ul>
+<h4 class="body-h">Test Plan</h4>
+<ul>
+<li>The blind-built factory took through: an alert that fires and resolves;</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261225.163949.0-sha.e70f4d04" rel="noopener">release v20261225.163949.0-sha.e70f4d04</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/e70f4d04" rel="noopener">e70f4d04</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4620" rel="noopener">#4620</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261225-160723-0-sha-b139d4b6">
+<h2><span class="tier C">C</span>swamp 20261225.160723.0-sha.b139d4b6</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-25T16:13:39Z">2026-12-25T16:13:39Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(skills): a factory guide in the swamp skill, for building a factory from the @swamp/factory kit (swamp-club#6389) (#4619)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>A guide inside the bundled <code>swamp</code> skill that helps an agent design and build a factory from the published <code>@swamp/factory/*</code> extensions. It is loaded through the skill&#39;s routing table, so it can&#39;t compete with the <code>swamp</code> skill for requests, and the skill&#39;s rule 6 loads it before any registry search for a factory.</p>
+<ul>
+<li><code>references/factory/guide.md</code>: ask clarifying questions first (the item, done, the work, checks, decisions, people, where it runs, outside services, versions, failure, stuck, sign-in, volume), then choose the parts, start from a recipe, write the process and stages, apply the rules, set up serve, verify, and build the team a view app.</li>
+<li><code>references/factory/references/</code>:</li>
+<li><code>catalog.md</code>: every published ledger, slot and workflow, checked by script against <code>swamp behavior type describe</code> for each published type;</li>
+<li><code>process-and-stages.md</code>, <code>recipes.md</code>, <code>rules.md</code>, <code>operations.md</code>;</li>
+<li><code>example-change-review.md</code>: a complete factory that ran end to end;</li>
+<li><code>view-app.md</code>: a reference structure for a factory&#39;s own view app.</li>
+<li><code>SKILL.md</code>: a routing row for factories, rule 6, and factories in the description.</li>
+<li><code>skill_assets.ts</code>: bundles the eight files with <code>repo init</code>.</li>
+<li>swamp-eval: a <code>factory</code> routing topic, plus routing, sufficiency and trigger evals.</li>
+</ul>
+<h4 class="body-h">Test Plan</h4>
+<ul>
+<li>verify-build, verify-reviews (all rev</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261225.160723.0-sha.b139d4b6" rel="noopener">release v20261225.160723.0-sha.b139d4b6</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/b139d4b6" rel="noopener">b139d4b6</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4619" rel="noopener">#4619</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261224-214850-0-sha-7a4dad57">
 <h2><span class="tier C">C</span>crash and retention tests no longer fail when the machine is renamed or its clock steps back (swamp-club#6395, swamp-club#6394) (#4612)</h2>
 <p class="lede">`test` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-24T21:54:45Z">2026-12-24T21:54:45Z</time></span><span>datastore</span><span>test</span></div>
@@ -12878,13 +12945,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261202.215009.0-sha.1af75aef" rel="noopener">release v20261202.215009.0-sha.1af75aef</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5341" rel="noopener">#5341</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5342" rel="noopener">#5342</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>522 items across 1 source(s) in this window:
+<p>524 items across 1 source(s) in this window:
 1 critical, 488 notable, 11 routine,
-22 minor.</p>
-<ul><li><strong>fix</strong> — 288</li><li><strong>feat</strong> — 201</li><li><strong>docs</strong> — 13</li><li><strong>perf</strong> — 9</li><li><strong>test</strong> — 9</li><li><strong>chore</strong> — 1</li></ul></section>
+24 minor.</p>
+<ul><li><strong>fix</strong> — 288</li><li><strong>feat</strong> — 201</li><li><strong>docs</strong> — 13</li><li><strong>perf</strong> — 9</li><li><strong>test</strong> — 9</li><li><strong>changes</strong> — 2</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-25T16:02:49.494Z">2026-12-25T16:02:49.494Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-25T17:03:14.017Z">2026-12-25T17:03:14.017Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

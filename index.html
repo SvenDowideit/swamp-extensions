@@ -77,6 +77,40 @@ footer .ver{color:var(--acc)}
 <p class="lede">Documentation changed in the This month window, newest first. The activity leaderboard is on the
 <a href="leaderboard.html">Leaderboard</a> page.</p>
 <article class="item doc-item">
+<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/remote-execution.md" rel="noopener">design/enablers/remote-execution.md</a></h2>
+<div class="meta"><span>swamp-club/swamp</span><span>5 changes</span><span>updated <time datetime="2026-12-26T01:38:24Z">2026-12-26T01:38:24Z</time></span><span><a href="https://swamp-club.com/manual/explanation/remote-execution" rel="noopener">published manual</a></span></div>
+<ul class="doc-changes"><li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-26T01:38:24Z">2026-12-26T01:38:24Z</time></span>
+<span class="doc-title">a remote worker&#39;s running step survives a dropped connection, and serve&#39;s 8-hour close no longer ends it (swamp-club#6420, swamp-club#6421) (#4623)</span>
+<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261226.013418.0-sha.86bb7cd7" rel="noopener">release v20261226.013418.0-sha.86bb7cd7</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/86bb7cd7a5d2422334e57a7a36e9b535adcf6906" rel="noopener">86bb7cd7</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4623" rel="noopener">#4623</a>𝗔 <a href="https://swamp-club.com/lab/6420" rel="noopener">lab#6420</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-24T16:57:39Z">2026-12-24T16:57:39Z</time></span>
+<span class="doc-title">serve warns when replaced extension versions fill its heap, and can drain and restart before it crashes (swamp-club#6383) (#4607)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/8e69256ae374179327ab54df4e3e7554b4374fc6" rel="noopener">8e69256a</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4607" rel="noopener">#4607</a>𝗔 <a href="https://swamp-club.com/lab/6383" rel="noopener">lab#6383</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-23T22:34:17Z">2026-12-23T22:34:17Z</time></span>
+<span class="doc-title">a method on a remote worker can call context.runModel (swamp-club#6362) (#4598)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/7074b085a1f22b2d300bbe6eda236b8b8ce212d1" rel="noopener">7074b085</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4598" rel="noopener">#4598</a>𝗔 <a href="https://swamp-club.com/lab/6362" rel="noopener">lab#6362</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-21T21:53:12Z">2026-12-21T21:53:12Z</time></span>
+<span class="doc-title">a burst of connecting workers waits in line only for token redeems, and a busy serve asks them to come back (swamp-club#5747) (#4526)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/492ab3759a49f924086aab22aca5fcf8b668cb59" rel="noopener">492ab375</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4526" rel="noopener">#4526</a>𝗔 <a href="https://swamp-club.com/lab/5747" rel="noopener">lab#5747</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-21T15:56:58Z">2026-12-21T15:56:58Z</time></span>
+<span class="doc-title">a worker&#39;s definition, behavior, run record and version reads need an active dispatch, and a refused read is audited (swamp-club#6162) (#4512)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/8152af93456444c24d2f6a42a7163c86695fee04" rel="noopener">8152af93</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4512" rel="noopener">#4512</a></span>
+</li></ul>
+</article>
+<article class="item doc-item">
 <h2><a href="https://github.com/swamp-club/swamp-extensions/blob/main/agent-runner/README.md" rel="noopener">agent-runner/README.md</a></h2>
 <div class="meta"><span>swamp-club/swamp-extensions</span><span>1 change</span><span>updated <time datetime="2026-12-25T21:27:33Z">2026-12-25T21:27:33Z</time></span><span><span class="dim">no published page</span></span></div>
 <ul class="doc-changes"><li class="doc-change">
@@ -388,40 +422,6 @@ footer .ver{color:var(--acc)}
 <span class="doc-date"><time datetime="2026-12-18T22:50:54Z">2026-12-18T22:50:54Z</time></span>
 <span class="doc-title">wait_for_signal takes a scope, so many runs wait on one key, one per item (swamp-club#6052) (#4493)</span>
 <span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/d2a761f3eb0e068bd81917b7681c2e69981c664b" rel="noopener">d2a761f3</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4493" rel="noopener">#4493</a>𝗔 <a href="https://swamp-club.com/lab/6052" rel="noopener">lab#6052</a></span>
-</li></ul>
-</article>
-<article class="item doc-item">
-<h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/remote-execution.md" rel="noopener">design/enablers/remote-execution.md</a></h2>
-<div class="meta"><span>swamp-club/swamp</span><span>5 changes</span><span>updated <time datetime="2026-12-24T20:47:48Z">2026-12-24T20:47:48Z</time></span><span><a href="https://swamp-club.com/manual/explanation/remote-execution" rel="noopener">published manual</a></span></div>
-<ul class="doc-changes"><li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-24T20:47:48Z">2026-12-24T20:47:48Z</time></span>
-<span class="doc-title">a reload frees the extension versions it replaced, so frequent reloads no longer fill serve&#39;s heap (swamp-club#6385) (#4610)</span>
-<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261224.204252.0-sha.c416e749" rel="noopener">release v20261224.204252.0-sha.c416e749</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/c416e749943a8cd631dc2982ababf03033425dac" rel="noopener">c416e749</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4610" rel="noopener">#4610</a>𝗔 <a href="https://swamp-club.com/lab/6385" rel="noopener">lab#6385</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-24T16:57:39Z">2026-12-24T16:57:39Z</time></span>
-<span class="doc-title">serve warns when replaced extension versions fill its heap, and can drain and restart before it crashes (swamp-club#6383) (#4607)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/8e69256ae374179327ab54df4e3e7554b4374fc6" rel="noopener">8e69256a</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4607" rel="noopener">#4607</a>𝗔 <a href="https://swamp-club.com/lab/6383" rel="noopener">lab#6383</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-23T22:34:17Z">2026-12-23T22:34:17Z</time></span>
-<span class="doc-title">a method on a remote worker can call context.runModel (swamp-club#6362) (#4598)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/7074b085a1f22b2d300bbe6eda236b8b8ce212d1" rel="noopener">7074b085</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4598" rel="noopener">#4598</a>𝗔 <a href="https://swamp-club.com/lab/6362" rel="noopener">lab#6362</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-21T21:53:12Z">2026-12-21T21:53:12Z</time></span>
-<span class="doc-title">a burst of connecting workers waits in line only for token redeems, and a busy serve asks them to come back (swamp-club#5747) (#4526)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/492ab3759a49f924086aab22aca5fcf8b668cb59" rel="noopener">492ab375</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4526" rel="noopener">#4526</a>𝗔 <a href="https://swamp-club.com/lab/5747" rel="noopener">lab#5747</a></span>
-</li>
-<li class="doc-change">
-<span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-21T15:56:58Z">2026-12-21T15:56:58Z</time></span>
-<span class="doc-title">a worker&#39;s definition, behavior, run record and version reads need an active dispatch, and a refused read is audited (swamp-club#6162) (#4512)</span>
-<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/8152af93456444c24d2f6a42a7163c86695fee04" rel="noopener">8152af93</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4512" rel="noopener">#4512</a></span>
 </li></ul>
 </article>
 <article class="item doc-item">
@@ -2242,7 +2242,7 @@ footer .ver{color:var(--acc)}
 </article>
 </main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-26T01:02:27.158Z">2026-12-26T01:02:27.158Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-26T02:02:59.894Z">2026-12-26T02:02:59.894Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

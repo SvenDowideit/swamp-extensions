@@ -71,19 +71,19 @@ footer .ver{color:var(--acc)}
 <h2 class="page-title">Documentation changes — This month</h2>
 <div class="cards">
 <div class="card"><div class="n">136</div><div class="l">FILES CHANGED</div></div>
-<div class="card"><div class="n">271</div><div class="l">CHANGES</div></div>
+<div class="card"><div class="n">272</div><div class="l">CHANGES</div></div>
 <div class="card"><div class="n">17</div><div class="l">WITH MANUAL PAGE</div></div>
 </div>
 <p class="lede">Documentation changed in the This month window, newest first. The activity leaderboard is on the
 <a href="leaderboard.html">Leaderboard</a> page.</p>
 <article class="item doc-item">
 <h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/remote-execution.md" rel="noopener">design/enablers/remote-execution.md</a></h2>
-<div class="meta"><span>swamp-club/swamp</span><span>6 changes</span><span>updated <time datetime="2026-12-26T17:39:55Z">2026-12-26T17:39:55Z</time></span><span><a href="https://swamp-club.com/manual/explanation/remote-execution" rel="noopener">published manual</a></span></div>
+<div class="meta"><span>swamp-club/swamp</span><span>6 changes</span><span>updated <time datetime="2026-12-26T23:42:12Z">2026-12-26T23:42:12Z</time></span><span><a href="https://swamp-club.com/manual/explanation/remote-execution" rel="noopener">published manual</a></span></div>
 <ul class="doc-changes"><li class="doc-change">
 <span class="tier A">A</span>
-<span class="doc-date"><time datetime="2026-12-26T17:39:55Z">2026-12-26T17:39:55Z</time></span>
-<span class="doc-title">a step whose connection died silently during a data write recovers instead of hanging for 15 minutes (swamp-club#6430) (#4624)</span>
-<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261226.173353.0-sha.fa8a691c" rel="noopener">release v20261226.173353.0-sha.fa8a691c</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/fa8a691cb661c5a2bf83af4a39700b367de18e78" rel="noopener">fa8a691c</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4624" rel="noopener">#4624</a>𝗔 <a href="https://swamp-club.com/lab/6430" rel="noopener">lab#6430</a></span>
+<span class="doc-date"><time datetime="2026-12-26T23:42:12Z">2026-12-26T23:42:12Z</time></span>
+<span class="doc-title">a lost remote step fails or recovers promptly instead of leaving workflow run waiting 15 minutes or more (swamp-club#6444) (#4626)</span>
+<span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261226.233704.0-sha.c9007946" rel="noopener">release v20261226.233704.0-sha.c9007946</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/c9007946268811b5954534655a779234fd55b825" rel="noopener">c9007946</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4626" rel="noopener">#4626</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4624" rel="noopener">#4624</a>𝗔 <a href="https://swamp-club.com/lab/6444" rel="noopener">lab#6444</a></span>
 </li>
 <li class="doc-change">
 <span class="tier A">A</span>
@@ -1914,12 +1914,18 @@ footer .ver{color:var(--acc)}
 </article>
 <article class="item doc-item">
 <h2><a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/cross-workspace-workflow-search.md" rel="noopener">design/enablers/cross-workspace-workflow-search.md</a></h2>
-<div class="meta"><span>swamp-club/swamp</span><span>1 change</span><span>updated <time datetime="2026-12-11T19:05:20Z">2026-12-11T19:05:20Z</time></span><span><span class="dim">no published page</span></span></div>
+<div class="meta"><span>swamp-club/swamp</span><span>2 changes</span><span>updated <time datetime="2026-12-11T19:05:20Z">2026-12-11T19:05:20Z</time></span><span><span class="dim">no published page</span></span></div>
 <ul class="doc-changes"><li class="doc-change">
 <span class="tier A">A</span>
 <span class="doc-date"><time datetime="2026-12-11T19:05:20Z">2026-12-11T19:05:20Z</time></span>
 <span class="doc-title">a uses: workflow search reads and authorizes only the definitions steps reference (swamp-club#5687) (#4311)</span>
 <span class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261211.190131.0-sha.5d7ca288" rel="noopener">release v20261211.190131.0-sha.5d7ca288</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/5d7ca28864eaf571d3442a939874398a20b83b23" rel="noopener">5d7ca288</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4311" rel="noopener">#4311</a>𝗔 <a href="https://swamp-club.com/lab/5687" rel="noopener">lab#5687</a></span>
+</li>
+<li class="doc-change">
+<span class="tier A">A</span>
+<span class="doc-date"><time datetime="2026-12-11T19:01:14Z">2026-12-11T19:01:14Z</time></span>
+<span class="doc-title">a uses: workflow search reads and authorizes only the definitions steps reference (swamp-club#5687) (#4311)</span>
+<span class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/5d7ca28864eaf571d3442a939874398a20b83b23" rel="noopener">5d7ca288</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4311" rel="noopener">#4311</a>𝗔 <a href="https://swamp-club.com/lab/5687" rel="noopener">lab#5687</a></span>
 </li></ul>
 </article>
 <article class="item doc-item">
@@ -2248,7 +2254,7 @@ footer .ver{color:var(--acc)}
 </article>
 </main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-26T23:02:41.465Z">2026-12-26T23:02:41.465Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-27T00:03:02.657Z">2026-12-27T00:03:02.657Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

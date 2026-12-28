@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6466"><span class="tier A">A</span>Manual: a Factories part, with its first two concept pages a</a><a href="#issue-6454"><span class="tier A">A</span>A delete method marks every stored resource of the definitio</a><a href="#issue-6463"><span class="tier A">A</span>workspace-git: the pushWhen rule the READMEs recommend pushe</a><a href="#issue-6460"><span class="tier A">A</span>exe.dev extension: integration, ssh-key and api-key models</a><a href="#issue-6458"><span class="tier A">A</span>Add @swamp/exe-dev: manage exe.dev VMs and sharing</a><a href="#issue-6457"><span class="tier A">A</span>checker-lens: a plan outside workingDir cannot be read by th</a><a href="#issue-6453"><span class="tier A">A</span>Factory worker and checkers: time limits, and a clean-up tha</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6449"><span class="tier A">A</span>Team mode: a follower never empties unsynced_keys, so a rest</a><a href="#issue-6429"><span class="tier A">A</span>Team mode: a follower keeps 64 KiB for every reply it forwar</a><a href="#issue-6467"><span class="tier A">A</span>exe-dev: mark the records of a deleted item as deleted</a><a href="#issue-6466"><span class="tier A">A</span>Manual: a Factories part, with its first two concept pages a</a><a href="#issue-6454"><span class="tier A">A</span>A delete method marks every stored resource of the definitio</a><a href="#issue-6463"><span class="tier A">A</span>workspace-git: the pushWhen rule the READMEs recommend pushe</a><a href="#issue-6460"><span class="tier A">A</span>exe.dev extension: integration, ssh-key and api-key models</a></aside><div>
 
 <article class="item" id="issue-6104">
 <h2><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository configuration and security model pages</h2>
@@ -109,6 +109,30 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
 </article>
+<article class="item" id="issue-6449">
+<h2><span class="tier A">A</span>Team mode: a follower never empties unsynced_keys, so a restart on another node re-reads and hashes every file it ever wrote</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-27T23:44:02.652Z">2026-12-27T23:44:02.652Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6449" rel="noopener">lab#6449</a></div>
+</article>
+<article class="item" id="issue-6429">
+<h2><span class="tier A">A</span>Team mode: a follower keeps 64 KiB for every reply it forwards from the leader (endOnAbort never removes its abort listener)</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-27T23:43:02.356Z">2026-12-27T23:43:02.356Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6429" rel="noopener">lab#6429</a></div>
+</article>
+<article class="item" id="issue-6467">
+<h2><span class="tier A">A</span>exe-dev: mark the records of a deleted item as deleted</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-27T23:14:02.185Z">2026-12-27T23:14:02.185Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6467" rel="noopener">lab#6467</a></div>
+</article>
 <article class="item" id="issue-6466">
 <h2><span class="tier A">A</span>Manual: a Factories part, with its first two concept pages and the extension reference</h2>
 <p class="lede">Shipped feature</p>
@@ -141,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6460" rel="noopener">lab#6460</a></div>
 </article>
-<article class="item" id="issue-6458">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6458">
 <h2><span class="tier A">A</span>Add @swamp/exe-dev: manage exe.dev VMs and sharing</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-27T16:36:26.017Z">2026-12-27T16:36:26.017Z</time></span></div>
@@ -165,7 +189,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6453" rel="noopener">lab#6453</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6452">
+<article class="item" id="issue-6452">
 <h2><span class="tier A">A</span>factory: workspace-git finds a cut-off clone by its folder, on any machine</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-27T14:34:51.799Z">2026-12-27T14:34:51.799Z</time></span></div>
@@ -6486,21 +6510,29 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-6429">
-<h2><span class="tier B">B</span>Team mode: a follower keeps 64 KiB for every reply it forwards from the leader (endOnAbort never removes its abort listener)</h2>
+<article class="item" id="issue-6470">
+<h2><span class="tier B">B</span>Code blocks render in a proportional font, so command output does not line up</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-27T22:20:30.711Z">2026-12-27T22:20:30.711Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-27T23:58:54.171Z">2026-12-27T23:58:54.171Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6429" rel="noopener">lab#6429</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6470" rel="noopener">lab#6470</a></div>
 </article>
-<article class="item" id="issue-6449">
-<h2><span class="tier B">B</span>Team mode: a follower never empties unsynced_keys, so a restart on another node re-reads and hashes every file it ever wrote</h2>
+<article class="item" id="issue-6468">
+<h2><span class="tier B">B</span>Manual: a first factory tutorial, built by asking your agent</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-27T22:20:30.460Z">2026-12-27T22:20:30.460Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-27T23:58:53.907Z">2026-12-27T23:58:53.907Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6449" rel="noopener">lab#6449</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6468" rel="noopener">lab#6468</a></div>
+</article>
+<article class="item" id="issue-6469">
+<h2><span class="tier B">B</span>aws: deleting one resource marks every stored resource of the definition as deleted</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-27T23:40:53.677Z">2026-12-27T23:40:53.677Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6469" rel="noopener">lab#6469</a></div>
 </article>
 <article class="item" id="issue-6447">
 <h2><span class="tier B">B</span>A run in progress when a serve leader dies can vanish: the next leader has no record of the run or of its step&#39;s writes</h2>
@@ -6606,15 +6638,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6467">
-<h2><span class="tier C">C</span>exe-dev: mark the records of a deleted item as deleted</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-27T22:56:31.516Z">2026-12-27T22:56:31.516Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6467" rel="noopener">lab#6467</a></div>
-</article>
-<article class="item" id="issue-6465">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6465">
 <h2><span class="tier C">C</span>Genesis &quot;Sync the Reef&quot; and &quot;Reef Master&quot; can&#39;t be earned on a v3 datastore</h2>
 <p class="lede">Open issue</p>
 <div class="meta"><span><time datetime="2026-12-27T21:50:19.520Z">2026-12-27T21:50:19.520Z</time></span></div>
@@ -8527,13 +8551,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>1057 items across 1 source(s) in this window:
-5 critical, 797 notable, 15 routine,
-240 minor.</p>
-<ul><li><strong>issues</strong> — 1057</li></ul></section>
+<p>1060 items across 1 source(s) in this window:
+5 critical, 800 notable, 16 routine,
+239 minor.</p>
+<ul><li><strong>issues</strong> — 1060</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-27T23:02:33.493Z">2026-12-27T23:02:33.493Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-28T00:03:12.675Z">2026-12-28T00:03:12.675Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6529"><span class="tier A">A</span>Test depends on directory order: YamlDefinitionRepository.fi</a><a href="#issue-6530"><span class="tier A">A</span>Flaky test: &#39;federation member: with the hub stopped it back</a><a href="#issue-6526"><span class="tier A">A</span>Scheduled flaky-test detection is failing</a><a href="#issue-6486"><span class="tier A">A</span>Manual: how to review work in a factory with an AI reviewer</a><a href="#issue-6495"><span class="tier A">A</span>v3 datastore: after earlier processes are killed, a later co</a><a href="#issue-6534"><span class="tier A">A</span>New extension: @swamp/daytona for Daytona sandboxes</a><a href="#issue-6524"><span class="tier A">A</span>Event sources: a new extension kind that watches an external</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6547"><span class="tier A">A</span>Vercel and E2B sandboxes: renamed inputs are dropped without</a><a href="#issue-6538"><span class="tier A">A</span>Flaky test: WorkerGateway &#39;a worker that reconnects while it</a><a href="#issue-6536"><span class="tier A">A</span>claimSignalStart property test finds a deterministic counter</a><a href="#issue-6542"><span class="tier A">A</span>Local write commands wait 60 s with no output while swamp se</a><a href="#issue-6525"><span class="tier A">A</span>serve: run event sources from serve.yaml and send each event</a><a href="#issue-6150"><span class="tier A">A</span>@swamp/cfgmgmt: statProbe only runs GNU `stat -c`, so file, </a><a href="#issue-6533"><span class="tier A">A</span>v3 step lock: two saves in a row by one process can build on</a></aside><div>
 
 <article class="item" id="issue-6104">
 <h2><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository configuration and security model pages</h2>
@@ -108,6 +108,78 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-6547">
+<h2><span class="tier A">A</span>Vercel and E2B sandboxes: renamed inputs are dropped without an error</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-28T22:58:21.084Z">2026-12-28T22:58:21.084Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6547" rel="noopener">lab#6547</a></div>
+</article>
+<article class="item" id="issue-6538">
+<h2><span class="tier A">A</span>Flaky test: WorkerGateway &#39;a worker that reconnects while its rotation is acknowledged keeps the successor&#39;s mint&#39; fails about 1 run in 160 under load</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-28T22:56:10.459Z">2026-12-28T22:56:10.459Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6538" rel="noopener">lab#6538</a></div>
+</article>
+<article class="item" id="issue-6536">
+<h2><span class="tier A">A</span>claimSignalStart property test finds a deterministic counterexample on main: an item is left held after racing removals and crashes</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-28T22:56:10.200Z">2026-12-28T22:56:10.200Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6536" rel="noopener">lab#6536</a></div>
+</article>
+<article class="item" id="issue-6542">
+<h2><span class="tier A">A</span>Local write commands wait 60 s with no output while swamp serve runs, then are refused (v3 datastore)</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-28T22:42:23.725Z">2026-12-28T22:42:23.725Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6542" rel="noopener">lab#6542</a></div>
+</article>
+<article class="item" id="issue-6525">
+<h2><span class="tier A">A</span>serve: run event sources from serve.yaml and send each event as a workflow signal, acknowledged only once its run is recorded</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-28T22:40:48.890Z">2026-12-28T22:40:48.890Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6525" rel="noopener">lab#6525</a></div>
+</article>
+<article class="item" id="issue-6150">
+<h2><span class="tier A">A</span>@swamp/cfgmgmt: statProbe only runs GNU `stat -c`, so file, directory, template and five other types fail on macOS targets</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-28T22:36:53.651Z">2026-12-28T22:36:53.651Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6150" rel="noopener">lab#6150</a></div>
+</article>
+<article class="item" id="issue-6533">
+<h2><span class="tier A">A</span>v3 step lock: two saves in a row by one process can build on the same old version (rare property test failure)</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-28T22:29:05.335Z">2026-12-28T22:29:05.335Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6533" rel="noopener">lab#6533</a></div>
+</article>
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6461">
+<h2><span class="tier A">A</span>@swamp/aws/iam/user: list, deactivate and reactivate existing access keys</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-28T22:27:29.306Z">2026-12-28T22:27:29.306Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6461" rel="noopener">lab#6461</a></div>
+</article>
+<article class="item" id="issue-6541">
+<h2><span class="tier A">A</span>Hetzner and Google Cloud: list filters by the definition&#39;s own values and hides other resources</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-28T22:26:17.883Z">2026-12-28T22:26:17.883Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6541" rel="noopener">lab#6541</a></div>
 </article>
 <article class="item" id="issue-6529">
 <h2><span class="tier A">A</span>Test depends on directory order: YamlDefinitionRepository.findById expects a scan to read more than one file</h2>
@@ -165,7 +237,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6524" rel="noopener">lab#6524</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6503">
+<article class="item" id="issue-6503">
 <h2><span class="tier A">A</span>An empty .swamp.yaml counts as a healthy repo, so a repo on a shared datastore silently saves runs locally and can lose them</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-28T21:22:49.488Z">2026-12-28T21:22:49.488Z</time></span></div>
@@ -6926,77 +6998,69 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-6150">
-<h2><span class="tier B">B</span>@swamp/cfgmgmt: statProbe only runs GNU `stat -c`, so file, directory, template and five other types fail on macOS targets</h2>
+<article class="item" id="issue-6544">
+<h2><span class="tier B">B</span>Every manual page ships the whole manual: 4.1 MB of HTML per page</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-28T22:06:56.147Z">2026-12-28T22:06:56.147Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-28T22:57:42.810Z">2026-12-28T22:57:42.810Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6150" rel="noopener">lab#6150</a></div>
-</article>
-<article class="item" id="issue-6541">
-<h2><span class="tier B">B</span>Hetzner and Google Cloud: list filters by the definition&#39;s own values and hides other resources</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-28T22:06:10.965Z">2026-12-28T22:06:10.965Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6541" rel="noopener">lab#6541</a></div>
-</article>
-<article class="item" id="issue-6535">
-<h2><span class="tier B">B</span>doctor datastores through serve leaves out checks without saying so, so a team member sees all clear on a damaged datastore</h2>
-<p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-28T22:04:50.230Z">2026-12-28T22:04:50.230Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6535" rel="noopener">lab#6535</a></div>
-</article>
-<article class="item" id="issue-6533">
-<h2><span class="tier B">B</span>v3 step lock: two saves in a row by one process can build on the same old version (rare property test failure)</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-28T22:04:07.270Z">2026-12-28T22:04:07.270Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6533" rel="noopener">lab#6533</a></div>
-</article>
-<article class="item" id="issue-6525">
-<h2><span class="tier B">B</span>serve: run event sources from serve.yaml and send each event as a workflow signal, acknowledged only once its run is recorded</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-28T22:03:07.430Z">2026-12-28T22:03:07.430Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6525" rel="noopener">lab#6525</a></div>
-</article>
-<article class="item" id="issue-6461">
-<h2><span class="tier B">B</span>@swamp/aws/iam/user: list, deactivate and reactivate existing access keys</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-28T22:02:09.938Z">2026-12-28T22:02:09.938Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6461" rel="noopener">lab#6461</a></div>
-</article>
-<article class="item" id="issue-6527">
-<h2><span class="tier B">B</span>Registry: accept, index and show event sources published by extensions</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-28T22:01:44.825Z">2026-12-28T22:01:44.825Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6527" rel="noopener">lab#6527</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6544" rel="noopener">lab#6544</a></div>
 </article>
 <article class="item" id="issue-6519">
 <h2><span class="tier B">B</span>test-shards: run the suite faster with in-memory temp files, one process per heavy file, and shared processes for small ones</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-28T21:49:02.673Z">2026-12-28T21:49:02.673Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-28T22:55:40.579Z">2026-12-28T22:55:40.579Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6519" rel="noopener">lab#6519</a></div>
 </article>
+<article class="item" id="issue-6312">
+<h2><span class="tier B">B</span>@swamp/cloudflare/r2: buckets `lookup` never finds a bucket (list response is `result.buckets`, not `result`)</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-28T22:53:53.210Z">2026-12-28T22:53:53.210Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6312" rel="noopener">lab#6312</a></div>
+</article>
+<article class="item" id="issue-6527">
+<h2><span class="tier B">B</span>Registry: accept, index and show event sources published by extensions</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-28T22:52:12.556Z">2026-12-28T22:52:12.556Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6527" rel="noopener">lab#6527</a></div>
+</article>
 <article class="item" id="issue-6532">
 <h2><span class="tier B">B</span>On S3 and GCS, a webhook, scheduled fire or signal can be lost when serve dies before its run is first saved to the bucket</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-28T21:45:44.829Z">2026-12-28T21:45:44.829Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-28T22:50:04.329Z">2026-12-28T22:50:04.329Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6532" rel="noopener">lab#6532</a></div>
+</article>
+<article class="item" id="issue-6477">
+<h2><span class="tier B">B</span>factory: a factory runs without the user running swamp serve</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-28T22:35:42.195Z">2026-12-28T22:35:42.195Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6477" rel="noopener">lab#6477</a></div>
+</article>
+<article class="item" id="issue-6546">
+<h2><span class="tier B">B</span>context.asCaller: runModel accepts a target with modelType, so it can create a behavior</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-28T22:30:44.011Z">2026-12-28T22:30:44.011Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6546" rel="noopener">lab#6546</a></div>
+</article>
+<article class="item" id="issue-6535">
+<h2><span class="tier B">B</span>doctor datastores through serve leaves out checks without saying so, so a team member sees all clear on a damaged datastore</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-28T22:28:22.750Z">2026-12-28T22:28:22.750Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6535" rel="noopener">lab#6535</a></div>
 </article>
 <article class="item" id="issue-6511">
 <h2><span class="tier B">B</span>Skill docs: change-review example passes a large change without approval after a resend (`lines` is not updated)</h2>
@@ -7021,14 +7085,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6489" rel="noopener">lab#6489</a></div>
-</article>
-<article class="item" id="issue-6477">
-<h2><span class="tier B">B</span>factory: a factory runs without the user running swamp serve</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-28T02:04:41.290Z">2026-12-28T02:04:41.290Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6477" rel="noopener">lab#6477</a></div>
 </article>
 <article class="item" id="issue-6447">
 <h2><span class="tier B">B</span>A run in progress when a serve leader dies can vanish: the next leader has no record of the run or of its step&#39;s writes</h2>
@@ -7134,21 +7190,13 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6542">
-<h2><span class="tier C">C</span>Local write commands wait 60 s with no output while swamp serve runs, then are refused (v3 datastore)</h2>
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6545">
+<h2><span class="tier C">C</span>Agent extension: ask read-only questions as yourself, within a cost limit</h2>
 <p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-28T22:07:01.801Z">2026-12-28T22:07:01.801Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-28T22:23:16.363Z">2026-12-28T22:23:16.363Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6542" rel="noopener">lab#6542</a></div>
-</article>
-<article class="item" id="issue-6544">
-<h2><span class="tier C">C</span>Every manual page ships the whole manual: 4.1 MB of HTML per page</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-28T22:06:24.656Z">2026-12-28T22:06:24.656Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6544" rel="noopener">lab#6544</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6545" rel="noopener">lab#6545</a></div>
 </article>
 <article class="item" id="issue-6539">
 <h2><span class="tier C">C</span>verify-reviews fails at once where /bin/sh is dash without pipefail</h2>
@@ -7157,22 +7205,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6539" rel="noopener">lab#6539</a></div>
-</article>
-<article class="item" id="issue-6538">
-<h2><span class="tier C">C</span>Flaky test: WorkerGateway &#39;a worker that reconnects while its rotation is acknowledged keeps the successor&#39;s mint&#39; fails about 1 run in 160 under load</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-28T21:36:20.555Z">2026-12-28T21:36:20.555Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6538" rel="noopener">lab#6538</a></div>
-</article>
-<article class="item" id="issue-6536">
-<h2><span class="tier C">C</span>claimSignalStart property test finds a deterministic counterexample on main: an item is left held after racing removals and crashes</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-28T21:26:23.624Z">2026-12-28T21:26:23.624Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6536" rel="noopener">lab#6536</a></div>
 </article>
 <article class="item" id="issue-6521">
 <h2><span class="tier C">C</span>Add a development task that runs only the tests affected by a change</h2>
@@ -7461,14 +7493,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6311" rel="noopener">lab#6311</a></div>
-</article>
-<article class="item" id="issue-6312">
-<h2><span class="tier C">C</span>@swamp/cloudflare/r2: buckets `lookup` never finds a bucket (list response is `result.buckets`, not `result`)</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-23T03:09:30.430Z">2026-12-23T03:09:30.430Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6312" rel="noopener">lab#6312</a></div>
 </article>
 <article class="item" id="issue-6309">
 <h2><span class="tier C">C</span>Dependency trust: charge URL imports that survive bundling into a swamp app&#39;s dist/</h2>
@@ -9087,13 +9111,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>1127 items across 1 source(s) in this window:
-5 critical, 852 notable, 26 routine,
-244 minor.</p>
-<ul><li><strong>issues</strong> — 1127</li></ul></section>
+<p>1130 items across 1 source(s) in this window:
+5 critical, 861 notable, 24 routine,
+240 minor.</p>
+<ul><li><strong>issues</strong> — 1130</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-28T22:09:42.690Z">2026-12-28T22:09:42.690Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-28T23:03:09.161Z">2026-12-28T23:03:09.161Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

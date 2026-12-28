@@ -116,7 +116,7 @@ footer .ver{color:var(--acc)}
 <p>A prune with nothing to reclaim still succeeds when a file is unreadable.</p>
 <h4 class="body-h">Behaviour change to note</h4>
 <p>A stray empty or broken <code>.yaml</code> under <code>models/</code> or <code>workflows/</code> now blocks a prune that has something to reclaim, until the file is fixed or removed. An integration test pinned the old behaviour (a broken definition stored under its</p></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/behavior/references/troubleshooting.md" rel="noopener">.claude/skills/swamp/references/behavior/references/troubleshooting.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastores.md" rel="noopener">design/enablers/datastores.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/behavior/references/troubleshooting.md" rel="noopener">.claude/skills/swamp/references/behavior/references/troubleshooting.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261228.181217.0-sha.79fc89ed" rel="noopener">release v20261228.181217.0-sha.79fc89ed</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/79fc89edc92f5f767895603ccc98c319ab5b9b5d" rel="noopener">79fc89ed</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4643" rel="noopener">#4643</a>𝗔 <a href="https://swamp-club.com/lab/6500" rel="noopener">lab#6500</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261228-180247-0-sha-91857b84">
@@ -309,7 +309,7 @@ footer .ver{color:var(--acc)}
 <p>| Store | Object names | Event reads | Time to listen |</p>
 <p>| --- | --- | --- | --- |</p>
 <p>| Simulated, 45 ms per read, 1,477 objects | release, old names | 1,477 | ~72 s</p></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/serve-audit.md" rel="noopener">design/enablers/serve-audit.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261228.013839.0-sha.a57cb273" rel="noopener">release v20261228.013839.0-sha.a57cb273</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/a57cb2734b3bc82dc7e1269fbc98766deac034a1" rel="noopener">a57cb273</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4634" rel="noopener">#4634</a>𝗔 <a href="https://swamp-club.com/lab/6428" rel="noopener">lab#6428</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261228-004236-0-sha-3c9d2da6">
@@ -347,7 +347,7 @@ footer .ver{color:var(--acc)}
 <li><strong>A restart no longer restores the whole database.</strong> The feed&#39;s commits do not move the position a copy&#39;s last restore recorded, so a restarted follower restored after any write, even when it lacked nothing. A booting follower now keeps a copy that is a prefix of the current lineage, and the commit feed brings the rest. It must be on the same lineage, at or below the head&#39;s mark, under the same writer fence, and have led no lineage since. Anything else restores as before. The existing startup gate keeps the node out of rotation until it holds the leader&#39;s head, and if the feed does not come up the next tick restores.</li>
 <li><strong><code>endOnAbort</code> removes its abort listener</strong> when the body ends, fails or is cancelled. Each listener kept 64 KiB for as</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastore-litestream.md" rel="noopener">design/enablers/datastore-litestream.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/extensions.md" rel="noopener">design/primitives/extensions.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261227.234318.0-sha.54f1f40e" rel="noopener">release v20261227.234318.0-sha.54f1f40e</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/54f1f40eb5ab3f43cbf832da9e86564aef662dce" rel="noopener">54f1f40e</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4632" rel="noopener">#4632</a>𝗔 <a href="https://swamp-club.com/lab/6449" rel="noopener">lab#6449</a></div>
 </article>
 <section class="tail"><h2>Other notable changes</h2><article class="item" id="release-swamp-club-swamp-v20261227-224248-0-sha-221241c2">
@@ -669,7 +669,7 @@ footer .ver{color:var(--acc)}
 <ul>
 <li>verify-build, verify-reviews (all rev</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/SKILL.md" rel="noopener">.claude/skills/swamp/SKILL.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261225.160723.0-sha.b139d4b6" rel="noopener">release v20261225.160723.0-sha.b139d4b6</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/b139d4b6551069c0dcbfb1e1b7309f90650850b9" rel="noopener">b139d4b6</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4619" rel="noopener">#4619</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261225-154805-0-sha-1f6cdf0a">
@@ -715,7 +715,7 @@ footer .ver{color:var(--acc)}
 <li><strong>Stale acceptances:</strong> an outdated ignore comment for a rule that is only advisory in push (<code>partial-method-listing</code>, <code>unscoped-data-query</code>) no longer triggers the confirmation prompt. Review findings gain an optional <code>acceptedRuleId</code> in JSON output.</li>
 </ul>
 <p>Package imports, default imports, <code>import *</code>, <code>export *</code> and schemas built by a call are still not followed, and are reported as before. Vault and datastore config fields still read only their own file. Existing registry pages impr</p></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension-publish/references/publishing.md" rel="noopener">.claude/skills/swamp/references/extension-publish/references/publishing.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension/guide.md" rel="noopener">.claude/skills/swamp/references/extension/guide.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension-publish/references/publishing.md" rel="noopener">.claude/skills/swamp/references/extension-publish/references/publishing.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261225.092239.0-sha.e92d2cec" rel="noopener">release v20261225.092239.0-sha.e92d2cec</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/e92d2cec61820710c35869a668ff3720eae5812d" rel="noopener">e92d2cec</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4617" rel="noopener">#4617</a>𝗔 <a href="https://swamp-club.com/lab/6407" rel="noopener">lab#6407</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261225-023527-0-sha-b938af75">
@@ -1566,7 +1566,7 @@ footer .ver{color:var(--acc)}
 <li>Command tests: every default kind directory in five spellings is refused and nothing is written; the help names every kind; a dollar sign in a configured directory is not expanded.</li>
 <li>The tests for the bug failed on the old code, and six mutations of the fix each made</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/repo/reference.md" rel="noopener">.claude/skills/swamp/references/repo/reference.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261223.165314.0-sha.49b5526d" rel="noopener">release v20261223.165314.0-sha.49b5526d</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/49b5526dbacb92d022fc6f1b4cd8ee88dbe435f4" rel="noopener">49b5526d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4587" rel="noopener">#4587</a>𝗔 <a href="https://swamp-club.com/lab/6337" rel="noopener">lab#6337</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261223-162712-0-sha-d630f84f">
@@ -1968,7 +1968,7 @@ footer .ver{color:var(--acc)}
 <li><strong>Push requires <code>minSwampVersion</code></strong> on an extension with audit sinks, so an older swamp refuses to install it.</li>
 <li><strong>Scoring</strong> counts <code>auditSinks</code> entries a</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension/reference.md" rel="noopener">.claude/skills/swamp/references/extension/reference.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261223.121841.0-sha.134afef0" rel="noopener">release v20261223.121841.0-sha.134afef0</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/134afef0be6efeb9bb3cb70f3b95c153fffc5e11" rel="noopener">134afef0</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4572" rel="noopener">#4572</a>𝗔 <a href="https://swamp-club.com/lab/6242" rel="noopener">lab#6242</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261223-084708-0-sha-ca29c55a">
@@ -2826,7 +2826,7 @@ footer .ver{color:var(--acc)}
 <li><strong>A local run assumes:</strong> it cannot see serve&#39;s settings. It can warn needlessly under auth mode <code>none</code> or for a grants file serve has not loaded (the message says so), and it stays silent where only a <code>run</code> grant exists and serve sets <code>signal-requires-explicit-grant</code>.</li>
 <li><strong>Datastore:</strong> a local run op</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/troubleshooting/references/health-checks.md" rel="noopener">.claude/skills/swamp/references/troubleshooting/references/health-checks.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261222.162021.0-sha.49c304ee" rel="noopener">release v20261222.162021.0-sha.49c304ee</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/49c304eef310d071017857bef18d6849b989ce30" rel="noopener">49c304ee</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4538" rel="noopener">#4538</a>𝗔 <a href="https://swamp-club.com/lab/6193" rel="noopener">lab#6193</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261222-140715-0-sha-1545f371">
@@ -12882,7 +12882,160 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/contributing/startup-benchmarks.md" rel="noopener">contributing/startup-benchmarks.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261201.225246.0-sha.958c8108" rel="noopener">release v20261201.225246.0-sha.958c8108</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/958c81080154e72c02a74f2e9ee0269020596d2f" rel="noopener">958c8108</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4094" rel="noopener">#4094</a>𝗔 <a href="https://swamp-club.com/lab/5254" rel="noopener">lab#5254</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261228-195002-0-sha-a69b9f54">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261228-205233-0-sha-0b2b64b9">
+<h2><span class="tier C">C</span>swamp 20261228.205233.0-sha.0b2b64b9</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-28T20:58:29Z">2026-12-28T20:58:29Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(test): seven tests no longer depend on machine speed, umask or random inputs (swamp-club#6523, #6522, #6516, #6518, #6528) (#4654)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Fixes seven tests that failed because of machine speed, umask or random</p>
+<p>inputs. Test files only, no product code.</p>
+<ul>
+<li><strong>swamp-club#6523</strong>: the &quot;landing outlasts the sync deadline&quot; test</li>
+</ul>
+<p>raced a real 2 s deadline. When startup took 1.5 to 2 s, swamp skipped</p>
+<p>the landing without printing the message the test expects. The test now</p>
+<p>expires the deadline itself, when the landing reads its first file, and</p>
+<p>prints the full output if the message is missing.</p>
+<ul>
+<li><strong>swamp-club#6516</strong>: a killed sidecar frees its lock before its pid</li>
+</ul>
+<p>disappears, and two seed tests checked only once. They now wait for it</p>
+<p>to be gone. The wait is 30 s, below the 60 s idle limit, so a sidecar</p>
+<p>that nothing stopped still fails the test.</p>
+<ul>
+<li><strong>swamp-club#6522</strong>: two tests failed under <code>umask 002</code>. The</li>
+</ul>
+<p>restore-lock test now creates its directory with mode <code>0700</code>. The</p>
+<p>file-access test now expects a kept plain file to stay <code>644</code>: swamp does</p>
+<p>not record a plain file&#39;s mode, so the expectation was wrong, not the</p>
+<p>product.</p>
+<ul>
+<li><strong>swamp-club#6518</strong>: already fixed on main by #4644. The two reported</li>
+</ul>
+<p>rename histories now run every time as fixed examples.</p>
+<ul>
+<li><strong>swamp-club#6528</strong>: the signal trigger test waited for the item to be</li>
+</ul>
+<p>released, but swamp writes the audit entry just after that. The test now</p>
+<p>waits for the audit entry.</p>
+<h4 class="body-h">Test Plan</h4>
+<ul>
+<li>Reproduced before fixing: #652</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261228.205233.0-sha.0b2b64b9" rel="noopener">release v20261228.205233.0-sha.0b2b64b9</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/0b2b64b9" rel="noopener">0b2b64b9</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4654" rel="noopener">#4654</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4644" rel="noopener">#4644</a>𝗔 <a href="https://swamp-club.com/lab/6523" rel="noopener">lab#6523</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261228-204002-0-sha-0b2b64b9">
+<h2><span class="tier C">C</span>swamp 20261228.204002.0-sha.0b2b64b9</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-28T20:48:08Z">2026-12-28T20:48:08Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(test): seven tests no longer depend on machine speed, umask or random inputs (swamp-club#6523, #6522, #6516, #6518, #6528) (#4654)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Fixes seven tests that failed because of machine speed, umask or random inputs. Test files only, no product code.</p>
+<ul>
+<li><strong>swamp-club#6523</strong>: the &quot;landing outlasts the sync deadline&quot; test raced a real 2 s deadline. When startup took 1.5 to 2 s, swamp skipped the landing without printing the message the test expects. The test now expires the deadline itself, when the landing reads its first file, and prints the full output if the message is missing.</li>
+<li><strong>swamp-club#6516</strong>: a killed sidecar frees its lock before its pid disappears, and two seed tests checked only once. They now wait for it to be gone. The wait is 30 s, below the 60 s idle limit, so a sidecar that nothing stopped still fails the test.</li>
+<li><strong>swamp-club#6522</strong>: two tests failed under <code>umask 002</code>. The restore-lock test now creates its directory with mode <code>0700</code>. The file-access test now expects a kept plain file to stay <code>644</code>: swamp does not record a plain file&#39;s mode, so the expectation was wrong, not the product.</li>
+<li><strong>swamp-club#6518</strong>: already fixed on main by #4644. The two reported rename histories now run every time as fixed examples.</li>
+<li><strong>swamp-club#6528</strong>: the signal trigger test waited for the item to be released, but swamp writes the audit entry just after that. The test now waits for the audit entry.</li>
+</ul>
+<h4 class="body-h">Test Plan</h4>
+<ul>
+<li>Reproduced before fixing: #652</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261228.204002.0-sha.0b2b64b9" rel="noopener">release v20261228.204002.0-sha.0b2b64b9</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/0b2b64b9" rel="noopener">0b2b64b9</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4654" rel="noopener">#4654</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4644" rel="noopener">#4644</a>𝗔 <a href="https://swamp-club.com/lab/6523" rel="noopener">lab#6523</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261228-202303-0-sha-b6ee20a7">
+<h2><span class="tier C">C</span>swamp 20261228.202303.0-sha.b6ee20a7</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-28T20:29:32Z">2026-12-28T20:29:32Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(extensions): a local source that no longer bundles fails doctor extensions, warns under --json and is never marked up to date (swamp-club#6502) (#4651)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>When an edit breaks a local extension, swamp keeps running its previous build. Under <code>--json</code> nothing said so, and <code>swamp doctor extensions</code> passed.</p>
+<ul>
+<li><strong>Doctor</strong> lists such sources in a new <code>keptBundles</code> array and fails their registry, so it exits 1, as it already did for the same source with no earlier build. A pulled source that fell back is an advisory warning.</li>
+<li><strong><code>--json</code> runs</strong> print a <code>swamp-warning:</code> line on stderr with the bundler&#39;s error. Stdout is unchanged and <code>--quiet</code> silences the line.</li>
+<li><strong>Rescans and rebuilt catalogs</strong> no longer store the new source&#39;s fingerprint beside the old bundle. That made the broken source read as fresh, so later runs used the old code with no warning in any mode.</li>
+</ul>
+<p>Fixes swamp-club#6502.</p>
+<h4 class="body-h">Upgrade notes</h4>
+<ul>
+<li>A CI job that runs <code>swamp doctor extensions</code> on a broken local source with a cached bundle passed before and now fails.</li>
+<li>A source this bug already hid stays hidden until its next edit.</li>
+</ul>
+<h4 class="body-h">Known limits</h4>
+<ul>
+<li>If the catalog is rebuilt while offline and a source&#39;s npm imports are not cached, doctor can report an unchanged source as kept. It clears at the next successful bundle.</li>
+<li>A run sent to a serve with <code>--server</code> warns only in the serve log.</li>
+<li>The stderr line can appear twice in one command.</li>
+</ul>
+<h4 class="body-h">Test Plan</h4>
+<ul>
+<li>New integration test on a real temp r</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261228.202303.0-sha.b6ee20a7" rel="noopener">release v20261228.202303.0-sha.b6ee20a7</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/b6ee20a7" rel="noopener">b6ee20a7</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4651" rel="noopener">#4651</a>𝗔 <a href="https://swamp-club.com/lab/6502" rel="noopener">lab#6502</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261228-201505-0-sha-da234bc9">
+<h2><span class="tier C">C</span>swamp 20261228.201505.0-sha.da234bc9</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-28T20:22:41Z">2026-12-28T20:22:41Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(extensions): event sources, a new extension kind that watches an external system and emits its events; serve does not run them yet (swamp-club#6524) (#4653)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Implements swamp-club#6524. An extension can now ship an <strong>event source</strong>: code that watches an external system and emits its events to swamp. It can be created, checked, bundled, pushed, pulled, installed, searched for and listed by <code>swamp doctor extensions</code>.</p>
+<p><strong><code>swamp serve</code> does not run event sources yet.</strong> Hosting is swamp-club#6525.</p>
+<ul>
+<li>The manifest key is <code>eventSources</code> and the export is <code>eventSource</code>. The kind follows audit sinks throughout, with the same trust rule and the same required <code>minSwampVersion</code> on push.</li>
+<li>The contract: <code>emit</code> resolves once swamp is responsible for an event, and only then may the source acknowledge it upstream. <code>emit</code> rejects when <code>signal</code> aborts, or when an earlier <code>emit</code> is still pending. An event keeps its <code>id</code> on every delivery.</li>
+<li><code>@swamp-club/swamp-testing</code> gains the author types, <code>assertEventSourceExportConformance</code>, and <code>createFakeEventUpstream</code>, an in-memory queue that can deliver an event again.</li>
+<li>A bad export is refused naming the field, e.g. <code>create: must be a function</code>.</li>
+<li>The content hash and registry metadata of extensions without event sources are unchanged.</li>
+</ul>
+<h4 class="body-h">Why this is on hold</h4>
+<p>Remove the <code>hold</code> label only when both are done:</p>
+<ul>
+<li>[ ] swamp-club#6527 is live: the registry accepts, indexes and shows event sources</li>
+<li>[ ] swamp-club/swamp</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261228.201505.0-sha.da234bc9" rel="noopener">release v20261228.201505.0-sha.da234bc9</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/da234bc9" rel="noopener">da234bc9</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4653" rel="noopener">#4653</a>𝗔 <a href="https://swamp-club.com/lab/6524" rel="noopener">lab#6524</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261228-200551-0-sha-c9ca593d">
+<h2><span class="tier C">C</span>swamp 20261228.200551.0-sha.c9ca593d</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-28T20:13:59Z">2026-12-28T20:13:59Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(serve): a step starts its work only once its start is published (swamp-club#6492) (#4650)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>First of two PRs for swamp-club#6492. On a datastore that replicates to S3 or GCS, a serve that died could lose the workflow runs it was doing, though their steps had already worked. Another serve found no trace of a run started by a webhook or a schedule within the last 30 s or so.</p>
+<p>A step of a run that serve executes now starts its work only once its own start, and everything its run committed before it, is under a published head. So whoever takes over finds the run, keeps its finished steps, and repeats at most the step that was cut off.</p>
+<ul>
+<li><code>WorkflowRunCheckpointer</code> waits for a new port, <code>RunPublisher</code>. Serve implements it over the confirmation its requests already use, for new runs, resumed runs, webhooks and schedules.</li>
+<li>A slow or unreachable bucket makes the step wait, with a warning after 10 s. The wait ends when the run is cancelled, serve shuts down or the writer lease is lost, and the step has then not started.</li>
+<li>A confirmation counts only under the fence the run began with. If the lease is lost and taken back at once, the restore can drop the run&#39;s start, and confirming the restored log would say nothing about it.</li>
+<li>On a local or shared folder nothing waits and nothing changes.</li>
+</ul>
+<p>The second PR keeps what started a run (a signal&#39;s payload, a queued webhook or scheduled fire) until the run is published. Until then, one whose serve dies before</p></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261228.200551.0-sha.c9ca593d" rel="noopener">release v20261228.200551.0-sha.c9ca593d</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/c9ca593d" rel="noopener">c9ca593d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4650" rel="noopener">#4650</a>𝗔 <a href="https://swamp-club.com/lab/6492" rel="noopener">lab#6492</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261228-195002-0-sha-a69b9f54">
 <h2><span class="tier C">C</span>swamp 20261228.195002.0-sha.a69b9f54</h2>
 <p class="lede">Change (untyped) · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-28T19:55:47Z">2026-12-28T19:55:47Z</time></span></div>
@@ -13671,13 +13824,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261202.215009.0-sha.1af75aef" rel="noopener">release v20261202.215009.0-sha.1af75aef</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5341" rel="noopener">#5341</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5342" rel="noopener">#5342</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>551 items across 1 source(s) in this window:
+<p>556 items across 1 source(s) in this window:
 1 critical, 510 notable, 11 routine,
-29 minor.</p>
-<ul><li><strong>fix</strong> — 308</li><li><strong>feat</strong> — 203</li><li><strong>docs</strong> — 14</li><li><strong>perf</strong> — 9</li><li><strong>test</strong> — 9</li><li><strong>changes</strong> — 6</li></ul></section>
+34 minor.</p>
+<ul><li><strong>fix</strong> — 308</li><li><strong>feat</strong> — 203</li><li><strong>docs</strong> — 14</li><li><strong>changes</strong> — 11</li><li><strong>perf</strong> — 9</li><li><strong>test</strong> — 9</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-28T20:02:34.415Z">2026-12-28T20:02:34.415Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-28T21:03:05.791Z">2026-12-28T21:03:05.791Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

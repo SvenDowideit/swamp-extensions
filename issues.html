@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6490"><span class="tier A">A</span>Score reads timeout test can record a ceiling of 0</a><a href="#issue-6488"><span class="tier A">A</span>Manual: how to have an agent do the work in a factory</a><a href="#issue-6427"><span class="tier A">A</span>v3: compaction never removes the base_files rows of deleted </a><a href="#issue-6429"><span class="tier A">A</span>Team mode: a follower keeps 64 KiB for every reply it forwar</a><a href="#issue-6493"><span class="tier A">A</span>exe.dev: custom domains and backups</a><a href="#issue-6479"><span class="tier A">A</span>Manual: how to deliver a factory&#39;s work as a branch and pull</a><a href="#issue-6475"><span class="tier A">A</span>Manual: how to take items into a factory from a webhook</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6498"><span class="tier A">A</span>`swamp repo init --force` drops the shared datastore from .s</a><a href="#issue-6250"><span class="tier A">A</span>The per-call ssh-agent keeps running for good when swamp is </a><a href="#issue-6506"><span class="tier A">A</span>Vercel Sandboxes extension</a><a href="#issue-6490"><span class="tier A">A</span>Score reads timeout test can record a ceiling of 0</a><a href="#issue-6488"><span class="tier A">A</span>Manual: how to have an agent do the work in a factory</a><a href="#issue-6427"><span class="tier A">A</span>v3: compaction never removes the base_files rows of deleted </a><a href="#issue-6429"><span class="tier A">A</span>Team mode: a follower keeps 64 KiB for every reply it forwar</a></aside><div>
 
 <article class="item" id="issue-6104">
 <h2><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository configuration and security model pages</h2>
@@ -109,6 +109,30 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
 </article>
+<article class="item" id="issue-6498">
+<h2><span class="tier A">A</span>`swamp repo init --force` drops the shared datastore from .swamp.yaml, so later runs save only locally</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-28T16:57:21.459Z">2026-12-28T16:57:21.459Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6498" rel="noopener">lab#6498</a></div>
+</article>
+<article class="item" id="issue-6250">
+<h2><span class="tier A">A</span>The per-call ssh-agent keeps running for good when swamp is stopped during a call</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-28T16:33:58.609Z">2026-12-28T16:33:58.609Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6250" rel="noopener">lab#6250</a></div>
+</article>
+<article class="item" id="issue-6506">
+<h2><span class="tier A">A</span>Vercel Sandboxes extension</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-28T16:07:24.952Z">2026-12-28T16:07:24.952Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6506" rel="noopener">lab#6506</a></div>
+</article>
 <article class="item" id="issue-6490">
 <h2><span class="tier A">A</span>Score reads timeout test can record a ceiling of 0</h2>
 <p class="lede">Shipped bug fix</p>
@@ -141,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6429" rel="noopener">lab#6429</a></div>
 </article>
-<article class="item" id="issue-6493">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6493">
 <h2><span class="tier A">A</span>exe.dev: custom domains and backups</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-28T14:40:46.804Z">2026-12-28T14:40:46.804Z</time></span></div>
@@ -165,7 +189,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6475" rel="noopener">lab#6475</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6474">
+<article class="item" id="issue-6474">
 <h2><span class="tier A">A</span>Manual: the first factory tutorial misses a check that downloads and an approval without a version</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-28T11:43:47.126Z">2026-12-28T11:43:47.126Z</time></span></div>
@@ -6654,13 +6678,53 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-6506">
-<h2><span class="tier B">B</span>Vercel Sandboxes extension</h2>
+<article class="item" id="issue-6496">
+<h2><span class="tier B">B</span>serve: a signal-started run that fails before its record is saved is lost, and a retry under its idempotency key is answered as a duplicate</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-28T16:00:05.128Z">2026-12-28T16:00:05.128Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-28T16:58:53.141Z">2026-12-28T16:58:53.141Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6506" rel="noopener">lab#6506</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6496" rel="noopener">lab#6496</a></div>
+</article>
+<article class="item" id="issue-6509">
+<h2><span class="tier B">B</span>Add an E2B sandboxes extension</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-28T16:48:39.934Z">2026-12-28T16:48:39.934Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6509" rel="noopener">lab#6509</a></div>
+</article>
+<article class="item" id="issue-6482">
+<h2><span class="tier B">B</span>v3 team mode: after a partition install, a rebuilt read model can show a renamed definition&#39;s old content</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-28T16:42:42.481Z">2026-12-28T16:42:42.481Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6482" rel="noopener">lab#6482</a></div>
+</article>
+<article class="item" id="issue-6494">
+<h2><span class="tier B">B</span>Flaky test on main: the #6427 compaction property test fails about 1 run in 7 with &#39;Expect 0 &gt; 0&#39;</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-28T16:37:53.255Z">2026-12-28T16:37:53.255Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6494" rel="noopener">lab#6494</a></div>
+</article>
+<article class="item" id="issue-6412">
+<h2><span class="tier B">B</span>Scheduled flaky-test detection is failing</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-28T16:37:50.832Z">2026-12-28T16:37:50.832Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6412" rel="noopener">lab#6412</a></div>
+</article>
+<article class="item" id="issue-6500">
+<h2><span class="tier B">B</span>An unreadable definition file makes swamp advise `swamp data prune`, which then deletes that behavior&#39;s data for good</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-28T16:20:55.680Z">2026-12-28T16:20:55.680Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6500" rel="noopener">lab#6500</a></div>
 </article>
 <article class="item" id="issue-6497">
 <h2><span class="tier B">B</span>Signal triggers: remove the claim records of items that finished long ago, so storage and the cost of a start stop growing with every scope value</h2>
@@ -6670,30 +6734,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6497" rel="noopener">lab#6497</a></div>
 </article>
-<article class="item" id="issue-6482">
-<h2><span class="tier B">B</span>v3 team mode: after a partition install, a rebuilt read model can show a renamed definition&#39;s old content</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-28T15:47:40.327Z">2026-12-28T15:47:40.327Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6482" rel="noopener">lab#6482</a></div>
-</article>
-<article class="item" id="issue-6500">
-<h2><span class="tier B">B</span>An unreadable definition file makes swamp advise `swamp data prune`, which then deletes that behavior&#39;s data for good</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-28T15:46:54.310Z">2026-12-28T15:46:54.310Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6500" rel="noopener">lab#6500</a></div>
-</article>
-<article class="item" id="issue-6498">
-<h2><span class="tier B">B</span>`swamp repo init --force` drops the shared datastore from .swamp.yaml, so later runs save only locally</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-28T15:46:04.088Z">2026-12-28T15:46:04.088Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6498" rel="noopener">lab#6498</a></div>
-</article>
 <article class="item" id="issue-6483">
 <h2><span class="tier B">B</span>v3 team mode: a fresh read model fails on a copy whose compaction point is 0 but holds an installed partition</h2>
 <p class="lede">Issue in_progress</p>
@@ -6701,14 +6741,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6483" rel="noopener">lab#6483</a></div>
-</article>
-<article class="item" id="issue-6250">
-<h2><span class="tier B">B</span>The per-call ssh-agent keeps running for good when swamp is stopped during a call</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-28T15:04:05.176Z">2026-12-28T15:04:05.176Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6250" rel="noopener">lab#6250</a></div>
 </article>
 <article class="item" id="issue-6492">
 <h2><span class="tier B">B</span>v3 datastore: a trigger-started run&#39;s results stay unpublished for up to ~30 s, so a serve dying then loses them on takeover, and the item is stuck or its work repeats</h2>
@@ -6838,13 +6870,13 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6494">
-<h2><span class="tier C">C</span>Flaky test on main: the #6427 compaction property test fails about 1 run in 7 with &#39;Expect 0 &gt; 0&#39;</h2>
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6508">
+<h2><span class="tier C">C</span>data rename: renaming an already renamed name copies the wrong version and writes a marker under the wrong name, which migrate-v3 refuses</h2>
 <p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-28T15:55:56.592Z">2026-12-28T15:55:56.592Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-28T16:15:29.325Z">2026-12-28T16:15:29.325Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6494" rel="noopener">lab#6494</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6508" rel="noopener">lab#6508</a></div>
 </article>
 <article class="item" id="issue-6505">
 <h2><span class="tier C">C</span>serve answers &quot;saved&quot; for a write that a takeover dropped, when the writer lease is lost and retaken before the confirmation</h2>
@@ -6886,14 +6918,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6501" rel="noopener">lab#6501</a></div>
 </article>
-<article class="item" id="issue-6496">
-<h2><span class="tier C">C</span>serve: a signal-started run that fails before its record is saved is lost, and a retry under its idempotency key is answered as a duplicate</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-28T15:04:59.817Z">2026-12-28T15:04:59.817Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6496" rel="noopener">lab#6496</a></div>
-</article>
 <article class="item" id="issue-6495">
 <h2><span class="tier C">C</span>v3 datastore: after earlier processes are killed, a later command&#39;s Litestream sidecar can lose its control socket, leaving committed changes unreplicated</h2>
 <p class="lede">Open issue</p>
@@ -6901,14 +6925,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6495" rel="noopener">lab#6495</a></div>
-</article>
-<article class="item" id="issue-6412">
-<h2><span class="tier C">C</span>Scheduled flaky-test detection is failing</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-28T07:21:59.237Z">2026-12-28T07:21:59.237Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6412" rel="noopener">lab#6412</a></div>
 </article>
 <article class="item" id="issue-6486">
 <h2><span class="tier C">C</span>Manual: how to review work in a factory with an AI reviewer</h2>
@@ -8815,13 +8831,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>1093 items across 1 source(s) in this window:
-5 critical, 818 notable, 23 routine,
-247 minor.</p>
-<ul><li><strong>issues</strong> — 1093</li></ul></section>
+<p>1095 items across 1 source(s) in this window:
+5 critical, 821 notable, 24 routine,
+245 minor.</p>
+<ul><li><strong>issues</strong> — 1095</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-28T16:02:35.618Z">2026-12-28T16:02:35.618Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-28T17:02:33.710Z">2026-12-28T17:02:33.710Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

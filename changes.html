@@ -138,7 +138,7 @@ footer .ver{color:var(--acc)}
 <p class="lede">`fix` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-29T15:17:15Z">2026-12-29T15:17:15Z</time></span><span>cli</span><span>fix</span></div>
 <div class="body"><p>fix(cli): Ctrl-C and --timeout on a run through serve stop the run, or say it may still be going (swamp-club#6560) (#4679)</p></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/references/remote-execution.md" rel="noopener">.claude/skills/swamp/references/workflow/references/remote-execution.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/serve.md" rel="noopener">design/primitives/serve.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/references/remote-execution.md" rel="noopener">.claude/skills/swamp/references/workflow/references/remote-execution.md</a></div>
 <div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/c36abed07e28b343e41e3d073ed6bba15162661d" rel="noopener">c36abed0</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4679" rel="noopener">#4679</a>𝗔 <a href="https://swamp-club.com/lab/6560" rel="noopener">lab#6560</a></div>
 </article>
 <article class="item" id="commit-swamp-club-swamp-35aa0ce4f0f8b6d5ae2570db2d6e6a72512719c0">
@@ -202,7 +202,7 @@ footer .ver{color:var(--acc)}
 <p class="lede">`feat` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-28T23:06:51Z">2026-12-28T23:06:51Z</time></span><span>testing</span><span>feat</span></div>
 <div class="body"><p>feat(testing): test-shards runs the full suite in about 60% of the time, with temp files in memory and small test files sharing a process (swamp-club#6519, #6543) (#4663)</p></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/AGENTS.md" rel="noopener">AGENTS.md</a></div>
+
 <div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/636756dece499795d4b2060846ffdb176ead71b8" rel="noopener">636756de</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4663" rel="noopener">#4663</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/6543" rel="noopener">#6543</a>𝗔 <a href="https://swamp-club.com/lab/6519" rel="noopener">lab#6519</a></div>
 </article>
 <article class="item" id="commit-swamp-club-swamp-extensions-e7d5db0596dc11df700f03701de9778bcff83d08">
@@ -1130,7 +1130,7 @@ footer .ver{color:var(--acc)}
 <p class="lede">`feat` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-21T20:18:28Z">2026-12-21T20:18:28Z</time></span><span>workflows</span><span>feat</span></div>
 <div class="body"><p>feat(workflows): a signal starts a workflow run through its signal trigger (swamp-club#6084) (#4520)</p></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/references/expressions-and-foreach.md" rel="noopener">.claude/skills/swamp/references/workflow/references/expressions-and-foreach.md</a></div>
+
 <div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/7197d5afad77df77e54220dcf40ee8448d9bbe55" rel="noopener">7197d5af</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4520" rel="noopener">#4520</a>𝗔 <a href="https://swamp-club.com/lab/6084" rel="noopener">lab#6084</a></div>
 </article>
 <article class="item" id="commit-swamp-club-swamp-extensions-0015eaba67eb40af1efe9e3b581a32a07c8de3be">
@@ -1724,6 +1724,54 @@ footer .ver{color:var(--acc)}
 <div class="body"><p>feat(stagecraft): each driver reads its own next record (swamp-club#5746) (#818)</p></div>
 
 <div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp-extensions/commit/4d6af36ec99b37747b6327ed71475f0c6dae55f4" rel="noopener">4d6af36e</a>𝗣 <a href="https://github.com/swamp-club/swamp-extensions/pull/818" rel="noopener">#818</a>𝗔 <a href="https://swamp-club.com/lab/5746" rel="noopener">lab#5746</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-e7009012c36910f163ef6be31e55eee6f651b6fd">
+<h2><span class="tier A">A</span>lifecycle timer and trigger surfaces: type describe lists them, behavior get shows armed and due timers, doctor warns on cycles and timers that never arm, and a timer run reads as timer (swamp-club#5851) (#4378)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-14T23:35:18Z">2026-12-14T23:35:18Z</time></span><span>models</span><span>feat</span></div>
+<div class="body"><p>feat(models): lifecycle timer and trigger surfaces: type describe lists them, behavior get shows armed and due timers, doctor warns on cycles and timers that never arm, and a timer run reads as timer (swamp-club#5851) (#4378)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/e7009012c36910f163ef6be31e55eee6f651b6fd" rel="noopener">e7009012</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4378" rel="noopener">#4378</a>𝗔 <a href="https://swamp-club.com/lab/5851" rel="noopener">lab#5851</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-fb4c56950cac38b179c07fd28aaafefe4b598849">
+<h2><span class="tier A">A</span>a refused migrate-v3 rehearse is recorded as refused, and a model whose every version lost its metadata is flagged (swamp-club#5847, swamp-club#5846) (#4377)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-14T23:33:27Z">2026-12-14T23:33:27Z</time></span><span>datastore</span><span>fix</span></div>
+<div class="body"><p>fix(datastore): a refused migrate-v3 rehearse is recorded as refused, and a model whose every version lost its metadata is flagged (swamp-club#5847, swamp-club#5846) (#4377)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/fb4c56950cac38b179c07fd28aaafefe4b598849" rel="noopener">fb4c5695</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4377" rel="noopener">#4377</a>𝗔 <a href="https://swamp-club.com/lab/5847" rel="noopener">lab#5847</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-23f859bae724e8e0b14a789dcc3c5b1fca47ef56">
+<h2><span class="tier A">A</span>lifecycle timers fire under serve: the leader&#39;s timer service claims each due timer, runs its method under the record it was armed from, and never retries a failed firing (swamp-club#5832) (#4368)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-14T23:05:59Z">2026-12-14T23:05:59Z</time></span><span>serve</span><span>feat</span></div>
+<div class="body"><p>feat(serve): lifecycle timers fire under serve: the leader&#39;s timer service claims each due timer, runs its method under the record it was armed from, and never retries a failed firing (swamp-club#5832) (#4368)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/23f859bae724e8e0b14a789dcc3c5b1fca47ef56" rel="noopener">23f859ba</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4368" rel="noopener">#4368</a>𝗔 <a href="https://swamp-club.com/lab/5832" rel="noopener">lab#5832</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-f24f1afed3932d2dc9e93e5c82dc58222ec9320c">
+<h2><span class="tier A">A</span>pin Litestream 0.5.20 so the swamp image and host binaries carry the fixed compress and x/net modules (swamp-club#5823) (#4375)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-14T23:04:00Z">2026-12-14T23:04:00Z</time></span><span>datastore</span><span>fix</span></div>
+<div class="body"><p>fix(datastore): pin Litestream 0.5.20 so the swamp image and host binaries carry the fixed compress and x/net modules (swamp-club#5823) (#4375)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/f24f1afed3932d2dc9e93e5c82dc58222ec9320c" rel="noopener">f24f1afe</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4375" rel="noopener">#4375</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-1462785b983a6754e25bc1f56e82bbb6a1466b87">
+<h2><span class="tier A">A</span>a gated swamp serve attaches its repo to a running serve host as a workspace (swamp-club#5698) (#4374)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-14T22:57:11Z">2026-12-14T22:57:11Z</time></span><span>serve</span><span>feat</span></div>
+<div class="body"><p>feat(serve): a gated swamp serve attaches its repo to a running serve host as a workspace (swamp-club#5698) (#4374)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1462785b983a6754e25bc1f56e82bbb6a1466b87" rel="noopener">1462785b</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4374" rel="noopener">#4374</a>𝗔 <a href="https://swamp-club.com/lab/5698" rel="noopener">lab#5698</a></div>
+</article>
+<article class="item" id="commit-swamp-club-swamp-5984bb462ac62a627edb59244eaf5c698d33c1b9">
+<h2><span class="tier A">A</span>a plain swamp serve sends its repo&#39;s registered workspace name in server.version, and the dashboard&#39;s switcher shows it instead of default (swamp-club#5856) (#4372)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-14T22:22:39Z">2026-12-14T22:22:39Z</time></span><span>serve</span><span>feat</span></div>
+<div class="body"><p>feat(serve): a plain swamp serve sends its repo&#39;s registered workspace name in server.version, and the dashboard&#39;s switcher shows it instead of default (swamp-club#5856) (#4372)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/5984bb462ac62a627edb59244eaf5c698d33c1b9" rel="noopener">5984bb46</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4372" rel="noopener">#4372</a>𝗔 <a href="https://swamp-club.com/lab/5856" rel="noopener">lab#5856</a></div>
 </article>
 <article class="item" id="commit-swamp-club-swamp-0a83c3f7011dda3eae86a9c6fedce162520cb96a">
 <h2><span class="tier A">A</span>lifetime expiry judges each spec of a data name by its own newest version, so a short-lived spec&#39;s expiry no longer deletes another spec&#39;s versions (swamp-club#5849) (#4371)</h2>
@@ -4661,6 +4709,14 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp-extensions/commit/7afc1e7a3843e488b83198bd841694a21847f99f" rel="noopener">7afc1e7a</a>𝗣 <a href="https://github.com/swamp-club/swamp-extensions/pull/819" rel="noopener">#819</a>𝗔 <a href="https://swamp-club.com/lab/5803" rel="noopener">lab#5803</a></div>
 </article>
+<article class="item" id="commit-swamp-club-swamp-95dbbc746835b168bf357a5742d91934bf5902d8">
+<h2><span class="tier C">C</span>a lease that lapses under load fails one shared-client lock test, not the whole serve_lock module (swamp-club#5859) (#4373)</h2>
+<p class="lede">`test` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-14T22:29:20Z">2026-12-14T22:29:20Z</time></span><span>datastore</span><span>test</span></div>
+<div class="body"><p>test(datastore): a lease that lapses under load fails one shared-client lock test, not the whole serve_lock module (swamp-club#5859) (#4373)</p></div>
+
+<div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/95dbbc746835b168bf357a5742d91934bf5902d8" rel="noopener">95dbbc74</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4373" rel="noopener">#4373</a>𝗔 <a href="https://swamp-club.com/lab/5859" rel="noopener">lab#5859</a></div>
+</article>
 <article class="item" id="commit-swamp-club-swamp-11baa3a289c9499c282afedc24855f71853b2936">
 <h2><span class="tier C">C</span>a lifecycle add-on exported through a bare name or a wrapped call attaches from its bundle at startup and gates its type (swamp-club#5836) (#4364)</h2>
 <p class="lede">`test` change · swamp-club/swamp</p>
@@ -4782,13 +4838,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>589 items across 2 source(s) in this window:
-1 critical, 523 notable, 38 routine,
-27 minor.</p>
-<ul><li><strong>fix</strong> — 296</li><li><strong>feat</strong> — 228</li><li><strong>chore</strong> — 30</li><li><strong>docs</strong> — 15</li><li><strong>test</strong> — 10</li><li><strong>perf</strong> — 7</li></ul></section>
+<p>596 items across 2 source(s) in this window:
+1 critical, 529 notable, 38 routine,
+28 minor.</p>
+<ul><li><strong>fix</strong> — 298</li><li><strong>feat</strong> — 232</li><li><strong>chore</strong> — 30</li><li><strong>docs</strong> — 15</li><li><strong>test</strong> — 11</li><li><strong>perf</strong> — 7</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-29T19:02:44.574Z">2026-12-29T19:02:44.574Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-29T20:02:40.818Z">2026-12-29T20:02:40.818Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

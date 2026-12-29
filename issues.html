@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6567"><span class="tier A">A</span>Garbled text when getting started with swamp</a><a href="#issue-6564"><span class="tier A">A</span>The factory guide matches the released kit: reviewer reads, </a><a href="#issue-6465"><span class="tier A">A</span>Genesis &quot;Sync the Reef&quot; and &quot;Reef Master&quot; can&#39;t be earned on</a><a href="#issue-6545"><span class="tier A">A</span>Agent extension: ask read-only questions as yourself, within</a><a href="#issue-6532"><span class="tier A">A</span>On S3 and GCS, a webhook, scheduled fire or signal can be lo</a><a href="#issue-6504"><span class="tier A">A</span>swamp data prune deletes the run reports of workflows suppli</a><a href="#issue-6555"><span class="tier A">A</span>Scheduled flaky-test detection is failing</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6565"><span class="tier A">A</span>Agent chat app: ask, follow up and return to your own conver</a><a href="#issue-6550"><span class="tier A">A</span>An enrolled remote worker exits for good after about 7 secon</a><a href="#issue-6560"><span class="tier A">A</span>Cancelling a method run through swamp serve doesn&#39;t stop it:</a><a href="#issue-6422"><span class="tier A">A</span>swamp start: the status line says Claude Code is thinking wh</a><a href="#issue-6561"><span class="tier A">A</span>run_search leaves out runs that an agent or other in-run cal</a><a href="#issue-6562"><span class="tier A">A</span>swamp data get --run is silently ignored for a behavior and </a><a href="#issue-6567"><span class="tier A">A</span>Garbled text when getting started with swamp</a></aside><div>
 
 <article class="item" id="issue-6104">
 <h2><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository configuration and security model pages</h2>
@@ -109,6 +109,54 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
 </article>
+<article class="item" id="issue-6565">
+<h2><span class="tier A">A</span>Agent chat app: ask, follow up and return to your own conversations</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-29T15:56:00.801Z">2026-12-29T15:56:00.801Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6565" rel="noopener">lab#6565</a></div>
+</article>
+<article class="item" id="issue-6550">
+<h2><span class="tier A">A</span>An enrolled remote worker exits for good after about 7 seconds of some network cuts, killing the step it was running</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-29T15:53:25.066Z">2026-12-29T15:53:25.066Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6550" rel="noopener">lab#6550</a></div>
+</article>
+<article class="item" id="issue-6560">
+<h2><span class="tier A">A</span>Cancelling a method run through swamp serve doesn&#39;t stop it: serve doesn&#39;t confirm the cancel and the method runs on</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-29T15:44:54.547Z">2026-12-29T15:44:54.547Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6560" rel="noopener">lab#6560</a></div>
+</article>
+<article class="item" id="issue-6422">
+<h2><span class="tier A">A</span>swamp start: the status line says Claude Code is thinking while the agent waits on a question</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-29T15:34:38.232Z">2026-12-29T15:34:38.232Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6422" rel="noopener">lab#6422</a></div>
+</article>
+<article class="item" id="issue-6561">
+<h2><span class="tier A">A</span>run_search leaves out runs that an agent or other in-run call started, though its description calls it the best tool for what ran and when</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-29T15:19:56.111Z">2026-12-29T15:19:56.111Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6561" rel="noopener">lab#6561</a></div>
+</article>
+<article class="item" id="issue-6562">
+<h2><span class="tier A">A</span>swamp data get --run is silently ignored for a behavior and returns the newest version, even for a run id that doesn&#39;t exist</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-29T15:09:44.101Z">2026-12-29T15:09:44.101Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6562" rel="noopener">lab#6562</a></div>
+</article>
 <article class="item" id="issue-6567">
 <h2><span class="tier A">A</span>Garbled text when getting started with swamp</h2>
 <p class="lede">Shipped bug fix</p>
@@ -117,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6567" rel="noopener">lab#6567</a></div>
 </article>
-<article class="item" id="issue-6564">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6564">
 <h2><span class="tier A">A</span>The factory guide matches the released kit: reviewer reads, one run per stage, drive, counts and verdict</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-29T14:36:17.911Z">2026-12-29T14:36:17.911Z</time></span></div>
@@ -165,7 +213,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6555" rel="noopener">lab#6555</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6520">
+<article class="item" id="issue-6520">
 <h2><span class="tier A">A</span>Shorten the slowest test files: four tests wait out real 60 s and 120 s timeouts, and a few long files set the length of the full run</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-29T02:01:10.088Z">2026-12-29T02:01:10.088Z</time></span></div>
@@ -7166,45 +7214,45 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-6422">
-<h2><span class="tier B">B</span>swamp start: the status line says Claude Code is thinking while the agent waits on a question</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-29T14:55:45.522Z">2026-12-29T14:55:45.522Z</time></span></div>
+<article class="item" id="issue-6579">
+<h2><span class="tier B">B</span>A team member without vault rights can run one command, then every command that writes fails with &quot;No such partition&quot;</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-29T15:59:28.297Z">2026-12-29T15:59:28.297Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6422" rel="noopener">lab#6422</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6579" rel="noopener">lab#6579</a></div>
 </article>
-<article class="item" id="issue-6560">
-<h2><span class="tier B">B</span>Cancelling a method run through swamp serve doesn&#39;t stop it: serve doesn&#39;t confirm the cancel and the method runs on</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-29T14:52:06.909Z">2026-12-29T14:52:06.909Z</time></span></div>
+<article class="item" id="issue-6582">
+<h2><span class="tier B">B</span>Agent chat app: delete your own conversations</h2>
+<p class="lede">Issue triaged</p>
+<div class="meta"><span><time datetime="2026-12-29T15:59:10.226Z">2026-12-29T15:59:10.226Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6560" rel="noopener">lab#6560</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6582" rel="noopener">lab#6582</a></div>
 </article>
-<article class="item" id="issue-6562">
-<h2><span class="tier B">B</span>swamp data get --run is silently ignored for a behavior and returns the newest version, even for a run id that doesn&#39;t exist</h2>
+<article class="item" id="issue-6570">
+<h2><span class="tier B">B</span>`datastore setup extension` from one bucket prefix to another uploads no history, yet reports success</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-29T14:49:55.852Z">2026-12-29T14:49:55.852Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-29T15:52:53.670Z">2026-12-29T15:52:53.670Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6562" rel="noopener">lab#6562</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6570" rel="noopener">lab#6570</a></div>
+</article>
+<article class="item" id="issue-6559">
+<h2><span class="tier B">B</span>Model and workflow searches check every registered workspace one by one, including ones whose folders no longer exist, so they slow down as the workspace list grows</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-29T15:48:51.406Z">2026-12-29T15:48:51.406Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6559" rel="noopener">lab#6559</a></div>
 </article>
 <article class="item" id="issue-6569">
 <h2><span class="tier B">B</span>A run on another host or container takes over a live behavior lock on a shared filesystem datastore, so two runs overlap</h2>
 <p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-29T14:47:32.223Z">2026-12-29T14:47:32.223Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-29T15:45:05.957Z">2026-12-29T15:45:05.957Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6569" rel="noopener">lab#6569</a></div>
-</article>
-<article class="item" id="issue-6561">
-<h2><span class="tier B">B</span>run_search leaves out runs that an agent or other in-run call started, though its description calls it the best tool for what ran and when</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-29T14:41:34.667Z">2026-12-29T14:41:34.667Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6561" rel="noopener">lab#6561</a></div>
 </article>
 <article class="item" id="issue-6563">
 <h2><span class="tier B">B</span>Two checkouts of one datastore that first use a behavior name at the same moment each create it, under two ids</h2>
@@ -7214,14 +7262,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6563" rel="noopener">lab#6563</a></div>
 </article>
-<article class="item" id="issue-6565">
-<h2><span class="tier B">B</span>Agent chat app: ask, follow up and return to your own conversations</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-29T11:42:24.227Z">2026-12-29T11:42:24.227Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6565" rel="noopener">lab#6565</a></div>
-</article>
 <article class="item" id="issue-6477">
 <h2><span class="tier B">B</span>factory: a factory runs without the user running swamp serve</h2>
 <p class="lede">Issue in_progress</p>
@@ -7229,14 +7269,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6477" rel="noopener">lab#6477</a></div>
-</article>
-<article class="item" id="issue-6550">
-<h2><span class="tier B">B</span>An enrolled remote worker exits for good after about 7 seconds of some network cuts, killing the step it was running</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-28T23:29:17.523Z">2026-12-28T23:29:17.523Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6550" rel="noopener">lab#6550</a></div>
 </article>
 <article class="item" id="issue-6489">
 <h2><span class="tier B">B</span>A factory that runs by itself gets a local serve that swamp starts and looks after</h2>
@@ -7350,7 +7382,63 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6574">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6581">
+<h2><span class="tier C">C</span>datastore setup extension refuses a re-run when .swamp.yaml gives the namespace as an expression</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-29T15:57:53.316Z">2026-12-29T15:57:53.316Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6581" rel="noopener">lab#6581</a></div>
+</article>
+<article class="item" id="issue-6580">
+<h2><span class="tier C">C</span>A behavior created offline in team mode can share its name with another, and then nobody can run that name</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-29T15:54:34.563Z">2026-12-29T15:54:34.563Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6580" rel="noopener">lab#6580</a></div>
+</article>
+<article class="item" id="issue-6556">
+<h2><span class="tier C">C</span>swamp search slows down as the workspace list grows: each search checks every registered workspace on disk</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-29T15:50:22.266Z">2026-12-29T15:50:22.266Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6556" rel="noopener">lab#6556</a></div>
+</article>
+<article class="item" id="issue-6578">
+<h2><span class="tier C">C</span>datastore sync --pull downloads nothing into a lazy S3 cache: the extension checks its lazy flag before loading it</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-29T15:37:02.113Z">2026-12-29T15:37:02.113Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6578" rel="noopener">lab#6578</a></div>
+</article>
+<article class="item" id="issue-6577">
+<h2><span class="tier C">C</span>Docs: the swamp start status line now says when Claude Code is waiting for you</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-29T15:35:44.113Z">2026-12-29T15:35:44.113Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6577" rel="noopener">lab#6577</a></div>
+</article>
+<article class="item" id="issue-6576">
+<h2><span class="tier C">C</span>Docs: the manual does not describe moving a datastore from one bucket to another</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-29T15:26:47.010Z">2026-12-29T15:26:47.010Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6576" rel="noopener">lab#6576</a></div>
+</article>
+<article class="item" id="issue-6575">
+<h2><span class="tier C">C</span>Docs: data get and data list --run only works with --workflow</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-29T15:17:53.572Z">2026-12-29T15:17:53.572Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6575" rel="noopener">lab#6575</a></div>
+</article>
+<article class="item" id="issue-6574">
 <h2><span class="tier C">C</span>An AI agent asked inside a workflow fails after the workflow resumes from an approval</h2>
 <p class="lede">Open issue</p>
 <div class="meta"><span><time datetime="2026-12-29T14:46:10.415Z">2026-12-29T14:46:10.415Z</time></span></div>
@@ -7382,22 +7470,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6571" rel="noopener">lab#6571</a></div>
 </article>
-<article class="item" id="issue-6570">
-<h2><span class="tier C">C</span>`datastore setup extension` from one bucket prefix to another uploads no history, yet reports success</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-29T14:00:28.538Z">2026-12-29T14:00:28.538Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6570" rel="noopener">lab#6570</a></div>
-</article>
-<article class="item" id="issue-6559">
-<h2><span class="tier C">C</span>Model and workflow searches check every registered workspace one by one, including ones whose folders no longer exist, so they slow down as the workspace list grows</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-29T03:52:31.391Z">2026-12-29T03:52:31.391Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6559" rel="noopener">lab#6559</a></div>
-</article>
 <article class="item" id="issue-6558">
 <h2><span class="tier C">C</span>Docs: data prune keeps extension workflows&#39; run reports, and refuses when a definition or workflow file is unreadable or missing</h2>
 <p class="lede">Open issue</p>
@@ -7413,14 +7485,6 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6557" rel="noopener">lab#6557</a></div>
-</article>
-<article class="item" id="issue-6556">
-<h2><span class="tier C">C</span>swamp search slows down as the workspace list grows: each search checks every registered workspace on disk</h2>
-<p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-29T01:51:53.664Z">2026-12-29T01:51:53.664Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6556" rel="noopener">lab#6556</a></div>
 </article>
 <article class="item" id="issue-6443">
 <h2><span class="tier C">C</span>Technical Question: Swamp Datastore Concurrency and Durability Guarantees</h2>
@@ -9295,13 +9359,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>1153 items across 1 source(s) in this window:
-5 critical, 882 notable, 23 routine,
-243 minor.</p>
-<ul><li><strong>issues</strong> — 1153</li></ul></section>
+<p>1161 items across 1 source(s) in this window:
+5 critical, 888 notable, 21 routine,
+247 minor.</p>
+<ul><li><strong>issues</strong> — 1161</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-29T15:03:15.244Z">2026-12-29T15:03:15.244Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-29T16:03:02.649Z">2026-12-29T16:03:02.649Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

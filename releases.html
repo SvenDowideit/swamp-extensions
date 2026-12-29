@@ -300,7 +300,7 @@ footer .ver{color:var(--acc)}
 <li>The suggested query leaves out <code>--version</code> and <code>--type</code>, so it can list more than was asked for.</li>
 <li>For the id of a behavior&#39;s</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/data/guide.md" rel="noopener">.claude/skills/swamp/references/data/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/data-query.md" rel="noopener">design/enablers/data-query.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/data/guide.md" rel="noopener">.claude/skills/swamp/references/data/guide.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261229.151001.0-sha.35aa0ce4" rel="noopener">release v20261229.151001.0-sha.35aa0ce4</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/35aa0ce4f0f8b6d5ae2570db2d6e6a72512719c0" rel="noopener">35aa0ce4</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4678" rel="noopener">#4678</a>𝗔 <a href="https://swamp-club.com/lab/6562" rel="noopener">lab#6562</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261229-144933-0-sha-f569a2c0">
@@ -13922,7 +13922,113 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/contributing/startup-benchmarks.md" rel="noopener">contributing/startup-benchmarks.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261201.225246.0-sha.958c8108" rel="noopener">release v20261201.225246.0-sha.958c8108</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/958c81080154e72c02a74f2e9ee0269020596d2f" rel="noopener">958c8108</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4094" rel="noopener">#4094</a>𝗔 <a href="https://swamp-club.com/lab/5254" rel="noopener">lab#5254</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261229-195003-0-sha-19e88cd6">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261229-204043-0-sha-0a7b6d28">
+<h2><span class="tier C">C</span>swamp 20261229.204043.0-sha.0a7b6d28</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-29T20:46:25Z">2026-12-29T20:46:25Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(worker): swamp worker list shows the event sources each worker runs (swamp-club#6594) (#4700)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p><code>swamp worker list</code> now shows which event sources each remote worker runs. Before, only serve&#39;s admin health told where a placed source was. Fixes swamp-club#6594; follows #4696.</p>
+<ul>
+<li><strong>Table:</strong> an <code>EVENT SOURCES</code> column, only when a listed worker runs a source.</li>
+<li><strong><code>--json</code>:</strong> <code>eventSources</code> on every worker, <code>[]</code> for none. It is left out when the serve is too old to send it.</li>
+<li><strong>Record:</strong> the names are kept in the worker&#39;s record, so the list is the same with and without <code>--server</code>. A disconnect clears them, and so does the next serve&#39;s start after a serve was killed.</li>
+<li><strong>Repair:</strong> every status write carries the whole list, so a failed write is mended by the next one. Serve also rewrites its own record when a pull brings back an older list.</li>
+</ul>
+<h4 class="body-h">Worth knowing in review</h4>
+<ul>
+<li>After a cut connection the list can stop naming a source up to 60 s before the worker has stopped it. Health&#39;s <code>waitingFor</code> covers that time.</li>
+<li>The names are visible to anyone who may list workers.</li>
+<li>The table&#39;s columns now depend on the data. Scripts should read <code>--json</code>.</li>
+<li>UAT parsed <code>worker list --json</code> strictly and would have refused the new key; swamp-club/swamp-uat#1349 fixes that and is merged.</li>
+</ul>
+<h4 class="body-h">Test Plan</h4>
+<ul>
+<li>Unit and property tests for the worker record, the gateway&#39;s writes, the boot sweep, the list and its rendering.</li>
+<li>Integration tests with real workers: a drain, a c</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261229.204043.0-sha.0a7b6d28" rel="noopener">release v20261229.204043.0-sha.0a7b6d28</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/0a7b6d28" rel="noopener">0a7b6d28</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4700" rel="noopener">#4700</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4696" rel="noopener">#4696</a>𝗔 <a href="https://swamp-club.com/lab/6594" rel="noopener">lab#6594</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261229-201607-0-sha-89f5246c">
+<h2><span class="tier C">C</span>swamp 20261229.201607.0-sha.89f5246c</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-29T20:21:45Z">2026-12-29T20:21:45Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(datastore): a namespace migration no longer leaves a second copy of every older record in data queries (swamp-club#6571) (#4699)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Fixes swamp-club#6571.</p>
+<p>After <code>datastore namespace migrate</code> or <code>namespace unset --migrate</code>, <code>data query</code> returned every older record twice: once under the new namespace and once under the one the repository had left. The old copy also stayed marked latest, so counts were wrong and <code>data.latest(&#39;*:…&#39;)</code> was ambiguous. Backfill, stale-row filtering and doctor only read the current namespace, so nothing removed the old catalog rows.</p>
+<ul>
+<li><code>createCatalogStore</code> now drops the rows of any namespace that is neither the repository&#39;s own nor recorded by <code>datastore catalog pull</code>. The next read rebuilds the current namespace from disk.</li>
+<li>Catalogs that already hold duplicates, including those in other checkouts, are corrected on their next command.</li>
+<li>Rows go in batches of 5,000 so other processes are not kept waiting for the write lock. An interrupted drop is finished by the next open.</li>
+<li>A catalog that is read-only or stays locked opens with a warning, and a later command drops the rows.</li>
+<li>Only index rows are removed, never data files. Pulled rows and pending writes are kept, and format 3 catalogs are left alone.</li>
+</ul>
+<p><code>worker_token_namespace_scope_test.ts</code> used this bug as its setup. It now writes the old row back itself, and still fails if the namespace scope is removed from worker token list or reveal.</p>
+<h4 class="body-h">Known limits</h4>
+<ul>
+<li>Switchi</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261229.201607.0-sha.89f5246c" rel="noopener">release v20261229.201607.0-sha.89f5246c</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/89f5246c" rel="noopener">89f5246c</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4699" rel="noopener">#4699</a>𝗔 <a href="https://swamp-club.com/lab/6571" rel="noopener">lab#6571</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261229-200658-0-sha-0cda1e8d">
+<h2><span class="tier C">C</span>swamp 20261229.200658.0-sha.0cda1e8d</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-29T20:15:49Z">2026-12-29T20:15:49Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(datastore): run logs survive namespace migrate, and setup carries the repository&#39;s own token secrets from a bucket&#39;s root (swamp-club#6595, swamp-club#6596, swamp-club#6597) (#4698)</li>
+</ul>
+<p>Fixes swamp-club#6595, swamp-club#6596 and swamp-club#6597.</p>
+<h4 class="body-h">The problems</h4>
+<p><strong>Run logs (6595).</strong> A record names its log by a path in the checkout. On a repo-local datastore, <code>namespace migrate</code> moved the logs along with the records, so logs of earlier runs could no longer be read. One run after a migrate then left a log where the reverse migration writes, and <code>namespace unset --migrate</code> refused.</p>
+<p><strong>Token secrets (6596).</strong> Tokens minted before a namespace was set keep their secrets at the bucket&#39;s root until a token command or serve carries them. Moving off the bucket before that lost them without a word, and <code>access token reveal</code> then failed.</p>
+<p><strong>Follow-ups (6597).</strong> Small points from the reviews of #4692.</p>
+<h4 class="body-h">What changes</h4>
+<ul>
+<li><code>namespace migrate</code> leaves run logs in the checkout in both directions and does not count them as data. Running it again with <code>--confirm</code> puts back logs an earlier version moved.</li>
+<li><code>datastore setup</code> carries a secret from the bucket&#39;s root when this repository&#39;s token records claim it. A server token&#39;s secret must match the fingerprint in its record, because the root can belong to another project.</li>
+<li>Other control-plane keys at the root stay, and <code>control_plane_left_behind</code> counts them. A carried pending run would execute.</li>
+<li>Any error from resolving t</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261229.200658.0-sha.0cda1e8d" rel="noopener">release v20261229.200658.0-sha.0cda1e8d</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/0cda1e8d" rel="noopener">0cda1e8d</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4698" rel="noopener">#4698</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4692" rel="noopener">#4692</a>𝗔 <a href="https://swamp-club.com/lab/6595" rel="noopener">lab#6595</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261229-195910-0-sha-b67fa89e">
+<h2><span class="tier C">C</span>swamp 20261229.195910.0-sha.b67fa89e</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-29T20:04:42Z">2026-12-29T20:04:42Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(serve): a signal held for a busy run starts the next run as soon as serve ends that run, also after a resume, a reject or a cancel (swamp-club#6600) (#4697)</li>
+</ul>
+<p>Fixes swamp-club#6600.</p>
+<h4 class="body-h">The problem</h4>
+<p>A signal that arrives while its item&#39;s run is busy is held, and starts the item&#39;s next run once that run ends. Only the run&#39;s original launch did that. A run that had suspended ends later, and nothing then started the held signal. It waited up to 10 minutes for the sweep, or for the item&#39;s next signal with the sweep off.</p>
+<p>The issue reports this for resumed runs. It also happened when a suspended run was rejected or cancelled.</p>
+<h4 class="body-h">What changes</h4>
+<ul>
+<li>When serve ends a run, it starts the signal held for that run at once: after a resume (by a signal, an approval, a timed-out wait or by hand), after serve continues an interrupted run, and after a reject or cancel while suspended.</li>
+<li>The checks are the launch path&#39;s own, now shared: the run is over, its record is committed and, where it applies, confirmed replicated, and it was not cut off by a serve shutdown. A run that suspends again keeps its item and the held signal.</li>
+<li><code>design/enablers/signals.md</code> and the skill&#39;s workflow reference say what still waits.</li>
+</ul>
+<h4 class="body-h">Limits</h4>
+<ul>
+<li>A run ended by a local command or another serve instance still leaves the held signal to the sweep, or to the item&#39;s next signal with the sweep off.</li>
+<li>After a reject or cancel the start does not delay the reply. If serve stops right then, the signal</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261229.195910.0-sha.b67fa89e" rel="noopener">release v20261229.195910.0-sha.b67fa89e</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/b67fa89e" rel="noopener">b67fa89e</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4697" rel="noopener">#4697</a>𝗔 <a href="https://swamp-club.com/lab/6600" rel="noopener">lab#6600</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261229-195003-0-sha-19e88cd6">
 <h2><span class="tier C">C</span>swamp 20261229.195003.0-sha.19e88cd6</h2>
 <p class="lede">Change (untyped) · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-29T19:58:49Z">2026-12-29T19:58:49Z</time></span></div>
@@ -14813,13 +14919,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261202.215009.0-sha.1af75aef" rel="noopener">release v20261202.215009.0-sha.1af75aef</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5341" rel="noopener">#5341</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5342" rel="noopener">#5342</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>593 items across 1 source(s) in this window:
+<p>597 items across 1 source(s) in this window:
 1 critical, 547 notable, 11 routine,
-34 minor.</p>
-<ul><li><strong>fix</strong> — 340</li><li><strong>feat</strong> — 208</li><li><strong>docs</strong> — 15</li><li><strong>perf</strong> — 9</li><li><strong>changes</strong> — 9</li><li><strong>test</strong> — 9</li></ul></section>
+38 minor.</p>
+<ul><li><strong>fix</strong> — 340</li><li><strong>feat</strong> — 208</li><li><strong>docs</strong> — 15</li><li><strong>changes</strong> — 13</li><li><strong>perf</strong> — 9</li><li><strong>test</strong> — 9</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-29T20:02:40.818Z">2026-12-29T20:02:40.818Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-29T21:02:17.707Z">2026-12-29T21:02:17.707Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

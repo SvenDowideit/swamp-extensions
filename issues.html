@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6664"><span class="tier A">A</span>Event sources: let a source stop for good when starting it a</a><a href="#issue-6663"><span class="tier A">A</span>Swamp AI agent: temperature, topP and seed for an agent</a><a href="#issue-6655"><span class="tier A">A</span>Factory heal: dismiss stuck items that no checkout knows any</a><a href="#issue-6626"><span class="tier A">A</span>serve: swamp serve --via-host opts one command in to serving</a><a href="#issue-6662"><span class="tier A">A</span>Cancel trusts another host&#39;s clock, and its warning about th</a><a href="#issue-6666"><span class="tier A">A</span>OTEL_TRACES_EXPORTER and OTEL_LOGS_EXPORTER only accept lowe</a><a href="#issue-6646"><span class="tier A">A</span>`OTEL_TRACES_EXPORTER=none` does not disable trace export wh</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6668"><span class="tier A">A</span>Factory decision: a replaced decider&#39;s old answer still coun</a><a href="#issue-6670"><span class="tier A">A</span>@swamp/rabbitmq: stop for good on errors only an operator ca</a><a href="#issue-6664"><span class="tier A">A</span>Event sources: let a source stop for good when starting it a</a><a href="#issue-6663"><span class="tier A">A</span>Swamp AI agent: temperature, topP and seed for an agent</a><a href="#issue-6655"><span class="tier A">A</span>Factory heal: dismiss stuck items that no checkout knows any</a><a href="#issue-6626"><span class="tier A">A</span>serve: swamp serve --via-host opts one command in to serving</a><a href="#issue-6662"><span class="tier A">A</span>Cancel trusts another host&#39;s clock, and its warning about th</a></aside><div>
 
 <article class="item" id="issue-6104">
 <h2><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository configuration and security model pages</h2>
@@ -109,6 +109,22 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
 </article>
+<article class="item" id="issue-6668">
+<h2><span class="tier A">A</span>Factory decision: a replaced decider&#39;s old answer still counts</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-30T18:54:08.177Z">2026-12-30T18:54:08.177Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6668" rel="noopener">lab#6668</a></div>
+</article>
+<article class="item" id="issue-6670">
+<h2><span class="tier A">A</span>@swamp/rabbitmq: stop for good on errors only an operator can fix, instead of retrying</h2>
+<p class="lede">Shipped feature</p>
+<div class="meta"><span><time datetime="2026-12-30T18:48:12.846Z">2026-12-30T18:48:12.846Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6670" rel="noopener">lab#6670</a></div>
+</article>
 <article class="item" id="issue-6664">
 <h2><span class="tier A">A</span>Event sources: let a source stop for good when starting it again cannot help</h2>
 <p class="lede">Shipped feature</p>
@@ -149,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6662" rel="noopener">lab#6662</a></div>
 </article>
-<article class="item" id="issue-6666">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6666">
 <h2><span class="tier A">A</span>OTEL_TRACES_EXPORTER and OTEL_LOGS_EXPORTER only accept lowercase names, so NONE still exports</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-30T17:05:50.026Z">2026-12-30T17:05:50.026Z</time></span></div>
@@ -165,7 +181,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6646" rel="noopener">lab#6646</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6621">
+<article class="item" id="issue-6621">
 <h2><span class="tier A">A</span>New extension @swamp/rabbitmq: start workflows from RabbitMQ queues (event source)</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-30T16:41:22.796Z">2026-12-30T16:41:22.796Z</time></span></div>
@@ -7856,11 +7872,19 @@ footer .ver{color:var(--acc)}
 </article>
 <article class="item" id="issue-6627">
 <h2><span class="tier B">B</span>Docs: serving a repo through a serve host with swamp serve --via-host, and what changes for existing hosts</h2>
-<p class="lede">Issue triaged</p>
-<div class="meta"><span><time datetime="2026-12-30T17:58:04.207Z">2026-12-30T17:58:04.207Z</time></span></div>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-30T18:59:15.956Z">2026-12-30T18:59:15.956Z</time></span></div>
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6627" rel="noopener">lab#6627</a></div>
+</article>
+<article class="item" id="issue-6671">
+<h2><span class="tier B">B</span>Swamp AI agent: see how an agent got to its answer</h2>
+<p class="lede">Issue in_progress</p>
+<div class="meta"><span><time datetime="2026-12-30T18:27:44.779Z">2026-12-30T18:27:44.779Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6671" rel="noopener">lab#6671</a></div>
 </article>
 <article class="item" id="issue-6424">
 <h2><span class="tier B">B</span>A remote worker or workflow-run client never notices a connection that dies silently, and sits stuck</h2>
@@ -7982,13 +8006,21 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5222" rel="noopener">lab#5222</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6668">
-<h2><span class="tier C">C</span>Factory decision: a replaced decider&#39;s old answer still counts</h2>
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="issue-6674">
+<h2><span class="tier C">C</span>Factory kit: five small fixes for the next release</h2>
 <p class="lede">Open issue</p>
-<div class="meta"><span><time datetime="2026-12-30T17:27:19.984Z">2026-12-30T17:27:19.984Z</time></span></div>
+<div class="meta"><span><time datetime="2026-12-30T18:56:13.433Z">2026-12-30T18:56:13.433Z</time></span></div>
 
 
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6668" rel="noopener">lab#6668</a></div>
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6674" rel="noopener">lab#6674</a></div>
+</article>
+<article class="item" id="issue-6673">
+<h2><span class="tier C">C</span>Docs: a reference page for the swamp serve workspace commands</h2>
+<p class="lede">Open issue</p>
+<div class="meta"><span><time datetime="2026-12-30T18:46:15.762Z">2026-12-30T18:46:15.762Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6673" rel="noopener">lab#6673</a></div>
 </article>
 <article class="item" id="issue-6665">
 <h2><span class="tier C">C</span>Docs: README, swamp skill and manual reference say OTEL_TRACES_EXPORTER=console prints to stderr, but spans go to stdout</h2>
@@ -9911,13 +9943,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5261" rel="noopener">lab#5261</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>1230 items across 1 source(s) in this window:
-5 critical, 968 notable, 16 routine,
-241 minor.</p>
-<ul><li><strong>issues</strong> — 1230</li></ul></section>
+<p>1234 items across 1 source(s) in this window:
+5 critical, 970 notable, 17 routine,
+242 minor.</p>
+<ul><li><strong>issues</strong> — 1234</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-30T18:02:52.148Z">2026-12-30T18:02:52.148Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-30T19:02:20.667Z">2026-12-30T19:02:20.667Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

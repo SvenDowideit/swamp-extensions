@@ -122,7 +122,7 @@ footer .ver{color:var(--acc)}
 <li><strong><code>--state</code> returns more rows</strong> in a repo that has such behaviors.</li>
 <li>Aga</li>
 </ul></div>
-
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/behavior/lifecycles.md" rel="noopener">.claude/skills/swamp/references/behavior/lifecycles.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/behavior/references/direct-execution.md" rel="noopener">.claude/skills/swamp/references/behavior/references/direct-execution.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/references/direct-execution.md" rel="noopener">.claude/skills/swamp/references/workflow/references/direct-execution.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/README.md" rel="noopener">README.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/contributing/behavior-search-benchmark.md" rel="noopener">contributing/behavior-search-benchmark.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/cross-workspace-behavior-search.md" rel="noopener">design/enablers/cross-workspace-behavior-search.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/lifecycle-state-search.md" rel="noopener">design/enablers/lifecycle-state-search.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/lifecycle-timers-triggers.md" rel="noopener">design/enablers/lifecycle-timers-triggers.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261230.033656.0-sha.fdde27b1" rel="noopener">release v20261230.033656.0-sha.fdde27b1</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/fdde27b1e173ffff50f94a342a0a5af3444a5bfd" rel="noopener">fdde27b1</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4717" rel="noopener">#4717</a>𝗔 <a href="https://swamp-club.com/lab/6152" rel="noopener">lab#6152</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261230-031356-0-sha-f098aebc">
@@ -140,7 +140,7 @@ footer .ver{color:var(--acc)}
 <li><strong>Cancel.</strong> <code>workflow cancel</code> and <code>behavior cancel</code> never signal a pid from another container or host. A live run in another container is refused, with when to try again. It used to be reported cancelled while it kept running. <code>behavior cancel --all</code> cancels the rest and lists it under <code>notCancelled</code>.</li>
 <li><strong>Serve.</strong> A run and its step outputs are settled together. A new pass on the existing pending-replay sweep settles an owner that ages out after boot, without another restart. Serve can continue the runs</li>
 </ul></div>
-
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/behavior/reference.md" rel="noopener">.claude/skills/swamp/references/behavior/reference.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/reference.md" rel="noopener">.claude/skills/swamp/references/workflow/reference.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/run-tracker.md" rel="noopener">design/enablers/run-tracker.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/serve.md" rel="noopener">design/primitives/serve.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/workflows.md" rel="noopener">design/primitives/workflows.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261230.031356.0-sha.f098aebc" rel="noopener">release v20261230.031356.0-sha.f098aebc</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/f098aebc50b7c6eaf9be03fb0735ff306f00f4f1" rel="noopener">f098aebc</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4716" rel="noopener">#4716</a>𝗔 <a href="https://swamp-club.com/lab/6628" rel="noopener">lab#6628</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261230-014641-0-sha-eb1a53d2">
@@ -165,7 +165,7 @@ footer .ver{color:var(--acc)}
 <li><strong>Serve may not start</strong> if one of these variables holds <code>yes</code>, <code>on</code>, a typo, or a non-number for a limit. To find out first, run the new version&#39;s <code>swamp serve check-config</code> with the server&#39;s environment.</li>
 <li><strong>A setting may turn on</strong> if its variable is <code>TRUE</code> or <code>True</code>, which used to mean off, or is blank while <code>serve.yaml</code> turn</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/serve/guide.md" rel="noopener">.claude/skills/swamp/references/serve/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/serve.md" rel="noopener">design/primitives/serve.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/serve/guide.md" rel="noopener">.claude/skills/swamp/references/serve/guide.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261230.014641.0-sha.eb1a53d2" rel="noopener">release v20261230.014641.0-sha.eb1a53d2</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/eb1a53d2b8d3efc555bbf8faaa43265f824b6f7e" rel="noopener">eb1a53d2</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4715" rel="noopener">#4715</a>𝗔 <a href="https://swamp-club.com/lab/6642" rel="noopener">lab#6642</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261230-010257-0-sha-8a5f07ff">
@@ -189,7 +189,7 @@ footer .ver{color:var(--acc)}
 </ul>
 <h4 class="body-h">Upgrading</h4>
 <p>Each</p></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/behavior/reference.md" rel="noopener">.claude/skills/swamp/references/behavior/reference.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/behavior/references/troubleshooting.md" rel="noopener">.claude/skills/swamp/references/behavior/references/troubleshooting.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/data/guide.md" rel="noopener">.claude/skills/swamp/references/data/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/factory/references/catalog.md" rel="noopener">.claude/skills/swamp/references/factory/references/catalog.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/factory/references/operations.md" rel="noopener">.claude/skills/swamp/references/factory/references/operations.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastores.md" rel="noopener">design/enablers/datastores.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/behavior/references/troubleshooting.md" rel="noopener">.claude/skills/swamp/references/behavior/references/troubleshooting.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/data/guide.md" rel="noopener">.claude/skills/swamp/references/data/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/factory/references/catalog.md" rel="noopener">.claude/skills/swamp/references/factory/references/catalog.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/factory/references/operations.md" rel="noopener">.claude/skills/swamp/references/factory/references/operations.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastores.md" rel="noopener">design/enablers/datastores.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261230.010257.0-sha.8a5f07ff" rel="noopener">release v20261230.010257.0-sha.8a5f07ff</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/8a5f07ffe6d8dcdb1e14726bf865129054c265d8" rel="noopener">8a5f07ff</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4714" rel="noopener">#4714</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/6617" rel="noopener">#6617</a>𝗔 <a href="https://swamp-club.com/lab/6615" rel="noopener">lab#6615</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261230-005530-0-sha-d20e2af8">
@@ -473,7 +473,7 @@ footer .ver{color:var(--acc)}
 <ul>
 <li>Every commit that gives a behavior a name is checked against all behaviors when it lands: direct, through serve, offline work sent later, recovery after a kill, and adoption of <code>models/</code> files</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/README.md" rel="noopener">README.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/expressions.md" rel="noopener">design/enablers/expressions.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/lifecycle-timers-triggers.md" rel="noopener">design/enablers/lifecycle-timers-triggers.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/expressions.md" rel="noopener">design/enablers/expressions.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261229.210929.0-sha.0b09bb1e" rel="noopener">release v20261229.210929.0-sha.0b09bb1e</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/0b09bb1e63fe613bccb657219b66775681f840f1" rel="noopener">0b09bb1e</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4701" rel="noopener">#4701</a>𝗔 <a href="https://swamp-club.com/lab/6580" rel="noopener">lab#6580</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261229-204043-0-sha-0a7b6d28">
@@ -785,7 +785,7 @@ footer .ver{color:var(--acc)}
 <li><strong>Runs that relied on remembered values lose them.</strong> Giving all global arguments once and only some of them later used to keep the rest while the given values matched. The rest are now dropped, required ones included, as already happened when a value changed. Give every global argument the method needs on each run.</li>
 <li><strong>Serve:</strong> leaving out a stored global argument now changes the definition, so it needs <code>write</code> on it. A cal</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/behavior/references/direct-execution.md" rel="noopener">.claude/skills/swamp/references/behavior/references/direct-execution.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/references/direct-execution.md" rel="noopener">.claude/skills/swamp/references/workflow/references/direct-execution.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261229.173551.0-sha.3fe91ac1" rel="noopener">release v20261229.173551.0-sha.3fe91ac1</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/3fe91ac1500c1ceb63952e2a9ef182a92b58a6b6" rel="noopener">3fe91ac1</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4689" rel="noopener">#4689</a>𝗔 <a href="https://swamp-club.com/lab/6572" rel="noopener">lab#6572</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261229-173012-0-sha-7ab41193">
@@ -1173,7 +1173,7 @@ footer .ver{color:var(--acc)}
 <li>Reproduction with the abort forced into the gap: the background process was killed every time before, and in 0 of 1,200 runs on macOS and 0 of 1,400 on Linux with the fix.</li>
 <li>New tests</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/primitives/workflows.md" rel="noopener">design/primitives/workflows.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261229.011819.0-sha.06e28c11" rel="noopener">release v20261229.011819.0-sha.06e28c11</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/06e28c11e4c442c8725586545af383c0e23c8947" rel="noopener">06e28c11</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4669" rel="noopener">#4669</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/2684" rel="noopener">#2684</a>𝗔 <a href="https://swamp-club.com/lab/6515" rel="noopener">lab#6515</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261229-005207-0-sha-8dad9fda">
@@ -1710,7 +1710,7 @@ footer .ver{color:var(--acc)}
 <li><code>FileSystemControlPlaneStore.list</code> no longer returns empty when a subdirectory disappears while it is being read.</li>
 </ul>
 <p><strong>Behavior change:</strong> a retry under an idempotency key sent more than 7 days after the item&#39;s last run ended starts a new run, instead of being answered as a duplicate.</p></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/workflow/reference.md" rel="noopener">.claude/skills/swamp/references/workflow/reference.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261228.190117.0-sha.0ab6df48" rel="noopener">release v20261228.190117.0-sha.0ab6df48</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/0ab6df483674cb0e482227d105ac25c3ac1e3a8b" rel="noopener">0ab6df48</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4648" rel="noopener">#4648</a>𝗔 <a href="https://swamp-club.com/lab/6497" rel="noopener">lab#6497</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261228-185457-0-sha-2a06d5a3">
@@ -3455,7 +3455,7 @@ footer .ver{color:var(--acc)}
 <ul>
 <li>Real commands over a v3 commit that fails and one that la</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/run-tracker.md" rel="noopener">design/enablers/run-tracker.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261223.160450.0-sha.5760f2e6" rel="noopener">release v20261223.160450.0-sha.5760f2e6</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/5760f2e6c41d38fee1b02b7f68de80f934e449fe" rel="noopener">5760f2e6</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4583" rel="noopener">#4583</a>𝗔 <a href="https://swamp-club.com/lab/6346" rel="noopener">lab#6346</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261223-154017-0-sha-1b434ea3">
@@ -4074,7 +4074,7 @@ footer .ver{color:var(--acc)}
 <ul>
 <li>Unit and prop</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/behavior/lifecycles.md" rel="noopener">.claude/skills/swamp/references/behavior/lifecycles.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261222.230429.0-sha.3d5ab894" rel="noopener">release v20261222.230429.0-sha.3d5ab894</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/3d5ab894c4a725fd47cbd46d8caca4bb686cb31a" rel="noopener">3d5ab894</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4558" rel="noopener">#4558</a>𝗔 <a href="https://swamp-club.com/lab/6277" rel="noopener">lab#6277</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261222-225829-0-sha-e4b5f2dd">
@@ -4697,7 +4697,7 @@ footer .ver{color:var(--acc)}
 <li>Command-surface snapshots regenerated; every difference is the repeatable argument or the two new examples.</li>
 <li>Reproduction rerun on a compiled binary for all four spe</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/behavior/guide.md" rel="noopener">.claude/skills/swamp/references/behavior/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/cross-workspace-behavior-search.md" rel="noopener">design/enablers/cross-workspace-behavior-search.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/behavior/guide.md" rel="noopener">.claude/skills/swamp/references/behavior/guide.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261222.015721.0-sha.e02633a6" rel="noopener">release v20261222.015721.0-sha.e02633a6</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/e02633a63c620e4c21f50f0dbfdcfbf2c04a2603" rel="noopener">e02633a6</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4534" rel="noopener">#4534</a>𝗔 <a href="https://swamp-club.com/lab/5501" rel="noopener">lab#5501</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261222-012948-0-sha-e7787f9f">
@@ -7063,7 +7063,7 @@ footer .ver{color:var(--acc)}
 <ul>
 <li>verify-bui</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/lifecycle-state-search.md" rel="noopener">design/enablers/lifecycle-state-search.md</a></div>
+
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261216.112751.0-sha.bbd89bc8" rel="noopener">release v20261216.112751.0-sha.bbd89bc8</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/bbd89bc8fea1dfe00fa1a75bafd5726437f07f40" rel="noopener">bbd89bc8</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4412" rel="noopener">#4412</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5926" rel="noopener">#5926</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5939" rel="noopener">#5939</a>𝗔 <a href="https://swamp-club.com/lab/5821" rel="noopener">lab#5821</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261216-024358-0-sha-21f19c6d">
@@ -15332,7 +15332,7 @@ footer .ver{color:var(--acc)}
 <ul><li><strong>fix</strong> — 362</li><li><strong>feat</strong> — 214</li><li><strong>docs</strong> — 16</li><li><strong>perf</strong> — 9</li><li><strong>test</strong> — 9</li><li><strong>chore</strong> — 1</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-30T04:02:53.100Z">2026-12-30T04:02:53.100Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-30T05:02:59.415Z">2026-12-30T05:02:59.415Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

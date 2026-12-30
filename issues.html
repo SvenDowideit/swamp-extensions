@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html">Releases</a><a href="issues.html" class="active">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6618"><span class="tier A">A</span>A run with a new global argument on a behavior made by &#39;beha</a><a href="#issue-6152"><span class="tier A">A</span>behavior search --state: decide whether behaviors created by</a><a href="#issue-6645"><span class="tier A">A</span>AI agent: keep answers for minutes or not at all, and stop s</a><a href="#issue-6628"><span class="tier A">A</span>Run tracker: a live run is interrupted by another container </a><a href="#issue-6613"><span class="tier A">A</span>Swamp AI agent: evals, test cases with checks for an agent</a><a href="#issue-6617"><span class="tier A">A</span>swamp advises &#39;data prune&#39; for data whose behavior is missin</a><a href="#issue-6615"><span class="tier A">A</span>A refused offline create leaves a file that makes later runs</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#issue-6104"><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository conf</a><a href="#issue-6160"><span class="tier S">S</span>Docs: document the reject-repeats webhook setting in the man</a><a href="#issue-6020"><span class="tier S">S</span>Docs: the worker security and extension trust pages claim pr</a><a href="#issue-5854"><span class="tier S">S</span>swamp image: build on the swamp-club golden base so OS secur</a><a href="#issue-4845"><span class="tier S">S</span>@swamp/cve/http2shell: old mainline RHEL 9 libbrotli z-strea</a><a href="#issue-6652"><span class="tier A">A</span>Reads fail when the v3 outbox file is damaged, and follow-up</a><a href="#issue-6618"><span class="tier A">A</span>A run with a new global argument on a behavior made by &#39;beha</a><a href="#issue-6152"><span class="tier A">A</span>behavior search --state: decide whether behaviors created by</a><a href="#issue-6645"><span class="tier A">A</span>AI agent: keep answers for minutes or not at all, and stop s</a><a href="#issue-6628"><span class="tier A">A</span>Run tracker: a live run is interrupted by another container </a><a href="#issue-6613"><span class="tier A">A</span>Swamp AI agent: evals, test cases with checks for an agent</a><a href="#issue-6617"><span class="tier A">A</span>swamp advises &#39;data prune&#39; for data whose behavior is missin</a></aside><div>
 
 <article class="item" id="issue-6104">
 <h2><span class="tier S">S</span>Docs: describe extensionInstallPolicy in the repository configuration and security model pages</h2>
@@ -108,6 +108,14 @@ footer .ver{color:var(--acc)}
 
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/4845" rel="noopener">lab#4845</a></div>
+</article>
+<article class="item" id="issue-6652">
+<h2><span class="tier A">A</span>Reads fail when the v3 outbox file is damaged, and follow-ups to refused creates and prune</h2>
+<p class="lede">Shipped bug fix</p>
+<div class="meta"><span><time datetime="2026-12-30T12:25:30.164Z">2026-12-30T12:25:30.164Z</time></span></div>
+
+
+<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6652" rel="noopener">lab#6652</a></div>
 </article>
 <article class="item" id="issue-6618">
 <h2><span class="tier A">A</span>A run with a new global argument on a behavior made by &#39;behavior create&#39; saves the value where nothing reads it</h2>
@@ -157,7 +165,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6617" rel="noopener">lab#6617</a></div>
 </article>
-<article class="item" id="issue-6615">
+<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6615">
 <h2><span class="tier A">A</span>A refused offline create leaves a file that makes later runs fail, or land data under a behavior that doesn&#39;t exist</h2>
 <p class="lede">Shipped bug fix</p>
 <div class="meta"><span><time datetime="2026-12-30T01:03:09.293Z">2026-12-30T01:03:09.293Z</time></span></div>
@@ -165,7 +173,7 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/6615" rel="noopener">lab#6615</a></div>
 </article>
-<section class="tail"><h2>Other notable changes</h2><article class="item" id="issue-6625">
+<article class="item" id="issue-6625">
 <h2><span class="tier A">A</span>serve host: the host record, logs, status, stop and console work without the gate, and a host.yaml with root: keeps working</h2>
 <p class="lede">Shipped feature</p>
 <div class="meta"><span><time datetime="2026-12-30T00:55:27.717Z">2026-12-30T00:55:27.717Z</time></span></div>
@@ -7702,14 +7710,6 @@ footer .ver{color:var(--acc)}
 
 <div class="refs">𝗔 <a href="https://swamp-club.com/lab/5252" rel="noopener">lab#5252</a></div>
 </article>
-<article class="item" id="issue-6652">
-<h2><span class="tier B">B</span>Reads fail when the v3 outbox file is damaged, and follow-ups to refused creates and prune</h2>
-<p class="lede">Issue in_progress</p>
-<div class="meta"><span><time datetime="2026-12-30T11:27:38.274Z">2026-12-30T11:27:38.274Z</time></span></div>
-
-
-<div class="refs">𝗔 <a href="https://swamp-club.com/lab/6652" rel="noopener">lab#6652</a></div>
-</article>
 <article class="item" id="issue-6650">
 <h2><span class="tier B">B</span>swamp-ai-agent: AI Gateway, OpenRouter and other OpenAI-compatible servers, and local models</h2>
 <p class="lede">Issue in_progress</p>
@@ -9856,12 +9856,12 @@ footer .ver{color:var(--acc)}
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
 <p>1223 items across 1 source(s) in this window:
-5 critical, 949 notable, 15 routine,
+5 critical, 950 notable, 14 routine,
 254 minor.</p>
 <ul><li><strong>issues</strong> — 1223</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-30T12:02:10.194Z">2026-12-30T12:02:10.194Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-30T13:02:20.308Z">2026-12-30T13:02:20.308Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

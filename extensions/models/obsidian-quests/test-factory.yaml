@@ -29,15 +29,16 @@ tests:
         run: |
           swamp data get tf-quests catalogue --json | jq -e '
             .content.source == "builtin"
-            and (.content.deeds | length) == 12
-            and .content.xpAvailable == 2050
+            and (.content.deeds | length) == 62
+            and .content.xpAvailable == 10160
             and all(.content.deeds[]; (.check | length) > 0 and .threshold > 0 and .xp > 0)
+            and all(.content.deeds[]; (.knowledge | length) > 40 and (.docs | test("^https://(obsidian\\.md/help/|publish\\.obsidian\\.md/)")))
           '
         expect: { exitCode: 0 }
-      - name: the-five-paths-are-represented
+      - name: the-fifteen-paths-are-represented
         run: |
           swamp data get tf-quests catalogue --json | jq -e '
-            [.content.deeds[].tier] | unique | length == 5
+            [.content.deeds[].tier] | unique | length == 15
           '
         expect: { exitCode: 0 }
 

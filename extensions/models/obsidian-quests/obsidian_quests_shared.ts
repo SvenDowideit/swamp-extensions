@@ -36,6 +36,18 @@ export const CHECK_IDS = [
   "link.orphan",
   "file.glob",
   "note.touchedSince",
+  "link.count",
+  "link.unresolved",
+  "note.outlinks",
+  "body.checkbox",
+  "body.heading",
+  "body.footnote",
+  "body.table",
+  "body.math",
+  "body.code",
+  "body.wordcount",
+  "file.extension",
+  "frontmatter.keys",
 ] as const;
 export type CheckId = typeof CHECK_IDS[number];
 
@@ -51,6 +63,10 @@ export type Deed = {
   title: string;
   /** Obsidian features this deed makes you use. */
   teaches: string[];
+  /** A fact about how Obsidian actually behaves, worth knowing on its own. */
+  knowledge: string;
+  /** Documentation for the feature, so the deed can be understood. */
+  docs: string;
   /** How to do it, in one or two sentences. */
   hint: string;
   /** One of {@link CHECK_IDS}. */
@@ -68,6 +84,13 @@ export type Deed = {
   /** `note.touchedSince`: number of days. */
   days?: number;
   /**
+   * Minimum per-note count for `note.outlinks`, `body.heading` and
+   * `body.wordcount`.
+   */
+  min?: number;
+  /** `file.extension`: comma-separated extensions, with or without the dot. */
+  extensions?: string;
+  /**
    * Compare against the percentage of notes rather than the raw count, so one
    * deed works on a 50-note vault and a 5,000-note one. `threshold` is then
    * 0-100.
@@ -80,6 +103,10 @@ export type QuestPath = {
   tier: number;
   title: string;
   description: string;
+  /** Why this path exists, in one idea worth remembering. */
+  knowledge: string;
+  /** Documentation for the path's theme. */
+  docs: string;
 };
 
 /** Result of evaluating one deed. */
@@ -88,6 +115,11 @@ export type CheckResult = {
   count: number;
   /** Notes, tags or files that make the count true (capped). */
   evidence: string[];
+  /**
+   * Size of the set the evidence was drawn from, when it is not `count` — a
+   * single summary string standing in for hundreds of links, for example.
+   */
+  total?: number;
 };
 
 /** A signature every check primitive implements. */
@@ -131,6 +163,23 @@ export type VaultScan = {
   truncated: boolean;
   /** Clock the scan started at, so checks that age notes stay deterministic. */
   now: number;
+  /** Vault-wide counters, computed once and reused by checks and the score. */
+  stats: VaultStats;
+};
+
+/** Vault-wide counters. */
+export type VaultStats = {
+  notes: number;
+  words: number;
+  links: number;
+  unresolvedLinks: number;
+  tags: number;
+  headings: number;
+  checkboxes: number;
+  embeds: number;
+  properties: number;
+  files: number;
+  media: number;
 };
 
 // ---------------------------------------------------------------------------
@@ -417,6 +466,155 @@ export function matchesAnyGlob(path: string, patterns: string[]): boolean {
   return patterns.some((pattern) => globToRegExp(pattern).test(path));
 }
 
+/**
+ * Count words the way a person would: runs of non-space characters, plus one
+ * per CJK character.
+ *
+ * A 5,000-character Chinese note is one "word" to a whitespace split, which
+ * would make every word-count deed unreachable in that vault.
+ */
+export function countWords(text: string): number {
+  const trimmed = stripCode(text).trim();
+  if (!trimmed) return 0;
+  const spaced = trimmed.split(/\s+/).length;
+  const cjk =
+    (trimmed.match(/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]/g) ??
+      [])
+      .length;
+  return spaced + cjk;
+}
+
+/**
+ * ATX headings (`#` at the start of a line, up to six).
+ *
+ * Fenced code is stripped first: `# comment` inside a bash block is not a
+ * heading, and without this a vault of code samples earns every heading deed.
+ */
+export function countHeadings(body: string): number {
+  let count = 0;
+  for (const line of stripCode(body).split("\n")) {
+    if (/^#{1,6}\s+\S/.test(line)) count++;
+  }
+  return count;
+}
+
+/** True when the body holds a markdown table (header row plus delimiter row). */
+export function hasTable(body: string): boolean {
+  // A table inside a code fence is an example, not a table.
+  const lines = stripCode(body).split("\n");
+  for (let i = 0; i < lines.length - 1; i++) {
+    if (
+      /^\s*\|.*\|\s*$/.test(lines[i]) &&
+      /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** True when the body holds inline (`$x$`) or block (`$$`) maths. */
+export function hasMath(body: string): boolean {
+  const source = stripCode(body);
+  return /\$\$[\s\S]+?\$\$/.test(source) ||
+    /(^|[^\\$])\$[^$\n]+\$/.test(source);
+}
+
+/** True when the body holds a footnote reference (`[^name]`). */
+export function hasFootnote(body: string): boolean {
+  // `[^abc]` in a regex inside a code fence is not a footnote.
+  return /\[\^[^\]\s]+\]/.test(stripCode(body));
+}
+
+/** True when the body holds a fenced code block that names a language. */
+export function hasLanguageCodeBlock(body: string): boolean {
+  return /^\s*```[A-Za-z0-9_+-]+\s*$/m.test(body);
+}
+
+/** Lower-case extension of a path, including the dot, or `""`. */
+export function extensionOf(path: string): string {
+  const name = path.slice(path.lastIndexOf("/") + 1);
+  const dot = name.lastIndexOf(".");
+  return dot <= 0 ? "" : name.slice(dot).toLowerCase();
+}
+
+/** Extensions treated as media (images, audio, video). */
+export const MEDIA_EXTENSIONS = [
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".gif",
+  ".webp",
+  ".svg",
+  ".avif",
+  ".bmp",
+  ".mp3",
+  ".m4a",
+  ".wav",
+  ".ogg",
+  ".opus",
+  ".flac",
+  ".mp4",
+  ".mov",
+  ".webm",
+  ".mkv",
+  ".pdf",
+];
+
+/** Count every stat a scan reports. */
+export function computeStats(
+  notes: Note[],
+  files: string[],
+): VaultStats {
+  let words = 0;
+  let links = 0;
+  let tags = 0;
+  let headings = 0;
+  let checkboxes = 0;
+  let embeds = 0;
+  const properties = new Set<string>();
+  for (const note of notes) {
+    words += countWords(note.body);
+    links += noteLinks(note).length;
+    tags += noteTags(note).length;
+    headings += countHeadings(note.body);
+    checkboxes += (note.body.match(/^\s*[-*] \[[ xX]\]/gm) ?? []).length;
+    if (hasEmbed(note.text)) embeds++;
+    for (const key of Object.keys(note.frontmatter)) {
+      properties.add(key.toLowerCase());
+    }
+  }
+  const existing = new Set<string>();
+  for (const note of notes) {
+    existing.add(linkKey(note.relPath));
+    existing.add(linkKey(basename(note.relPath)));
+  }
+  let unresolved = 0;
+  for (const note of notes) {
+    for (const link of noteLinks(note)) {
+      if (
+        !existing.has(linkKey(link)) && !existing.has(linkKey(basename(link)))
+      ) {
+        unresolved++;
+      }
+    }
+  }
+  return {
+    notes: notes.length,
+    words,
+    links,
+    unresolvedLinks: unresolved,
+    tags,
+    headings,
+    checkboxes,
+    embeds,
+    properties: properties.size,
+    files: files.length,
+    media: files.filter((file) => MEDIA_EXTENSIONS.includes(extensionOf(file)))
+      .length,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Vault discovery and scanning
 // ---------------------------------------------------------------------------
@@ -694,7 +892,8 @@ export async function scanVault(
         continue;
       }
       if (stat.size > maxFileBytes) {
-        truncated = true;
+        // One huge file is a skip, not a truncated vault: saying "truncated"
+        // here would understate a complete scan.
         skipped++;
         continue;
       }
@@ -718,7 +917,123 @@ export async function scanVault(
   };
 
   await walk(root);
-  return { root, files, notes, skipped, truncated, now };
+  return {
+    root,
+    files,
+    notes,
+    skipped,
+    truncated,
+    now,
+    stats: computeStats(notes, files),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Activity ledger
+// ---------------------------------------------------------------------------
+
+/**
+ * Weight of each kind of vault event, in activity points.
+ *
+ * These are deliberately round numbers with a stated reason, so a person can
+ * argue with them: writing is worth more than linking because it is harder,
+ * and a new property key is worth a little because a vocabulary only grows
+ * once.
+ */
+export const ACTIVITY_WEIGHTS = {
+  notes: 10,
+  wordsPer: 100,
+  links: 3,
+  tags: 1,
+  headings: 1,
+  checkboxes: 1,
+  properties: 5,
+} as const;
+
+/** What changed between two scans. Never negative: deleting earns nothing. */
+export type VaultDelta = {
+  notes: number;
+  words: number;
+  links: number;
+  tags: number;
+  headings: number;
+  checkboxes: number;
+  properties: number;
+};
+
+/** Difference between two stat blocks, floored at zero. */
+export function diffStats(
+  prev: VaultStats | null,
+  next: VaultStats,
+): VaultDelta {
+  const before = prev ?? {
+    notes: 0,
+    words: 0,
+    links: 0,
+    tags: 0,
+    headings: 0,
+    checkboxes: 0,
+    properties: 0,
+    files: 0,
+    media: 0,
+    unresolvedLinks: 0,
+  };
+  const gap = (a: number, b: number) => Math.max(0, b - a);
+  return {
+    notes: gap(before.notes, next.notes),
+    words: gap(before.words, next.words),
+    links: gap(before.links, next.links),
+    tags: gap(before.tags, next.tags),
+    headings: gap(before.headings, next.headings),
+    checkboxes: gap(before.checkboxes, next.checkboxes),
+    properties: gap(before.properties, next.properties),
+  };
+}
+
+/** Points earned by a delta, with the breakdown that earned them. */
+export function activityFromDelta(delta: VaultDelta): {
+  points: number;
+  breakdown: Array<{ reason: string; count: number; points: number }>;
+} {
+  const { ACTIVITY_WEIGHTS: w } = { ACTIVITY_WEIGHTS };
+  const words = Math.floor(delta.words / w.wordsPer);
+  const breakdown = [
+    {
+      reason: "notes added",
+      count: delta.notes,
+      points: delta.notes * w.notes,
+    },
+    {
+      reason: `words written (per ${w.wordsPer})`,
+      count: delta.words,
+      points: words,
+    },
+    {
+      reason: "links added",
+      count: delta.links,
+      points: delta.links * w.links,
+    },
+    { reason: "tags added", count: delta.tags, points: delta.tags * w.tags },
+    {
+      reason: "headings added",
+      count: delta.headings,
+      points: delta.headings * w.headings,
+    },
+    {
+      reason: "checkboxes added",
+      count: delta.checkboxes,
+      points: delta.checkboxes * w.checkboxes,
+    },
+    {
+      reason: "new property keys",
+      count: delta.properties,
+      points: delta.properties * w.properties,
+    },
+  ].filter((entry) => entry.points > 0);
+  return {
+    points: breakdown.reduce((sum, entry) => sum + entry.points, 0),
+    breakdown,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -758,9 +1073,9 @@ function linkKey(target: string): string {
 }
 
 /** Build the set of notes that receive at least one wikilink. */
-function incomingLinkTargets(scan: VaultScan): Set<string> {
+function incomingLinkTargets(notes: Note[]): Set<string> {
   const targets = new Set<string>();
-  for (const note of scan.notes) {
+  for (const note of notes) {
     const own = linkKey(note.relPath);
     const ownBase = linkKey(basename(note.relPath));
     for (const link of noteLinks(note)) {
@@ -794,7 +1109,7 @@ export function noteLinks(note: Note): string[] {
 
 /** Notes with no wikilink pointing at them. */
 export function findOrphans(scan: VaultScan): string[] {
-  const targeted = incomingLinkTargets(scan);
+  const targeted = incomingLinkTargets(scan.notes);
   return scan.notes
     .filter((note) => {
       const withoutExt = linkKey(note.relPath);
@@ -909,6 +1224,123 @@ export const CHECKS: Record<CheckId, CheckFn> = {
       globToRegExp(deed.pattern!).test(file)
     );
     return { count: hits.length, evidence: cap(hits) };
+  },
+
+  "link.count": (scan) => {
+    // The same definition of a link that `link.unresolved` and orphan detection
+    // use, so the three numbers cannot disagree.
+    const links = scan.notes.flatMap((note) => noteLinks(note));
+    return {
+      count: links.length,
+      evidence: [`${links.length} links across ${scan.notes.length} notes`],
+      total: 1,
+    };
+  },
+
+  "link.unresolved": (scan) => {
+    // A link to a note that does not exist is a promise the vault has not kept.
+    // It has to be measured against the notes that exist, not against the set of
+    // link targets, or every link would look resolved by being a target.
+    const existing = new Set<string>();
+    for (const note of scan.notes) {
+      existing.add(linkKey(note.relPath));
+      existing.add(linkKey(basename(note.relPath)));
+    }
+    const unresolved: string[] = [];
+    for (const note of scan.notes) {
+      for (const link of noteLinks(note)) {
+        if (
+          !existing.has(linkKey(link)) && !existing.has(linkKey(basename(link)))
+        ) {
+          unresolved.push(`${note.relPath} → [[${link}]]`);
+        }
+      }
+    }
+    return { count: unresolved.length, evidence: cap(unresolved) };
+  },
+
+  "note.outlinks": (scan, deed) => {
+    const min = deed.min ?? 1;
+    const hits = scan.notes
+      .filter((note) => extractWikilinks(note.text).length >= min)
+      .map((note) => note.relPath);
+    return { count: hits.length, evidence: cap(hits) };
+  },
+
+  "body.checkbox": (scan) => {
+    const hits = scan.notes
+      .filter((note) => /^\s*[-*] \[[ xX]\]/m.test(note.body))
+      .map((note) => note.relPath);
+    return { count: hits.length, evidence: cap(hits) };
+  },
+
+  "body.heading": (scan, deed) => {
+    const min = deed.min ?? 1;
+    const hits = scan.notes
+      .filter((note) => countHeadings(note.body) >= min)
+      .map((note) => note.relPath);
+    return { count: hits.length, evidence: cap(hits) };
+  },
+
+  "body.footnote": (scan) => {
+    const hits = scan.notes
+      .filter((note) => hasFootnote(note.body))
+      .map((note) => note.relPath);
+    return { count: hits.length, evidence: cap(hits) };
+  },
+
+  "body.table": (scan) => {
+    const hits = scan.notes
+      .filter((note) => hasTable(note.body))
+      .map((note) => note.relPath);
+    return { count: hits.length, evidence: cap(hits) };
+  },
+
+  "body.math": (scan) => {
+    const hits = scan.notes
+      .filter((note) => hasMath(note.body))
+      .map((note) => note.relPath);
+    return { count: hits.length, evidence: cap(hits) };
+  },
+
+  "body.code": (scan) => {
+    const hits = scan.notes
+      .filter((note) => hasLanguageCodeBlock(note.body))
+      .map((note) => note.relPath);
+    return { count: hits.length, evidence: cap(hits) };
+  },
+
+  "body.wordcount": (scan, deed) => {
+    const min = deed.min ?? 300;
+    const hits = scan.notes
+      .filter((note) => countWords(note.body) >= min)
+      .map((note) => note.relPath);
+    return { count: hits.length, evidence: cap(hits) };
+  },
+
+  "file.extension": (scan, deed) => {
+    const wanted = (deed.extensions ?? "")
+      .split(",")
+      .map((ext) => ext.trim().toLowerCase())
+      .filter(Boolean)
+      .map((ext) => (ext.startsWith(".") ? ext : `.${ext}`));
+    if (wanted.length === 0) {
+      throw new Error(`deed ${deed.id}: file.extension needs "extensions"`);
+    }
+    const hits = scan.files.filter((file) =>
+      wanted.includes(extensionOf(file))
+    );
+    return { count: hits.length, evidence: cap(hits) };
+  },
+
+  "frontmatter.keys": (scan) => {
+    const keys = new Set<string>();
+    for (const note of scan.notes) {
+      for (const key of Object.keys(note.frontmatter)) {
+        keys.add(key.toLowerCase());
+      }
+    }
+    return { count: keys.size, evidence: cap([...keys].sort()) };
   },
 
   "note.touchedSince": (scan, deed) => {

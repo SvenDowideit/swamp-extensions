@@ -31,18 +31,22 @@
 import { z } from "npm:zod@4";
 
 import {
+  activityFromDelta,
   CHECK_IDS,
   CHECKS,
   COMPARATORS,
+  computeStats,
   type Deed,
   DEFAULT_EXCLUDE_DIRS,
   DEFAULT_EXCLUDE_GLOBS,
+  diffStats,
   discoverVaultRoot,
   progress,
   satisfies,
   scanVault,
   type VaultRootSource,
   type VaultScan,
+  type VaultStats,
 } from "./obsidian_quests_shared.ts";
 import {
   CATALOGUE,
@@ -176,6 +180,8 @@ const DeedResultSchema = z.object({
   tier: z.number(),
   title: z.string(),
   teaches: z.array(z.string()),
+  knowledge: z.string(),
+  docs: z.string(),
   hint: z.string(),
   check: z.enum(CHECK_IDS),
   done: z.boolean(),
@@ -194,6 +200,8 @@ const PathResultSchema = z.object({
   tier: z.number(),
   title: z.string(),
   description: z.string(),
+  knowledge: z.string(),
+  docs: z.string(),
   xp: z.number(),
   xpAvailable: z.number(),
   deedsDone: z.number(),
@@ -230,7 +238,58 @@ const SurveySchema = z.object({
     deedsDone: z.number(),
     deedsTotal: z.number(),
   }),
+  /**
+   * The second, separate score: points that accumulate from vault events
+   * (notes, words, links, tags, headings, checkboxes, new property keys) rather
+   * than from deeds. It never goes down.
+   */
+  activity: z.object({
+    points: z.number(),
+    earnedThisRun: z.number(),
+    cumulative: z.boolean(),
+    lastSurveyAt: z.string().nullable(),
+    breakdown: z.array(z.object({
+      reason: z.string(),
+      count: z.number(),
+      points: z.number(),
+    })),
+    counters: z.object({
+      notes: z.number(),
+      words: z.number(),
+      links: z.number(),
+      tags: z.number(),
+      headings: z.number(),
+      checkboxes: z.number(),
+      properties: z.number(),
+    }),
+  }),
   paths: z.array(PathResultSchema),
+});
+
+/** The ledger carried between runs, so activity points accumulate. */
+const ProgressSchema = z.object({
+  /** Bumped when the ledger's shape changes, so an old one is a baseline. */
+  schemaVersion: z.number(),
+  /** The vault these points were earned in; a different one starts again. */
+  vaultRoot: z.string(),
+  updatedAt: z.string(),
+  activityPoints: z.number(),
+  lastSurveyAt: z.string().nullable(),
+  counters: z.object({
+    notes: z.number(),
+    words: z.number(),
+    links: z.number(),
+    tags: z.number(),
+    headings: z.number(),
+    checkboxes: z.number(),
+    properties: z.number(),
+  }),
+  earnedThisRun: z.number(),
+  breakdown: z.array(z.object({
+    reason: z.string(),
+    count: z.number(),
+    points: z.number(),
+  })),
 });
 
 const CatalogueSchema = z.object({
@@ -244,11 +303,15 @@ const CatalogueSchema = z.object({
     xp: z.number(),
     title: z.string(),
     teaches: z.array(z.string()),
+    knowledge: z.string(),
+    docs: z.string(),
     hint: z.string(),
     check: z.enum(CHECK_IDS),
     threshold: z.number(),
     comparator: z.enum(COMPARATORS),
     percent: z.boolean(),
+    min: z.number().optional(),
+    extensions: z.string().optional(),
     // The parameters are the whole point of reviewing a catalogue: without
     // them a `body.regex` deed shows its name and hides its pattern.
     key: z.string().optional(),
@@ -323,6 +386,12 @@ export function evaluate(input: {
   catalogue: Catalogue;
   vaultRootSource: VaultRootSource;
   generatedAt: string;
+  /** The ledger from the previous run, when one could be read. */
+  previous?: {
+    activityPoints: number;
+    lastSurveyAt: string | null;
+    counters: VaultStats;
+  } | null;
 }): SurveyResult {
   const { catalogue } = input;
   // A note carrying the managed marker is a generated report, not content. It
@@ -333,10 +402,17 @@ export function evaluate(input: {
       .filter((note) => note.text.includes(BEGIN_MARKER))
       .map((note) => note.relPath),
   );
+  const notes = input.scan.notes.filter((note) =>
+    !reportPaths.has(note.relPath)
+  );
+  const files = input.scan.files.filter((file) => !reportPaths.has(file));
   const scan: VaultScan = {
     ...input.scan,
-    notes: input.scan.notes.filter((note) => !reportPaths.has(note.relPath)),
-    files: input.scan.files.filter((file) => !reportPaths.has(file)),
+    notes,
+    files,
+    // Recomputed after the exclusion: a report's own links must not count
+    // towards the vault's link total.
+    stats: computeStats(notes, files),
   };
   const byTier = xpByTier(catalogue.deeds);
 
@@ -376,12 +452,16 @@ export function evaluate(input: {
         tier,
         title: `Path ${tier}`,
         description: "",
+        knowledge: "",
+        docs: "",
       };
     const deeds = results.filter((result) => result.tier === tier);
     return {
       tier,
       title: path.title,
       description: path.description,
+      knowledge: path.knowledge,
+      docs: path.docs,
       xp: deeds.filter((deed) => deed.done).reduce(
         (sum, deed) => sum + deed.xp,
         0,
@@ -394,6 +474,45 @@ export function evaluate(input: {
   });
 
   const currentPath = paths.find((path) => path.tier === currentTier);
+
+  // The activity score is separate from deed XP: it accumulates from vault
+  // events, so a week of writing earns points even if no deed flips.
+  // The first run establishes a baseline rather than awarding points for a vault
+  // that existed before anyone asked, so it earns nothing.
+  const delta = input.previous
+    ? diffStats(input.previous.counters, scan.stats)
+    : diffStats(null, {
+      ...scan.stats,
+      notes: 0,
+      words: 0,
+      links: 0,
+      tags: 0,
+      headings: 0,
+      checkboxes: 0,
+      properties: 0,
+    });
+  const earned = activityFromDelta(delta);
+  const activity = {
+    // Never below the previous total: a lost or repaired ledger must not erase
+    // points that were already earned.
+    points: Math.max(
+      input.previous?.activityPoints ?? 0,
+      (input.previous?.activityPoints ?? 0) + earned.points,
+    ),
+    earnedThisRun: earned.points,
+    cumulative: input.previous !== null && input.previous !== undefined,
+    lastSurveyAt: input.previous?.lastSurveyAt ?? null,
+    breakdown: earned.breakdown,
+    counters: {
+      notes: scan.stats.notes,
+      words: scan.stats.words,
+      links: scan.stats.links,
+      tags: scan.stats.tags,
+      headings: scan.stats.headings,
+      checkboxes: scan.stats.checkboxes,
+      properties: scan.stats.properties,
+    },
+  };
 
   return {
     generatedAt: input.generatedAt,
@@ -417,6 +536,7 @@ export function evaluate(input: {
       deedsDone: results.filter((result) => result.done).length,
       deedsTotal: results.length,
     },
+    activity,
     paths,
   };
 }
@@ -441,14 +561,22 @@ function evaluateDeed(scan: VaultScan, deed: Deed): DeedResult {
       ((result.count / Math.max(1, scan.notes.length)) * 100).toFixed(2),
     )
     : result.count;
-  // A percentage deed cannot be earned by an empty vault: there is no evidence
-  // either way, so it scores nothing.
-  const scoreable = !(deed.percent && scan.notes.length === 0);
+  // A reduction (`<=`, `<`) or percentage deed needs a non-empty vault: tidying
+  // nothing, or being a share of nothing, is not an achievement. Without this an
+  // empty vault earns every "keep it under N" deed for free.
+  const needsPopulation = deed.percent === true ||
+    (deed.comparator ?? ">=") === "<=" || deed.comparator === "<";
+  // Ten notes, not one: a two-note vault used to earn nine reduction deeds
+  // (1,600 XP) by having almost nothing to reduce.
+  const scoreable = !needsPopulation || scan.notes.length >= 10;
+  const shownProgress = scoreable ? progress(deed, count) : 0;
   return {
     id: deed.id,
     tier: deed.tier,
     title: deed.title,
     teaches: deed.teaches,
+    knowledge: deed.knowledge,
+    docs: deed.docs,
     hint: deed.hint,
     check: deed.check,
     done: scoreable && satisfies(deed, count),
@@ -456,12 +584,12 @@ function evaluateDeed(scan: VaultScan, deed: Deed): DeedResult {
     threshold,
     comparator: deed.comparator ?? ">=",
     percent: deed.percent === true,
-    progress: Number(progress(deed, count).toFixed(3)),
+    progress: Number(shownProgress.toFixed(3)),
     xp: deed.xp,
     // Evidence is capped so a payload stays readable; say so rather than
     // letting a reader believe 25 is the whole list.
     evidence: result.evidence,
-    evidenceTotal: result.count,
+    evidenceTotal: result.total ?? result.count,
     evidenceTruncated: result.evidence.length < result.count,
   };
 }
@@ -545,6 +673,16 @@ export function renderLog(survey: SurveyResult): string {
   lines.push(
     `${totals.deedsDone} of ${totals.deedsTotal} deeds · ${survey.noteCount} notes surveyed`,
   );
+  lines.push("");
+  lines.push(
+    `**Activity ${survey.activity.points} points**` +
+      (survey.activity.earnedThisRun > 0
+        ? ` (+${survey.activity.earnedThisRun} since the last survey)`
+        : "") +
+      ` · ${
+        survey.activity.counters.words.toLocaleString("en-AU")
+      } words, ${survey.activity.counters.links} links`,
+  );
   for (const path of survey.paths) {
     lines.push("");
     lines.push(
@@ -557,13 +695,24 @@ export function renderLog(survey: SurveyResult): string {
     lines.push("");
     for (const deed of path.deeds) {
       const mark = deed.done ? "x" : " ";
+      const unit = deed.percent ? "%" : "";
       const detail = deed.done
         ? `${deed.xp} XP`
-        : `${deed.count}/${deed.threshold} · ${deed.xp} XP`;
+        : `${deed.count}${unit}/${deed.threshold}${unit} · ${deed.xp} XP`;
       lines.push(`- [${mark}] **${deed.title}** — ${detail}`);
+      if (!deed.done && deed.knowledge) lines.push(`      ${deed.knowledge}`);
       if (!deed.done && deed.hint) lines.push(`      ${deed.hint}`);
+      if (!deed.done && deed.docs) {
+        lines.push(`      [How it works](${deed.docs})`);
+      }
       if (!deed.done && deed.evidence.length) {
-        lines.push(`      Evidence: ${deed.evidence.slice(0, 5).join(", ")}`);
+        const shown = deed.evidence.slice(0, 5);
+        const more = Math.max(0, deed.evidenceTotal - shown.length);
+        lines.push(
+          `      Evidence: ${shown.join(", ")}${
+            more > 0 ? ` and ${more} more` : ""
+          }`,
+        );
       }
     }
   }
@@ -636,6 +785,66 @@ export function stripManagedSection(
 // Methods
 // ---------------------------------------------------------------------------
 
+/** Instance name of the ledger resource, so every run reads the same one. */
+export const LEDGER_NAME = "ledger";
+
+/** Bump when the ledger shape changes; an older ledger becomes a baseline. */
+export const LEDGER_SCHEMA_VERSION = 2;
+
+/** Read the previous ledger, if this model has one. */
+async function readLedger(
+  context: MethodContext,
+  vaultRoot: string,
+): Promise<z.infer<typeof ProgressSchema> | null> {
+  if (!context.readResource) return null;
+  let record: Record<string, unknown> | null = null;
+  try {
+    record = await context.readResource(LEDGER_NAME);
+  } catch (error) {
+    context.logger?.warning?.(
+      "Could not read the activity ledger ({error}); this run starts a new baseline",
+      { error: error instanceof Error ? error.message : String(error) },
+    );
+    return null;
+  }
+  if (record === null || record === undefined) return null;
+  const parsed = ProgressSchema.safeParse(record);
+  if (!parsed.success) {
+    // An older or hand-edited ledger is not a reason to fail a survey, but it
+    // must be visible: the score starts again from here.
+    context.logger?.warning?.(
+      "The activity ledger does not match this version; starting a new baseline",
+      {},
+    );
+    return null;
+  }
+  if (parsed.data.vaultRoot !== vaultRoot) {
+    context.logger?.warning?.(
+      "The activity ledger belongs to a different vault ({was}); starting a new baseline",
+      { was: parsed.data.vaultRoot },
+    );
+    return null;
+  }
+  return parsed.data;
+}
+
+/** Write the ledger, so the next run can add to it. */
+async function persistLedger(
+  context: MethodContext,
+  survey: SurveyResult,
+): Promise<{ name: string }> {
+  return await context.writeResource("progress", LEDGER_NAME, {
+    schemaVersion: LEDGER_SCHEMA_VERSION,
+    vaultRoot: survey.vaultRoot,
+    updatedAt: survey.generatedAt,
+    activityPoints: survey.activity.points,
+    lastSurveyAt: survey.generatedAt,
+    counters: survey.activity.counters,
+    earnedThisRun: survey.activity.earnedThisRun,
+    breakdown: survey.activity.breakdown,
+  });
+}
+
 /** Run a scan for the given arguments and model globals. */
 async function surveyFor(
   args: z.infer<typeof SurveyArgsSchema>,
@@ -644,6 +853,7 @@ async function surveyFor(
 ): Promise<{ survey: SurveyResult; catalogue: Catalogue }> {
   const catalogue = await loadCatalogue(args.deedsPath);
   const resolved = await resolveRoot(args, context.globalArgs);
+  const ledger = await readLedger(context, resolved.root);
   const scan = await scanVault(resolved.root, {
     maxNotes: args.maxNotes,
     maxFileBytes: args.maxFileBytes,
@@ -659,6 +869,13 @@ async function surveyFor(
     catalogue,
     vaultRootSource: resolved.source,
     generatedAt: new Date().toISOString(),
+    previous: ledger
+      ? {
+        activityPoints: ledger.activityPoints,
+        lastSurveyAt: ledger.lastSurveyAt,
+        counters: ledger.counters as VaultStats,
+      }
+      : null,
   });
   return { survey, catalogue };
 }
@@ -670,6 +887,7 @@ async function executeSurvey(
   const args = SurveyArgsSchema.parse(rawArgs ?? {});
   const { survey } = await surveyFor(args, context);
   const handle = await context.writeResource("quests", "survey", survey);
+  const ledgerHandle = await persistLedger(context, survey);
   if (survey.truncated) {
     context.logger?.warning?.(
       "Scan was cut short: {notes} notes and {files} files were the most read; " +
@@ -695,7 +913,11 @@ async function executeSurvey(
       total: survey.totals.deedsTotal,
     },
   );
-  return { dataHandles: [handle] };
+  context.logger?.info("Activity {earned} points this run, {total} total", {
+    earned: survey.activity.earnedThisRun,
+    total: survey.activity.points,
+  });
+  return { dataHandles: [handle, ledgerHandle] };
 }
 
 async function executeCatalogue(
@@ -717,11 +939,15 @@ async function executeCatalogue(
       xp: deed.xp,
       title: deed.title,
       teaches: deed.teaches,
+      knowledge: deed.knowledge,
+      docs: deed.docs,
       hint: deed.hint,
       check: deed.check,
       threshold: deed.threshold ?? 1,
       comparator: deed.comparator ?? ">=",
       percent: deed.percent === true,
+      min: deed.min,
+      extensions: deed.extensions,
       key: deed.key,
       value: deed.value,
       pattern: deed.pattern,
@@ -747,7 +973,9 @@ async function executeLog(
   // The log note is a rendered report, not content: counting it would move the
   // score every time it was published.
   const { survey } = await surveyFor(args, context, [file]);
-  const questsHandle = await context.writeResource("quests", "survey", survey);
+  // Neither resource is written before the vault write: a dry run must not
+  // consume the activity delta, and a failed write must not bank a score for a
+  // note that was never published.
 
   const managed = renderLog(survey);
   const runModel = context.runModel;
@@ -782,7 +1010,8 @@ async function executeLog(
       file,
       change: changed ? "would change" : "would be unchanged",
     });
-    return { dataHandles: [questsHandle, dryHandle] };
+    // A dry run reports the score it would publish, but persists nothing.
+    return { dataHandles: [dryHandle] };
   }
   const write = await runModel({
     definition: vaultModel,
@@ -798,6 +1027,8 @@ async function executeLog(
     throw new Error(`vault write failed: ${write.error.message}`);
   }
 
+  const questsHandle2 = await context.writeResource("quests", "survey", survey);
+  const ledgerHandle2 = await persistLedger(context, survey);
   const logHandle = await context.writeResource("log", "log", {
     generatedAt: survey.generatedAt,
     file,
@@ -813,7 +1044,7 @@ async function executeLog(
     file,
     reason: exists ? "merged" : "created",
   });
-  return { dataHandles: [questsHandle, logHandle] };
+  return { dataHandles: [questsHandle2, ledgerHandle2, logHandle] };
 }
 
 /**
@@ -891,7 +1122,9 @@ async function executeClean(
     vaultModel,
     changed: args.dryRun !== true,
     dryRun: args.dryRun === true,
-    reason: "removed the managed block",
+    reason: args.dryRun === true
+      ? "would remove the managed block"
+      : "removed the managed block",
     xp: 0,
     tier: 0,
     deedsDone: 0,
@@ -916,6 +1149,14 @@ export const extension = {
       schema: CatalogueSchema,
       lifetime: "infinite",
       garbageCollection: 10,
+    },
+    progress: {
+      description:
+        "The activity ledger carried between runs: accumulated points and the " +
+        "counters the next run diffs against",
+      schema: ProgressSchema,
+      lifetime: "infinite",
+      garbageCollection: 5,
     },
     log: {
       description: "Result of publishing the quest log note into the vault",

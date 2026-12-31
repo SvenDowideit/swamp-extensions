@@ -9,13 +9,15 @@ The problem it solves is not a missing feature. It is that nobody can tell you *
 ## What it does
 
 - **Surveys** a vault in one read-only pass: frontmatter, tags, wikilinks, embeds, block ids, file names, modification times.
-- **Scores** a catalogue of twelve deeds across five paths — Properties, Structure, References, Hygiene, Rhythm — awarding XP for each satisfied deed.
+- **Scores** a catalogue of sixty-two deeds across fifteen paths — Properties, Structure, References, Hygiene, Rhythm, Linking, Writing craft, Metadata depth, Tags & taxonomy, Media & attachments, Tasks, Bases & tables, Canvas & visual, Capture, Findability — awarding XP for each satisfied deed.
 - **Reports evidence**: an unfinished deed lists the notes behind its count, so "8 of 10" comes with the two that are missing.
+- **Teaches as it scores**: every deed and path carries a `knowledge` line — a fact about how Obsidian actually behaves — and a `docs` link to the official documentation.
+- **A second, separate score**: activity points accumulate from vault *events* (notes, words, links, tags, headings, checkboxes, new property keys) and never go down. Deed XP describes your vault; activity describes what you did to it.
 - **Publishes** the score into the vault as a quest log note, between managed markers, leaving your own prose alone.
 - **Never writes during a survey.** The log note is the only vault write, and it goes through the `@magistr/obsidian/vault` model, so the vault stays the single writer of note files.
 - **Ships an app**, "Obsidian quests", that renders the score: XP, the path you are on, every deed with its count and the notes behind it, and a Re-survey button.
 
-It extends `@magistr/obsidian/vault`: installing it adds three methods to the vault model you already use. There is no second model to create.
+It extends `@magistr/obsidian/vault`: installing it adds four methods to the vault model you already use — `survey`, `catalogue`, `log` and `clean`. There is no second model to create.
 
 ## Install
 
@@ -92,8 +94,9 @@ swamp workflow run @svendowideit/obsidian-quests-log \
 ## The app
 
 `apps/quests-app` is a swamp app that renders the `quests` resource and nothing
-else: no score is recomputed here, so the app cannot disagree with the note the
-workflow publishes.
+else: no score is recomputed here. Its Re-survey button runs `survey` with the
+built-in catalogue, so a survey made with `--input deedsPath=` will show that
+catalogue until you re-run the CLI with the same input.
 
 | Screen | Shows |
 |---|---|
@@ -138,6 +141,21 @@ not enough for the dashboard: the mirror has to be a real directory.
 
 ## Details
 
+### The two scores
+
+| | Deed XP | Activity points |
+|---|---|---|
+| Measures | the state of the vault | what changed between surveys |
+| Awarded for | satisfying a deed | new notes, words, links, tags, headings, checkboxes, property keys |
+| Can it go down | yes — a deed that stops being true stops paying | never |
+| Stored in | the `quests` resource | the `progress` ledger, carried between runs |
+
+The first survey is a baseline and earns nothing: it records the counters the next
+run diffs against. After that, each run adds
+`10 × new notes + 1 per 100 new words + 3 × new links + 1 × new tags + 1 × new headings + 1 × new checkboxes + 5 × new property keys`
+(see `ACTIVITY_WEIGHTS` in `obsidian_quests_shared.ts`). Deleting earns nothing, so
+the number only ever grows.
+
 ### Behaviours
 
 `obsidian_quests.ts` exports an `extension` attached to the type `@magistr/obsidian/vault`.
@@ -146,15 +164,16 @@ not enough for the dashboard: the mirror has to be a real directory.
 
 | Method | Writes | Reads the vault | Purpose |
 |---|---|---|---|
-| `survey` | `quests` | yes, read-only | Score the catalogue |
+| `survey` | `quests`, `progress` | yes, read-only | Score the catalogue |
 | `catalogue` | `deeds` | no | Describe the catalogue |
-| `log` | `quests`, `log` | yes, read-only | Survey, render, publish into the vault (or `dryRun`) |
+| `log` | `quests`, `progress`, `log` | yes, read-only | Survey, render, publish into the vault (or `dryRun`) |
 | `clean` | `log` | yes, read-only | Remove the managed block, keeping the prose |
 
 **Resources**
 
 - `quests` — `generatedAt`, `vaultRoot`, `vaultRootSource`, `catalogueSource`, `deedsPath`, `noteCount`, `fileCount`, `skipped`, `truncated`, `excludedReports`, `totals` (`xp`, `xpAvailable`, `tier`, `tierTitle`, `tierCount`, `nextTier`, `nextTierAt`, `deedsDone`, `deedsTotal`), and `paths[]` each with its `deeds[]`, where every deed carries `id`, `tier`, `title`, `teaches`, `hint`, `check`, `done`, `count`, `threshold`, `comparator`, `progress`, `xp` and `evidence[]`.
 - `deeds` — the catalogue without a vault: `source`, `xpAvailable`, `tierCount`, `deeds[]`.
+- `progress` — the ledger carried between runs: `updatedAt`, `activityPoints`, `lastSurveyAt`, `counters`, `earnedThisRun`, `breakdown`.
 - `log` — `generatedAt`, `file`, `vaultModel`, `changed`, `dryRun`, `reason`, `xp`, `tier`, `deedsDone`.
 
 ### Workflows
@@ -203,6 +222,21 @@ A deed names one `check`; the remaining fields are that check's parameters. This
 | `link.orphan` | `threshold` | notes with no incoming wikilink |
 | `file.glob` | `pattern`, `threshold` | files matching a glob (any extension) |
 | `note.touchedSince` | `days`, `threshold` | notes modified recently |
+| `link.count` | `threshold` | wikilinks in the vault |
+| `link.unresolved` | `threshold` | links pointing at a note that does not exist |
+| `note.outlinks` | `min`, `threshold` | notes with at least `min` outgoing links |
+| `body.checkbox` | `threshold` | notes containing a task checkbox |
+| `body.heading` | `min`, `threshold` | notes with at least `min` headings |
+| `body.footnote` | `threshold` | notes with a footnote |
+| `body.table` | `threshold` | notes with a markdown table |
+| `body.math` | `threshold` | notes with maths |
+| `body.code` | `threshold` | notes with a fenced block that names a language |
+| `body.wordcount` | `min`, `threshold` | notes of at least `min` words |
+| `file.extension` | `extensions`, `threshold` | files by extension (`png,pdf,…`) |
+| `frontmatter.keys` | `threshold` | distinct property keys in the vault |
+
+A reduction (`<=`, `<`) or percentage deed needs a non-empty vault: tidying nothing
+is not an achievement, so an empty vault scores nothing at all.
 
 Every deed also takes `comparator` (`>=` default, `>`, `<=`, `<`, `==`), which is how an upper-bound deed like "orphans down to twenty" is expressed.
 
@@ -225,7 +259,7 @@ Every deed also takes `comparator` (`>=` default, `>`, `<=`, `<`, `==`), which i
 
 ```sh
 cd extensions/models/obsidian-quests
-deno task test     # 66 tests, fixture vaults in temp dirs, no swamp runtime
+deno task test     # 72 tests, fixture vaults in temp dirs, no swamp runtime
 # in a pulled copy, where deno.json is stripped from the archive:
 ~/.swamp/deno/deno test -A obsidian_quests_test.ts obsidian_quests_shared_test.ts
 deno task check    # type-check the three modules

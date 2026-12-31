@@ -10,6 +10,7 @@ import { toast } from "@swamp-club/ui";
 import {
   countLabel,
   deedPercent,
+  docsLink,
   evidencePreview,
   milestoneLabel,
   nextDeed,
@@ -95,7 +96,25 @@ function DeedRow({ deed }: { deed: Deed }) {
               <Badge key={feature} variant="secondary">{feature}</Badge>
             ))}
           </div>
+          {deed.knowledge ? (
+            <p className="pb-2 leading-relaxed text-foreground/80">
+              {deed.knowledge}
+            </p>
+          ) : null}
           <p className="pb-2 leading-relaxed">{deed.hint}</p>
+          {docsLink(deed.docs) ? (
+            <p className="pb-2">
+              <a
+                className="underline decoration-dotted underline-offset-2 hover:text-foreground"
+                href={docsLink(deed.docs)!}
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                {new URL(deed.docs).hostname}
+                <span className="text-muted-foreground">/help</span> →
+              </a>
+            </p>
+          ) : null}
           <p className="pb-1 font-mono text-[10px] uppercase tracking-wide">
             {deed.check}
             {deed.percent ? " · percent" : ""} · {deed.comparator}
@@ -137,6 +156,24 @@ function PathCard({ path }: { path: QuestPath }) {
         {path.description ? (
           <p className="pt-1 text-xs leading-relaxed text-muted-foreground">
             {path.description}
+          </p>
+        ) : null}
+        {open && path.knowledge ? (
+          <p className="pt-1 text-xs leading-relaxed text-foreground/70">
+            {path.knowledge}
+            {docsLink(path.docs) ? (
+              <>
+                {" "}
+                <a
+                  className="underline decoration-dotted underline-offset-2"
+                  href={docsLink(path.docs)!}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  docs
+                </a>
+              </>
+            ) : null}
           </p>
         ) : null}
       </CardHeader>
@@ -206,7 +243,7 @@ export function App() {
         methodName: "survey",
         inputs: {},
       });
-      toast.success(`Surveyed ${surveyModel}`);
+      toast.success(`Surveyed ${surveyModel} with the built-in catalogue`);
       refetch();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
@@ -253,6 +290,13 @@ export function App() {
                   value={`${survey.totals.deedsDone} / ${survey.totals.deedsTotal}`}
                   hint={`${xpLabel(survey.noteCount)} notes surveyed`}
                 />
+                <Stat
+                  label="Activity"
+                  value={xpLabel(survey.activity.points)}
+                  hint={survey.activity.earnedThisRun > 0
+                    ? `+${xpLabel(survey.activity.earnedThisRun)} since last survey`
+                    : `${xpLabel(survey.activity.counters.words)} words in the vault`}
+                />
                 <div className="flex-1" />
                 <span className="text-xs text-muted-foreground">
                   {shortStamp(survey.generatedAt)} · {survey.catalogueSource}
@@ -280,7 +324,19 @@ export function App() {
 
           <p className="px-1 text-[11px] text-muted-foreground">
             A deed is done when the notes say it is: there is no progress file and
-            nothing to tick. Expand a deed to see the notes behind its count.
+            nothing to tick. Expand a deed to see the notes behind its count, what
+            Obsidian actually does, and a link to the documentation.
+          </p>
+          <p className="px-1 text-[11px] text-muted-foreground">
+            <span className="text-foreground">Activity</span> is a second score
+            that only grows: it counts vault events between surveys (notes,
+            words, links, tags, headings, checkboxes, new property keys) at{" "}
+            {survey.activity.breakdown.length > 0
+              ? survey.activity.breakdown
+                .map((entry) => `${entry.reason} +${entry.points}`)
+                .join(", ")
+              : "10 per note, 3 per link, 1 per 100 words"}
+            . Deed XP can go down; activity cannot.
           </p>
         </>
       )}

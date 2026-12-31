@@ -17,6 +17,8 @@ export type Deed = {
   tier: number;
   title: string;
   teaches: string[];
+  knowledge: string;
+  docs: string;
   hint: string;
   check: string;
   done: boolean;
@@ -36,6 +38,8 @@ export type QuestPath = {
   tier: number;
   title: string;
   description: string;
+  knowledge: string;
+  docs: string;
   xp: number;
   xpAvailable: number;
   deedsDone: number;
@@ -53,6 +57,8 @@ export type Survey = {
   noteCount: number;
   fileCount: number;
   skipped: number;
+  truncated: boolean;
+  excludedReports: number;
   totals: {
     xp: number;
     xpAvailable: number;
@@ -64,16 +70,36 @@ export type Survey = {
     deedsDone: number;
     deedsTotal: number;
   };
+  activity: {
+    points: number;
+    earnedThisRun: number;
+    cumulative: boolean;
+    lastSurveyAt: string | null;
+    breakdown: Array<{ reason: string; count: number; points: number }>;
+    counters: {
+      notes: number;
+      words: number;
+      links: number;
+      tags: number;
+      headings: number;
+      checkboxes: number;
+      properties: number;
+    };
+  };
   paths: QuestPath[];
 };
 
 /** Validate the shape loosely, so an older resource cannot crash the view. */
 export function isSurvey(value: unknown): value is Survey {
   const candidate = value as Survey | null;
+  // `activity` is checked too: it arrived with the 15-path catalogue, and a
+  // resource written before it would otherwise crash the view on `.points`.
   return Boolean(
     candidate &&
       typeof candidate === "object" &&
       candidate.totals &&
+      candidate.activity &&
+      typeof candidate.activity.points === "number" &&
       Array.isArray(candidate.paths),
   );
 }
@@ -116,6 +142,12 @@ export function pickSurvey(reply: unknown): Survey | null {
   return pickSurveyRecord(reply)?.survey ?? null;
 }
 
+/** The doc URL, or null when it is not an http(s) link. */
+export function docsLink(docs: string | undefined): string | null {
+  if (!docs) return null;
+  return /^https?:\/\//.test(docs) ? docs : null;
+}
+
 /** Thousands separators, so 2050 reads as 2,050. */
 export function xpLabel(value: number): string {
   return value.toLocaleString("en-AU");
@@ -147,7 +179,11 @@ export function totalPercent(survey: Survey): number {
  */
 export function countLabel(deed: Deed): string {
   const unit = deed.percent ? "%" : "";
-  const value = deed.percent ? Math.round(deed.count) : deed.count;
+  // One decimal for a percentage: the comparison is exact, so rounding 10.43 to
+  // "10%" beside an unticked box would make the app disagree with the score.
+  const value = deed.percent
+    ? Math.round(deed.count * 10) / 10
+    : deed.count;
   return `${value}${unit} / ${deed.threshold}${unit}`;
 }
 

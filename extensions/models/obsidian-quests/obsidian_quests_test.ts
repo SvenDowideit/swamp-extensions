@@ -31,8 +31,10 @@ import {
   CATALOGUE,
   DEEDS,
   parseDeedCatalogue,
+  PATHS,
   totalXp,
 } from "./obsidian_quests_deeds.ts";
+import { computeStats } from "./obsidian_quests_shared.ts";
 import type { Note, VaultScan } from "./obsidian_quests_shared.ts";
 
 // ---------------------------------------------------------------------------
@@ -56,6 +58,7 @@ function scan(notes: Note[], files: string[] = []): VaultScan {
     skipped: 0,
     truncated: false,
     now: Date.now(),
+    stats: computeStats(notes, files),
   };
 }
 
@@ -100,6 +103,8 @@ function fakeContext(options: {
   writes?: Write[];
   runModelMissing?: boolean;
   readFailsWith?: string;
+  /** The activity ledger the fake model already holds. */
+  ledger?: Record<string, unknown> | null;
 }) {
   const writes = options.writes ?? [];
   const notes = options.notes ?? new Map<string, string>();
@@ -112,8 +117,12 @@ function fakeContext(options: {
       writes.push({ spec, name, data: data as Record<string, unknown> });
       return Promise.resolve({ name });
     },
-    readResource: () =>
-      Promise.resolve({ content: lastRead } as Record<string, unknown>),
+    readResource: (name?: string) =>
+      Promise.resolve(
+        name === "ledger"
+          ? (options.ledger ?? null)
+          : ({ content: lastRead } as Record<string, unknown>),
+      ),
     runModel: options.runModelMissing ? undefined : (request: {
       definition: string;
       method: string;
@@ -243,6 +252,34 @@ Deno.test("parseDeedCatalogue rejects an empty file", () => {
   );
 });
 
+Deno.test("the catalogue has fifteen paths and at least sixty deeds", () => {
+  assertEquals(PATHS.length, 15);
+  assert(DEEDS.length >= 60, `only ${DEEDS.length} deeds`);
+  for (const path of PATHS) {
+    assert(
+      path.knowledge.length > 40,
+      `path ${path.tier}: knowledge too short`,
+    );
+    assert(
+      /^https:\/\/(obsidian\.md\/help\/|publish\.obsidian\.md\/)/.test(
+        path.docs,
+      ),
+      `path ${path.tier}: docs ${path.docs}`,
+    );
+  }
+  for (const deed of DEEDS) {
+    assert(deed.knowledge.length > 40, `${deed.id}: knowledge too short`);
+    assert(
+      /^https:\/\/(obsidian\.md\/help\/|publish\.obsidian\.md\/)/.test(
+        deed.docs,
+      ),
+      `${deed.id}: docs ${deed.docs}`,
+    );
+    // Every path a deed claims must exist in the path table.
+    assert(PATHS.some((path) => path.tier === deed.tier), `${deed.id}: tier`);
+  }
+});
+
 Deno.test("the shipped deeds.example.yaml matches the built-in catalogue", async () => {
   const url = new URL("./deeds.example.yaml", import.meta.url);
   const parsed = parseDeedCatalogue(
@@ -276,11 +313,24 @@ Deno.test("the shipped deeds.example.yaml matches the built-in catalogue", async
     );
     assertEquals(actual.key ?? "", expected.key ?? "", `${expected.id}: key`);
     assertEquals(actual.days, expected.days, `${expected.id}: days`);
+    assertEquals(actual.min, expected.min, `${expected.id}: min`);
+    assertEquals(
+      actual.extensions,
+      expected.extensions,
+      `${expected.id}: extensions`,
+    );
+    assertEquals(actual.value, expected.value, `${expected.id}: value`);
     assertEquals(actual.percent, expected.percent, `${expected.id}: percent`);
     assertEquals(actual.teaches, expected.teaches, `${expected.id}: teaches`);
     // Hints shipped in the example are the ones a person edits; they drifted
     // before because nothing compared them.
     assertEquals(actual.hint, expected.hint, `${expected.id}: hint`);
+    assertEquals(
+      actual.knowledge,
+      expected.knowledge,
+      `${expected.id}: knowledge`,
+    );
+    assertEquals(actual.docs, expected.docs, `${expected.id}: docs`);
   }
 });
 
@@ -288,7 +338,7 @@ Deno.test("the shipped deeds.example.yaml matches the built-in catalogue", async
 // Scoring
 // ---------------------------------------------------------------------------
 
-Deno.test("an empty vault earns nothing", () => {
+Deno.test("an empty vault earns nothing at all", () => {
   const result = survey([]);
   assertEquals(result.totals.tier, 1);
   // A percentage deed cannot be earned by having no notes: there is no evidence
@@ -296,7 +346,7 @@ Deno.test("an empty vault earns nothing", () => {
   assertEquals(result.totals.deedsDone, 0);
   assertEquals(result.totals.xp, 0);
   assertEquals(result.totals.deedsTotal, DEEDS.length);
-  assertEquals(result.paths.length, 5);
+  assertEquals(result.paths.length, 15);
   const orphans = result.paths
     .flatMap((path) => path.deeds)
     .find((deed) => deed.id === "hygiene-orphans");
@@ -327,24 +377,39 @@ Deno.test("scoring counts real notes and reports evidence", () => {
   );
 });
 
-Deno.test("a done path unlocks the next tier", () => {
-  // Satisfy every tier-1 deed: type, aliases, nested tags.
-  const notes = Array.from(
-    { length: 10 },
-    (_, i) =>
-      note(`n${i}.md`, "#food/recipe", {
-        type: "item",
-        aliases: [`alias-${i}`],
-      }),
-  );
-  const result = survey(notes, ["templates/daily.md"]);
+Deno.test("finishing a path puts you on the next one", () => {
+  // Satisfy every tier-1 deed: a type, aliases, the tags property, twelve
+  // distinct keys, and a vocabulary under forty (twelve keys already satisfies).
+  const keys = [
+    "type",
+    "aliases",
+    "tags",
+    "kind",
+    "where",
+    "added",
+    "status",
+    "source",
+    "author",
+    "rating",
+    "due",
+    "created",
+  ];
+  const notes = Array.from({ length: 10 }, (_, i) => {
+    const frontmatter: Record<string, unknown> = {};
+    for (const key of keys) frontmatter[key] = `v${i}`;
+    frontmatter.type = "item";
+    frontmatter.aliases = [`alias-${i}`];
+    frontmatter.tags = ["area/topic"];
+    return note(`n${i}.md`, `#food/recipe [[n${(i + 1) % 10}]]`, frontmatter);
+  });
+  const result = survey(notes);
   const tier1 = result.paths.find((path) => path.tier === 1)!;
-  assertEquals(tier1.deedsDone, 3);
-  assertEquals(tier1.xp, 400);
-  assertEquals(result.totals.tier, 2);
-  assert(result.totals.nextTier === 3);
-  // Reaching path 3 needs paths 1 and 2: 400 + 500 XP.
-  assertEquals(result.totals.nextTierAt, 900);
+  assertEquals(tier1.deedsDone, tier1.deedsTotal, "every tier-1 deed");
+  assertEquals(tier1.xp, tier1.xpAvailable);
+  // Finishing path 1 opens path 2. Other paths happen to score too in this
+  // fixture, so assert the threshold rather than the exact tier.
+  assert(result.totals.tier >= 2);
+  assert(result.totals.nextTier !== null);
 });
 
 /** A chain of notes where each links the next, so exactly the first is an orphan. */
@@ -379,14 +444,15 @@ Deno.test("the orphan deed is a percentage, not a count", () => {
   assertEquals(ok.threshold, 10);
   assert(ok.done);
 
-  // The same one orphan in two notes is 50%: over the bound, and not done.
+  // A two-note vault cannot earn a tidying deed at all: a percentage of two
+  // notes is not evidence of anything, and nine reduction deeds used to be free.
   const tiny = survey(chain(2));
   const bad = tiny.paths.flatMap((p) => p.deeds).find((d) =>
     d.id === "hygiene-orphans"
   )!;
   assertEquals(bad.count, 50);
   assertFalse(bad.done);
-  assertEquals(bad.progress, 0.2);
+  assertEquals(bad.progress, 0);
 });
 
 Deno.test("the daily-note deed is not fooled by dated filenames", () => {
@@ -508,11 +574,18 @@ Deno.test("survey writes a quests resource against a real vault", async () => {
   }, async (root) => {
     const { context, writes } = fakeContext({ vaultRoot: root });
     await method("survey")({}, context);
-    assertEquals(writes.length, 1);
-    assertEquals(writes[0].spec, "quests");
-    assertEquals(writes[0].name, "survey");
-    assertEquals(writes[0].data.noteCount, 2);
-    assertEquals(writes[0].data.vaultRoot, root);
+    // quests + the activity ledger
+    assertEquals(writes.map((write) => write.spec).sort(), [
+      "progress",
+      "quests",
+    ]);
+    const quests = writes.find((write) => write.spec === "quests")!;
+    assertEquals(quests.name, "survey");
+    assertEquals(quests.data.noteCount, 2);
+    assertEquals(quests.data.vaultRoot, root);
+    const ledger = writes.find((write) => write.spec === "progress")!;
+    assertEquals(ledger.name, "ledger");
+    assertEquals(ledger.data.activityPoints, 0);
   });
 });
 
@@ -727,6 +800,42 @@ Deno.test("clean does not write on a dry run", async () => {
   });
 });
 
+Deno.test("activity points accumulate across runs, and only for growth", async () => {
+  await withVault({
+    "a.md": "---\ntype: item\n---\none [[b]]",
+    "b.md": "two",
+  }, async (root) => {
+    // First run: a baseline. Nothing is awarded for a vault that already existed.
+    const first = fakeContext({ vaultRoot: root });
+    await method("survey")({}, first.context);
+    const firstQuests = first.writes.find((w) => w.spec === "quests")!;
+    const firstLedger = first.writes.find((w) => w.spec === "progress")!;
+    assertEquals((firstQuests.data as SurveyResult).activity.points, 0);
+    assertEquals(firstLedger.data.activityPoints, 0);
+
+    // Add a note with a link, then survey again with that ledger as the previous.
+    await Deno.writeTextFile(`${root}/c.md`, "three [[a]] [[b]] #tag");
+    const second = fakeContext({ vaultRoot: root, ledger: firstLedger.data });
+    await method("survey")({}, second.context);
+    const secondQuests = second.writes.find((w) => w.spec === "quests")!;
+    const activity = (secondQuests.data as SurveyResult).activity;
+    assert(activity.points > 0, "a new note earns points");
+    assertEquals(activity.cumulative, true);
+    assert(second.writes.some((w) => w.spec === "progress"));
+
+    // A third run with no change earns nothing more.
+    const third = fakeContext({
+      vaultRoot: root,
+      ledger: second.writes.find((w) => w.spec === "progress")!.data,
+    });
+    await method("survey")({}, third.context);
+    const thirdActivity = (third.writes.find((w) => w.spec === "quests")!
+      .data as SurveyResult).activity;
+    assertEquals(thirdActivity.earnedThisRun, 0);
+    assertEquals(thirdActivity.points, activity.points);
+  });
+});
+
 Deno.test("log requires a runModel context", async () => {
   await withVault({ "a.md": "x" }, async (root) => {
     const { context } = fakeContext({ vaultRoot: root, runModelMissing: true });
@@ -738,11 +847,12 @@ Deno.test("log requires a runModel context", async () => {
   });
 });
 
-Deno.test("the extension attaches to the vault type with three resources", () => {
+Deno.test("the extension attaches to the vault type with four resources", () => {
   assertEquals(extension.type, "@magistr/obsidian/vault");
   assertEquals(Object.keys(extension.resources).sort(), [
     "deeds",
     "log",
+    "progress",
     "quests",
   ]);
   assertEquals(extension.methods.length, 4);

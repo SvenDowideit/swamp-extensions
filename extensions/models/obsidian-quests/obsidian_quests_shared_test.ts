@@ -16,8 +16,11 @@ import {
 import { join } from "jsr:@std/path@1.1.6";
 
 import {
+  activityFromDelta,
   CHECKS,
+  computeStats,
   type Deed,
+  diffStats,
   extractBlockIds,
   extractBlockRefs,
   extractTags,
@@ -63,6 +66,7 @@ function scan(notes: Note[], files: string[] = []): VaultScan {
     skipped: 0,
     truncated: false,
     now: Date.now(),
+    stats: computeStats(notes, files),
   };
 }
 
@@ -449,6 +453,114 @@ Deno.test("a __proto__ frontmatter key cannot retarget the object", () => {
   assertEquals(split.frontmatter.type, "item");
   assertEquals(({} as Record<string, unknown>).polluted, undefined);
   assertFalse(Object.hasOwn(split.frontmatter, "__proto__"));
+});
+
+Deno.test("the new body primitives read what they claim", () => {
+  const s = scan([
+    note(
+      "t.md",
+      "# One\n## Two\n\n| a | b |\n| --- | --- |\n| 1 | 2 |\n\n$E=mc^2$\n\n- [ ] task\n[^1]\n```ts\nconst x = 1;\n```\n",
+    ),
+    note("plain.md", "just prose"),
+  ], ["pic.png", "doc.pdf", "clip.m4a", "notes.txt"]);
+  assertEquals(
+    CHECKS["body.heading"](s, deed({ check: "body.heading", min: 2 })).count,
+    1,
+  );
+  assertEquals(CHECKS["body.table"](s, deed({ check: "body.table" })).count, 1);
+  assertEquals(CHECKS["body.math"](s, deed({ check: "body.math" })).count, 1);
+  assertEquals(
+    CHECKS["body.checkbox"](s, deed({ check: "body.checkbox" })).count,
+    1,
+  );
+  assertEquals(
+    CHECKS["body.footnote"](s, deed({ check: "body.footnote" })).count,
+    1,
+  );
+  assertEquals(CHECKS["body.code"](s, deed({ check: "body.code" })).count, 1);
+  assertEquals(
+    CHECKS["body.wordcount"](s, deed({ check: "body.wordcount", min: 5 }))
+      .count,
+    1,
+  );
+  assertEquals(
+    CHECKS["file.extension"](
+      s,
+      deed({ check: "file.extension", extensions: "png,pdf" }),
+    ).count,
+    2,
+  );
+  // Without an extension list the deed is a catalogue bug, and says so.
+  assertThrows(() =>
+    CHECKS["file.extension"](s, deed({ check: "file.extension" }))
+  );
+});
+
+Deno.test("link primitives count links, outlinks and broken links", () => {
+  const s = scan([
+    note("a.md", "[[b]] [[c]] [[missing]]"),
+    note("b.md", "[[a]]"),
+    note("c.md", ""),
+  ]);
+  assertEquals(CHECKS["link.count"](s, deed({ check: "link.count" })).count, 4);
+  assertEquals(
+    CHECKS["note.outlinks"](s, deed({ check: "note.outlinks", min: 2 })).count,
+    1,
+  );
+  const broken = CHECKS["link.unresolved"](
+    s,
+    deed({ check: "link.unresolved" }),
+  );
+  assertEquals(broken.count, 1);
+  assertEquals(broken.evidence, ["a.md → [[missing]]"]);
+});
+
+Deno.test("frontmatter.keys counts the distinct vocabulary", () => {
+  const s = scan([
+    note("a.md", "", { type: "item", status: "new" }),
+    note("b.md", "", { Type: "idea", tags: [] }),
+  ]);
+  assertEquals(
+    CHECKS["frontmatter.keys"](s, deed({ check: "frontmatter.keys" })).count,
+    3,
+  );
+});
+
+Deno.test("activity points weight the delta and never go negative", () => {
+  const empty = {
+    notes: 0,
+    words: 0,
+    links: 0,
+    tags: 0,
+    headings: 0,
+    checkboxes: 0,
+    properties: 0,
+    embeds: 0,
+    files: 0,
+    media: 0,
+    unresolvedLinks: 0,
+  };
+  const delta = diffStats(empty, {
+    ...empty,
+    notes: 2,
+    words: 250,
+    links: 4,
+    tags: 3,
+    headings: 1,
+    checkboxes: 2,
+    properties: 1,
+    files: 0,
+    media: 0,
+    unresolvedLinks: 0,
+  });
+  assertEquals(delta.notes, 2);
+  assertEquals(delta.words, 250);
+  const earned = activityFromDelta(delta);
+  // 2*10 + 2 (250 words / 100) + 4*3 + 3*1 + 1 + 2 + 1*5
+  assertEquals(earned.points, 20 + 2 + 12 + 3 + 1 + 2 + 5);
+  assert(earned.breakdown.length > 0);
+  // Deleting earns nothing.
+  assertEquals(diffStats({ ...empty, notes: 5 }, empty).notes, 0);
 });
 
 Deno.test("findOrphans resolves links by path and by basename", () => {

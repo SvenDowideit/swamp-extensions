@@ -48,14 +48,19 @@ export function ViewSwitcher({
   const index = views.findIndex((view) => view.id === current) + 1;
 
   return (
+    // Docked, not `fixed`: `position: fixed` inside this iframe resolves against
+    // a containing block somewhere in the dashboard shell, which pinned the pill
+    // to the bottom of the whole document. A bar outside the scroll area is
+    // always on screen, whatever the frame does.
     <div
       ref={ref}
-      className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2"
+      className="relative flex justify-center"
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
+      onFocus={() => setOpen(true)}
     >
       <div
-        className={`rounded-xl border border-border bg-card/95 shadow-lg backdrop-blur transition-all duration-150 ${
+        className={`absolute bottom-2 z-50 rounded-xl border border-border bg-card/95 shadow-lg backdrop-blur transition-all duration-150 ${
           open ? "max-w-[92vw] p-2" : "p-1.5"
         }`}
       >
@@ -118,7 +123,8 @@ export function ViewSwitcher({
               </div>
             ))}
             <p className="pt-0.5 text-[10px] text-muted-foreground">
-              hover to keep open · digits pick · v toggles · Esc closes
+              hover to keep open · digits pick · v toggles · Esc closes · keys work
+              once the app has focus (click anywhere in it)
             </p>
           </div>
         )}

@@ -32,6 +32,7 @@ import {
 import {
   ellipsis,
   focusQueue,
+  keyIntent,
   milestoneLabel,
   nextDeed,
   pickSurveyRecord,
@@ -200,21 +201,22 @@ export function App() {
     }
   }, [view]);
 
-  // Digits pick a layout, so the switcher is reachable without the mouse.
+  // `v` and the digits work anywhere inside the app. They cannot reach the
+  // parent page: keys in an iframe only arrive once the frame has focus, which a
+  // click anywhere in the app gives it.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.target instanceof HTMLInputElement) return;
-      if (event.key === "v") {
+      const intent = keyIntent(event, VIEWS.length);
+      if (!intent) return;
+      if (intent.kind === "toggle") {
         setSwitcherOpen((value) => !value);
         return;
       }
-      const index = Number(event.key);
-      if (!Number.isInteger(index) || index < 1 || index > 9) return;
-      const next = VIEWS[index - 1];
+      const next = VIEWS[intent.index - 1];
       if (next) setView(next.id);
     };
-    globalThis.addEventListener("keydown", onKey);
-    return () => globalThis.removeEventListener("keydown", onKey);
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
   }, []);
 
   const surveyModel = picked?.modelName ?? undefined;
@@ -240,6 +242,8 @@ export function App() {
     }
   }
 
+  // The switcher lives outside the scroller, so `v` and the pill are always in the
+  // same place no matter how far the page is scrolled.
   const switcher: SwitcherProps = {
     views: VIEWS,
     current: view,
@@ -251,7 +255,8 @@ export function App() {
   const queue = survey ? focusQueue(survey, 14) : [];
 
   return (
-    <main className="flex flex-col gap-4 p-4 pb-28">
+    <div className="flex h-screen flex-col bg-background">
+      <main className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 pb-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-lg font-bold">{app.title}</h1>
@@ -312,7 +317,10 @@ export function App() {
         </>
       )}
 
-      <ViewSwitcher {...switcher} />
-    </main>
+      </main>
+      <div className="shrink-0 border-t border-border/60 bg-background/80 px-2 py-1.5">
+        <ViewSwitcher {...switcher} />
+      </div>
+    </div>
   );
 }

@@ -6,6 +6,7 @@ import {
   crossLinks,
   deedBadge,
   focusQueue,
+  keyIntent,
   graphLayout,
   kanban,
   ladder,
@@ -355,5 +356,31 @@ describe("layouts", () => {
 
   test("allDeeds flattens every path", () => {
     expect(allDeeds(twoPaths).map((d) => d.id).sort()).toEqual(["a", "b1", "b2"]);
+  });
+});
+
+describe("keyIntent", () => {
+  test("a bare v toggles, digits pick, modifiers are left alone", () => {
+    expect(keyIntent({ key: "v" }, 11)).toEqual({ kind: "toggle" });
+    expect(keyIntent({ key: "V" }, 11)).toEqual({ kind: "toggle" });
+    expect(keyIntent({ key: "3" }, 11)).toEqual({ kind: "pick", index: 3 });
+    // Cmd-V is paste, not a layout menu.
+    expect(keyIntent({ key: "v", metaKey: true }, 11)).toBeNull();
+    expect(keyIntent({ key: "v", ctrlKey: true }, 11)).toBeNull();
+    expect(keyIntent({ key: "v", altKey: true }, 11)).toBeNull();
+  });
+
+  test("a keypress aimed at a text field is never intercepted", () => {
+    expect(keyIntent({ key: "v", target: { tagName: "INPUT" } }, 11)).toBeNull();
+    expect(keyIntent({ key: "v", target: { tagName: "TEXTAREA" } }, 11)).toBeNull();
+    expect(
+      keyIntent({ key: "v", target: { tagName: "DIV", isContentEditable: true } }, 11),
+    ).toBeNull();
+  });
+
+  test("digits beyond the view count and other keys do nothing", () => {
+    expect(keyIntent({ key: "0" }, 11)).toBeNull();
+    expect(keyIntent({ key: "9" }, 4)).toBeNull();
+    expect(keyIntent({ key: "q" }, 11)).toBeNull();
   });
 });

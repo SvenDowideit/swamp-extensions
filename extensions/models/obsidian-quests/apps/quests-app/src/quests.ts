@@ -411,6 +411,45 @@ export function ladder(survey: Survey): Rung[] {
   });
 }
 
+/** What a keypress means to the layout switcher. */
+export type KeyIntent =
+  | { kind: "toggle" }
+  | { kind: "pick"; index: number }
+  | null;
+
+/**
+ * Decide whether a keypress is for the switcher.
+ *
+ * Deliberately strict: a bare `v` toggles and a bare digit picks, but anything
+ * with a modifier is left alone — Cmd-V must paste, not open a layout menu — and
+ * a keypress aimed at a text field is never intercepted.
+ */
+export function keyIntent(
+  event: {
+    key: string;
+    metaKey?: boolean;
+    ctrlKey?: boolean;
+    altKey?: boolean;
+    target?: unknown;
+  },
+  viewCount: number,
+): KeyIntent {
+  if (event.metaKey || event.ctrlKey || event.altKey) return null;
+  const target = event.target as
+    | { tagName?: string; isContentEditable?: boolean }
+    | null
+    | undefined;
+  const tag = target?.tagName?.toLowerCase() ?? "";
+  if (tag === "input" || tag === "textarea" || tag === "select") return null;
+  if (target?.isContentEditable) return null;
+  if (event.key.toLowerCase() === "v") return { kind: "toggle" };
+  const index = Number(event.key);
+  if (!Number.isInteger(index) || index < 1 || index > Math.min(9, viewCount)) {
+    return null;
+  }
+  return { kind: "pick", index };
+}
+
 /** A node in the graph view. */
 export type GraphNode = {
   id: string;

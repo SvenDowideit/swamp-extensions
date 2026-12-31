@@ -67,6 +67,7 @@ function scan(notes: Note[], files: string[] = []): VaultScan {
     truncated: false,
     now: Date.now(),
     stats: computeStats(notes, files),
+    config: { values: {}, listing: [], present: false },
   };
 }
 

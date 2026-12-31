@@ -59,6 +59,7 @@ function scan(notes: Note[], files: string[] = []): VaultScan {
     truncated: false,
     now: Date.now(),
     stats: computeStats(notes, files),
+    config: { values: {}, listing: [], present: false },
   };
 }
 
@@ -203,7 +204,11 @@ Deno.test("the built-in catalogue is well formed", () => {
     assert(deed.title, `${deed.id}: title`);
     assert(deed.hint, `${deed.id}: hint`);
     assert(deed.teaches.length > 0, `${deed.id}: teaches`);
-    assert(deed.threshold && deed.threshold > 0, `${deed.id}: threshold`);
+    // Config and glob deeds default their threshold to 1, so only a stated
+    // threshold has to be positive.
+    if (deed.threshold !== undefined) {
+      assert(deed.threshold > 0, `${deed.id}: threshold`);
+    }
   }
   assert(totalXp(DEEDS) > 0);
 });
@@ -253,8 +258,8 @@ Deno.test("parseDeedCatalogue rejects an empty file", () => {
 });
 
 Deno.test("the catalogue has fifteen paths and at least sixty deeds", () => {
-  assertEquals(PATHS.length, 15);
-  assert(DEEDS.length >= 60, `only ${DEEDS.length} deeds`);
+  assertEquals(PATHS.length, 23);
+  assert(DEEDS.length >= 90, `only ${DEEDS.length} deeds`);
   for (const path of PATHS) {
     assert(
       path.knowledge.length > 40,
@@ -346,7 +351,7 @@ Deno.test("an empty vault earns nothing at all", () => {
   assertEquals(result.totals.deedsDone, 0);
   assertEquals(result.totals.xp, 0);
   assertEquals(result.totals.deedsTotal, DEEDS.length);
-  assertEquals(result.paths.length, 15);
+  assertEquals(result.paths.length, 23);
   const orphans = result.paths
     .flatMap((path) => path.deeds)
     .find((deed) => deed.id === "hygiene-orphans");

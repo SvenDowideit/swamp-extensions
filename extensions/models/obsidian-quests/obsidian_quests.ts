@@ -312,6 +312,8 @@ const CatalogueSchema = z.object({
     percent: z.boolean(),
     min: z.number().optional(),
     extensions: z.string().optional(),
+    file: z.string().optional(),
+    path: z.string().optional(),
     // The parameters are the whole point of reviewing a catalogue: without
     // them a `body.regex` deed shows its name and hides its pattern.
     key: z.string().optional(),
@@ -948,6 +950,8 @@ async function executeCatalogue(
       percent: deed.percent === true,
       min: deed.min,
       extensions: deed.extensions,
+      file: deed.file,
+      path: deed.path,
       key: deed.key,
       value: deed.value,
       pattern: deed.pattern,

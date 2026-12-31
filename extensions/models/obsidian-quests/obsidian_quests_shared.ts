@@ -48,6 +48,11 @@ export const CHECK_IDS = [
   "body.wordcount",
   "file.extension",
   "frontmatter.keys",
+  "config.value",
+  "config.file",
+  "core.enabled",
+  "plugin.enabled",
+  "plugin.count",
 ] as const;
 export type CheckId = typeof CHECK_IDS[number];
 
@@ -75,7 +80,10 @@ export type Deed = {
   threshold?: number;
   /** How the count is compared. Defaults to `>=`. */
   comparator?: Comparator;
-  /** `frontmatter.key`: the property name. */
+  /**
+   * `frontmatter.key`: the property name.
+   * `core.enabled` / `plugin.enabled`: the plugin id.
+   */
   key?: string;
   /** `frontmatter.key`: require this value (string, case-insensitive). */
   value?: string;
@@ -90,6 +98,10 @@ export type Deed = {
   min?: number;
   /** `file.extension`: comma-separated extensions, with or without the dot. */
   extensions?: string;
+  /** `config.*`: the settings file name, e.g. `app.json`. */
+  file?: string;
+  /** `config.value` / `config.file`: a dot path, or a glob inside `.obsidian`. */
+  path?: string;
   /**
    * Compare against the percentage of notes rather than the raw count, so one
    * deed works on a 50-note vault and a 5,000-note one. `threshold` is then
@@ -165,7 +177,43 @@ export type VaultScan = {
   now: number;
   /** Vault-wide counters, computed once and reused by checks and the score. */
   stats: VaultStats;
+  /**
+   * Obsidian's own settings, read from an allowlist of `.obsidian` files.
+   *
+   * Settings are how most features are turned on, so a quest that cannot see
+   * them can only ever score the notes. Only these files are read, never a
+   * plugin's own data file, which is where plugin credentials live.
+   */
+  config: VaultConfig;
 };
+
+/** The `.obsidian` view a scan exposes. */
+export type VaultConfig = {
+  /** Parsed allowlisted settings files, keyed by file name. */
+  values: Record<string, unknown>;
+  /** Allowlisted paths inside `.obsidian`, `/`-separated. */
+  listing: string[];
+  /** True when `.obsidian` was found at all. */
+  present: boolean;
+};
+
+/** Settings files this extension will read. Nothing else. */
+export const CONFIG_ALLOWLIST = [
+  "app.json",
+  "appearance.json",
+  "backlink.json",
+  "bookmarks.json",
+  "canvas.json",
+  "community-plugins.json",
+  "core-plugins.json",
+  "daily-notes.json",
+  "graph.json",
+  "hotkeys.json",
+  "templates.json",
+  "types.json",
+  "workspaces.json",
+  "zk-prefixer.json",
+];
 
 /** Vault-wide counters. */
 export type VaultStats = {
@@ -917,6 +965,7 @@ export async function scanVault(
   };
 
   await walk(root);
+  const config = await readVaultConfig(root);
   return {
     root,
     files,
@@ -925,6 +974,7 @@ export async function scanVault(
     truncated,
     now,
     stats: computeStats(notes, files),
+    config,
   };
 }
 
@@ -1034,6 +1084,76 @@ export function activityFromDelta(delta: VaultDelta): {
     points: breakdown.reduce((sum, entry) => sum + entry.points, 0),
     breakdown,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Obsidian settings
+// ---------------------------------------------------------------------------
+
+/**
+ * Read the allowlisted settings files under `<root>/.obsidian`.
+ *
+ * A missing or unreadable file is normal (a fresh vault has almost none), so
+ * this reports what it found rather than failing. `plugins/` is listed by
+ * directory name only: a plugin's `data.json` can hold credentials and is never
+ * opened.
+ */
+export async function readVaultConfig(
+  root: string,
+  configDir = ".obsidian",
+): Promise<VaultConfig> {
+  const dir = join(root, configDir);
+  const values: Record<string, unknown> = {};
+  const listing: string[] = [];
+  let present = false;
+  try {
+    const stat = await Deno.stat(dir);
+    present = stat.isDirectory;
+  } catch {
+    return { values, listing, present: false };
+  }
+  for (const name of CONFIG_ALLOWLIST) {
+    try {
+      const text = await Deno.readTextFile(join(dir, name));
+      values[name] = JSON.parse(text);
+      listing.push(name);
+    } catch {
+      // absent or unparseable: not an error, just not set
+    }
+  }
+  // Snippets, themes and plugin folder names, without opening anything inside.
+  for (
+    const [sub, pattern] of [
+      ["snippets", /^([^/]+)\.css$/],
+      ["themes", /^([^/]+)$/],
+      ["plugins", /^([^/]+)$/],
+    ] as const
+  ) {
+    try {
+      for await (const entry of Deno.readDir(join(dir, sub))) {
+        if (pattern.test(entry.name)) listing.push(`${sub}/${entry.name}`);
+      }
+    } catch {
+      // no such folder
+    }
+  }
+  return { values, listing, present };
+}
+
+/** Read a dot path out of one allowlisted settings file. */
+export function configPath(
+  config: VaultConfig,
+  file: string,
+  path?: string,
+): unknown {
+  const root = config.values[file];
+  if (path === undefined || path === "") return root;
+  let cursor: unknown = root;
+  for (const part of path.split(".")) {
+    if (cursor === null || typeof cursor !== "object") return undefined;
+    cursor = (cursor as Record<string, unknown>)[part];
+  }
+  return cursor;
 }
 
 // ---------------------------------------------------------------------------
@@ -1341,6 +1461,62 @@ export const CHECKS: Record<CheckId, CheckFn> = {
       }
     }
     return { count: keys.size, evidence: cap([...keys].sort()) };
+  },
+
+  "config.value": (scan, deed) => {
+    if (!deed.file) {
+      throw new Error(`deed ${deed.id}: config.value needs "file"`);
+    }
+    const value = configPath(scan.config, deed.file, deed.path);
+    if (value === undefined) return { count: 0, evidence: [] };
+    const want = deed.value;
+    const matches = want === undefined
+      ? true
+      : String(Array.isArray(value) ? value.join(",") : value) === String(want);
+    return {
+      count: matches ? 1 : 0,
+      evidence: matches
+        ? [`${deed.file}${deed.path ? `.${deed.path}` : ""}`]
+        : [],
+    };
+  },
+
+  "config.file": (scan, deed) => {
+    if (!deed.path) {
+      throw new Error(`deed ${deed.id}: config.file needs "path"`);
+    }
+    const pattern = globToRegExp(deed.path);
+    const hits = scan.config.listing.filter((entry) => pattern.test(entry));
+    return { count: hits.length, evidence: cap(hits) };
+  },
+
+  "core.enabled": (scan, deed) => {
+    if (!deed.key) throw new Error(`deed ${deed.id}: core.enabled needs "key"`);
+    const plugins = configPath(scan.config, "core-plugins.json");
+    const on = Array.isArray(plugins)
+      // Older Obsidian wrote a list; newer writes an object of booleans.
+      ? plugins.includes(deed.key)
+      : Boolean(
+        plugins && typeof plugins === "object" &&
+          (plugins as Record<string, unknown>)[deed.key],
+      );
+    return { count: on ? 1 : 0, evidence: on ? [deed.key] : [] };
+  },
+
+  "plugin.enabled": (scan, deed) => {
+    if (!deed.key) {
+      throw new Error(`deed ${deed.id}: plugin.enabled needs "key"`);
+    }
+    const plugins = configPath(scan.config, "community-plugins.json");
+    const list = Array.isArray(plugins) ? plugins.map(String) : [];
+    const on = list.includes(deed.key);
+    return { count: on ? 1 : 0, evidence: on ? [deed.key] : [] };
+  },
+
+  "plugin.count": (scan) => {
+    const plugins = configPath(scan.config, "community-plugins.json");
+    const list = Array.isArray(plugins) ? plugins.map(String) : [];
+    return { count: list.length, evidence: cap(list.sort()) };
   },
 
   "note.touchedSince": (scan, deed) => {

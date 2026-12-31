@@ -1,8 +1,8 @@
 manifestVersion: 1
 name: "@svendowideit/obsidian-quests"
-version: "2026.12.31.3"
+version: "2027.01.01.1"
 description: >
-  A quest line for your Obsidian vault: sixty-two deeds across fifteen paths that
+  A quest line for your Obsidian vault: ninety-nine deeds across twenty-three paths that
   each make you use one feature you are not using, scored against the notes you
   actually have — each deed explaining how Obsidian really behaves and linking to
   the documentation.
@@ -14,11 +14,18 @@ description: >
     for; a video teaches nothing you keep. This extension answers that question
     from the evidence: it surveys the vault, evaluates a catalogue of deeds, and
     reports what is missing, why it matters, and which notes would satisfy it.
-    Deeds are grouped into fifteen paths — Properties, Structure, References,
+    Deeds are grouped into twenty-three paths — Properties, Structure, References,
     Hygiene, Rhythm, Linking, Writing craft, Metadata depth, Tags & taxonomy,
-    Media & attachments, Tasks, Bases & tables, Canvas & visual, Capture and
-    Findability — and award XP, so progress is a number rather than a vague
-    intention.
+    Media & attachments, Tasks, Bases & tables, Canvas & visual, Capture,
+    Findability, Editor & keys, Core plugins, Community plugins, Appearance,
+    Diagrams & rich text, Dataview depth, Unique notes and Navigation — and award
+    XP, so progress is a number rather than a vague intention.
+
+    Settings are included, because most of Obsidian's features are switched on in
+    a settings file rather than a note: which core plugins are enabled, which
+    community plugins are installed, the theme and CSS snippets, hotkeys and graph
+    groups. The extension reads only an allowlist of top-level `.obsidian` JSON
+    files plus folder names — never a plugin's own data file.
 
     Every deed and every path carries a line of `knowledge`: a fact about how
     Obsidian actually behaves, which is worth knowing even if you never do the

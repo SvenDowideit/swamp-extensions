@@ -9,7 +9,7 @@ The problem it solves is not a missing feature. It is that nobody can tell you *
 ## What it does
 
 - **Surveys** a vault in one read-only pass: frontmatter, tags, wikilinks, embeds, block ids, file names, modification times.
-- **Scores** a catalogue of sixty-two deeds across fifteen paths — Properties, Structure, References, Hygiene, Rhythm, Linking, Writing craft, Metadata depth, Tags & taxonomy, Media & attachments, Tasks, Bases & tables, Canvas & visual, Capture, Findability — awarding XP for each satisfied deed.
+- **Scores** a catalogue of ninety-nine deeds across twenty-three paths — from Properties and Linking to Core plugins, Community plugins, Appearance, Dataview depth and Navigation — awarding XP for each satisfied deed.
 - **Reports evidence**: an unfinished deed lists the notes behind its count, so "8 of 10" comes with the two that are missing.
 - **Teaches as it scores**: every deed and path carries a `knowledge` line — a fact about how Obsidian actually behaves — and a `docs` link to the official documentation.
 - **A second, separate score**: activity points accumulate from vault *events* (notes, words, links, tags, headings, checkboxes, new property keys) and never go down. Deed XP describes your vault; activity describes what you did to it.
@@ -107,6 +107,19 @@ catalogue until you re-run the CLI with the same input.
 
 It asks for `data:read` and one method (`survey`); it writes nothing.
 
+### The app's shape
+
+The app follows the layout of a battle pass: a header strip with **position**,
+**deed XP** and **activity**; a **track** of every path with its XP threshold and
+state; and deeds grouped under their path with a `complete +150` or `2 / 5 · +150`
+badge and the check it runs as a chip.
+
+Every path and every deed opens. Three affordances say so on purpose — a rotating
+chevron, a one-line preview of the knowledge text truncated with an ellipsis, and
+a `details` / `open` label — because the first version gave no hint at all.
+Completed paths are drawn exactly like unfinished ones, so finishing one reads as
+a reward rather than as the row vanishing.
+
 ### Working on the app
 
 The app ships from `apps/quests-app` inside this extension, next to the
@@ -140,6 +153,20 @@ Swamp resolves the app directory's real path, so a symlink into the extension is
 not enough for the dashboard: the mirror has to be a real directory.
 
 ## Details
+
+### Settings, and what is read
+
+Most of Obsidian's features are turned on in `.obsidian/*.json`, not in a note, so a
+quest that only reads notes can only ever score notes. The scan reads:
+
+`app.json`, `appearance.json`, `backlink.json`, `bookmarks.json`, `canvas.json`,
+`community-plugins.json`, `core-plugins.json`, `daily-notes.json`, `graph.json`,
+`hotkeys.json`, `templates.json`, `types.json`, `workspaces.json`, `zk-prefixer.json`
+
+plus the **names** of files under `snippets/`, `themes/` and `plugins/`. It never
+opens a plugin's own data file, which is where plugin credentials live, and it
+never writes to `.obsidian`. A vault with no `.obsidian` still scores everything
+that depends on notes; the settings deeds simply stay untouched.
 
 ### The two scores
 
@@ -234,6 +261,11 @@ A deed names one `check`; the remaining fields are that check's parameters. This
 | `body.wordcount` | `min`, `threshold` | notes of at least `min` words |
 | `file.extension` | `extensions`, `threshold` | files by extension (`png,pdf,…`) |
 | `frontmatter.keys` | `threshold` | distinct property keys in the vault |
+| `config.value` | `file`, `path`, `value` | an allowlisted `.obsidian` setting, optionally equal to a value |
+| `config.file` | `path` | files under `.obsidian` matching a glob (snippets, themes, bookmarks) |
+| `core.enabled` | `key` | a core plugin enabled by id |
+| `plugin.enabled` | `key` | a community plugin installed by id |
+| `plugin.count` | `threshold` | community plugins installed |
 
 A reduction (`<=`, `<`) or percentage deed needs a non-empty vault: tidying nothing
 is not an achievement, so an empty vault scores nothing at all.

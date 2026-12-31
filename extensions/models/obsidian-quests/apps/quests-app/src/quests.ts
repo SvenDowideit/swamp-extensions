@@ -142,6 +142,54 @@ export function pickSurvey(reply: unknown): Survey | null {
   return pickSurveyRecord(reply)?.survey ?? null;
 }
 
+/** Which state a path is in, in the language of a battle pass. */
+export type PathState = "complete" | "in-progress" | "untouched";
+
+/** A path's state: every deed, some deeds, or none. */
+export function pathState(path: QuestPath): PathState {
+  if (path.deedsTotal > 0 && path.deedsDone === path.deedsTotal) return "complete";
+  return path.deedsDone > 0 ? "in-progress" : "untouched";
+}
+
+/** The XP at which a path opens: its cumulative threshold. */
+export function pathThreshold(survey: Survey, tier: number): number {
+  let total = 0;
+  for (const path of survey.paths) {
+    if (path.tier >= tier) break;
+    total += path.xpAvailable;
+  }
+  return total;
+}
+
+/**
+ * The badge beside a deed, in the shape a battle pass uses: `complete +150`
+ * when it is done, `2 / 5 · +150` while it is not.
+ */
+export function deedBadge(deed: Deed): { state: string; xp: string } {
+  const unit = deed.percent ? "%" : "";
+  const count = deed.percent
+    ? Math.round(deed.count * 10) / 10
+    : deed.count;
+  return {
+    state: deed.done ? "complete" : `${count}${unit} / ${deed.threshold}${unit}`,
+    xp: `+${deed.xp}`,
+  };
+}
+
+/** A short, stable label for the check a deed runs, shown as a chip. */
+export function checkChip(deed: Deed): string {
+  return deed.check;
+}
+
+/** Cut a string at a word boundary, for a one-line preview. */
+export function ellipsis(text: string, max = 120): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).trimEnd()}…`;
+}
+
 /** The doc URL, or null when it is not an http(s) link. */
 export function docsLink(docs: string | undefined): string | null {
   if (!docs) return null;

@@ -2,7 +2,11 @@ import { describe, expect, test } from "bun:test";
 import {
   countLabel,
   deedPercent,
+  deedBadge,
+  ellipsis,
   evidencePreview,
+  pathState,
+  pathThreshold,
   milestoneLabel,
   nextDeed,
   orderDeeds,
@@ -204,4 +208,45 @@ test("evidencePreview caps and counts the remainder from the true total", () => 
   expect(preview.more).toBe(425);
   expect(evidencePreview({ evidence: ["a.md"], evidenceTotal: 1 }, 12))
     .toEqual({ shown: ["a.md"], more: 0 });
+});
+
+describe("battle-pass vocabulary", () => {
+  test("pathState distinguishes complete, started and untouched", () => {
+    expect(pathState({ ...survey.paths[0], deedsDone: 3, deedsTotal: 3 })).toBe(
+      "complete",
+    );
+    expect(pathState({ ...survey.paths[0], deedsDone: 1, deedsTotal: 3 })).toBe(
+      "in-progress",
+    );
+    expect(pathState({ ...survey.paths[0], deedsDone: 0, deedsTotal: 3 })).toBe(
+      "untouched",
+    );
+  });
+
+  test("deedBadge reads complete +XP or N / M", () => {
+    expect(deedBadge(deed({ done: true, xp: 150 }))).toEqual({
+      state: "complete",
+      xp: "+150",
+    });
+    expect(deedBadge(deed({ count: 2, threshold: 5, xp: 150 }))).toEqual({
+      state: "2 / 5",
+      xp: "+150",
+    });
+    expect(
+      deedBadge(deed({ count: 10.43, threshold: 10, percent: true, xp: 200 })),
+    ).toEqual({ state: "10.4% / 10%", xp: "+200" });
+  });
+
+  test("ellipsis cuts at a word boundary and marks the cut", () => {
+    expect(ellipsis("short text", 40)).toBe("short text");
+    const long = "one two three four five six seven eight nine ten";
+    const cut = ellipsis(long, 20);
+    expect(cut.endsWith("…")).toBe(true);
+    expect(cut.length).toBeLessThanOrEqual(21);
+  });
+
+  test("pathThreshold sums the paths before it", () => {
+    expect(pathThreshold(survey, 1)).toBe(0);
+    expect(pathThreshold(survey, 2)).toBe(400);
+  });
 });

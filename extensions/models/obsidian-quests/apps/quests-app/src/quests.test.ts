@@ -2,7 +2,14 @@ import { describe, expect, test } from "bun:test";
 import {
   countLabel,
   deedPercent,
+  allDeeds,
+  crossLinks,
   deedBadge,
+  focusQueue,
+  graphLayout,
+  kanban,
+  ladder,
+  VIEWS,
   ellipsis,
   evidencePreview,
   pathState,
@@ -248,5 +255,105 @@ describe("battle-pass vocabulary", () => {
   test("pathThreshold sums the paths before it", () => {
     expect(pathThreshold(survey, 1)).toBe(0);
     expect(pathThreshold(survey, 2)).toBe(400);
+  });
+});
+
+describe("layouts", () => {
+  const twoPaths: Survey = {
+    ...survey,
+    paths: [
+      survey.paths[0],
+      {
+        tier: 2,
+        title: "Linking",
+        description: "",
+        knowledge: "",
+        docs: "",
+        xp: 0,
+        xpAvailable: 500,
+        deedsDone: 0,
+        deedsTotal: 2,
+        deeds: [
+          deed({
+            id: "b1",
+            tier: 2,
+            teaches: ["linking"],
+            count: 3,
+            threshold: 5,
+            progress: 0.6,
+            xp: 200,
+          }),
+          deed({
+            id: "b2",
+            tier: 2,
+            teaches: ["linking", "graph"],
+            count: 0,
+            threshold: 1,
+            xp: 300,
+          }),
+        ],
+      },
+    ],
+  };
+
+  test("every view is reachable by id and named once", () => {
+    expect(new Set(VIEWS.map((v) => v.id)).size).toBe(VIEWS.length);
+    expect(VIEWS.length).toBe(11);
+  });
+
+  test("kanban splits deeds by state", () => {
+    const columns = kanban(twoPaths);
+    expect(columns.complete.map((d) => d.id)).toEqual(["a"]);
+    expect(columns.inProgress.map((d) => d.id)).toEqual(["b1"]);
+    expect(columns.untouched.map((d) => d.id)).toEqual(["b2"]);
+  });
+
+  test("focusQueue orders by closeness, then by XP", () => {
+    expect(focusQueue(twoPaths).map((d) => d.id)).toEqual(["b1", "b2"]);
+    expect(focusQueue(twoPaths, 1).map((d) => d.id)).toEqual(["b1"]);
+  });
+
+  test("crossLinks joins deeds that share a teaches token", () => {
+    const edges = crossLinks(twoPaths);
+    expect(edges).toEqual([
+      { a: "b1", b: "b2", token: "linking" },
+    ]);
+  });
+
+  test("crossLinks drops a token shared by too many deeds", () => {
+    const many = {
+      ...twoPaths,
+      paths: [{
+        ...twoPaths.paths[1],
+        deeds: Array.from({ length: 6 }, (_, i) =>
+          deed({ id: `m${i}`, tier: 2, teaches: ["common"] })),
+      }],
+    };
+    expect(crossLinks(many)).toEqual([]);
+  });
+
+  test("ladder marks reached, current and locked rungs", () => {
+    const rungs = ladder(twoPaths);
+    expect(rungs[0].threshold).toBe(0);
+    expect(rungs[1].threshold).toBe(400);
+    // 700 XP: path 1 is reached, path 2 is where the score sits.
+    expect(rungs[0].state).toBe("reached");
+    expect(rungs[1].state).toBe("current");
+  });
+
+  test("graphLayout puts every path and deed on the canvas, deterministically", () => {
+    const first = graphLayout(twoPaths);
+    const second = graphLayout(twoPaths);
+    // two paths plus their three deeds
+    expect(first.nodes.length).toBe(5);
+    expect(first.nodes.filter((n) => n.kind === "path").length).toBe(2);
+    expect(first.nodes.filter((n) => n.kind === "deed").length).toBe(3);
+    expect(first.nodes[0]).toEqual(second.nodes[0]);
+    expect(first.nodes.every((n) => Number.isFinite(n.x) && Number.isFinite(n.y)))
+      .toBe(true);
+  });
+
+  test("allDeeds flattens every path", () => {
+    expect(allDeeds(twoPaths).map((d) => d.id).sort()).toEqual(["a", "b1", "b2"]);
   });
 });

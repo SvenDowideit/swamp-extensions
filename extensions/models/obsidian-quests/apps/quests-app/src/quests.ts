@@ -278,3 +278,197 @@ export function shortStamp(iso: string): string {
   if (!iso || iso.length < 16) return iso ?? "";
   return `${iso.slice(0, 10)} ${iso.slice(11, 16)}`;
 }
+
+// ---------------------------------------------------------------------------
+// Layouts
+// ---------------------------------------------------------------------------
+
+/** Every way the app can draw the same survey. */
+export type ViewId =
+  | "linear"
+  | "paths-2"
+  | "paths-3"
+  | "deeds-2"
+  | "deeds-3"
+  | "deeds-4"
+  | "tree"
+  | "graph"
+  | "ladder"
+  | "kanban"
+  | "focus";
+
+/** The switcher's catalogue, grouped so eleven options stay readable. */
+export const VIEWS: Array<{ id: ViewId; name: string; group: string }> = [
+  { id: "linear", name: "Linear", group: "paths" },
+  { id: "paths-2", name: "2 paths", group: "paths" },
+  { id: "paths-3", name: "3 paths", group: "paths" },
+  { id: "deeds-2", name: "deeds ×2", group: "deeds" },
+  { id: "deeds-3", name: "deeds ×3", group: "deeds" },
+  { id: "deeds-4", name: "deeds ×4", group: "deeds" },
+  { id: "tree", name: "Tree", group: "shape" },
+  { id: "graph", name: "Graph", group: "shape" },
+  { id: "ladder", name: "Ladder", group: "other" },
+  { id: "kanban", name: "Kanban", group: "other" },
+  { id: "focus", name: "Focus", group: "other" },
+];
+
+/** Every deed in the survey, flattened. */
+export function allDeeds(survey: Survey): Deed[] {
+  return survey.paths.flatMap((path) => path.deeds);
+}
+
+/** An edge between two deeds that share something, for the graph view. */
+export type DeedEdge = { a: string; b: string; token: string };
+
+/**
+ * Cross-path links: deeds that share a `teaches` token.
+ *
+ * A token shared by more than `max` deeds is dropped, because every deed
+ * teaching "settings" would draw a hairball rather than a relationship.
+ */
+export function crossLinks(survey: Survey, max = 4): DeedEdge[] {
+  const byToken = new Map<string, Deed[]>();
+  for (const deed of allDeeds(survey)) {
+    for (const token of deed.teaches) {
+      const key = token.toLowerCase();
+      if (!byToken.has(key)) byToken.set(key, []);
+      byToken.get(key)!.push(deed);
+    }
+  }
+  const edges: DeedEdge[] = [];
+  const seen = new Set<string>();
+  for (const [token, deeds] of byToken) {
+    if (deeds.length < 2 || deeds.length > max) continue;
+    for (let i = 0; i < deeds.length; i++) {
+      for (let j = i + 1; j < deeds.length; j++) {
+        const [a, b] = [deeds[i], deeds[j]].sort((x, y) => x.id.localeCompare(y.id));
+        const key = `${a.id}|${b.id}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        edges.push({ a: a.id, b: b.id, token });
+      }
+    }
+  }
+  return edges;
+}
+
+/** Kanban columns: the deeds grouped by state. */
+export function kanban(
+  survey: Survey,
+): { complete: Deed[]; inProgress: Deed[]; untouched: Deed[] } {
+  const deeds = allDeeds(survey);
+  return {
+    complete: deeds.filter((deed) => deed.done),
+    inProgress: deeds.filter((deed) => !deed.done && deed.count > 0),
+    untouched: deeds.filter((deed) => !deed.done && deed.count === 0),
+  };
+}
+
+/** The next deeds worth doing: closest to done first, then the biggest win. */
+export function focusQueue(survey: Survey, limit = 12): Deed[] {
+  return allDeeds(survey)
+    .filter((deed) => !deed.done)
+    .sort((a, b) => {
+      if (b.progress !== a.progress) return b.progress - a.progress;
+      return b.xp - a.xp;
+    })
+    .slice(0, limit);
+}
+
+/** One rung of the ladder view: a path and the XP at which it opens. */
+export type Rung = {
+  tier: number;
+  title: string;
+  threshold: number;
+  xp: number;
+  xpAvailable: number;
+  state: "reached" | "current" | "locked";
+  deedsDone: number;
+  deedsTotal: number;
+};
+
+/** The track as rungs, marking which one the score sits on. */
+export function ladder(survey: Survey): Rung[] {
+  let cumulative = 0;
+  return survey.paths.map((path) => {
+    const threshold = cumulative;
+    cumulative += path.xpAvailable;
+    const state = survey.totals.xp >= cumulative
+      ? "reached"
+      : survey.totals.xp >= threshold
+      ? "current"
+      : "locked";
+    return {
+      tier: path.tier,
+      title: path.title,
+      threshold,
+      xp: path.xp,
+      xpAvailable: path.xpAvailable,
+      state,
+      deedsDone: path.deedsDone,
+      deedsTotal: path.deedsTotal,
+    };
+  });
+}
+
+/** A node in the graph view. */
+export type GraphNode = {
+  id: string;
+  kind: "path" | "deed";
+  label: string;
+  x: number;
+  y: number;
+  tier: number;
+  done?: boolean;
+  progress?: number;
+};
+
+/**
+ * A deterministic two-ring layout: paths around the outside, their deeds in an
+ * arc beside them.
+ *
+ * Deterministic rather than force-directed so the same survey always draws the
+ * same picture — a graph that rearranges on every render is a graph you cannot
+ * learn.
+ */
+export function graphLayout(
+  survey: Survey,
+  radius = 380,
+  inner = 190,
+): { nodes: GraphNode[]; edges: DeedEdge[] } {
+  const nodes: GraphNode[] = [];
+  const paths = survey.paths;
+  const step = (Math.PI * 2) / Math.max(1, paths.length);
+  paths.forEach((path, index) => {
+    const angle = index * step - Math.PI / 2;
+    const px = Math.cos(angle) * radius;
+    const py = Math.sin(angle) * radius;
+    nodes.push({
+      id: `path-${path.tier}`,
+      kind: "path",
+      label: path.title,
+      x: px,
+      y: py,
+      tier: path.tier,
+    });
+    const deeds = path.deeds;
+    const spread = Math.min(step * 0.85, Math.PI / 3);
+    deeds.forEach((deed, i) => {
+      const offset = deeds.length === 1
+        ? 0
+        : (i / (deeds.length - 1) - 0.5) * spread;
+      const da = angle + offset;
+      nodes.push({
+        id: deed.id,
+        kind: "deed",
+        label: deed.title,
+        x: px - Math.cos(da) * inner,
+        y: py - Math.sin(da) * inner,
+        tier: path.tier,
+        done: deed.done,
+        progress: deed.progress,
+      });
+    });
+  });
+  return { nodes, edges: crossLinks(survey) };
+}

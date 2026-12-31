@@ -1,0 +1,161 @@
+import { describe, expect, mock, test } from "bun:test";
+import { renderToStaticMarkup } from "react-dom/server";
+
+// The dashboard serves the UI kit at runtime, so swap it for stubs first.
+mock.module("@swamp-club/ui", () => import("./test-ui-shim.tsx"));
+
+const { PathPanel, PathGrid, TreeView, LadderView, KanbanView, FocusView, GraphView, DeedBox, DeedLine } =
+  await import("./layouts.tsx");
+const { ViewSwitcher } = await import("./switcher.tsx");
+const { focusQueue, VIEWS } = await import("./quests.ts");
+type Survey = import("./quests.ts").Survey;
+type Deed = import("./quests.ts").Deed;
+
+/**
+ * Every layout rendered to markup against a real-shaped survey.
+ *
+ * This catches what a screenshot catches and a type-check does not: a view that
+ * throws on a deed with no evidence, a path with no deeds, or an activity block
+ * with no breakdown.
+ */
+function deed(overrides: Partial<Deed> = {}): Deed {
+  return {
+    id: "d1",
+    tier: 1,
+    title: "Give ten notes a type",
+    teaches: ["frontmatter"],
+    knowledge: "A property is a YAML key, and Obsidian treats a few specially.",
+    docs: "https://obsidian.md/help/properties",
+    hint: "Add a type property.",
+    check: "frontmatter.key",
+    done: false,
+    count: 3,
+    threshold: 10,
+    comparator: ">=",
+    percent: false,
+    progress: 0.3,
+    xp: 120,
+    evidence: ["a.md", "b.md"],
+    evidenceTotal: 3,
+    evidenceTruncated: false,
+    ...overrides,
+  };
+}
+
+const survey = {
+  generatedAt: "2027-01-01T00:00:00.000Z",
+  vaultRoot: "/vault",
+  vaultRootSource: "argument",
+  catalogueSource: "builtin",
+  noteCount: 441,
+  fileCount: 472,
+  skipped: 1,
+  truncated: false,
+  excludedReports: 1,
+  totals: {
+    xp: 700,
+    xpAvailable: 1000,
+    tier: 2,
+    tierTitle: "Structure",
+    tierCount: 2,
+    nextTier: 3,
+    nextTierAt: 900,
+    deedsDone: 1,
+    deedsTotal: 3,
+  },
+  activity: {
+    points: 40,
+    earnedThisRun: 10,
+    cumulative: true,
+    lastSurveyAt: "2026-12-31T00:00:00.000Z",
+    breakdown: [{ reason: "notes added", count: 1, points: 10 }],
+    counters: {
+      notes: 441,
+      words: 1000,
+      links: 20,
+      tags: 5,
+      headings: 30,
+      checkboxes: 4,
+      properties: 6,
+    },
+  },
+  paths: [
+    {
+      tier: 1,
+      title: "Properties",
+      description: "Notes carry typed fields.",
+      knowledge: "Properties are YAML.",
+      docs: "https://obsidian.md/help/properties",
+      xp: 120,
+      xpAvailable: 400,
+      deedsDone: 1,
+      deedsTotal: 2,
+      deeds: [deed({ done: true, count: 10, progress: 1 })],
+    },
+    {
+      tier: 2,
+      title: "Structure",
+      description: "Stop rewriting the same shape.",
+      knowledge: "Templates are notes.",
+      docs: "https://obsidian.md/help/plugins/templates",
+      xp: 0,
+      xpAvailable: 600,
+      deedsDone: 0,
+      deedsTotal: 2,
+      deeds: [
+        deed({ id: "d2", tier: 2, teaches: ["templates"], count: 0, progress: 0 }),
+        // A deed with no evidence at all, which is where a layout tends to throw.
+        deed({ id: "d3", tier: 2, teaches: ["templates"], evidence: [], evidenceTotal: 0 }),
+      ],
+    },
+  ],
+} as unknown as Survey;
+
+describe("every layout renders", () => {
+  test("path panel and path grid", () => {
+    const panel = renderToStaticMarkup(
+      <PathPanel survey={survey} path={survey.paths[1]} />,
+    );
+    expect(panel).toContain("Structure");
+    expect(panel).toContain("details");
+    for (const columns of [2, 3, 4] as const) {
+      const html = renderToStaticMarkup(
+        <PathGrid survey={survey} path={survey.paths[1]} columns={columns} />,
+      );
+      expect(html).toContain("Templates are notes.");
+    }
+  });
+
+  test("tree, ladder, kanban, focus and graph", () => {
+    expect(renderToStaticMarkup(<TreeView survey={survey} />)).toContain("Tree");
+    expect(renderToStaticMarkup(<LadderView survey={survey} />)).toContain("The rail");
+    expect(renderToStaticMarkup(<KanbanView survey={survey} />)).toContain("Untouched");
+    expect(
+      renderToStaticMarkup(<FocusView survey={survey} queue={focusQueue(survey, 5)} />),
+    ).toContain("Next up");
+    expect(renderToStaticMarkup(<GraphView survey={survey} />)).toContain("<svg");
+  });
+
+  test("a deed box and a deed line both render their badge", () => {
+    const box = renderToStaticMarkup(<DeedBox deed={deed()} />);
+    expect(box).toContain("3 / 10");
+    expect(box).toContain("+120");
+    expect(renderToStaticMarkup(<DeedLine deed={deed({ done: true })} />)).toContain(
+      "complete",
+    );
+  });
+
+  test("the switcher lists every view and marks the current one", () => {
+    const html = renderToStaticMarkup(
+      <ViewSwitcher
+        views={VIEWS}
+        current={"graph" as never}
+        onChange={() => {}}
+        open
+        setOpen={() => {}}
+      />,
+    );
+    for (const view of VIEWS) expect(html).toContain(view.name);
+    expect(VIEWS.length).toBe(11);
+  });
+});

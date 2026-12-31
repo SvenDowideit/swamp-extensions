@@ -396,7 +396,7 @@ footer .ver{color:var(--acc)}
 <li>A profile picks where commands run, never where a format 3 checkout&#39;s datastore writes.</li>
 <li>Any telemetry opt-out</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastores.md" rel="noopener">design/enablers/datastores.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/operations.md" rel="noopener">design/operations.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/local-dashboard.md" rel="noopener">design/surfaces/local-dashboard.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/repo.md" rel="noopener">design/surfaces/repo.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/operations.md" rel="noopener">design/operations.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/local-dashboard.md" rel="noopener">design/surfaces/local-dashboard.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/repo.md" rel="noopener">design/surfaces/repo.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261231.030247.0-sha.762c0308" rel="noopener">release v20261231.030247.0-sha.762c0308</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/762c030828c1b58a9979ea90c40704c836a192be" rel="noopener">762c0308</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4735" rel="noopener">#4735</a>𝗔 <a href="https://swamp-club.com/lab/6691" rel="noopener">lab#6691</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261230-213019-0-sha-8ce345ba">
@@ -15307,7 +15307,32 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/contributing/startup-benchmarks.md" rel="noopener">contributing/startup-benchmarks.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261201.225246.0-sha.958c8108" rel="noopener">release v20261201.225246.0-sha.958c8108</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/958c81080154e72c02a74f2e9ee0269020596d2f" rel="noopener">958c8108</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4094" rel="noopener">#4094</a>𝗔 <a href="https://swamp-club.com/lab/5254" rel="noopener">lab#5254</a></div>
 </article></section>
-<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261229-231739-0-sha-02418c53">
+<section class="tail"><h2>Hidden gems</h2><article class="item" id="release-swamp-club-swamp-v20261231-200635-0-sha-830a9646">
+<h2><span class="tier C">C</span>swamp 20261231.200635.0-sha.830a9646</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2026-12-31T20:12:19Z">2026-12-31T20:12:19Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>docs(skills): the factory guide tells the user about the view app, in the plan and once it is built (swamp-club#6675) (#4743)</li>
+</ul>
+<p>When an agent builds a factory from the bundled skill, it also builds a swamp app that shows it. The user could find that out only afterwards. Now the factory guide has the agent tell them:</p>
+<ul>
+<li><strong>In the plan they approve:</strong> the factory comes with a swamp app that shows its items, the process and what decided each step.</li>
+<li><strong>Once it is built:</strong> its name and folder, how to approve and open it, and how to change it. It ends with one open question: what would they like changed, such as views, terms, layout or what it shows first? If nothing, the factory is done.</li>
+</ul>
+<p>The app is still built with every factory. &quot;Offer it&quot; is gone from step 8, because it contradicted &quot;always build&quot;.</p>
+<p>One file changes: the factory guide in the <code>swamp</code> skill.</p>
+<h4 class="body-h">Not in this change</h4>
+<p>The issue also suggests a choice between a standard, customized, existing or no app, and a preview before building. Those would add questions before there is anything to look at; asking once the app exists does the same job with one. The web tutorial lives in another repository and is unchanged.</p>
+<h4 class="body-h">Checked</h4>
+<ul>
+<li>The open steps, on a real app: before approval, &quot;Open apps&quot; in the dashboard lists nothing; after <code>swamp app approve</code> the app is listed and opens; an edit and a rebuild keep the approval. It also works while <code>swamp serve</code> runs.</li>
+<li>A fresh agent read the changed guide and wrote t</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261231.200635.0-sha.830a9646" rel="noopener">release v20261231.200635.0-sha.830a9646</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/830a9646" rel="noopener">830a9646</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4743" rel="noopener">#4743</a>𝗔 <a href="https://swamp-club.com/lab/6675" rel="noopener">lab#6675</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20261229-231739-0-sha-02418c53">
 <h2><span class="tier C">C</span>the factory guide covers healing stuck items without serve, and an item that lost a move (swamp-club#6629) (#4708)</h2>
 <p class="lede">`docs` change · swamp-club/swamp</p>
 <div class="meta"><span><time datetime="2026-12-29T23:22:05Z">2026-12-29T23:22:05Z</time></span><span>skills</span><span>docs</span></div>
@@ -15331,7 +15356,7 @@ footer .ver{color:var(--acc)}
 <ul>
 <li>[</li>
 </ul></div>
-<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/factory/guide.md" rel="noopener">.claude/skills/swamp/references/factory/guide.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/factory/references/example-change-review.md" rel="noopener">.claude/skills/swamp/references/factory/references/example-change-review.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/factory/references/process-and-stages.md" rel="noopener">.claude/skills/swamp/references/factory/references/process-and-stages.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/factory/references/rules.md" rel="noopener">.claude/skills/swamp/references/factory/references/rules.md</a></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/factory/references/example-change-review.md" rel="noopener">.claude/skills/swamp/references/factory/references/example-change-review.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/factory/references/process-and-stages.md" rel="noopener">.claude/skills/swamp/references/factory/references/process-and-stages.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/factory/references/rules.md" rel="noopener">.claude/skills/swamp/references/factory/references/rules.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261229.231739.0-sha.02418c53" rel="noopener">release v20261229.231739.0-sha.02418c53</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/02418c53220081b80e7e38a999765fbfd2034a49" rel="noopener">02418c53</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4708" rel="noopener">#4708</a>𝗔 <a href="https://swamp-club.com/lab/6629" rel="noopener">lab#6629</a></div>
 </article>
 <article class="item" id="release-swamp-club-swamp-v20261229-145711-0-sha-94a30748">
@@ -15996,13 +16021,13 @@ footer .ver{color:var(--acc)}
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20261202.215009.0-sha.1af75aef" rel="noopener">release v20261202.215009.0-sha.1af75aef</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/1af75aef4f56a27feaae891dc883054f1ef2e7a0" rel="noopener">1af75aef</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4122" rel="noopener">#4122</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5341" rel="noopener">#5341</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/5342" rel="noopener">#5342</a>𝗔 <a href="https://swamp-club.com/lab/5339" rel="noopener">lab#5339</a></div>
 </article></section>
 <section class="tail"><h2>Final thoughts</h2>
-<p>637 items across 1 source(s) in this window:
+<p>638 items across 1 source(s) in this window:
 4 critical, 596 notable, 11 routine,
-26 minor.</p>
+27 minor.</p>
 <ul><li><strong>fix</strong> — 380</li><li><strong>feat</strong> — 220</li><li><strong>docs</strong> — 16</li><li><strong>perf</strong> — 9</li><li><strong>test</strong> — 9</li><li><strong>chore</strong> — 1</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-31T20:01:06.069Z">2026-12-31T20:01:06.069Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2026-12-31T21:03:12.034Z">2026-12-31T21:03:12.034Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

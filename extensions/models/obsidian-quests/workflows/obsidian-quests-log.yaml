@@ -1,0 +1,64 @@
+id: 67f76fbb-44e9-4ab8-a54f-d7d93203dd3f
+name: '@svendowideit/obsidian-quests-log'
+description: |
+  Publish the Obsidian quest log: score the deed catalogue against the vault,
+  then write the result into one note between the managed markers.
+
+  Run it whenever you want the note current — after a week of writing, before a
+  review, or on a schedule. It is idempotent: a run that changes nothing writes
+  nothing, and prose outside the markers is never touched.
+
+  The note is the whole point of the extension being a vault citizen: progress
+  shows up in Obsidian, on a phone, and in `git log`, without opening swamp.
+
+  Manual run:
+    swamp workflow run @svendowideit/obsidian-quests-log
+    swamp workflow run @svendowideit/obsidian-quests-log --input file=Review/Quests.md
+    swamp workflow run @svendowideit/obsidian-quests-log --input deedsPath=deeds.yaml
+tags:
+  domain: obsidian
+inputs:
+  properties:
+    vaultModel:
+      type: string
+      default: obsidian-vault
+      description: The @magistr/obsidian/vault instance to write the note through.
+    file:
+      type: string
+      default: Quest log.md
+      description: Note to publish into, relative to the vault root.
+    deedsPath:
+      type: string
+      default: ""
+      description: >
+        Optional path to a deeds.yaml catalogue that replaces the built-in one,
+        for tuning thresholds or trying deeds of your own (empty = built in).
+  required: []
+jobs:
+  - name: quests
+    description: Survey the vault and publish the quest log note.
+    steps:
+      - name: log
+        description: >
+          Survey and publish in one call. A single step is deliberate: a
+          workflow run reads a run-start data snapshot, so a separate survey
+          step followed by a log step would render the previous run's score.
+          Reads the vault directly and writes only through the vault model.
+        task:
+          type: model_method
+          modelType: '@magistr/obsidian/vault'
+          modelName: ${{ inputs.vaultModel }}
+          methodName: log
+          inputs:
+            # Must be passed explicitly: `log` otherwise falls back to a model
+            # named "obsidian-vault" and writes into a different vault than the
+            # one this workflow ran on.
+            vaultModel: ${{ inputs.vaultModel }}
+            file: ${{ inputs.file }}
+            deedsPath: ${{ inputs.deedsPath }}
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+    dependsOn: []
+    weight: 0
+version: 1

@@ -1,0 +1,10 @@
+name: "@svendowideit/obsidian-quests-app"
+title: "Obsidian quests"
+entry: dist/index.html
+bridge: 1
+platform: "1.10"
+capabilities: [data:read]
+run: []
+methods:
+  - type: "@magistr/obsidian/vault"
+    methods: [survey]

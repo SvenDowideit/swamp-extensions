@@ -17,3 +17,6 @@ release-train.md
 
 # Fleet worktree status ledger (scripts/fleet)
 .worktree-status/
+
+# quests app mirror for the local dashboard (see scripts/sync-quests-app.sh)
+extensions/apps/obsidian-quests-app/

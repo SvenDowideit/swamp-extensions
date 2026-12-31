@@ -1,0 +1,145 @@
+# A copy of the built-in catalogue, for tuning.
+#
+# Pass it back with `--input deedsPath=deeds.yaml` and the file replaces the
+# built-in deeds entirely. Edit a threshold, drop a deed you disagree with, or
+# add your own; `swamp behavior run <vault> catalogue --input deedsPath=...`
+# shows what a catalogue says before you run a survey against it.
+#
+# Every deed is a flat mapping. `check` names one of the primitives in
+# obsidian_quests_shared.ts, and the fields beside it are that check's
+# parameters:
+#
+#   check: frontmatter.key   key, value, threshold, comparator
+#   check: tag.nested        threshold, comparator
+#   check: tag.distinct      threshold, comparator
+#   check: body.regex        pattern, threshold, comparator
+#   check: link.embed        threshold, comparator
+#   check: link.blockref     threshold, comparator
+#   check: link.orphan       threshold, comparator (usually `<=`)
+#   check: file.glob         pattern, threshold, comparator
+#   check: note.count        threshold, comparator
+#   check: note.touchedSince days, threshold, comparator
+#
+# Any deed may add `percent: true`, which compares its count as a share of the
+# vault instead of a raw count, so one threshold works on any vault size.
+#
+# `tier` groups deeds into a path; the built-in titles for tiers 1-5 are
+# Properties, Structure, References, Hygiene and Rhythm.
+
+- id: properties-type
+  tier: 1
+  xp: 150
+  title: Give ten notes a type
+  teaches: [frontmatter, properties panel, typed notes]
+  hint: 'Open a note, Cmd-P → "Add file property", and add `type`. Ten notes is enough to see the pattern; a `type` value is what a Base or a Dataview table groups by.'
+  check: frontmatter.key
+  key: type
+  threshold: 10
+
+- id: properties-aliases
+  tier: 1
+  xp: 100
+  title: Add aliases to five notes
+  teaches: [aliases, search by alternate name, link suggestions]
+  hint: 'On five notes, add an `aliases` property with the other names you would actually search for. Obsidian''s quick switcher and `[[` autocomplete then find the note by any of them.'
+  check: frontmatter.key
+  key: aliases
+  threshold: 5
+
+- id: properties-nested-tags
+  tier: 1
+  xp: 150
+  title: Nest five tags under a parent
+  teaches: [nested tags, tag hierarchy, searching by tag branch]
+  hint: 'Rename a flat tag like `#recipe` to `#food/recipe`. Searching `tag:#food` then finds every nested tag below it, which is how a tag list stops growing without bound.'
+  check: tag.nested
+  threshold: 5
+
+- id: structure-template
+  tier: 2
+  xp: 150
+  title: Make one template
+  teaches: [templates, repeated note shape]
+  hint: 'Put a note in a `templates/` folder with the frontmatter and headings you always write, then insert it into a new note. Templates are how a schema survives contact with a lazy day.'
+  check: file.glob
+  pattern: "**/templates/*.md"
+  threshold: 1
+
+- id: structure-query
+  tier: 2
+  xp: 200
+  title: Write one query that answers a real question
+  teaches: [Bases, Dataview, querying properties]
+  hint: 'A Base or a Dataview block that lists notes by a property you actually care about — warranties expiring, ideas parked, things in the shed. It is the reason properties are worth the effort: the same search, rebuilt from your own fields.'
+  check: body.regex
+  pattern: "```(base|dataview)"
+  threshold: 1
+
+- id: structure-embed
+  tier: 2
+  xp: 150
+  title: Embed a note in five places
+  teaches: [embeds, transclusion, one source of truth]
+  hint: 'Write the thing once and reference it with `![[note]]` (or `![[note#heading]]`) from five other notes. Embeds are how you stop copy-pasting a list that then drifts.'
+  check: link.embed
+  threshold: 5
+
+- id: refs-block-ref
+  tier: 3
+  xp: 200
+  title: Link to a block, not a page
+  teaches: [block ids, block references]
+  hint: 'Put the cursor at the end of a paragraph and add `^summary`; then link it from elsewhere with `[[note#^summary]]`. The link now points at the sentence, and it survives the paragraph moving.'
+  check: link.blockref
+  threshold: 3
+
+- id: refs-callout
+  tier: 3
+  xp: 150
+  title: Turn five asides into callouts
+  teaches: [callouts, foldable sections]
+  hint: 'Convert `> [!note]` / `> [!warning]` / `> [!todo]` blocks from paragraphs that start with "Note:". Callouts collapse, so the aside stops interrupting the note.'
+  check: body.regex
+  pattern: "^> \\[!"
+  threshold: 5
+
+- id: refs-canvas
+  tier: 3
+  xp: 200
+  title: Make a canvas of related notes
+  teaches: [canvas, spatial thinking]
+  hint: 'Create a `.canvas`, drag related notes in, and draw the edges you keep re-explaining in prose. A canvas is the one Obsidian view that shows structure you did not already know.'
+  check: file.glob
+  pattern: "**/*.canvas"
+  threshold: 1
+
+- id: hygiene-orphans
+  tier: 4
+  xp: 200
+  title: Get orphans under one in ten notes
+  teaches: [orphans, backlinks, graph view]
+  hint: 'Open Graph view with the orphan filter, or run this extension''s survey and read the evidence list. Link each orphan from a note that should have mentioned it, or delete it. An orphan is a note you wrote and then lost.'
+  check: link.orphan
+  comparator: "<="
+  percent: true
+  threshold: 10
+
+- id: hygiene-tags-property
+  tier: 4
+  xp: 150
+  title: Use the tags property on ten notes
+  teaches: [tags property, frontmatter over inline tags]
+  hint: 'Move inline `#tags` into the note''s `tags` property. Properties are queryable and show in the properties panel; inline tags only exist in the body text.'
+  check: frontmatter.key
+  key: tags
+  threshold: 10
+
+- id: rhythm-daily-note
+  tier: 5
+  xp: 250
+  title: Keep a dated note for a week
+  teaches: [daily notes, periodic notes, writing habit]
+  hint: 'Seven notes named `YYYY-MM-DD` in the vault — a daily note, a journal, whatever you will actually write in. The point is not the format; it is that the vault gets opened on a day you have nothing to file.'
+  check: file.glob
+  pattern: "**/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md"
+  threshold: 7

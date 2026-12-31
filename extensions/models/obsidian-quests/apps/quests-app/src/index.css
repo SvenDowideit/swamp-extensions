@@ -1,0 +1,13 @@
+@import "tailwindcss" source(none);
+@import "@swamp-club/app-sdk/theme.css";
+
+/* Scan only this app's source. Tailwind otherwise discovers content by walking
+   up from the CSS file, which makes the bundle depend on where the folder sits —
+   the same app builds 12 kB in its extension and 160 kB in extensions/apps/. */
+@source "./**/*.{ts,tsx}";
+/* The platform kit this app renders with. Scanning it explicitly (rather than
+   letting Tailwind discover content by walking up the tree) keeps the bundle the
+   same wherever the app folder sits. */
+@source "../.swamp-platform/**/*.{ts,tsx}";
+
+@custom-variant dark (&:is(.dark *));

@@ -1,0 +1,196 @@
+/**
+ * Shapes and pure helpers for the Obsidian quests app.
+ *
+ * The app is a view: every number here came from a `survey` resource written by
+ * the behaviour. Nothing is recomputed, so the app cannot disagree with the
+ * score the workflow published into the vault.
+ *
+ * The helpers are exported for `bun test`, which is why they are plain functions
+ * rather than inline JSX.
+ *
+ * @module
+ */
+
+/** One scored deed, as `survey` writes it. */
+export type Deed = {
+  id: string;
+  tier: number;
+  title: string;
+  teaches: string[];
+  hint: string;
+  check: string;
+  done: boolean;
+  count: number;
+  threshold: number;
+  comparator: string;
+  percent: boolean;
+  progress: number;
+  xp: number;
+  evidence: string[];
+  evidenceTotal: number;
+  evidenceTruncated: boolean;
+};
+
+/** One path (tier) of the quest line. */
+export type QuestPath = {
+  tier: number;
+  title: string;
+  description: string;
+  xp: number;
+  xpAvailable: number;
+  deedsDone: number;
+  deedsTotal: number;
+  deeds: Deed[];
+};
+
+/** The `quests` resource: a whole survey. */
+export type Survey = {
+  generatedAt: string;
+  vaultRoot: string;
+  vaultRootSource: string;
+  catalogueSource: string;
+  deedsPath?: string;
+  noteCount: number;
+  fileCount: number;
+  skipped: number;
+  totals: {
+    xp: number;
+    xpAvailable: number;
+    tier: number;
+    tierTitle: string;
+    tierCount: number;
+    nextTier: number | null;
+    nextTierAt: number | null;
+    deedsDone: number;
+    deedsTotal: number;
+  };
+  paths: QuestPath[];
+};
+
+/** Validate the shape loosely, so an older resource cannot crash the view. */
+export function isSurvey(value: unknown): value is Survey {
+  const candidate = value as Survey | null;
+  return Boolean(
+    candidate &&
+      typeof candidate === "object" &&
+      candidate.totals &&
+      Array.isArray(candidate.paths),
+  );
+}
+
+/** A survey plus the model that wrote it. */
+export type PickedSurvey = { survey: Survey; modelName: string | null };
+
+/**
+ * Pick the newest survey out of a `data.query` reply.
+ *
+ * `results` carries every version the predicate matched; the highest version
+ * wins, and anything that is not a survey is ignored rather than thrown. The
+ * `modelName` comes from the same record that supplied the survey, so a
+ * Re-survey acts on the model whose numbers are on screen rather than on
+ * whichever model happened to be first in the reply.
+ */
+export function pickSurveyRecord(reply: unknown): PickedSurvey | null {
+  const results = (reply as {
+    data?: {
+      results?: { content?: unknown; version?: number; modelName?: string }[];
+    };
+  })?.data?.results;
+  if (!Array.isArray(results) || results.length === 0) return null;
+  const sorted = [...results].sort(
+    (a, b) => (b.version ?? 0) - (a.version ?? 0),
+  );
+  for (const result of sorted) {
+    if (isSurvey(result.content)) {
+      return {
+        survey: result.content,
+        modelName: typeof result.modelName === "string" ? result.modelName : null,
+      };
+    }
+  }
+  return null;
+}
+
+/** The survey alone, for callers that do not need its model. */
+export function pickSurvey(reply: unknown): Survey | null {
+  return pickSurveyRecord(reply)?.survey ?? null;
+}
+
+/** Thousands separators, so 2050 reads as 2,050. */
+export function xpLabel(value: number): string {
+  return value.toLocaleString("en-AU");
+}
+
+/** Whole-percent completeness of a deed, 0–100. */
+export function deedPercent(deed: Deed): number {
+  return Math.max(0, Math.min(100, Math.round(deed.progress * 100)));
+}
+
+/** Whole-percent completeness of a path, 0–100. */
+export function pathPercent(path: QuestPath): number {
+  return path.xpAvailable === 0
+    ? 0
+    : Math.round((path.xp / path.xpAvailable) * 100);
+}
+
+/** Whole-percent completeness of the whole quest line, 0–100. */
+export function totalPercent(survey: Survey): number {
+  const { xp, xpAvailable } = survey.totals;
+  return xpAvailable === 0 ? 0 : Math.round((xp / xpAvailable) * 100);
+}
+
+/**
+ * The count as it should read beside a threshold, with its comparator.
+ *
+ * A percentage deed's count is exact (10.43), because the comparison is; the
+ * label rounds it, because a person reading 10.43% wants "10%".
+ */
+export function countLabel(deed: Deed): string {
+  const unit = deed.percent ? "%" : "";
+  const value = deed.percent ? Math.round(deed.count) : deed.count;
+  return `${value}${unit} / ${deed.threshold}${unit}`;
+}
+
+/** One line describing what stands between here and the next path. */
+export function milestoneLabel(survey: Survey): string {
+  const { nextTier, nextTierAt, xp } = survey.totals;
+  if (nextTier === null || nextTierAt === null) return "Every path reached.";
+  const remaining = Math.max(0, nextTierAt - xp);
+  return `Path ${nextTier} in ${xpLabel(remaining)} XP`;
+}
+
+/** Done deeds first, then in-progress, then untouched — each in catalogue order. */
+export function orderDeeds(deeds: Deed[]): Deed[] {
+  const rank = (deed: Deed) => (deed.done ? 0 : deed.count > 0 ? 1 : 2);
+  return [...deeds].sort((a, b) => rank(a) - rank(b));
+}
+
+/** The next deed worth doing: the closest unfinished one, else the first. */
+export function nextDeed(survey: Survey): Deed | null {
+  const open = survey.paths
+    .flatMap((path) => path.deeds)
+    .filter((deed) => !deed.done);
+  if (open.length === 0) return null;
+  return [...open].sort((a, b) => b.progress - a.progress)[0];
+}
+
+/**
+ * Cap an evidence list for display, reporting how many were held back.
+ *
+ * `total` is the deed's whole count, not the length of the shipped list: the
+ * behaviour caps the list and reports the true total beside it.
+ */
+export function evidencePreview(
+  deed: Pick<Deed, "evidence" | "evidenceTotal">,
+  limit = 12,
+): { shown: string[]; more: number } {
+  const shown = deed.evidence.slice(0, limit);
+  const total = Math.max(deed.evidenceTotal ?? deed.evidence.length, shown.length);
+  return { shown, more: total - shown.length };
+}
+
+/** `2026-12-31T11:29:27.496Z` → `2026-12-31 11:29`. */
+export function shortStamp(iso: string): string {
+  if (!iso || iso.length < 16) return iso ?? "";
+  return `${iso.slice(0, 10)} ${iso.slice(11, 16)}`;
+}

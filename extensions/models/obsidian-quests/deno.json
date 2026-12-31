@@ -1,0 +1,6 @@
+{
+  "tasks": {
+    "test": "deno test -A obsidian_quests_test.ts obsidian_quests_shared_test.ts",
+    "check": "deno check obsidian_quests.ts obsidian_quests_deeds.ts obsidian_quests_shared.ts"
+  }
+}

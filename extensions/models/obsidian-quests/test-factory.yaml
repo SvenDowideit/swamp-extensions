@@ -1,0 +1,162 @@
+# Acceptance tests for @svendowideit/obsidian-quests.
+#
+# The extension's own data is the assertion: each test reads back the resource a
+# method wrote and checks the claim, rather than trusting an exit code. The vault
+# is a fixture built in /tmp, so nothing here needs Obsidian installed.
+#
+# Run it with:
+#   swamp workflow run @svendowideit/test-factory \
+#     --input manifest=extensions/models/obsidian-quests/manifest.yaml \
+#     --input scenario=ubuntu-standalone
+
+tests:
+  - name: explains-the-catalogue-without-reading-a-vault
+    confirms: >
+      catalogue returns every deed in force with its check, threshold and XP, so
+      a person can review or tune a catalogue before being scored by it.
+    cannot: >
+      must not require a vaultRoot, and must not touch a vault: this answers what
+      the catalogue says, not what a vault contains.
+    documents: README.md#details
+    steps:
+      - name: create-a-vault-model-with-no-vault
+        run: swamp model create @magistr/obsidian/vault tf-quests
+        expect: { exitCode: 0 }
+      - name: list-the-catalogue
+        run: swamp behavior run tf-quests catalogue
+        expect: { exitCode: 0, outputNotContains: ["panic"] }
+      - name: every-deed-names-its-check-and-weight
+        run: |
+          swamp data get tf-quests catalogue --json | jq -e '
+            .content.source == "builtin"
+            and (.content.deeds | length) == 12
+            and .content.xpAvailable == 2050
+            and all(.content.deeds[]; (.check | length) > 0 and .threshold > 0 and .xp > 0)
+          '
+        expect: { exitCode: 0 }
+      - name: the-five-paths-are-represented
+        run: |
+          swamp data get tf-quests catalogue --json | jq -e '
+            [.content.deeds[].tier] | unique | length == 5
+          '
+        expect: { exitCode: 0 }
+
+  - name: scores-a-real-vault-and-shows-the-evidence
+    confirms: >
+      survey parses frontmatter, tags and wikilinks from an ordinary Markdown
+      vault, scores each deed against what the notes contain, and names the notes
+      behind every count.
+    cannot: >
+      must not treat a template as a note, must not count a note without the
+      property it looks for, and must not report a count with no evidence.
+    documents: README.md#what-it-does
+    steps:
+      - name: build-a-fixture-vault
+        run: |
+          mkdir -p /tmp/tf-vault/items /tmp/tf-vault/templates
+          printf -- '---\ntype: item\nkind: tool\n---\nThe drill lives here. ^drill\n' > /tmp/tf-vault/items/drill.md
+          printf -- '---\ntype: item\n---\nA spanner.\n' > /tmp/tf-vault/items/spanner.md
+          printf -- '---\ntype: template\n---\nnot a real note\n' > /tmp/tf-vault/templates/card.md
+          printf -- '#food/recipe\nthe [[items/drill]] is in the shed\n' > /tmp/tf-vault/Shed.md
+          printf -- 'plain note with no properties\n' > /tmp/tf-vault/loose.md
+          ls -R /tmp/tf-vault
+        expect: { exitCode: 0 }
+      - name: point-the-model-at-the-fixture
+        run: |
+          swamp model create @magistr/obsidian/vault tf-quests-vault \
+            --global-arg vaultRoot=/tmp/tf-vault
+        expect: { exitCode: 0 }
+      - name: survey-it
+        run: swamp behavior run tf-quests-vault survey
+        expect: { exitCode: 0, outputNotContains: ["panic"] }
+      - name: it-counts-four-notes-not-the-template
+        run: |
+          swamp data get tf-quests-vault survey --json | jq -e '
+            .content.noteCount == 4 and .content.catalogueSource == "builtin"
+          '
+        expect: { exitCode: 0 }
+      - name: it-counts-the-property-it-was-asked-for
+        run: |
+          swamp data get tf-quests-vault survey --json | jq -e '
+            ([.content.paths[].deeds[] | select(.id == "properties-type")][0])
+            | .count == 2 and (.evidence | sort) == ["items/drill.md", "items/spanner.md"]
+          '
+        expect: { exitCode: 0 }
+      - name: the-template-is-still-visible-as-a-file
+        run: |
+          swamp data get tf-quests-vault survey --json | jq -e '
+            ([.content.paths[].deeds[] | select(.id == "structure-template")][0])
+            | .count == 1 and (.evidence == ["templates/card.md"])
+          '
+        expect: { exitCode: 0 }
+      - name: the-orphan-deed-is-a-percentage
+        run: |
+          swamp data get tf-quests-vault survey --json | jq -e '
+            ([.content.paths[].deeds[] | select(.id == "hygiene-orphans")][0])
+            | .percent == true and .threshold == 10 and .count >= 0 and .count <= 100
+          '
+        expect: { exitCode: 0 }
+      - name: block-ids-are-detected
+        run: |
+          swamp data get tf-quests-vault survey --json | jq -e '
+            ([.content.paths[].deeds[] | select(.id == "refs-block-ref")][0]).count == 1
+          '
+        expect: { exitCode: 0 }
+
+  - name: publishes-a-log-that-keeps-prose-and-does-not-score-itself
+    confirms: >
+      log renders the score into the vault through the vault model, merges into a
+      note that already exists without touching the text outside the managed
+      markers, and stays idempotent so a second run changes nothing.
+    cannot: >
+      must not count the log note in its own score, must not duplicate the
+      managed block, and must not overwrite prose a person wrote.
+    documents: README.md#the-app
+    steps:
+      - name: a-note-with-hand-written-prose
+        run: |
+          printf '# My quests\n\nSome words of my own.\n' > "/tmp/tf-vault/Quest log.md"
+        expect: { exitCode: 0 }
+      - name: publish-once
+        run: swamp behavior run tf-quests-vault log --input vaultModel=tf-quests-vault
+        expect: { exitCode: 0, outputNotContains: ["panic"] }
+      - name: the-log-is-in-the-vault-and-keeps-the-prose
+        run: |
+          grep -q "Some words of my own." "/tmp/tf-vault/Quest log.md" \
+            && grep -q "swamp:quests:begin" "/tmp/tf-vault/Quest log.md" \
+            && grep -q "XP" "/tmp/tf-vault/Quest log.md"
+        expect: { exitCode: 0 }
+      - name: it-did-not-count-itself
+        run: |
+          swamp data get tf-quests-vault survey --json | jq -e '.content.noteCount == 4'
+        expect: { exitCode: 0 }
+      - name: publishing-again-changes-nothing
+        run: |
+          cp "/tmp/tf-vault/Quest log.md" /tmp/tf-before.md
+          swamp behavior run tf-quests-vault log --input vaultModel=tf-quests-vault
+          cmp /tmp/tf-before.md "/tmp/tf-vault/Quest log.md"
+        expect: { exitCode: 0 }
+      - name: exactly-one-managed-block
+        run: |
+          test "$(grep -c 'swamp:quests:begin' '/tmp/tf-vault/Quest log.md')" = "1"
+        expect: { exitCode: 0 }
+
+  - name: refuses-to-guess-which-vault-to-survey
+    confirms: >
+      with no vaultRoot and no Obsidian registry to read, survey fails with an
+      error that names the fix instead of scoring an empty vault.
+    cannot: >
+      must not silently survey the current directory, and must not return a
+      score of zero as if that were an answer.
+    documents: README.md#configuration
+    steps:
+      - name: a-model-with-no-vault
+        run: swamp model create @magistr/obsidian/vault tf-quests-novault
+        expect: { exitCode: 0 }
+      - name: survey-with-nothing-to-survey
+        run: |
+          HOME=/tmp/tf-nohome XDG_CONFIG_HOME=/tmp/tf-nohome \
+            swamp behavior run tf-quests-novault survey
+        expect:
+          exitCode: 1
+          outputContains: ["No Obsidian vault found"]

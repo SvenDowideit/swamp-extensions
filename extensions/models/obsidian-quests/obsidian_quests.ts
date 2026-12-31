@@ -1,0 +1,965 @@
+/**
+ * Obsidian quests — an extension of `@magistr/obsidian/vault`.
+ *
+ * Surveys a vault, scores a catalogue of deeds against what the notes actually
+ * contain, and writes the result as swamp data. A bundled app renders it; a
+ * bundled workflow writes it back into the vault as a quest log note.
+ *
+ * The design rule: **the vault is the state.** No progress file, no checkboxes,
+ * no self-reporting. A deed is done when the notes say it is, so the score
+ * cannot drift from reality.
+ *
+ * Reading: this extension walks the vault itself, in one pass, read-only. The
+ * vault model's `digest` is a keyword-signal digest and cannot answer "does this
+ * note carry a `type:` property"; composing `list` + `read` through
+ * `context.runModel` would cost one round trip and one data record per note.
+ * Writing is different: every write goes through the vault model's `create`, so
+ * the vault stays the single writer of note files.
+ *
+ * Methods:
+ *   - `survey`     score the catalogue against the vault, write a `quests` resource
+ *   - `catalogue`  return the deeds without touching the vault
+ *   - `log`        survey, render, and publish a quest log note into the vault
+ *
+ * @module
+ */
+
+// meta-factory-ignore config-lifecycle: this extension owns no configuration.
+// Every option is a per-call argument, and the only persisted config
+// (`vaultRoot`, `vault`, `backend`) belongs to the `@magistr/obsidian/vault`
+// model it attaches to.
+import { z } from "npm:zod@4";
+
+import {
+  CHECK_IDS,
+  CHECKS,
+  COMPARATORS,
+  type Deed,
+  DEFAULT_EXCLUDE_DIRS,
+  DEFAULT_EXCLUDE_GLOBS,
+  discoverVaultRoot,
+  progress,
+  satisfies,
+  scanVault,
+  type VaultRootSource,
+  type VaultScan,
+} from "./obsidian_quests_shared.ts";
+import {
+  CATALOGUE,
+  type Catalogue,
+  parseDeedCatalogue,
+  xpByTier,
+} from "./obsidian_quests_deeds.ts";
+
+/** Marker that opens the machine-managed region of the quest log note. */
+export const BEGIN_MARKER = "<!-- swamp:quests:begin -->";
+
+/** Marker that closes the machine-managed region of the quest log note. */
+export const END_MARKER = "<!-- swamp:quests:end -->";
+
+/** Default note the log is published into, relative to the vault root. */
+export const DEFAULT_LOG_FILE = "Quest log.md";
+
+/** Default name of the vault model `log` writes through. */
+export const DEFAULT_VAULT_MODEL = "obsidian-vault";
+
+/** Arguments shared by every method that reads the vault. */
+const VaultArgsSchema = z.object({
+  vaultRoot: z.string().optional().describe(
+    "Absolute path to the vault. Overrides the model's `vaultRoot`; when " +
+      "neither is set Obsidian's own registry is consulted.",
+  ),
+  vaultName: z.string().optional().describe(
+    "Registered vault to use, by folder name. Only consulted when no path is given.",
+  ),
+  excludeDirs: z.array(z.string()).optional().describe(
+    `Directory names never walked (default: ${
+      DEFAULT_EXCLUDE_DIRS.join(", ")
+    })`,
+  ),
+  excludeGlobs: z.array(z.string()).optional().describe(
+    `Vault-relative globs never walked (default: ${
+      DEFAULT_EXCLUDE_GLOBS.join(", ")
+    })`,
+  ),
+  includeGlobs: z.array(z.string()).optional().describe(
+    "When set, only paths matching one of these globs are scanned",
+  ),
+  maxNotes: z.number().int().positive().optional().describe(
+    "Cap on notes parsed (default 20000)",
+  ),
+  maxFileBytes: z.number().int().positive().optional().describe(
+    "Files larger than this are skipped (default 2000000)",
+  ),
+});
+
+/** Arguments for `survey`. */
+const SurveyArgsSchema = VaultArgsSchema.extend({
+  deedsPath: z.string().optional().describe(
+    "Path to a deeds.yaml catalogue that replaces the built-in one",
+  ),
+});
+
+/** Arguments for `catalogue`. */
+const CatalogueArgsSchema = z.object({
+  deedsPath: z.string().optional().describe(
+    "Path to a deeds.yaml catalogue that replaces the built-in one",
+  ),
+});
+
+/** Arguments for `log`. */
+const LogArgsSchema = SurveyArgsSchema.extend({
+  vaultModel: z.string().optional().describe(
+    `Name of the vault model to write through (default ${DEFAULT_VAULT_MODEL})`,
+  ),
+  file: z.string().optional().describe(
+    `Note to publish into, relative to the vault root (default "${DEFAULT_LOG_FILE}")`,
+  ),
+  allowDotObsidian: z.boolean().optional().describe(
+    "Allow writing inside .obsidian (needed only for a note path under it)",
+  ),
+  dryRun: z.boolean().optional().describe(
+    "Render and report what would change without writing to the vault",
+  ),
+});
+
+/** Arguments for `clean`. */
+const CleanArgsSchema = z.object({
+  vaultModel: z.string().optional().describe(
+    `Name of the vault model to write through (default ${DEFAULT_VAULT_MODEL})`,
+  ),
+  file: z.string().optional().describe(
+    `Note the log was published into (default "${DEFAULT_LOG_FILE}")`,
+  ),
+  allowDotObsidian: z.boolean().optional(),
+  dryRun: z.boolean().optional().describe(
+    "Report what would be removed without writing",
+  ),
+});
+
+/** Context every method receives. */
+type MethodContext = {
+  globalArgs: {
+    vault?: string;
+    vaultRoot?: string;
+    [key: string]: unknown;
+  };
+  logger?: {
+    info: (message: string, properties?: Record<string, unknown>) => void;
+    warning?: (message: string, properties?: Record<string, unknown>) => void;
+  };
+  writeResource: (
+    spec: string,
+    name: string,
+    data: unknown,
+  ) => Promise<{ name: string }>;
+  runModel?: (options: {
+    definition: string;
+    method: string;
+    arguments?: Record<string, unknown>;
+  }) => Promise<
+    | { ok: true; resources: Array<{ name: string }> }
+    | { ok: false; error: { message: string } }
+  >;
+  readResource?: (
+    instanceName: string,
+    version?: number,
+  ) => Promise<Record<string, unknown> | null>;
+};
+
+// ---------------------------------------------------------------------------
+// Schemas
+// ---------------------------------------------------------------------------
+
+const DeedResultSchema = z.object({
+  id: z.string(),
+  tier: z.number(),
+  title: z.string(),
+  teaches: z.array(z.string()),
+  hint: z.string(),
+  check: z.enum(CHECK_IDS),
+  done: z.boolean(),
+  count: z.number(),
+  threshold: z.number(),
+  comparator: z.enum(COMPARATORS),
+  percent: z.boolean(),
+  progress: z.number(),
+  xp: z.number(),
+  evidence: z.array(z.string()),
+  evidenceTotal: z.number(),
+  evidenceTruncated: z.boolean(),
+});
+
+const PathResultSchema = z.object({
+  tier: z.number(),
+  title: z.string(),
+  description: z.string(),
+  xp: z.number(),
+  xpAvailable: z.number(),
+  deedsDone: z.number(),
+  deedsTotal: z.number(),
+  deeds: z.array(DeedResultSchema),
+});
+
+const SurveySchema = z.object({
+  generatedAt: z.string(),
+  vaultRoot: z.string(),
+  vaultRootSource: z.enum([
+    "argument",
+    "registry-open",
+    "registry-name",
+    "registry-only",
+  ]),
+  catalogueSource: z.string(),
+  deedsPath: z.string().optional(),
+  noteCount: z.number(),
+  fileCount: z.number(),
+  skipped: z.number(),
+  /** A cap cut the scan short; the score describes part of the vault. */
+  truncated: z.boolean(),
+  /** Generated report notes left out of the score (carry the managed marker). */
+  excludedReports: z.number(),
+  totals: z.object({
+    xp: z.number(),
+    xpAvailable: z.number(),
+    tier: z.number(),
+    tierTitle: z.string(),
+    tierCount: z.number(),
+    nextTier: z.number().nullable(),
+    nextTierAt: z.number().nullable(),
+    deedsDone: z.number(),
+    deedsTotal: z.number(),
+  }),
+  paths: z.array(PathResultSchema),
+});
+
+const CatalogueSchema = z.object({
+  source: z.enum(["builtin", "file"]),
+  deedsPath: z.string().optional(),
+  xpAvailable: z.number(),
+  tierCount: z.number(),
+  deeds: z.array(z.object({
+    id: z.string(),
+    tier: z.number(),
+    xp: z.number(),
+    title: z.string(),
+    teaches: z.array(z.string()),
+    hint: z.string(),
+    check: z.enum(CHECK_IDS),
+    threshold: z.number(),
+    comparator: z.enum(COMPARATORS),
+    percent: z.boolean(),
+    // The parameters are the whole point of reviewing a catalogue: without
+    // them a `body.regex` deed shows its name and hides its pattern.
+    key: z.string().optional(),
+    value: z.string().optional(),
+    pattern: z.string().optional(),
+    days: z.number().optional(),
+  })),
+});
+
+const LogSchema = z.object({
+  generatedAt: z.string(),
+  file: z.string(),
+  vaultModel: z.string(),
+  /** False when `dryRun` was asked for: what would have been written. */
+  changed: z.boolean(),
+  dryRun: z.boolean(),
+  reason: z.string(),
+  xp: z.number(),
+  tier: z.number(),
+  deedsDone: z.number(),
+});
+
+/** Public shape of a survey, used by the app and by tests. */
+export type SurveyResult = z.infer<typeof SurveySchema>;
+/** Public shape of one scored deed. */
+export type DeedResult = z.infer<typeof DeedResultSchema>;
+
+// ---------------------------------------------------------------------------
+// Scoring (pure)
+// ---------------------------------------------------------------------------
+
+/** Resolve the vault root from the model's globals and the method arguments. */
+async function resolveRoot(
+  args: { vaultRoot?: string; vaultName?: string },
+  globalArgs: MethodContext["globalArgs"],
+): Promise<{
+  root: string;
+  source: VaultRootSource;
+  deedsPath?: string;
+}> {
+  const resolved = await discoverVaultRoot({
+    vaultRoot: args.vaultRoot ?? globalArgs.vaultRoot,
+    vaultName: args.vaultName ?? globalArgs.vault,
+  });
+  return { root: resolved.root, source: resolved.source };
+}
+
+/** Load the catalogue, from a file when one is named. */
+export async function loadCatalogue(deedsPath?: string): Promise<Catalogue> {
+  if (!deedsPath) return CATALOGUE;
+  let src: string;
+  try {
+    src = await Deno.readTextFile(deedsPath);
+  } catch (error) {
+    throw new Error(
+      `Cannot read deedsPath ${deedsPath}: ${
+        error instanceof Error ? error.message : error
+      }`,
+    );
+  }
+  return parseDeedCatalogue(src, deedsPath);
+}
+
+/**
+ * Score a catalogue against a scanned vault.
+ *
+ * Pure: no I/O, no clock beyond the timestamps it is handed. Exported so a test
+ * can assert a whole survey without a filesystem.
+ */
+export function evaluate(input: {
+  scan: VaultScan;
+  catalogue: Catalogue;
+  vaultRootSource: VaultRootSource;
+  generatedAt: string;
+}): SurveyResult {
+  const { catalogue } = input;
+  // A note carrying the managed marker is a generated report, not content. It
+  // is excluded here rather than in `log` so `survey` and `log` always agree —
+  // otherwise the app's Re-survey would disagree with the published note.
+  const reportPaths = new Set(
+    input.scan.notes
+      .filter((note) => note.text.includes(BEGIN_MARKER))
+      .map((note) => note.relPath),
+  );
+  const scan: VaultScan = {
+    ...input.scan,
+    notes: input.scan.notes.filter((note) => !reportPaths.has(note.relPath)),
+    files: input.scan.files.filter((file) => !reportPaths.has(file)),
+  };
+  const byTier = xpByTier(catalogue.deeds);
+
+  // Evaluate every deed once. A broken deed throws, which is what we want — a
+  // silent zero would corrupt the score without anyone noticing.
+  const results: DeedResult[] = catalogue.deeds.map((deed) =>
+    evaluateDeed(scan, deed)
+  );
+
+  const xp = results
+    .filter((result) => result.done)
+    .reduce((sum, result) => sum + result.xp, 0);
+  const xpAvailable = catalogue.deeds.reduce((sum, deed) => sum + deed.xp, 0);
+
+  const tiers = [...new Set(catalogue.deeds.map((deed) => deed.tier))]
+    .sort((a, b) => a - b);
+
+  // A tier is reached when every earlier tier's XP is met: 0 XP starts you on
+  // path 1, and finishing path 1 puts you on path 2 rather than leaving you
+  // one short of it.
+  const tierAt = new Map<number, number>();
+  let cumulative = 0;
+  for (const tier of tiers) {
+    tierAt.set(tier, cumulative);
+    cumulative += byTier.get(tier) ?? 0;
+  }
+
+  let currentTier = tiers[0] ?? 1;
+  for (const tier of tiers) {
+    if (xp >= (tierAt.get(tier) ?? 0)) currentTier = tier;
+  }
+  const nextTier = tiers.find((tier) => tier > currentTier) ?? null;
+
+  const paths = tiers.map((tier) => {
+    const path = catalogue.paths.find((candidate) => candidate.tier === tier) ??
+      {
+        tier,
+        title: `Path ${tier}`,
+        description: "",
+      };
+    const deeds = results.filter((result) => result.tier === tier);
+    return {
+      tier,
+      title: path.title,
+      description: path.description,
+      xp: deeds.filter((deed) => deed.done).reduce(
+        (sum, deed) => sum + deed.xp,
+        0,
+      ),
+      xpAvailable: deeds.reduce((sum, deed) => sum + deed.xp, 0),
+      deedsDone: deeds.filter((deed) => deed.done).length,
+      deedsTotal: deeds.length,
+      deeds,
+    };
+  });
+
+  const currentPath = paths.find((path) => path.tier === currentTier);
+
+  return {
+    generatedAt: input.generatedAt,
+    vaultRoot: scan.root,
+    vaultRootSource: input.vaultRootSource,
+    catalogueSource: catalogue.source,
+    deedsPath: catalogue.sourcePath,
+    noteCount: scan.notes.length,
+    fileCount: scan.files.length,
+    skipped: scan.skipped,
+    truncated: scan.truncated,
+    excludedReports: reportPaths.size,
+    totals: {
+      xp,
+      xpAvailable,
+      tier: currentTier,
+      tierTitle: currentPath?.title ?? "",
+      tierCount: tiers.length,
+      nextTier,
+      nextTierAt: nextTier === null ? null : (tierAt.get(nextTier) ?? null),
+      deedsDone: results.filter((result) => result.done).length,
+      deedsTotal: results.length,
+    },
+    paths,
+  };
+}
+
+/** Evaluate one deed through the shared check registry. */
+function evaluateDeed(scan: VaultScan, deed: Deed): DeedResult {
+  const check = CHECKS[deed.check];
+  if (!check) {
+    throw new Error(
+      `deed "${deed.id}" names unknown check "${deed.check}". Known checks: ` +
+        Object.keys(CHECKS).sort().join(", "),
+    );
+  }
+  const result = check(scan, deed);
+  const threshold = deed.threshold ?? 1;
+  // A percent deed compares its count as a share of the vault, so one threshold
+  // works on a 50-note vault and a 5,000-note one. Evidence stays the raw list.
+  const count = deed.percent
+    // Exact, not rounded: 10.4% must fail a `<= 10` bound rather than round
+    // down to a pass.
+    ? Number(
+      ((result.count / Math.max(1, scan.notes.length)) * 100).toFixed(2),
+    )
+    : result.count;
+  // A percentage deed cannot be earned by an empty vault: there is no evidence
+  // either way, so it scores nothing.
+  const scoreable = !(deed.percent && scan.notes.length === 0);
+  return {
+    id: deed.id,
+    tier: deed.tier,
+    title: deed.title,
+    teaches: deed.teaches,
+    hint: deed.hint,
+    check: deed.check,
+    done: scoreable && satisfies(deed, count),
+    count,
+    threshold,
+    comparator: deed.comparator ?? ">=",
+    percent: deed.percent === true,
+    progress: Number(progress(deed, count).toFixed(3)),
+    xp: deed.xp,
+    // Evidence is capped so a payload stays readable; say so rather than
+    // letting a reader believe 25 is the whole list.
+    evidence: result.evidence,
+    evidenceTotal: result.count,
+    evidenceTruncated: result.evidence.length < result.count,
+  };
+}
+
+/**
+ * Whether a failed vault `read` means the note simply does not exist yet.
+ *
+ * The vault `read` reports `ok:false` both for an absent note and for a genuine
+ * failure, so the two must be told apart: treating any failure as "absent"
+ * would let `log` overwrite an existing note from an empty base.
+ */
+function noteAbsentFromReadError(message: string): boolean {
+  // Deliberately narrow. "Method 'read' not found" and "command not found" are
+  // failures to read, not proof the note is absent, and treating them as absent
+  // would overwrite the note from an empty base.
+  return /(?:note|file|path)[^.]*\bnot ?found|no such file|does not exist|os error 2|enoent/i
+    .test(message);
+}
+
+/** Read a note's Markdown through the vault model's `read` method. */
+async function readNoteContent(
+  context: MethodContext,
+  vaultModel: string,
+  file: string,
+  allowDotObsidian?: boolean,
+): Promise<string> {
+  if (!context.runModel) return "";
+  const result = await context.runModel({
+    definition: vaultModel,
+    method: "read",
+    arguments: { file, allowDotObsidian },
+  });
+  if (!result.ok) {
+    if (noteAbsentFromReadError(result.error.message)) return "";
+    throw new Error(`vault read failed for '${file}': ${result.error.message}`);
+  }
+  const noteName = (result.resources[0] as { name?: string })?.name;
+  if (!noteName) {
+    throw new Error(
+      `vault read returned no note resource for '${file}'; refusing to write ` +
+        `over content that could not be read`,
+    );
+  }
+  if (!context.readResource) {
+    throw new Error(
+      "context.readResource is unavailable; log cannot confirm the note's " +
+        "current content and will not overwrite it blind",
+    );
+  }
+  const note = await context.readResource(noteName);
+  const content = note?.content;
+  if (typeof content !== "string") {
+    throw new Error(
+      `vault read returned no content for '${file}'; refusing to write over ` +
+        `content that could not be read`,
+    );
+  }
+  return content;
+}
+
+// ---------------------------------------------------------------------------
+// Rendering (pure)
+// ---------------------------------------------------------------------------
+
+/** Render a survey as the managed body of the quest log note. */
+export function renderLog(survey: SurveyResult): string {
+  const lines: string[] = [];
+  const { totals } = survey;
+  lines.push(
+    `**${totals.xp} / ${totals.xpAvailable} XP** — path ${totals.tier} of ${totals.tierCount}: ${totals.tierTitle}`,
+  );
+  if (totals.nextTier !== null && totals.nextTierAt !== null) {
+    lines.push("");
+    lines.push(
+      `Next path at ${totals.nextTierAt} XP — ${
+        totals.nextTierAt - totals.xp
+      } to go.`,
+    );
+  }
+  lines.push("");
+  lines.push(
+    `${totals.deedsDone} of ${totals.deedsTotal} deeds · ${survey.noteCount} notes surveyed`,
+  );
+  for (const path of survey.paths) {
+    lines.push("");
+    lines.push(
+      `### ${path.title} — ${path.xp}/${path.xpAvailable} XP (${path.deedsDone}/${path.deedsTotal})`,
+    );
+    if (path.description) {
+      lines.push("");
+      lines.push(`> ${path.description}`);
+    }
+    lines.push("");
+    for (const deed of path.deeds) {
+      const mark = deed.done ? "x" : " ";
+      const detail = deed.done
+        ? `${deed.xp} XP`
+        : `${deed.count}/${deed.threshold} · ${deed.xp} XP`;
+      lines.push(`- [${mark}] **${deed.title}** — ${detail}`);
+      if (!deed.done && deed.hint) lines.push(`      ${deed.hint}`);
+      if (!deed.done && deed.evidence.length) {
+        lines.push(`      Evidence: ${deed.evidence.slice(0, 5).join(", ")}`);
+      }
+    }
+  }
+  lines.push("");
+  lines.push(
+    // The date, not the timestamp: a second run on the same day must produce
+    // byte-identical output, or "idempotent" is a lie and the note churns on
+    // every run. The exact run time is on the `quests` resource.
+    `_Generated by \`@svendowideit/obsidian-quests\` on ${
+      survey.generatedAt.slice(0, 10)
+    }. ` +
+      `Everything between the managed markers is rewritten on each run; ` +
+      `anything outside them is left alone._`,
+  );
+  return lines.join("\n");
+}
+
+/**
+ * Merge a managed body into an existing note.
+ *
+ * Content between {@link BEGIN_MARKER} and {@link END_MARKER} is replaced.
+ * Without markers the managed body is appended under a heading, so a hand-written
+ * note is never destroyed.
+ */
+export function mergeManagedSection(
+  existing: string,
+  managed: string,
+  begin = BEGIN_MARKER,
+  end = END_MARKER,
+): string {
+  const block = `${begin}\n${managed}\n${end}`;
+  const start = existing.indexOf(begin);
+  const finish = existing.indexOf(end);
+  if (start !== -1 && finish > start) {
+    return existing.slice(0, start) + block +
+      existing.slice(finish + end.length);
+  }
+  if (start !== -1) {
+    // The block opens but never closes — a truncated write, or a person deleted
+    // the end marker. Replace from the opening marker to the end of the file
+    // rather than appending a second block on every run.
+    return `${existing.slice(0, start)}${block}\n`;
+  }
+  const trimmed = existing.replace(/\s+$/, "");
+  return trimmed ? `${trimmed}\n\n${block}\n` : `${block}\n`;
+}
+
+/**
+ * Remove the managed block (markers included), leaving everything else.
+ *
+ * Returns the input unchanged when there is no complete block, so a caller can
+ * tell "nothing to do" from "removed".
+ */
+export function stripManagedSection(
+  existing: string,
+  begin = BEGIN_MARKER,
+  end = END_MARKER,
+): string {
+  const start = existing.indexOf(begin);
+  if (start === -1) return existing;
+  const finish = existing.indexOf(end, start);
+  if (finish === -1) return existing.slice(0, start).replace(/\s+$/, "\n");
+  const rest = (existing.slice(0, start) + existing.slice(finish + end.length))
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/\s+$/, "");
+  return rest ? `${rest}\n` : "";
+}
+
+// ---------------------------------------------------------------------------
+// Methods
+// ---------------------------------------------------------------------------
+
+/** Run a scan for the given arguments and model globals. */
+async function surveyFor(
+  args: z.infer<typeof SurveyArgsSchema>,
+  context: MethodContext,
+  extraExcludeGlobs: string[] = [],
+): Promise<{ survey: SurveyResult; catalogue: Catalogue }> {
+  const catalogue = await loadCatalogue(args.deedsPath);
+  const resolved = await resolveRoot(args, context.globalArgs);
+  const scan = await scanVault(resolved.root, {
+    maxNotes: args.maxNotes,
+    maxFileBytes: args.maxFileBytes,
+    excludeDirs: args.excludeDirs,
+    excludeGlobs: [
+      ...(args.excludeGlobs ?? DEFAULT_EXCLUDE_GLOBS),
+      ...extraExcludeGlobs,
+    ],
+    includeGlobs: args.includeGlobs,
+  });
+  const survey = evaluate({
+    scan,
+    catalogue,
+    vaultRootSource: resolved.source,
+    generatedAt: new Date().toISOString(),
+  });
+  return { survey, catalogue };
+}
+
+async function executeSurvey(
+  rawArgs: Record<string, unknown>,
+  context: MethodContext,
+) {
+  const args = SurveyArgsSchema.parse(rawArgs ?? {});
+  const { survey } = await surveyFor(args, context);
+  const handle = await context.writeResource("quests", "survey", survey);
+  if (survey.truncated) {
+    context.logger?.warning?.(
+      "Scan was cut short: {notes} notes and {files} files were the most read; " +
+        "the score describes part of the vault",
+      { notes: survey.noteCount, files: survey.fileCount },
+    );
+  }
+  if (survey.skipped > 0) {
+    context.logger?.warning?.(
+      "{skipped} paths were skipped (excluded, symlinked, oversized or unreadable)",
+      { skipped: survey.skipped },
+    );
+  }
+  context.logger?.info(
+    "Surveyed {notes} notes: {xp}/{available} XP, path {tier} ({title}), {done}/{total} deeds",
+    {
+      notes: survey.noteCount,
+      xp: survey.totals.xp,
+      available: survey.totals.xpAvailable,
+      tier: survey.totals.tier,
+      title: survey.totals.tierTitle,
+      done: survey.totals.deedsDone,
+      total: survey.totals.deedsTotal,
+    },
+  );
+  return { dataHandles: [handle] };
+}
+
+async function executeCatalogue(
+  rawArgs: Record<string, unknown>,
+  _context: MethodContext,
+) {
+  const args = CatalogueArgsSchema.parse(rawArgs ?? {});
+  const catalogue = await loadCatalogue(args.deedsPath);
+  const xpAvailable = catalogue.deeds.reduce((sum, deed) => sum + deed.xp, 0);
+  const tierCount = new Set(catalogue.deeds.map((deed) => deed.tier)).size;
+  const handle = await _context.writeResource("deeds", "catalogue", {
+    source: catalogue.source,
+    deedsPath: catalogue.sourcePath,
+    xpAvailable,
+    tierCount,
+    deeds: catalogue.deeds.map((deed) => ({
+      id: deed.id,
+      tier: deed.tier,
+      xp: deed.xp,
+      title: deed.title,
+      teaches: deed.teaches,
+      hint: deed.hint,
+      check: deed.check,
+      threshold: deed.threshold ?? 1,
+      comparator: deed.comparator ?? ">=",
+      percent: deed.percent === true,
+      key: deed.key,
+      value: deed.value,
+      pattern: deed.pattern,
+      days: deed.days,
+    })),
+  });
+  return { dataHandles: [handle] };
+}
+
+async function executeLog(
+  rawArgs: Record<string, unknown>,
+  context: MethodContext,
+) {
+  const args = LogArgsSchema.parse(rawArgs ?? {});
+  const file = args.file ?? DEFAULT_LOG_FILE;
+  if (!/\.(md|markdown)$/i.test(file)) {
+    throw new Error(
+      `refusing to publish into '${file}': the log target must be a Markdown ` +
+        `note, because it is merged into the file's contents`,
+    );
+  }
+  const vaultModel = args.vaultModel ?? DEFAULT_VAULT_MODEL;
+  // The log note is a rendered report, not content: counting it would move the
+  // score every time it was published.
+  const { survey } = await surveyFor(args, context, [file]);
+  const questsHandle = await context.writeResource("quests", "survey", survey);
+
+  const managed = renderLog(survey);
+  const runModel = context.runModel;
+  if (!runModel) {
+    throw new Error(
+      "context.runModel is unavailable; log needs it to write through the vault model",
+    );
+  }
+
+  const existing = await readNoteContent(
+    context,
+    vaultModel,
+    file,
+    args.allowDotObsidian,
+  );
+  const exists = existing !== "";
+  const merged = mergeManagedSection(existing, managed);
+  const changed = merged !== existing;
+  if (args.dryRun) {
+    const dryHandle = await context.writeResource("log", "log", {
+      generatedAt: survey.generatedAt,
+      file,
+      vaultModel,
+      changed,
+      dryRun: true,
+      reason: exists ? "would merge into existing note" : "would create note",
+      xp: survey.totals.xp,
+      tier: survey.totals.tier,
+      deedsDone: survey.totals.deedsDone,
+    });
+    context.logger?.info("Dry run: {file} {change}", {
+      file,
+      change: changed ? "would change" : "would be unchanged",
+    });
+    return { dataHandles: [questsHandle, dryHandle] };
+  }
+  const write = await runModel({
+    definition: vaultModel,
+    method: "create",
+    arguments: {
+      name: file,
+      content: merged,
+      overwrite: true,
+      allowDotObsidian: args.allowDotObsidian,
+    },
+  });
+  if (!write.ok) {
+    throw new Error(`vault write failed: ${write.error.message}`);
+  }
+
+  const logHandle = await context.writeResource("log", "log", {
+    generatedAt: survey.generatedAt,
+    file,
+    vaultModel,
+    changed,
+    dryRun: false,
+    reason: exists ? "merged into existing note" : "created note",
+    xp: survey.totals.xp,
+    tier: survey.totals.tier,
+    deedsDone: survey.totals.deedsDone,
+  });
+  context.logger?.info("Published quest log to {file} ({reason})", {
+    file,
+    reason: exists ? "merged" : "created",
+  });
+  return { dataHandles: [questsHandle, logHandle] };
+}
+
+/**
+ * Remove the managed block from the log note.
+ *
+ * Without this, a person who tries the extension and dislikes it has to hand
+ * edit the note that the extension claims to own.
+ */
+async function executeClean(
+  rawArgs: Record<string, unknown>,
+  context: MethodContext,
+) {
+  const args = CleanArgsSchema.parse(rawArgs ?? {});
+  const file = args.file ?? DEFAULT_LOG_FILE;
+  const vaultModel = args.vaultModel ?? DEFAULT_VAULT_MODEL;
+  const runModel = context.runModel;
+  if (!runModel) {
+    throw new Error(
+      "context.runModel is unavailable; clean needs it to write through the vault model",
+    );
+  }
+  const existing = await readNoteContent(
+    context,
+    vaultModel,
+    file,
+    args.allowDotObsidian,
+  );
+  if (existing === "") {
+    const handle = await context.writeResource("log", "log", {
+      generatedAt: new Date().toISOString(),
+      file,
+      vaultModel,
+      changed: false,
+      dryRun: args.dryRun === true,
+      reason: "no note to clean",
+      xp: 0,
+      tier: 0,
+      deedsDone: 0,
+    });
+    return { dataHandles: [handle] };
+  }
+  const without = stripManagedSection(existing);
+  if (without === existing) {
+    const handle = await context.writeResource("log", "log", {
+      generatedAt: new Date().toISOString(),
+      file,
+      vaultModel,
+      changed: false,
+      dryRun: args.dryRun === true,
+      reason: "no managed block found",
+      xp: 0,
+      tier: 0,
+      deedsDone: 0,
+    });
+    return { dataHandles: [handle] };
+  }
+  if (args.dryRun !== true) {
+    const write = await runModel({
+      definition: vaultModel,
+      method: "create",
+      arguments: {
+        name: file,
+        content: without,
+        overwrite: true,
+        allowDotObsidian: args.allowDotObsidian,
+      },
+    });
+    if (!write.ok) {
+      throw new Error(`vault write failed: ${write.error.message}`);
+    }
+  }
+  const handle = await context.writeResource("log", "log", {
+    generatedAt: new Date().toISOString(),
+    file,
+    vaultModel,
+    changed: args.dryRun !== true,
+    dryRun: args.dryRun === true,
+    reason: "removed the managed block",
+    xp: 0,
+    tier: 0,
+    deedsDone: 0,
+  });
+  context.logger?.info("Removed the managed block from {file}", { file });
+  return { dataHandles: [handle] };
+}
+
+/** The extension: four methods and three resources on the vault model. */
+export const extension = {
+  type: "@magistr/obsidian/vault",
+  resources: {
+    quests: {
+      description:
+        "Scored catalogue: every deed with its count, evidence and XP, totalled by path",
+      schema: SurveySchema,
+      lifetime: "infinite",
+      garbageCollection: 10,
+    },
+    deeds: {
+      description: "The deed catalogue in force, without touching a vault",
+      schema: CatalogueSchema,
+      lifetime: "infinite",
+      garbageCollection: 10,
+    },
+    log: {
+      description: "Result of publishing the quest log note into the vault",
+      schema: LogSchema,
+      lifetime: "infinite",
+      garbageCollection: 10,
+    },
+  },
+  methods: [
+    {
+      survey: {
+        description:
+          "Score the deed catalogue against the vault and write a `quests` " +
+          "resource. Read-only: never writes the vault.",
+        arguments: SurveyArgsSchema,
+        execute: executeSurvey,
+      },
+    },
+    {
+      catalogue: {
+        description:
+          "List the deeds in force — their check, threshold and XP — without " +
+          "reading the vault. Useful for reviewing or tuning a deeds file.",
+        arguments: CatalogueArgsSchema,
+        execute: executeCatalogue,
+      },
+    },
+    {
+      log: {
+        description:
+          "Survey, render the quest log, and publish it into the vault through " +
+          "the vault model, merging between the managed markers.",
+        arguments: LogArgsSchema,
+        execute: executeLog,
+      },
+    },
+    {
+      clean: {
+        description:
+          "Remove the managed block from the log note, leaving the prose around " +
+          "it untouched — the way out after trying the extension.",
+        arguments: CleanArgsSchema,
+        execute: executeClean,
+      },
+    },
+  ],
+};

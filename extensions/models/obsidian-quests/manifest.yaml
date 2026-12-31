@@ -1,0 +1,155 @@
+manifestVersion: 1
+name: "@svendowideit/obsidian-quests"
+version: "2026.12.31.2"
+description: >
+  A quest line for your Obsidian vault: twelve deeds across five paths that each
+  make you use one feature you are not using, scored against the notes you
+  actually have.
+
+  WHAT IT DOES
+
+    The problem is not that Obsidian lacks features — it is that nobody can tell
+    you which ones your vault needs. A tutorial teaches features you have no use
+    for; a video teaches nothing you keep. This extension answers that question
+    from the evidence: it surveys the vault, evaluates a catalogue of deeds, and
+    reports what is missing, why it matters, and which notes would satisfy it.
+    Deeds are grouped into five paths — Properties, Structure, References,
+    Hygiene, Rhythm — and award XP, so progress is a number rather than a vague
+    intention.
+
+    The rule that makes it trustworthy: the vault is the state. There is no
+    progress file, no checkbox to tick, no self-reporting. A deed is done when
+    the notes say it is done, so the score cannot drift from reality and cannot
+    be gamed.
+
+    It extends `@magistr/obsidian/vault`, adding four methods to the vault model
+    you already use: survey, catalogue, log and clean. Reading is a single read-only pass over the vault; the only
+    write is the quest log note, and that goes through the vault model's
+    `create`, so the vault stays the single writer of note files.
+
+  INSTALL
+
+      swamp extension pull @svendowideit/obsidian-quests
+
+  DEPENDENCIES
+
+    `@magistr/obsidian-vault`, pulled automatically by the install above. It owns
+    vault discovery, note parsing and every write; this extension adds methods to
+    it and calls its `read` and `create`. The bundled workflow writes through a
+    vault model instance named `obsidian-vault` unless told otherwise.
+
+    No service, daemon, trigger or host package is installed.
+
+  RUN
+
+      # Point a vault model at the vault (once). With no vaultRoot the vault
+      # model and this extension consult Obsidian's own registry and use the
+      # vault marked open, so a normal desktop install needs no configuration.
+      swamp model create @magistr/obsidian/vault obsidian-vault \
+        --global-arg vaultRoot=$HOME/Obsidian/Main
+
+      # Score the catalogue. Read-only: writes a `quests` resource and never
+      # touches the vault.
+      swamp behavior run obsidian-vault survey
+
+      # See what the catalogue in force actually says, without reading a vault.
+      swamp behavior run obsidian-vault catalogue
+
+      # Publish the quest log note into the vault, merged between the managed
+      # markers so your own prose survives. Idempotent.
+      swamp workflow run @svendowideit/obsidian-quests-log
+
+      # Try a catalogue of your own: change a threshold, drop a deed you
+      # disagree with, add one. `catalogue` shows the result before it scores.
+      swamp behavior run obsidian-vault catalogue --input deedsPath=deeds.yaml
+
+  CONFIGURE
+
+    Every option is a per-call argument; the extension owns no configuration of
+    its own. `vaultRoot` and `vault` come from the vault model, and a per-call
+    `--input vaultRoot=` overrides them.
+
+    survey    vaultRoot, vaultName, deedsPath, excludeDirs, excludeGlobs,
+              includeGlobs, maxNotes (default 20000), maxFileBytes (default
+              2000000). Skips `.obsidian`, `.trash`, `.git` and `node_modules`
+              by default; `**/templates/**` is excluded from *note* checks, so a
+              template body never inflates a score, while the template file is
+              still counted by the deed that looks for one. A note carrying the
+              managed marker is a generated report and is never scored.
+    catalogue deedsPath only — never reads the vault.
+    log       everything `survey` takes, plus vaultModel (default
+              `obsidian-vault`), file (default `Quest log.md`), allowDotObsidian
+              and dryRun. The target must be a `.md` note; `log` refuses
+              anything else, and refuses to write when it cannot read the
+              note's current contents.
+    clean     vaultModel, file, allowDotObsidian, dryRun. Removes the managed
+              block, leaving the prose around it — the way out.
+
+    Thresholds are per deed and deliberately low. A quest line you finish teaches
+    more than one you abandon; raise them with `deedsPath` if the score feels
+    cheap.
+
+  THE APP
+
+    The extension ships an app, "Obsidian quests", that renders this data: total
+    XP against the path you are on, one card per path, and every deed with its
+    count, its threshold and the notes behind the count. Expanding a deed shows
+    what it teaches, how to do it, and which notes would satisfy it. A
+    Re-survey button runs `survey` again on the same vault model. Pulling the
+    extension installs the app, so it is simply there on the dashboard - nothing
+    to build or approve.
+
+    For local development the app lives at `apps/quests-app` inside this
+    extension, which is where it ships from. The dashboard only serves
+    `<repo>/extensions/apps/<name>`, so `scripts/sync-quests-app.sh` in the
+    repository mirrors it there and rebuilds; edit the source, re-run the script.
+    Rebuild the shipped bundle after any change:
+
+        swamp app build \
+          extensions/models/obsidian-quests/apps/quests-app
+
+  WHAT IT INSTALLS
+
+    Nothing on the host: no service, daemon, cron trigger or package. It writes
+    swamp resources (`quests`, `deeds`, `log`) and, only when you run `log` or
+    the workflow, one note in the vault (`Quest log.md` by default) between
+    `<!-- swamp:quests:begin -->` and `<!-- swamp:quests:end -->`.
+
+repository: https://github.com/svendowideit/swamp-extensions
+
+license: MIT
+
+paths:
+  base: manifest
+
+workflows:
+  - workflows/obsidian-quests-log.yaml
+
+apps:
+  - apps/quests-app
+
+models:
+  - obsidian_quests.ts
+
+platforms: []
+
+labels:
+  - obsidian
+  - vault
+  - learning
+  - gamification
+
+visibility: public
+
+dependencies:
+  - "@magistr/obsidian-vault"
+
+additionalFiles:
+  - README.md
+  - LICENSE.txt
+  - deeds.example.yaml
+  - test-factory.yaml
+  - obsidian_quests_deeds.ts
+  - obsidian_quests_shared.ts
+  - obsidian_quests_test.ts
+  - obsidian_quests_shared_test.ts

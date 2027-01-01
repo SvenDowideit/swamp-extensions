@@ -8,6 +8,7 @@ import {
   DEFAULT_VIEW,
   focusQueue,
   keyIntent,
+  suggestions,
   graphLayout,
   kanban,
   ladder,
@@ -389,4 +390,78 @@ describe("keyIntent", () => {
 test("the app opens on three path columns", () => {
   expect(DEFAULT_VIEW).toBe("paths-3");
   expect(VIEWS.some((view) => view.id === DEFAULT_VIEW)).toBe(true);
+});
+
+describe("suggestions", () => {
+  const base: Survey = { ...survey, paths: [] };
+
+  function path(tier: number, deeds: Deed[]) {
+    return {
+      tier,
+      title: `Path ${tier}`,
+      description: "",
+      knowledge: "",
+      docs: "",
+      xp: deeds.filter((d) => d.done).length * 100,
+      xpAvailable: deeds.length * 100,
+      deedsDone: deeds.filter((d) => d.done).length,
+      deedsTotal: deeds.length,
+      deeds,
+    };
+  }
+
+  test("mixes a new feature, a related trick and a cheap finish", () => {
+    const s: Survey = {
+      ...base,
+      paths: [
+        path(1, [
+          deed({ id: "done", done: true, teaches: ["wikilinks"], progress: 1 }),
+          // Already has the shared feature: a trick next to it, not new.
+          deed({ id: "near", teaches: ["wikilinks"], count: 2, threshold: 10, progress: 0.2 }),
+          // Never touched: no token in common with anything done.
+          deed({ id: "fresh", teaches: ["dataview"], xp: 300, progress: 0 }),
+          // Close to done and part of the same feature.
+          deed({ id: "close", teaches: ["wikilinks"], count: 9, threshold: 10, progress: 0.9 }),
+        ]),
+      ],
+    };
+    const picked = suggestions(s, 3);
+    const kinds = picked.map((entry) => entry.kind);
+    // New first, then a related trick, then the cheap finish.
+    expect(kinds).toEqual(["new", "related", "finish"]);
+    expect(picked[0].deed.id).toBe("fresh");
+    expect(picked[1].deed.id).toBe("close");
+    // The cheap finish is then the next-closest, not a repeat.
+    expect(picked[2].deed.id).toBe("near");
+    expect(picked[0].reason).toContain("dataview");
+  });
+
+  test("never repeats a deed, and never suggests a finished one", () => {
+    const s: Survey = {
+      ...base,
+      paths: [
+        path(1, [
+          deed({ id: "a", teaches: ["x"], count: 9, threshold: 10, progress: 0.9 }),
+          deed({ id: "b", teaches: ["x"], count: 1, threshold: 10, progress: 0.1 }),
+          deed({ id: "c", teaches: ["y"], progress: 0 }),
+          deed({ id: "z", done: true, teaches: ["y"], progress: 1 }),
+        ]),
+      ],
+    };
+    const picked = suggestions(s, 3);
+    const ids = picked.map((entry) => entry.deed.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).not.toContain("z");
+    expect(picked.every((entry) => !entry.deed.done)).toBe(true);
+  });
+
+  test("respects the limit and still fills it when the vault is sparse", () => {
+    const s: Survey = {
+      ...base,
+      paths: [path(1, [deed({ id: "only", teaches: ["x"], progress: 0 })])],
+    };
+    expect(suggestions(s, 3).length).toBe(1);
+    expect(suggestions(s, 1).length).toBe(1);
+    expect(suggestions({ ...base, paths: [] }, 3).length).toBe(0);
+  });
 });

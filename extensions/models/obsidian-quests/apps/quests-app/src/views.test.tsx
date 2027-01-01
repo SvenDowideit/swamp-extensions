@@ -159,9 +159,11 @@ describe("every layout renders", () => {
     expect(html).toContain("Activity");
     expect(html).toContain("+10");
     expect(html).toContain("1,000 words");
-    // Next up: the title on the left, its XP and state on the right.
+    // Next up: up to three suggestions, each with why it is being made.
     expect(html).toContain("Next up");
-    expect(html).toContain("+120");
+    expect(html).toContain("new");
+    expect(html).toContain("Give ten notes a type");
+    expect((html.match(/\+\d+/g) ?? []).length).toBeGreaterThan(0);
   });
 
   test("every header box and path card can shrink to its column", () => {

@@ -378,6 +378,113 @@ export function focusQueue(survey: Survey, limit = 12): Deed[] {
     .slice(0, limit);
 }
 
+/** Why a deed is being suggested. */
+export type SuggestionKind = "new" | "related" | "finish";
+
+/** One recommendation, with the reason it is being made. */
+export type Suggestion = { deed: Deed; kind: SuggestionKind; reason: string };
+
+/**
+ * Recommend what to do next, deliberately mixing three different questions.
+ *
+ * "Closest to done" alone always surfaces the long slog (add more links), which
+ * is a sensible reminder but a poor suggestion: it never teaches anything new.
+ * So the mix is:
+ *
+ *   new      a deed whose features you have never touched — something the app
+ *            can teach rather than nag about
+ *   related  a deed that shares a feature with something you already finished —
+ *            a trick adjacent to what you know
+ *   finish   a deed you are close to completing — cheap XP
+ *
+ * One of each, `new` first, then the remainder by XP.
+ */
+export function suggestions(survey: Survey, limit = 3): Suggestion[] {
+  const all = allDeeds(survey);
+  const done = all.filter((deed) => deed.done);
+  const doneTokens = new Set(
+    done.flatMap((deed) => deed.teaches.map((token) => token.toLowerCase())),
+  );
+  // A token most deeds carry says nothing about adjacency.
+  const tokenCounts = new Map<string, number>();
+  for (const deed of all) {
+    for (const token of deed.teaches) {
+      const key = token.toLowerCase();
+      tokenCounts.set(key, (tokenCounts.get(key) ?? 0) + 1);
+    }
+  }
+  const sharedTokens = (deed: Deed) =>
+    deed.teaches
+      .map((token) => token.toLowerCase())
+      .filter((token) => doneTokens.has(token) && (tokenCounts.get(token) ?? 0) <= 4);
+
+  const open = all.filter((deed) => !deed.done);
+  const picked: Suggestion[] = [];
+  const taken = new Set<string>();
+
+  /** Take the first candidate not already suggested. */
+  const takeFirst = (
+    candidates: Deed[],
+    kind: SuggestionKind,
+    reason: (deed: Deed) => string,
+  ): void => {
+    for (const deed of candidates) {
+      if (taken.has(deed.id) || picked.length >= limit) continue;
+      taken.add(deed.id);
+      picked.push({ deed, kind, reason: reason(deed) });
+      return;
+    }
+  };
+
+  // 1. Something never touched: no feature in common with anything finished.
+  takeFirst(
+    open
+      .filter((deed) => sharedTokens(deed).length === 0)
+      .sort((a, b) => b.xp - a.xp || a.tier - b.tier),
+    "new",
+    (deed) => `you have not used ${deed.teaches[0] ?? deed.check} yet`,
+  );
+
+  // 2. A trick adjacent to something finished.
+  takeFirst(
+    open
+      .filter((deed) => sharedTokens(deed).length > 0)
+      // Among equally adjacent deeds, prefer the one already under way: a trick
+      // you are part-way into is a better next step than one you have not started.
+      .sort((a, b) =>
+        sharedTokens(b).length - sharedTokens(a).length ||
+        b.progress - a.progress ||
+        b.xp - a.xp
+      ),
+    "related",
+    (deed) => {
+      const token = sharedTokens(deed)[0];
+      const source = done.find((entry) =>
+        entry.teaches.some((teaches) => teaches.toLowerCase() === token)
+      );
+      return `builds on ${source?.title ?? token}`;
+    },
+  );
+
+  // 3. The cheap win: nearest to its threshold.
+  takeFirst(
+    open
+      .filter((deed) => deed.progress > 0)
+      .sort((a, b) => b.progress - a.progress || b.xp - a.xp),
+    "finish",
+    (deed) => `${deed.count} of ${deed.threshold} already`,
+  );
+
+  // Fill the rest by XP, so a narrow vault still gets a full box.
+  takeFirst(
+    [...open].sort((a, b) => b.xp - a.xp || a.tier - b.tier),
+    "new",
+    () => "the biggest win left",
+  );
+
+  return picked;
+}
+
 /** One rung of the ladder view: a path and the XP at which it opens. */
 export type Rung = {
   tier: number;

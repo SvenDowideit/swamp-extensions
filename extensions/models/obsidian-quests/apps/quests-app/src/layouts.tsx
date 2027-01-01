@@ -22,10 +22,12 @@ import {
   pathState,
   pathThreshold,
   shortStamp,
+  suggestions,
   totalPercent,
   xpLabel,
   type Deed,
   type QuestPath,
+  type SuggestionKind,
   type Survey,
 } from "./quests.ts";
 
@@ -671,6 +673,23 @@ function TrackMap({ survey }: { survey: Survey }) {
   );
 }
 
+/** The little word that says why a deed is being suggested. */
+function SuggestionChip({ kind }: { kind: SuggestionKind }) {
+  const label = kind === "new" ? "new" : kind === "related" ? "trick" : "close";
+  const tone = kind === "new"
+    ? "bg-primary/15 text-primary"
+    : kind === "related"
+    ? "bg-muted text-foreground"
+    : "bg-muted/60 text-muted-foreground";
+  return (
+    <span
+      className={`shrink-0 rounded px-1 py-0.5 text-[9px] uppercase tracking-wide ${tone}`}
+    >
+      {label}
+    </span>
+  );
+}
+
 /** How many paths are finished, started and untouched. */
 function pathTally(survey: Survey): { done: number; started: number; left: number } {
   let done = 0;
@@ -691,7 +710,7 @@ function pathTally(survey: Survey): { done: number; started: number; left: numbe
  * reads as balanced instead of leaving the right half of each box empty.
  */
 export function HeaderStrip({ survey }: { survey: Survey }) {
-  const next = nextDeed(survey);
+  const picked = suggestions(survey, 3);
   const tally = pathTally(survey);
   const remaining = survey.totals.deedsTotal - survey.totals.deedsDone;
   const counters = survey.activity.counters;
@@ -776,41 +795,35 @@ export function HeaderStrip({ survey }: { survey: Survey }) {
 
       <Card className="min-w-0 overflow-hidden">
         <CardHeader className="gap-1.5 pb-2">
-          <div className="flex min-w-0 items-start justify-between gap-3">
-            <div className="min-w-0 flex-1">
-              <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
-                Next up
-              </span>
-              {next ? (
-                <>
-                  <CardTitle className="block max-w-full truncate text-sm leading-tight">
-                    {next.title}
-                  </CardTitle>
-                  <span className="mt-0.5 block max-w-full truncate text-[11px] text-muted-foreground">
-                    {ellipsis(next.knowledge || next.hint, 90)}
-                  </span>
-                </>
-              ) : (
-                <CardTitle className="text-sm leading-tight">
-                  Every deed is done.
-                </CardTitle>
-              )}
-            </div>
-            <div className="flex shrink-0 flex-col items-end gap-0.5">
-              {next ? (
-                <>
-                  <span className="text-base font-bold tabular-nums leading-none text-primary">
-                    +{next.xp}
-                  </span>
-                  <span className="text-[10px] tabular-nums text-muted-foreground">
-                    {deedBadge(next).state}
-                  </span>
-                </>
-              ) : null}
-            </div>
-          </div>
+          <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+            Next up
+          </span>
+          <ul className="min-w-0">
+            {picked.length === 0 ? (
+              <li className="truncate text-sm leading-tight">
+                Every deed is done.
+              </li>
+            ) : null}
+            {picked.map((suggestion) => (
+              <li
+                key={suggestion.deed.id}
+                className="flex min-w-0 items-baseline gap-1.5 py-0.5"
+                title={`${suggestion.deed.title} — ${suggestion.reason}`}
+              >
+                <SuggestionChip kind={suggestion.kind} />
+                <span className="min-w-0 flex-1 truncate text-xs leading-tight">
+                  {suggestion.deed.title}
+                </span>
+                <span className="shrink-0 text-[11px] font-semibold tabular-nums text-primary">
+                  +{suggestion.deed.xp}
+                </span>
+              </li>
+            ))}
+          </ul>
           <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 text-[11px] text-muted-foreground">
-            <span className="tabular-nums">{remaining} left</span>
+            <span className="tabular-nums">
+              {remaining} left · {survey.totals.deedsDone}/{survey.totals.deedsTotal}
+            </span>
             <span className="min-w-0 truncate tabular-nums">
               {xpLabel(survey.noteCount)} notes · {shortStamp(survey.generatedAt)}
             </span>

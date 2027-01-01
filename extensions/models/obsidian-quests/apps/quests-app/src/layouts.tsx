@@ -30,6 +30,7 @@ import {
   xpLabel,
   type Deed,
   type QuestPath,
+  type FocusRequest,
   type SuggestionKind,
   type Survey,
 } from "./quests.ts";
@@ -163,22 +164,25 @@ export function DeedDetail({ deed }: { deed: Deed }) {
  * Completed deeds are demoted on purpose — muted, thinner, smaller — so the eye
  * goes to what is left rather than to what is done.
  */
-export function DeedLine({ deed, focusId }: { deed: Deed; focusId?: string | null }) {
-  const [open, setOpen] = useState(focusId === deed.id);
+export function DeedLine({ deed, focus }: { deed: Deed; focus?: FocusRequest | null }) {
+  const isFocused = focus?.id === deed.id;
+  const [open, setOpen] = useState(isFocused);
   const badge = deedBadge(deed);
+  // The nonce is in the dependency list so a second click on the same link
+  // re-opens and re-scrolls rather than being a no-op.
   useEffect(() => {
-    if (focusId !== deed.id) return;
+    if (!isFocused) return;
     setOpen(true);
     // The row is inside the app's own scroll container, so this scrolls the
     // frame, not the page.
     const element = document.getElementById(`deed-${deed.id}`);
     element?.scrollIntoView({ block: "center", behavior: "smooth" });
-  }, [focusId, deed.id]);
+  }, [isFocused, focus?.nonce, deed.id]);
   return (
     <li
       id={`deed-${deed.id}`}
       className={`border-t border-border/60 first:border-t-0 ${
-        focusId === deed.id ? "bg-primary/5" : ""
+        isFocused ? "bg-primary/5" : ""
       }`}
     >
       <button
@@ -256,21 +260,22 @@ export function DeedLine({ deed, focusId }: { deed: Deed; focusId?: string | nul
  * Same information, different shape; completed cards lose their border weight
  * and their colour so a full grid reads as "these are done, look here".
  */
-export function DeedBox({ deed, focusId }: { deed: Deed; focusId?: string | null }) {
-  const [open, setOpen] = useState(focusId === deed.id);
+export function DeedBox({ deed, focus }: { deed: Deed; focus?: FocusRequest | null }) {
+  const isFocused = focus?.id === deed.id;
+  const [open, setOpen] = useState(isFocused);
   const badge = deedBadge(deed);
   useEffect(() => {
-    if (focusId !== deed.id) return;
+    if (!isFocused) return;
     setOpen(true);
     document
       .getElementById(`deed-${deed.id}`)
       ?.scrollIntoView({ block: "center", behavior: "smooth" });
-  }, [focusId, deed.id]);
+  }, [isFocused, focus?.nonce, deed.id]);
   return (
     <div
       id={`deed-${deed.id}`}
       className={`min-w-0 overflow-hidden rounded-lg border ${
-        focusId === deed.id ? "ring-2 ring-primary/40 " : ""
+        isFocused ? "ring-2 ring-primary/40 " : ""
       }${
         deed.done
           ? "border-border/40 bg-muted/20 opacity-70"
@@ -337,19 +342,19 @@ export function PathPanel({
   survey,
   path,
   defaultOpen = true,
-  focusId,
+  focus,
 }: {
   survey: Survey;
   path: QuestPath;
   defaultOpen?: boolean;
-  focusId?: string | null;
+  focus?: FocusRequest | null;
 }) {
-  const holdsFocus = Boolean(focusId) &&
-    path.deeds.some((deed) => deed.id === focusId);
+  const holdsFocus = Boolean(focus) &&
+    path.deeds.some((deed) => deed.id === focus?.id);
   const [open, setOpen] = useState(defaultOpen || holdsFocus);
   useEffect(() => {
     if (holdsFocus) setOpen(true);
-  }, [holdsFocus]);
+  }, [holdsFocus, focus?.nonce]);
   const state = pathState(path);
   return (
     <Card className={`min-w-0 overflow-hidden ${state === "complete" ? "opacity-80" : ""}`}>
@@ -389,7 +394,7 @@ export function PathPanel({
           ) : null}
           <ul className="-mx-2">
             {orderDeeds(path.deeds).map((deed) => (
-              <DeedLine key={deed.id} deed={deed} focusId={focusId} />
+              <DeedLine key={deed.id} deed={deed} focus={focus} />
             ))}
           </ul>
         </CardContent>
@@ -403,19 +408,19 @@ export function PathGrid({
   survey,
   path,
   columns,
-  focusId,
+  focus,
 }: {
   survey: Survey;
   path: QuestPath;
   columns: 2 | 3 | 4;
-  focusId?: string | null;
+  focus?: FocusRequest | null;
 }) {
-  const holdsFocus = Boolean(focusId) &&
-    path.deeds.some((deed) => deed.id === focusId);
+  const holdsFocus = Boolean(focus) &&
+    path.deeds.some((deed) => deed.id === focus?.id);
   const [open, setOpen] = useState(true);
   useEffect(() => {
     if (holdsFocus) setOpen(true);
-  }, [holdsFocus]);
+  }, [holdsFocus, focus?.nonce]);
   const state = pathState(path);
   const grid = {
     2: "sm:grid-cols-2",
@@ -455,7 +460,7 @@ export function PathGrid({
           ) : null}
           <div className={`grid min-w-0 gap-2 ${grid}`}>
             {orderDeeds(path.deeds).map((deed) => (
-              <DeedBox key={deed.id} deed={deed} focusId={focusId} />
+              <DeedBox key={deed.id} deed={deed} focus={focus} />
             ))}
           </div>
         </CardContent>
@@ -611,10 +616,10 @@ export function LadderView({ survey }: { survey: Survey }) {
 /** Kanban: the deeds grouped by state, across every path. */
 export function KanbanView({
   survey,
-  focusId,
+  focus,
 }: {
   survey: Survey;
-  focusId?: string | null;
+  focus?: FocusRequest | null;
 }) {
   const columns = kanban(survey);
   const lanes = [
@@ -634,7 +639,7 @@ export function KanbanView({
           </div>
           <div className="flex flex-col gap-2 px-2 pb-2">
             {lane.deeds.map((deed) => (
-              <DeedBox key={deed.id} deed={deed} focusId={focusId} />
+              <DeedBox key={deed.id} deed={deed} focus={focus} />
             ))}
           </div>
         </div>
@@ -645,10 +650,10 @@ export function KanbanView({
 
 /** Focus: the next dozen deeds, and nothing else. */
 export function FocusView(
-  { survey, queue, focusId }: {
+  { survey, queue, focus }: {
     survey: Survey;
     queue: Deed[];
-    focusId?: string | null;
+    focus?: FocusRequest | null;
   },
 ) {
   return (
@@ -664,7 +669,7 @@ export function FocusView(
       <CardContent className="pt-0">
         <ul className="-mx-2">
           {queue.map((deed) => (
-            <DeedLine key={deed.id} deed={deed} focusId={focusId} />
+            <DeedLine key={deed.id} deed={deed} focus={focus} />
           ))}
         </ul>
         <p className="px-2 pt-2 text-[11px] text-muted-foreground">
@@ -894,18 +899,18 @@ export function HeaderStrip({
 /** The tree: paths as branches, deeds as leaves, joined by rails. */
 export function TreeView({
   survey,
-  focusId,
+  focus,
 }: {
   survey: Survey;
-  focusId?: string | null;
+  focus?: FocusRequest | null;
 }) {
   const [closed, setClosed] = useState<Record<number, boolean>>({});
   useEffect(() => {
     const path = survey.paths.find((entry) =>
-      entry.deeds.some((deed) => deed.id === focusId)
+      entry.deeds.some((deed) => deed.id === focus?.id)
     );
     if (path) setClosed((value) => ({ ...value, [path.tier]: false }));
-  }, [focusId, survey.paths]);
+  }, [focus?.id, focus?.nonce, survey.paths]);
   return (
     <Card>
       <CardHeader className="pb-1">
@@ -961,7 +966,7 @@ export function TreeView({
                         <span className="absolute left-0 top-0 h-full border-l border-border/60" />
                         <span className="absolute left-0 top-[14px] w-3 border-t border-border/60" />
                         <ul>
-                          <DeedLine deed={deed} focusId={focusId} />
+                          <DeedLine deed={deed} focus={focus} />
                         </ul>
                       </li>
                     ))}

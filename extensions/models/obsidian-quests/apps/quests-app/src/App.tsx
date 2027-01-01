@@ -38,12 +38,15 @@ import {
   milestoneLabel,
   nextDeed,
   deedHash,
+  focusFromHash,
+  nextFocus,
   parseDeedHash,
   pickSurveyRecord,
   shortStamp,
   totalPercent,
   xpLabel,
   VIEWS,
+  type FocusRequest,
   type Survey,
   type ViewId,
 } from "./quests.ts";
@@ -91,11 +94,11 @@ function Empty() {
 function PathColumns({
   survey,
   columns,
-  focusId,
+  focus,
 }: {
   survey: Survey;
   columns: 2 | 3;
-  focusId?: string | null;
+  focus?: FocusRequest | null;
 }) {
   const grid = columns === 2
     ? "md:grid-cols-2"
@@ -107,7 +110,7 @@ function PathColumns({
           key={path.tier}
           survey={survey}
           path={path}
-          focusId={focusId}
+          focus={focus}
         />
       ))}
     </div>
@@ -118,21 +121,21 @@ function PathColumns({
 function DeedColumns({
   survey,
   columns,
-  focusId,
+  focus,
 }: {
   survey: Survey;
   columns: 2 | 3 | 4;
-  focusId?: string | null;
+  focus?: FocusRequest | null;
 }) {
   return (
-    <div className="grid gap-3">
+    <div className="grid min-w-0 gap-3">
       {survey.paths.map((path) => (
         <PathGrid
           key={path.tier}
           survey={survey}
           path={path}
           columns={columns}
-          focusId={focusId}
+          focus={focus}
         />
       ))}
     </div>
@@ -158,20 +161,25 @@ export function App() {
   const [switcherOpen, setSwitcherOpen] = useState(false);
   // A deed opened from a suggestion. The id lives in the URL fragment, so the
   // link is copyable and survives a refresh.
-  const [focusedDeed, setFocusedDeed] = useState<string | null>(() =>
-    parseDeedHash(globalThis.location?.hash ?? "")
+  const [focus, setFocus] = useState<FocusRequest | null>(() =>
+    focusFromHash(globalThis.location?.hash ?? "")
   );
 
   const openDeed = (id: string) => {
-    setFocusedDeed(id);
+    // A nonce, not just the id: clicking the same link twice must open and
+    // scroll twice, and unchanged state would make the second click a no-op.
+    setFocus((previous) => nextFocus(previous, id));
     try {
       globalThis.history?.replaceState(null, "", deedHash(id));
     } catch {
-      // a sandboxed frame may refuse history writes; the panel still opens
+      // a sandboxed frame may refuse history writes; the deed still opens
     }
   };
   useEffect(() => {
-    const onHash = () => setFocusedDeed(parseDeedHash(globalThis.location.hash));
+    const onHash = () => {
+      const id = parseDeedHash(globalThis.location.hash);
+      if (id) setFocus((previous) => nextFocus(previous, id));
+    };
     globalThis.addEventListener("hashchange", onHash);
     return () => globalThis.removeEventListener("hashchange", onHash);
   }, []);
@@ -277,36 +285,36 @@ export function App() {
                   key={path.tier}
                   survey={survey}
                   path={path}
-                  focusId={focusedDeed}
+                  focus={focus}
                 />
               ))}
             </div>
           ) : null}
           {view === "paths-2" ? (
-            <PathColumns survey={survey} columns={2} focusId={focusedDeed} />
+            <PathColumns survey={survey} columns={2} focus={focus} />
           ) : null}
           {view === "paths-3" ? (
-            <PathColumns survey={survey} columns={3} focusId={focusedDeed} />
+            <PathColumns survey={survey} columns={3} focus={focus} />
           ) : null}
           {view === "deeds-2" ? (
-            <DeedColumns survey={survey} columns={2} focusId={focusedDeed} />
+            <DeedColumns survey={survey} columns={2} focus={focus} />
           ) : null}
           {view === "deeds-3" ? (
-            <DeedColumns survey={survey} columns={3} focusId={focusedDeed} />
+            <DeedColumns survey={survey} columns={3} focus={focus} />
           ) : null}
           {view === "deeds-4" ? (
-            <DeedColumns survey={survey} columns={4} focusId={focusedDeed} />
+            <DeedColumns survey={survey} columns={4} focus={focus} />
           ) : null}
           {view === "tree" ? (
-            <TreeView survey={survey} focusId={focusedDeed} />
+            <TreeView survey={survey} focus={focus} />
           ) : null}
           {view === "graph" ? <GraphView survey={survey} /> : null}
           {view === "ladder" ? <LadderView survey={survey} /> : null}
           {view === "kanban" ? (
-            <KanbanView survey={survey} focusId={focusedDeed} />
+            <KanbanView survey={survey} focus={focus} />
           ) : null}
           {view === "focus" ? (
-            <FocusView survey={survey} queue={queue} focusId={focusedDeed} />
+            <FocusView survey={survey} queue={queue} focus={focus} />
           ) : null}
 
           <p className="px-1 text-[11px] text-muted-foreground">

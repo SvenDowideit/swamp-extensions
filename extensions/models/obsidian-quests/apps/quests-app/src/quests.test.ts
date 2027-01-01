@@ -9,6 +9,8 @@ import {
   focusQueue,
   keyIntent,
   deedHash,
+  focusFromHash,
+  nextFocus,
   parseDeedHash,
   suggestionTooltip,
   suggestions,
@@ -526,5 +528,30 @@ describe("the default suggestion quota", () => {
     expect(parseDeedHash("#deed=a%20b")).toBe("a b");
     expect(parseDeedHash("#other=1")).toBeNull();
     expect(parseDeedHash("")).toBeNull();
+  });
+});
+
+describe("focus requests", () => {
+  test("the same deed twice is two different requests", () => {
+    const first = nextFocus(null, "properties-type");
+    const second = nextFocus(first, "properties-type");
+    const third = nextFocus(second, "properties-type");
+    expect(first).toEqual({ id: "properties-type", nonce: 1 });
+    expect(second.nonce).toBe(2);
+    expect(third.nonce).toBe(3);
+    // The id is unchanged, which is exactly why the nonce has to exist.
+    expect(second.id).toBe(first.id);
+  });
+
+  test("a different deed continues the count rather than restarting it", () => {
+    const a = nextFocus(null, "a");
+    const b = nextFocus(a, "b");
+    expect(b).toEqual({ id: "b", nonce: 2 });
+  });
+
+  test("a hash produces a request, and a non-deed hash does not", () => {
+    expect(focusFromHash("#deed=d3")).toEqual({ id: "d3", nonce: 1 });
+    expect(focusFromHash("#other=1")).toBeNull();
+    expect(focusFromHash("")).toBeNull();
   });
 });

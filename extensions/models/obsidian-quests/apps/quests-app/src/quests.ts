@@ -537,6 +537,29 @@ export function suggestionTooltip(
   ].filter(Boolean).join("\n");
 }
 
+/**
+ * A request to open one deed.
+ *
+ * It carries a nonce as well as the id, so clicking the same link twice is two
+ * requests: state that only holds the id would not change, and the second click
+ * would do nothing at all.
+ */
+export type FocusRequest = { id: string; nonce: number };
+
+/** The next request, one nonce on from the last. */
+export function nextFocus(
+  previous: FocusRequest | null,
+  id: string,
+): FocusRequest {
+  return { id, nonce: (previous?.nonce ?? 0) + 1 };
+}
+
+/** A focus request read from a URL fragment. */
+export function focusFromHash(hash: string): FocusRequest | null {
+  const id = parseDeedHash(hash);
+  return id ? { id, nonce: 1 } : null;
+}
+
 /** The URL fragment for one deed. */
 export function deedHash(id: string): string {
   return `#deed=${encodeURIComponent(id)}`;

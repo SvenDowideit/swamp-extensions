@@ -195,7 +195,7 @@ describe("every layout renders", () => {
 
   test("documentation is attached to the feature chip, not its own line", () => {
     const html = renderToStaticMarkup(
-      <PathPanel survey={survey} path={survey.paths[0]} focusId="d1" />,
+      <PathPanel survey={survey} path={survey.paths[0]} focus={{ id: "d1", nonce: 1 }} />,
     );
     expect(html).toContain("Documentation for frontmatter");
     expect(html).not.toContain("Documentation →");
@@ -215,7 +215,7 @@ describe("every layout renders", () => {
         survey={survey}
         path={survey.paths[1]}
         defaultOpen={false}
-        focusId="d2"
+        focus={{ id: "d2", nonce: 1 }}
       />,
     );
     // The path opens because the deed lives in it, the deed opens itself, and
@@ -230,11 +230,11 @@ describe("every layout renders", () => {
 
   test("a focused deed opens in the box grid and the kanban too", () => {
     const grid = renderToStaticMarkup(
-      <PathGrid survey={survey} path={survey.paths[1]} columns={2} focusId="d2" />,
+      <PathGrid survey={survey} path={survey.paths[1]} columns={2} focus={{ id: "d2", nonce: 1 }} />,
     );
     expect(grid).toContain('id="deed-d2"');
     const kanban = renderToStaticMarkup(
-      <KanbanView survey={survey} focusId="d2" />,
+      <KanbanView survey={survey} focus={{ id: "d2", nonce: 1 }} />,
     );
     expect(kanban).toContain('id="deed-d2"');
   });

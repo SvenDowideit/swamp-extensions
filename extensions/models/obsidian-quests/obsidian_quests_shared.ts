@@ -545,14 +545,33 @@ export function humanText(note: Note | string): string {
   return text.replace(MANAGED_REGION_RE, "").trim();
 }
 
-/** Words a person wrote in a note, ignoring whatever automation wrote. */
-export function humanWords(note: Note): number {
-  return countWords(humanText(note));
+/**
+ * A note with a managed region is machine-managed.
+ *
+ * The diary leaves a short constant remnant outside its markers — a heading or a
+ * template line — and treating that as authorship made every daily page look
+ * six-words human-written.
+ */
+export function hasManagedRegion(text: string): boolean {
+  MANAGED_REGION_RE.lastIndex = 0;
+  return MANAGED_REGION_RE.test(text);
 }
 
-/** True when the note is machine output only: no human text is left. */
+/** Below this, a remnant left outside a managed region is template, not writing. */
+export const TRIVIAL_HUMAN_CHARS = 20;
+
+/** Words a person wrote in a note, ignoring whatever automation wrote. */
+export function humanWords(note: Note): number {
+  const authored = humanText(note);
+  if (hasManagedRegion(note.text) && authored.length < TRIVIAL_HUMAN_CHARS) {
+    return 0;
+  }
+  return countWords(authored);
+}
+
+/** True when the note is machine output only: no human text worth counting. */
 export function isMachineOnly(note: Note): boolean {
-  return humanText(note).length === 0 && note.body.length > 0;
+  return humanWords(note) === 0 && note.body.length > 0;
 }
 
 /**
@@ -685,7 +704,7 @@ export function computeStats(
     // Everything is measured on the human text: a diary entry the machine
     // rewrote must not look like the person writing.
     const authored = humanText(note);
-    const authoredWords = countWords(authored);
+    const authoredWords = humanWords(note);
     if (authoredWords > 0) humanNotes++;
     else if (note.body.length > 0) machineOnly++;
     words += authoredWords;

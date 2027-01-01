@@ -725,3 +725,35 @@ Deno.test("a scan marks only the notes whose human text moved", async () => {
     );
   });
 });
+
+Deno.test("a template remnant outside a managed region is not authorship", () => {
+  // What the diary actually leaves: a short constant line beside its block.
+  const daily = [
+    "<!-- swamp:diary:begin -->",
+    "Brisbane: 28°C",
+    "## Health",
+    "- Sleep: 7h",
+    "<!-- swamp:diary:end -->",
+    "# [[2027-01-01]]",
+  ].join("\n");
+  const note: Note = {
+    relPath: "daily/2027-01-01.md",
+    frontmatter: {},
+    body: daily,
+    text: daily,
+    mtimeMs: 0,
+    size: daily.length,
+  };
+  // "# [[2027-01-01]]" is 14 characters: below the trivial threshold.
+  assertEquals(humanWords(note), 0);
+  assert(isMachineOnly(note));
+
+  // A real sentence beside the block does count.
+  const withProse: Note = {
+    ...note,
+    body: `${daily}\nI actually wrote this sentence about the ride.`,
+    text: `${daily}\nI actually wrote this sentence about the ride.`,
+  };
+  assert(humanWords(withProse) > 5);
+  assertFalse(isMachineOnly(withProse));
+});

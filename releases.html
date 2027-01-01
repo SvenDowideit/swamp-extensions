@@ -67,8 +67,33 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html" class="active">Releases</a><a href="issues.html">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20270101-011655-0-sha-f7544ff1"><span class="tier A">A</span>swamp serve local up says when its host stops and when it st</a><a href="#release-swamp-club-swamp-v20270101-005626-0-sha-4021a3a7"><span class="tier A">A</span>swamp serve local keeps a repo served in the background on t</a><a href="#release-swamp-club-swamp-v20270101-112127-0-sha-d2fb2ca2"><span class="tier C">C</span>the factory guide has a person approve the plan, and covers </a><a href="#release-swamp-club-swamp-v20270101-005003-0-sha-37f14906"><span class="tier C">C</span>a nested swamp that a method does not wait for needs its key</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20270101-152942-0-sha-a4af1987"><span class="tier A">A</span>swamp serve local up runs on a shared datastore (swamp-club#</a><a href="#release-swamp-club-swamp-v20270101-011655-0-sha-f7544ff1"><span class="tier A">A</span>swamp serve local up says when its host stops and when it st</a><a href="#release-swamp-club-swamp-v20270101-005626-0-sha-4021a3a7"><span class="tier A">A</span>swamp serve local keeps a repo served in the background on t</a><a href="#release-swamp-club-swamp-v20270101-112127-0-sha-d2fb2ca2"><span class="tier C">C</span>the factory guide has a person approve the plan, and covers </a><a href="#release-swamp-club-swamp-v20270101-005003-0-sha-37f14906"><span class="tier C">C</span>a nested swamp that a method does not wait for needs its key</a></aside><div>
 
+<article class="item" id="release-swamp-club-swamp-v20270101-152942-0-sha-a4af1987">
+<h2><span class="tier A">A</span>swamp serve local up runs on a shared datastore (swamp-club#6704) (#4749)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2027-01-01T15:34:11Z">2027-01-01T15:34:11Z</time></span><span>serve</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(serve): swamp serve local up runs on a shared datastore (swamp-club#6704) (#4749)</li>
+</ul>
+<p><code>swamp serve local up</code> now also works when the repo&#39;s datastore is shared: S3, GCS or a folder outside the repo. Until now it refused all of these.</p>
+<h4 class="body-h">What it does</h4>
+<ul>
+<li><strong>One serve per datastore.</strong> If another serve already leads it, <code>up</code> changes nothing, names the holder, and gives the ways on: send commands there with <code>--server</code>, or use another prefix. The holder&#39;s address is shown only when it is a workspace of the user&#39;s own host, since anyone who can write the datastore could have put an address there.</li>
+<li><strong>Format 2 stays refused</strong> on a shared datastore. It has no lease to keep a second serve out. The refusal names <code>swamp datastore migrate-v3</code>.</li>
+<li><strong>A start that fails is undone</strong>, with the serve&#39;s own reason. The host would otherwise retry for good. An <code>up</code> on a serve that keeps failing starts it afresh.</li>
+<li><strong>Sign-in to the bucket.</strong> The serve does not get the shell&#39;s variables. <code>up</code> and <code>status</code> say so when it cannot start, and name <code>.swamp/serve.env</code> and what goes in it. Nothing is copied for the user, and no value is printed.</li>
+<li><strong><code>status</code></strong> also names another serve that leads the datastore. <code>down</code> works from a shell without the bucket&#39;s sign-in.</li>
+<li><strong>After a cut-off run</strong>, <code>down</code> and <code>status</code> now also see a cancel recorded in the datastore.</li>
+</ul>
+<h4 class="body-h">Changes for people who do not use <code>serve local</code></h4>
+<ul>
+<li>**A command that writes to a bucket while a serve holds it is refused aft</li>
+</ul></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/serve/host.md" rel="noopener">.claude/skills/swamp/references/serve/host.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/datastores.md" rel="noopener">design/enablers/datastores.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/managed-local-serve.md" rel="noopener">design/surfaces/managed-local-serve.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20270101.152942.0-sha.a4af1987" rel="noopener">release v20270101.152942.0-sha.a4af1987</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/a4af19873c1592fe2be7dd8d7ebfc47467f6c7d1" rel="noopener">a4af1987</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4749" rel="noopener">#4749</a>𝗔 <a href="https://swamp-club.com/lab/6704" rel="noopener">lab#6704</a></div>
+</article>
 <article class="item" id="release-swamp-club-swamp-v20270101-011655-0-sha-f7544ff1">
 <h2><span class="tier A">A</span>swamp serve local up says when its host stops and when it stays off (swamp-club#6723) (#4747)</h2>
 <p class="lede">`fix` change · swamp-club/swamp</p>
@@ -174,13 +199,13 @@ footer .ver{color:var(--acc)}
 </article>
 
 <section class="tail"><h2>Final thoughts</h2>
-<p>4 items across 1 source(s) in this window:
-0 critical, 2 notable, 0 routine,
+<p>5 items across 1 source(s) in this window:
+0 critical, 3 notable, 0 routine,
 2 minor.</p>
-<ul><li><strong>docs</strong> — 2</li><li><strong>fix</strong> — 1</li><li><strong>feat</strong> — 1</li></ul></section>
+<ul><li><strong>feat</strong> — 2</li><li><strong>docs</strong> — 2</li><li><strong>fix</strong> — 1</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2027-01-01T16:02:25.795Z">2027-01-01T16:02:25.795Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2027-01-01T17:04:16.991Z">2027-01-01T17:04:16.991Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

@@ -5,6 +5,7 @@ import {
   allDeeds,
   crossLinks,
   deedBadge,
+  DEFAULT_VIEW,
   focusQueue,
   keyIntent,
   graphLayout,
@@ -383,4 +384,9 @@ describe("keyIntent", () => {
     expect(keyIntent({ key: "9" }, 4)).toBeNull();
     expect(keyIntent({ key: "q" }, 11)).toBeNull();
   });
+});
+
+test("the app opens on three path columns", () => {
+  expect(DEFAULT_VIEW).toBe("paths-3");
+  expect(VIEWS.some((view) => view.id === DEFAULT_VIEW)).toBe(true);
 });

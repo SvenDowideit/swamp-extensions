@@ -312,6 +312,9 @@ export const VIEWS: Array<{ id: ViewId; name: string; group: string }> = [
   { id: "focus", name: "Focus", group: "other" },
 ];
 
+/** The layout the app opens with, before anyone has chosen one. */
+export const DEFAULT_VIEW: ViewId = "paths-3";
+
 /** Every deed in the survey, flattened. */
 export function allDeeds(survey: Survey): Deed[] {
   return survey.paths.flatMap((path) => path.deeds);

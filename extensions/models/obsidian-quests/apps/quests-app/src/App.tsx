@@ -33,6 +33,7 @@ import {
   ellipsis,
   focusQueue,
   keyIntent,
+  DEFAULT_VIEW,
   milestoneLabel,
   nextDeed,
   pickSurveyRecord,
@@ -46,7 +47,7 @@ import {
 
 const STORAGE_KEY = "obsidian-quests:view";
 
-/** The remembered layout, falling back to the linear one. */
+/** The remembered layout, falling back to the default (three path columns). */
 function rememberedView(): ViewId {
   try {
     const stored = globalThis.localStorage?.getItem(STORAGE_KEY);
@@ -54,7 +55,7 @@ function rememberedView(): ViewId {
   } catch {
     // no storage in a sandboxed frame: the default is fine
   }
-  return "linear";
+  return DEFAULT_VIEW;
 }
 
 /** Shown when no survey has been written yet. */
@@ -83,53 +84,93 @@ function Empty() {
   );
 }
 
-/** The header strip, shared by every layout. */
+/**
+ * The header strip: three compact columns.
+ *
+ * Position, XP and Next up sit side by side instead of stacking, so the top of
+ * the page costs one row rather than four.
+ */
 function Header({ survey }: { survey: Survey }) {
   const next = nextDeed(survey);
+  const remaining = survey.totals.deedsTotal - survey.totals.deedsDone;
   return (
-    <Card>
-      <CardHeader className="gap-3 pb-2">
-        <div className="flex flex-wrap items-end gap-6">
-          <Stat
-            label="Position"
-            value={`${survey.totals.tier} / ${survey.totals.tierCount}`}
-            hint={survey.totals.tierTitle}
-          />
-          <Stat
-            label="Deed XP"
-            value={xpLabel(survey.totals.xp)}
-            hint={`of ${xpLabel(survey.totals.xpAvailable)} · ${survey.totals.deedsDone}/${survey.totals.deedsTotal} deeds`}
-          />
-          <Stat
-            label="Activity"
-            value={xpLabel(survey.activity.points)}
-            hint={survey.activity.earnedThisRun > 0
-              ? `+${xpLabel(survey.activity.earnedThisRun)} since last survey`
-              : "from vault events · never falls"}
-          />
-          <div className="flex-1" />
+    <section className="grid gap-3 md:grid-cols-3">
+      <Card>
+        <CardHeader className="gap-1 pb-2">
+          <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+            Position
+          </span>
+          <CardTitle className="flex items-baseline gap-1 text-xl font-bold tabular-nums leading-none">
+            {survey.totals.tier}
+            <span className="text-xs font-normal text-muted-foreground">
+              / {survey.totals.tierCount} · {survey.totals.tierTitle}
+            </span>
+          </CardTitle>
+          <Bar percent={totalPercent(survey)} />
           <span className="text-[11px] text-muted-foreground">
-            {shortStamp(survey.generatedAt)} · {survey.catalogueSource}
-            {survey.deedsPath ? ` · ${survey.deedsPath}` : ""}
+            {milestoneLabel(survey)}
           </span>
-        </div>
-        <Bar percent={totalPercent(survey)} />
-        <p className="text-[11px] text-muted-foreground">
-          {milestoneLabel(survey)} · {xpLabel(survey.noteCount)} notes ·{" "}
-          {xpLabel(survey.activity.counters.words)} words ·{" "}
-          {xpLabel(survey.activity.counters.links)} links
-        </p>
-      </CardHeader>
-      {next ? (
-        <CardContent className="pt-1 text-xs">
-          <span className="font-medium">Next up: {next.title}</span>
-          <span className="text-muted-foreground">
-            {" — "}
-            {ellipsis(next.knowledge, 160)}
+        </CardHeader>
+      </Card>
+
+      <Card>
+        <CardHeader className="gap-1 pb-2">
+          <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+            Deed XP
           </span>
-        </CardContent>
-      ) : null}
-    </Card>
+          <CardTitle className="flex items-baseline gap-1 text-xl font-bold tabular-nums leading-none">
+            {xpLabel(survey.totals.xp)}
+            <span className="text-xs font-normal text-muted-foreground">
+              / {xpLabel(survey.totals.xpAvailable)}
+            </span>
+          </CardTitle>
+          <Bar percent={totalPercent(survey)} />
+          <span className="flex flex-wrap items-baseline gap-x-2 text-[11px] text-muted-foreground">
+            <span>{survey.totals.deedsDone}/{survey.totals.deedsTotal} deeds</span>
+            <span>
+              activity{" "}
+              <span className="font-semibold text-foreground">
+                {xpLabel(survey.activity.points)}
+              </span>
+              {survey.activity.earnedThisRun > 0
+                ? ` (+${xpLabel(survey.activity.earnedThisRun)})`
+                : ""}
+            </span>
+          </span>
+        </CardHeader>
+      </Card>
+
+      <Card>
+        <CardHeader className="gap-1 pb-2">
+          <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+            Next up
+          </span>
+          {next ? (
+            <>
+              <CardTitle className="truncate text-sm leading-tight">
+                {next.title}
+                <span className="pl-2 text-[11px] font-normal tabular-nums text-muted-foreground">
+                  +{next.xp} XP
+                </span>
+              </CardTitle>
+              <span className="truncate text-[11px] text-muted-foreground">
+                {ellipsis(next.knowledge || next.hint, 110)}
+              </span>
+            </>
+          ) : (
+            <CardTitle className="text-sm leading-tight">
+              Every deed is done.
+            </CardTitle>
+          )}
+          <span className="text-[11px] text-muted-foreground">
+            {remaining} left · {xpLabel(survey.noteCount)} notes ·{" "}
+            {xpLabel(survey.activity.counters.words)} words ·{" "}
+            {xpLabel(survey.activity.counters.links)} links ·{" "}
+            {shortStamp(survey.generatedAt)}
+          </span>
+        </CardHeader>
+      </Card>
+    </section>
   );
 }
 

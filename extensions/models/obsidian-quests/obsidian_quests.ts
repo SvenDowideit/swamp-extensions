@@ -262,7 +262,6 @@ const SurveySchema = z.object({
     written: z.object({
       notes: z.number(),
       words: z.number(),
-      hashes: z.record(z.string(), z.number()),
     }),
     machineOnlyNotes: z.number(),
     counters: z.object({
@@ -518,9 +517,7 @@ export function evaluate(input: {
     (sum, note) => sum + (note.humanWords ?? 0),
     0,
   );
-  const hashes: Record<string, number> = {};
-  for (const note of scan.notes) hashes[note.relPath] = humanHash(note);
-  const written = { notes: writtenNotes.length, words: writtenWords, hashes };
+  const written = { notes: writtenNotes.length, words: writtenWords };
 
   const delta = input.previous
     ? diffStats(input.previous.counters, scan.stats)
@@ -1064,6 +1061,7 @@ async function readLedger(
 async function persistLedger(
   context: MethodContext,
   survey: SurveyResult,
+  humanHashes: Record<string, number>,
 ): Promise<{ name: string }> {
   return await context.writeResource("progress", LEDGER_NAME, {
     schemaVersion: LEDGER_SCHEMA_VERSION,
@@ -1074,8 +1072,15 @@ async function persistLedger(
     counters: survey.activity.counters,
     earnedThisRun: survey.activity.earnedThisRun,
     breakdown: survey.activity.breakdown,
-    humanHashes: survey.activity.written.hashes,
+    humanHashes,
   });
+}
+
+/** Every note's human-text fingerprint, for the ledger. */
+export function humanHashMap(scan: VaultScan): Record<string, number> {
+  const hashes: Record<string, number> = {};
+  for (const note of scan.notes) hashes[note.relPath] = humanHash(note);
+  return hashes;
 }
 
 /** Run a scan for the given arguments and model globals. */
@@ -1083,7 +1088,11 @@ async function surveyFor(
   args: z.infer<typeof SurveyArgsSchema>,
   context: MethodContext,
   extraExcludeGlobs: string[] = [],
-): Promise<{ survey: SurveyResult; catalogue: Catalogue }> {
+): Promise<{
+  survey: SurveyResult;
+  catalogue: Catalogue;
+  hashes: Record<string, number>;
+}> {
   const catalogue = await loadCatalogue(args.deedsPath);
   const resolved = await resolveRoot(args, context.globalArgs);
   const ledger = await readLedger(context, resolved.root);
@@ -1111,7 +1120,7 @@ async function surveyFor(
       }
       : null,
   });
-  return { survey, catalogue };
+  return { survey, catalogue, hashes: humanHashMap(scan) };
 }
 
 async function executeSurvey(
@@ -1119,9 +1128,9 @@ async function executeSurvey(
   context: MethodContext,
 ) {
   const args = SurveyArgsSchema.parse(rawArgs ?? {});
-  const { survey } = await surveyFor(args, context);
+  const { survey, hashes } = await surveyFor(args, context);
   const handle = await context.writeResource("quests", "survey", survey);
-  const ledgerHandle = await persistLedger(context, survey);
+  const ledgerHandle = await persistLedger(context, survey, hashes);
   if (survey.truncated) {
     context.logger?.warning?.(
       "Scan was cut short: {notes} notes and {files} files were the most read; " +
@@ -1208,7 +1217,7 @@ async function executeLog(
   const vaultModel = args.vaultModel ?? DEFAULT_VAULT_MODEL;
   // The log note is a rendered report, not content: counting it would move the
   // score every time it was published.
-  const { survey } = await surveyFor(args, context, [file]);
+  const { survey, hashes } = await surveyFor(args, context, [file]);
   // Neither resource is written before the vault write: a dry run must not
   // consume the activity delta, and a failed write must not bank a score for a
   // note that was never published.
@@ -1264,7 +1273,7 @@ async function executeLog(
   }
 
   const questsHandle2 = await context.writeResource("quests", "survey", survey);
-  const ledgerHandle2 = await persistLedger(context, survey);
+  const ledgerHandle2 = await persistLedger(context, survey, hashes);
   const logHandle = await context.writeResource("log", "log", {
     generatedAt: survey.generatedAt,
     file,

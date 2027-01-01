@@ -67,9 +67,99 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html" class="active">Releases</a><a href="issues.html">Issues</a></nav></header>
-<main><p class="empty">No releases in this window.</p></main>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20270101-011655-0-sha-f7544ff1"><span class="tier A">A</span>swamp serve local up says when its host stops and when it st</a><a href="#release-swamp-club-swamp-v20270101-005626-0-sha-4021a3a7"><span class="tier A">A</span>swamp serve local keeps a repo served in the background on t</a><a href="#release-swamp-club-swamp-v20270101-005003-0-sha-37f14906"><span class="tier C">C</span>a nested swamp that a method does not wait for needs its key</a></aside><div>
+
+<article class="item" id="release-swamp-club-swamp-v20270101-011655-0-sha-f7544ff1">
+<h2><span class="tier A">A</span>swamp serve local up says when its host stops and when it stays off (swamp-club#6723) (#4747)</h2>
+<p class="lede">`fix` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2027-01-01T01:21:57Z">2027-01-01T01:21:57Z</time></span><span>serve</span><span>fix</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(serve): swamp serve local up says when its host stops and when it stays off (swamp-club#6723) (#4747)</li>
+</ul>
+<p><code>swamp serve local up</code> now says how long its serve host lasts. Two cases were unsaid, both seen in an Ubuntu 24.04 virtual machine with real reboots: a Linux login service without lingering stops when the user signs out, and a background host stays off after a restart.</p>
+<p>Fixes swamp-club#6723.</p>
+<h4 class="body-h">What <code>up</code> prints</h4>
+<p>| What runs the host | Line |</p>
+<p>| --- | --- |</p>
+<p>| A login service <code>up</code> installed, on Linux with lingering off | The serve host runs as a login service of your user. It starts when you sign in and stops when you sign out. To keep it running, turn on lingering: loginctl enable-linger |</p>
+<p>| A background process | The serve host runs as a background process, so it does not come back after a restart. Run swamp serve local up again then. |</p>
+<p>| A login service <code>up</code> installed, on macOS or with lingering on | As before |</p>
+<p>| A service the user installed, a host in a terminal, or anything uncertain | Nothing |</p>
+<p>What runs the host comes from the host&#39;s own record. Lingering is asked of <code>loginctl</code>, on Linux only and only for a service <code>up</code> installed. No answer within 3 s prints the line as before, and <code>up</code> never fails over it.</p>
+<p><code>--json</code> gains <code>hostLasts</code>: <code>survives-restart</code>, <code>while-signed-in</code>, <code>until-restart</code> or null. How the serve runs does not change.</p>
+<h4 class="body-h">Checked</h4>
+<ul>
+<li>Full suite: 57,755 passed, 0 failed, 63 ignored. All reviews that apply passed.</li>
+<li>Linux with sy</li>
+</ul></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/managed-local-serve.md" rel="noopener">design/surfaces/managed-local-serve.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20270101.011655.0-sha.f7544ff1" rel="noopener">release v20270101.011655.0-sha.f7544ff1</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/f7544ff1ab884b095df5970f90d51b30e82bddad" rel="noopener">f7544ff1</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4747" rel="noopener">#4747</a>𝗔 <a href="https://swamp-club.com/lab/6723" rel="noopener">lab#6723</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20270101-005626-0-sha-4021a3a7">
+<h2><span class="tier A">A</span>swamp serve local keeps a repo served in the background on this computer (swamp-club#6489) (#4745)</h2>
+<p class="lede">`feat` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2027-01-01T01:02:28Z">2027-01-01T01:02:28Z</time></span><span>serve</span><span>feat</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(serve): swamp serve local keeps a repo served in the background on this computer (swamp-club#6489) (#4745)</li>
+</ul>
+<p><code>swamp serve local up</code> keeps a repo served in the background on this computer, so its lifecycle triggers fire without a terminal left open. <code>status</code> says whether it can start stages, and <code>down</code> stops it.</p>
+<p>It composes what exists: the repo becomes a workspace of the user&#39;s serve host. There is no second registry, supervisor or serve.</p>
+<h4 class="body-h">What it does</h4>
+<ul>
+<li><strong><code>up</code></strong> makes every check first, then starts or finds the host, as a login service of the user where there is a service manager. With no <code>serve.yaml</code> it writes token sign-in with the user as the only admin; an existing file is never changed, and auth mode <code>none</code> is refused. It prints what <code>status</code> would complain of.</li>
+<li><strong>Commands in the repo</strong> go to the serve while it is up. One that would write beside it is refused, such as <code>datastore compact</code> without <code>--history</code> and <code>workflow recover</code> without <code>--server</code>. A rule test fails for a command nobody has classified.</li>
+<li><strong><code>down</code></strong> waits for all running work, naming each run and its step at least once a minute. <code>--force</code> cuts it off. <code>down</code> and <code>status</code> say of each interrupted run whether the next <code>up</code> goes on with it, by serve&#39;s own rule.</li>
+<li><strong><code>status</code></strong> exits non-zero unless healthy.</li>
+<li><strong>The sign-in renews itself</strong> while the host runs, and at its start after a long time off.</li>
+</ul>
+<p>It uses the repo&#39;s own datastore. A shared one (S3, GCS, a folder outside the r</p></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/SKILL.md" rel="noopener">.claude/skills/swamp/SKILL.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/serve/host.md" rel="noopener">.claude/skills/swamp/references/serve/host.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/README.md" rel="noopener">design/README.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-via-host.md" rel="noopener">design/surfaces/serve-via-host.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-workspaces.md" rel="noopener">design/surfaces/serve-workspaces.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20270101.005626.0-sha.4021a3a7" rel="noopener">release v20270101.005626.0-sha.4021a3a7</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/4021a3a7aef770d4f9fda7e18c2828ba3a0cedcf" rel="noopener">4021a3a7</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4745" rel="noopener">#4745</a>𝗔 <a href="https://swamp-club.com/lab/6489" rel="noopener">lab#6489</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20270101-005003-0-sha-37f14906">
+<h2><span class="tier C">C</span>a nested swamp that a method does not wait for needs its key (swamp-club#6722) (#4746)</h2>
+<p class="lede">`docs` change · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2027-01-01T00:55:02Z">2027-01-01T00:55:02Z</time></span><span>skills</span><span>docs</span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>docs(skills): a nested swamp that a method does not wait for needs its key (swamp-club#6722) (#4746)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Closes the docs gap in <a href="https://swamp-club.com/lab/6722." rel="noopener">https://swamp-club.com/lab/6722.</a> A behavior&#39;s method can start a <code>swamp</code> command without waiting for it. If the run ends before that command starts up, the command cannot get in on the run&#39;s sign-in, and it needs its key passed in <code>env</code>.</p>
+<ul>
+<li><strong>Design doc</strong> (<code>design/enablers/remote-execution.md</code>): the nested pass also needs the parent to be still running when the nested <code>swamp</code> starts.</li>
+<li><strong>Skill</strong> (<code>extension/references/model/api.md</code>): names two kinds of nested command that must be given the key unless a login is stored: one that calls swamp-club, and one started without waiting for it.</li>
+</ul>
+<p>Docs only, no behaviour change.</p>
+<h4 class="body-h">Test Plan</h4>
+<p>By hand on 20261231.205619.0, a method that starts <code>swamp behavior run</code> in the background and ends first:</p>
+<p>| Signed in by | Child |</p>
+<p>|---|---|</p>
+<p>| a key in the environment, not passed on | exits 1, <code>auth_gate_blocked</code> |</p>
+<p>| a key in the environment, passed in <code>env</code> | exits 0 |</p>
+<p>| a stored login | exits 0 |</p>
+<p><code>verify-build</code>, <code>verify-reviews</code> and <code>verify-skills</code> (97.7%, threshold 90%) passed on cbd0b0472; the attestation is posted.</p>
+<p><strong>For a next release:</strong> the reviewer suggests &quot;two kinds need the key unless a login is stored&quot; as an easier sentence in the skill.</p>
+<p>🤖 Generated with <a href="https://claude.com/claude-code" rel="noopener">Claude Code</a></p>
+<p>---</p>
+<h4 class="body-h">Installation</h4>
+<p><strong>macOS (Apple Silicon):</strong></p>
+<p>```bash</p>
+<p>curl -L <a href="https://g" rel="noopener">https://g</a></p></div>
+<div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/.claude/skills/swamp/references/extension/references/model/api.md" rel="noopener">.claude/skills/swamp/references/extension/references/model/api.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/enablers/remote-execution.md" rel="noopener">design/enablers/remote-execution.md</a></div>
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20270101.005003.0-sha.37f14906" rel="noopener">release v20270101.005003.0-sha.37f14906</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/37f1490606f8f779f46b4f808f29698c4007ffdf" rel="noopener">37f14906</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4746" rel="noopener">#4746</a>𝗔 <a href="https://swamp-club.com/lab/6722" rel="noopener">lab#6722</a></div>
+</article>
+
+<section class="tail"><h2>Final thoughts</h2>
+<p>3 items across 1 source(s) in this window:
+0 critical, 2 notable, 0 routine,
+1 minor.</p>
+<ul><li><strong>fix</strong> — 1</li><li><strong>feat</strong> — 1</li><li><strong>docs</strong> — 1</li></ul></section>
+</div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2027-01-01T02:03:59.347Z">2027-01-01T02:03:59.347Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2027-01-01T03:04:40.261Z">2027-01-01T03:04:40.261Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>

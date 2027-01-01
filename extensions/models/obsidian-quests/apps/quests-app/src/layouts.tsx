@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   Badge,
+  Button,
   Card,
   CardContent,
   CardHeader,
@@ -22,6 +23,8 @@ import {
   pathState,
   pathThreshold,
   shortStamp,
+  deedHash,
+  suggestionTooltip,
   suggestions,
   totalPercent,
   xpLabel,
@@ -709,8 +712,14 @@ function pathTally(survey: Survey): { done: number; started: number; left: numbe
  * the right — the track map, the activity breakdown, the counters — so the row
  * reads as balanced instead of leaving the right half of each box empty.
  */
-export function HeaderStrip({ survey }: { survey: Survey }) {
-  const picked = suggestions(survey, 3);
+export function HeaderStrip({
+  survey,
+  onOpenDeed,
+}: {
+  survey: Survey;
+  onOpenDeed?: (id: string) => void;
+}) {
+  const picked = suggestions(survey);
   const tally = pathTally(survey);
   const remaining = survey.totals.deedsTotal - survey.totals.deedsDone;
   const counters = survey.activity.counters;
@@ -807,8 +816,8 @@ export function HeaderStrip({ survey }: { survey: Survey }) {
             {picked.map((suggestion) => (
               <li
                 key={suggestion.deed.id}
-                className="flex min-w-0 items-baseline gap-1.5 py-0.5"
-                title={`${suggestion.deed.title} — ${suggestion.reason}`}
+                className="group flex min-w-0 items-baseline gap-1.5 py-0.5"
+                title={suggestionTooltip(survey, suggestion)}
               >
                 <SuggestionChip kind={suggestion.kind} />
                 <span className="min-w-0 flex-1 truncate text-xs leading-tight">
@@ -817,6 +826,19 @@ export function HeaderStrip({ survey }: { survey: Survey }) {
                 <span className="shrink-0 text-[11px] font-semibold tabular-nums text-primary">
                   +{suggestion.deed.xp}
                 </span>
+                {onOpenDeed ? (
+                  <a
+                    href={deedHash(suggestion.deed.id)}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      onOpenDeed(suggestion.deed.id);
+                    }}
+                    className="shrink-0 rounded px-1 text-[9px] uppercase tracking-wide text-muted-foreground underline decoration-dotted underline-offset-2 hover:text-foreground"
+                    title={`Open ${suggestion.deed.title}`}
+                  >
+                    open
+                  </a>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -831,6 +853,94 @@ export function HeaderStrip({ survey }: { survey: Survey }) {
         </CardHeader>
       </Card>
     </section>
+  );
+}
+
+
+/**
+ * One deed, opened on its own.
+ *
+ * This is where a suggestion's `open` link lands: the deed with its full
+ * context — path, progress, the knowledge line, how to do it, the documentation
+ * and the notes behind the count — and a way back.
+ */
+export function DeedFocus({
+  survey,
+  id,
+  onClose,
+}: {
+  survey: Survey;
+  id: string;
+  onClose: () => void;
+}) {
+  const path = survey.paths.find((entry) =>
+    entry.deeds.some((deed) => deed.id === id)
+  );
+  const deed = path?.deeds.find((entry) => entry.id === id);
+  if (!path || !deed) {
+    return (
+      <Card className="min-w-0">
+        <CardHeader className="gap-1 pb-2">
+          <CardTitle className="text-sm">Deed not found</CardTitle>
+          <span className="text-[11px] text-muted-foreground">
+            No deed called {id} in this survey.
+          </span>
+          <Button size="sm" variant="outline" onClick={onClose}>Close</Button>
+        </CardHeader>
+      </Card>
+    );
+  }
+  const badge = deedBadge(deed);
+  return (
+    <Card className="min-w-0 overflow-hidden border-primary/40">
+      <CardHeader className="gap-1 pb-2">
+        <div className="flex min-w-0 items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+              Path {path.tier} · {path.title} · {path.deedsDone}/{path.deedsTotal}
+            </span>
+            <CardTitle className="block max-w-full truncate text-base">
+              {deed.title}
+            </CardTitle>
+            <span className="flex flex-wrap items-baseline gap-2 text-[11px] text-muted-foreground">
+              <code className="rounded bg-muted px-1 py-0.5 font-mono text-[10px]">
+                {deed.check}
+              </code>
+              <span className="tabular-nums">{badge.state}</span>
+              <span className="tabular-nums">+{deed.xp} XP</span>
+              {deed.done ? (
+                <span className="text-primary">complete</span>
+              ) : null}
+            </span>
+          </div>
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            <Button size="sm" variant="outline" onClick={onClose}>
+              Close
+            </Button>
+            {docsLink(deed.docs) ? (
+              <a
+                className="text-[10px] text-muted-foreground underline decoration-dotted underline-offset-2 hover:text-foreground"
+                href={docsLink(deed.docs)!}
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                documentation →
+              </a>
+            ) : null}
+          </div>
+        </div>
+        <Bar percent={deedPercent(deed)} />
+      </CardHeader>
+      <CardContent className="pt-0">
+        <DeedDetail deed={deed} />
+        {path.knowledge ? (
+          <p className="border-t border-border/60 pt-2 text-[11px] leading-relaxed text-muted-foreground">
+            <span className="text-foreground">About {path.title}:</span>{" "}
+            {path.knowledge}
+          </p>
+        ) : null}
+      </CardContent>
+    </Card>
   );
 }
 

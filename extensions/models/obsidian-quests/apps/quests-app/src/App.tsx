@@ -20,6 +20,7 @@ import {
 } from "./switcher.tsx";
 import {
   Bar,
+  DeedFocus,
   FocusView,
   HeaderStrip,
   GraphView,
@@ -37,6 +38,8 @@ import {
   DEFAULT_VIEW,
   milestoneLabel,
   nextDeed,
+  deedHash,
+  parseDeedHash,
   pickSurveyRecord,
   shortStamp,
   totalPercent,
@@ -144,6 +147,38 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [view, setView] = useState<ViewId>(rememberedView);
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  // A deed opened from a suggestion. The id lives in the URL fragment, so the
+  // link is copyable and survives a refresh.
+  const [focusedDeed, setFocusedDeed] = useState<string | null>(() =>
+    parseDeedHash(globalThis.location?.hash ?? "")
+  );
+
+  const openDeed = (id: string) => {
+    setFocusedDeed(id);
+    try {
+      globalThis.history?.replaceState(null, "", deedHash(id));
+    } catch {
+      // a sandboxed frame may refuse history writes; the panel still opens
+    }
+  };
+  const closeDeed = () => {
+    setFocusedDeed(null);
+    try {
+      globalThis.history?.replaceState(
+        null,
+        "",
+        globalThis.location.pathname + globalThis.location.search,
+      );
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    const onHash = () => setFocusedDeed(parseDeedHash(globalThis.location.hash));
+    globalThis.addEventListener("hashchange", onHash);
+    return () => globalThis.removeEventListener("hashchange", onHash);
+  }, []);
 
   useEffect(() => {
     try {
@@ -234,7 +269,14 @@ export function App() {
 
       {!survey ? <Empty /> : (
         <>
-          <HeaderStrip survey={survey} />
+          <HeaderStrip survey={survey} onOpenDeed={openDeed} />
+          {focusedDeed ? (
+            <DeedFocus
+              survey={survey}
+              id={focusedDeed}
+              onClose={closeDeed}
+            />
+          ) : null}
           <p className="px-1 font-mono text-[11px] text-muted-foreground">
             {survey.vaultRoot}
           </p>

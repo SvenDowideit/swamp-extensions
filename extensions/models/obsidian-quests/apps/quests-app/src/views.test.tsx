@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 mock.module("@swamp-club/ui", () => import("./test-ui-shim.tsx"));
 
 const {
-  HeaderStrip, PathPanel, PathGrid, TreeView, LadderView, KanbanView,
+  DeedFocus, HeaderStrip, PathPanel, PathGrid, TreeView, LadderView, KanbanView,
   FocusView, GraphView, DeedBox, DeedLine,
 } = await import("./layouts.tsx");
 const { ViewSwitcher } = await import("./switcher.tsx");
@@ -178,6 +178,34 @@ describe("every layout renders", () => {
       <PathPanel survey={survey} path={survey.paths[1]} />,
     );
     expect(panel).toContain("min-w-0");
+  });
+
+  test("a suggestion carries a link that opens the deed", () => {
+    const opened: string[] = [];
+    const html = renderToStaticMarkup(
+      <HeaderStrip survey={survey} onOpenDeed={(id) => opened.push(id)} />,
+    );
+    // Five suggestions by default, each with a deep link to #deed=<id>.
+    expect((html.match(/href="#deed=/g) ?? []).length).toBeGreaterThan(0);
+    expect(html).toContain(">open<");
+    // The tooltip is multi-line and names the path, the progress and the docs.
+    expect(html).toContain("Path 2: Structure — 0/2 done");
+    expect(html).toContain("Docs: obsidian.md");
+  });
+
+  test("opening a deed shows it with its path context, and a way back", () => {
+    const html = renderToStaticMarkup(
+      <DeedFocus survey={survey} id="d1" onClose={() => {}} />,
+    );
+    expect(html).toContain("Give ten notes a type");
+    expect(html).toContain("Path 1 · Properties · 1/2");
+    expect(html).toContain("About Properties:");
+    expect(html).toContain("Close");
+    // A missing id is a message, not a crash.
+    const missing = renderToStaticMarkup(
+      <DeedFocus survey={survey} id="nope" onClose={() => {}} />,
+    );
+    expect(missing).toContain("Deed not found");
   });
 
   test("the switcher lists every view and marks the current one", () => {

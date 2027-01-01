@@ -399,7 +399,16 @@ export type Suggestion = { deed: Deed; kind: SuggestionKind; reason: string };
  *
  * One of each, `new` first, then the remainder by XP.
  */
-export function suggestions(survey: Survey, limit = 3): Suggestion[] {
+export type SuggestionQuota = { new: number; related: number; finish: number };
+
+/** Default mix: two fresh ideas, two adjacent tricks, one cheap finish. */
+export const SUGGESTION_QUOTA: SuggestionQuota = { new: 2, related: 2, finish: 1 };
+
+export function suggestions(
+  survey: Survey,
+  quota: SuggestionQuota = SUGGESTION_QUOTA,
+): Suggestion[] {
+  const limit = quota.new + quota.related + quota.finish;
   const all = allDeeds(survey);
   const done = all.filter((deed) => deed.done);
   const doneTokens = new Set(
@@ -422,31 +431,35 @@ export function suggestions(survey: Survey, limit = 3): Suggestion[] {
   const picked: Suggestion[] = [];
   const taken = new Set<string>();
 
-  /** Take the first candidate not already suggested. */
-  const takeFirst = (
+  /** Take up to `want` candidates not already suggested. */
+  const take = (
     candidates: Deed[],
     kind: SuggestionKind,
+    want: number,
     reason: (deed: Deed) => string,
   ): void => {
+    let got = 0;
     for (const deed of candidates) {
-      if (taken.has(deed.id) || picked.length >= limit) continue;
+      if (got >= want || picked.length >= limit) return;
+      if (taken.has(deed.id)) continue;
       taken.add(deed.id);
       picked.push({ deed, kind, reason: reason(deed) });
-      return;
+      got++;
     }
   };
 
   // 1. Something never touched: no feature in common with anything finished.
-  takeFirst(
+  take(
     open
       .filter((deed) => sharedTokens(deed).length === 0)
       .sort((a, b) => b.xp - a.xp || a.tier - b.tier),
     "new",
+    quota.new,
     (deed) => `you have not used ${deed.teaches[0] ?? deed.check} yet`,
   );
 
-  // 2. A trick adjacent to something finished.
-  takeFirst(
+  // 2. Tricks adjacent to something finished.
+  take(
     open
       .filter((deed) => sharedTokens(deed).length > 0)
       // Among equally adjacent deeds, prefer the one already under way: a trick
@@ -457,6 +470,7 @@ export function suggestions(survey: Survey, limit = 3): Suggestion[] {
         b.xp - a.xp
       ),
     "related",
+    quota.related,
     (deed) => {
       const token = sharedTokens(deed)[0];
       const source = done.find((entry) =>
@@ -467,22 +481,76 @@ export function suggestions(survey: Survey, limit = 3): Suggestion[] {
   );
 
   // 3. The cheap win: nearest to its threshold.
-  takeFirst(
+  take(
     open
       .filter((deed) => deed.progress > 0)
       .sort((a, b) => b.progress - a.progress || b.xp - a.xp),
     "finish",
-    (deed) => `${deed.count} of ${deed.threshold} already`,
+    quota.finish,
+    (deed) => `${
+      deed.percent ? `${Math.round(deed.count * 10) / 10}%` : deed.count
+    } of ${deed.threshold}${deed.percent ? "%" : ""} already`,
   );
 
-  // Fill the rest by XP, so a narrow vault still gets a full box.
-  takeFirst(
+  // Fill any shortfall by XP, so a narrow vault still gets a full box.
+  take(
     [...open].sort((a, b) => b.xp - a.xp || a.tier - b.tier),
     "new",
+    limit,
     () => "the biggest win left",
   );
 
   return picked;
+}
+
+/**
+ * The full story behind a suggestion, for its tooltip.
+ *
+ * A tooltip is the only place a one-line row can afford detail, so it carries
+ * everything that decided the suggestion: the path, the numbers, what it
+ * teaches, and the documentation host.
+ */
+export function suggestionTooltip(
+  survey: Survey,
+  suggestion: Suggestion,
+): string {
+  const { deed, reason } = suggestion;
+  const path = survey.paths.find((entry) => entry.tier === deed.tier);
+  const count = deed.percent
+    ? `${Math.round(deed.count * 10) / 10}% / ${deed.threshold}%`
+    : `${deed.count} / ${deed.threshold}`;
+  const host = (() => {
+    try {
+      return new URL(deed.docs).hostname;
+    } catch {
+      return "documentation";
+    }
+  })();
+  return [
+    `${deed.title} (+${deed.xp} XP)`,
+    reason,
+    `Path ${deed.tier}: ${path?.title ?? "?"} — ${path?.deedsDone ?? 0}/${path?.deedsTotal ?? 0} done`,
+    `Progress ${count} · check ${deed.check}${deed.percent ? " (percent)" : ""}`,
+    deed.teaches.length ? `Teaches: ${deed.teaches.join(", ")}` : "",
+    deed.knowledge,
+    `Docs: ${host}`,
+  ].filter(Boolean).join("\n");
+}
+
+/** The URL fragment for one deed. */
+export function deedHash(id: string): string {
+  return `#deed=${encodeURIComponent(id)}`;
+}
+
+/** Read a deed id out of a URL fragment, or null. */
+export function parseDeedHash(hash: string): string | null {
+  const match = /(?:^#|&)deed=([^&]+)/.exec(hash);
+  if (!match) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return null;
+  }
 }
 
 /** One rung of the ladder view: a path and the XP at which it opens. */

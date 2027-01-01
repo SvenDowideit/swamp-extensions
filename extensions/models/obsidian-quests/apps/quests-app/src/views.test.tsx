@@ -185,12 +185,21 @@ describe("every layout renders", () => {
     const html = renderToStaticMarkup(
       <HeaderStrip survey={survey} onOpenDeed={(id) => opened.push(id)} />,
     );
-    // Five suggestions by default, each with a deep link to #deed=<id>.
+    // The deed title itself is the deep link: no separate "open" affordance.
     expect((html.match(/href="#deed=/g) ?? []).length).toBeGreaterThan(0);
-    expect(html).toContain(">open<");
+    expect(html).not.toContain(">open<");
     // The tooltip is multi-line and names the path, the progress and the docs.
     expect(html).toContain("Path 2: Structure — 0/2 done");
     expect(html).toContain("Docs: obsidian.md");
+  });
+
+  test("documentation is attached to the feature chip, not its own line", () => {
+    const html = renderToStaticMarkup(
+      <DeedFocus survey={survey} id="d1" onClose={() => {}} />,
+    );
+    expect(html).toContain('href="https://obsidian.md/help/properties"');
+    expect(html).toContain("Documentation for frontmatter");
+    expect(html).not.toContain("Documentation →");
   });
 
   test("opening a deed shows it with its path context, and a way back", () => {

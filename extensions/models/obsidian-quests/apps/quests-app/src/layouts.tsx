@@ -116,26 +116,31 @@ export function DeedDetail({ deed }: { deed: Deed }) {
   return (
     <div className="pb-2 text-xs text-muted-foreground">
       <div className="flex flex-wrap gap-1 pb-2">
-        {deed.teaches.map((feature) => (
-          <Badge key={feature} variant="secondary">{feature}</Badge>
-        ))}
+        {deed.teaches.map((feature, index) => {
+          // The first feature is what the deed mainly teaches, so its chip is
+          // the documentation link rather than a separate "docs →" line.
+          const href = index === 0 ? docsLink(deed.docs) : null;
+          const chip = <Badge variant="secondary">{feature}</Badge>;
+          return href ? (
+            <a
+              key={feature}
+              href={href}
+              target="_blank"
+              rel="noreferrer noopener"
+              title={`Documentation for ${feature}`}
+              className="hover:opacity-80"
+            >
+              {chip}
+            </a>
+          ) : (
+            <span key={feature}>{chip}</span>
+          );
+        })}
       </div>
       {deed.knowledge ? (
         <p className="pb-2 leading-relaxed text-foreground/80">{deed.knowledge}</p>
       ) : null}
       <p className="pb-2 leading-relaxed">{deed.hint}</p>
-      {docsLink(deed.docs) ? (
-        <p className="pb-2">
-          <a
-            className="underline decoration-dotted underline-offset-2 hover:text-foreground"
-            href={docsLink(deed.docs)!}
-            target="_blank"
-            rel="noreferrer noopener"
-          >
-            Documentation →
-          </a>
-        </p>
-      ) : null}
       <p className="pb-1 font-mono text-[10px] uppercase tracking-wide">
         {deed.check} · {deed.comparator}
         {deed.percent ? " · percent" : ""} · {deed.xp} XP
@@ -350,19 +355,6 @@ export function PathPanel({
           {path.knowledge ? (
             <p className="pb-2 text-xs leading-relaxed text-foreground/70">
               {path.knowledge}
-              {docsLink(path.docs) ? (
-                <>
-                  {" "}
-                  <a
-                    className="underline decoration-dotted underline-offset-2"
-                    href={docsLink(path.docs)!}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                  >
-                    docs →
-                  </a>
-                </>
-              ) : null}
             </p>
           ) : null}
           <ul className="-mx-2">
@@ -420,19 +412,6 @@ export function PathGrid({
           {path.knowledge ? (
             <p className="pb-2 text-xs leading-relaxed text-foreground/70">
               {path.knowledge}
-              {docsLink(path.docs) ? (
-                <>
-                  {" "}
-                  <a
-                    className="underline decoration-dotted underline-offset-2"
-                    href={docsLink(path.docs)!}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                  >
-                    docs →
-                  </a>
-                </>
-              ) : null}
             </p>
           ) : null}
           <div className={`grid min-w-0 gap-2 ${grid}`}>
@@ -820,12 +799,6 @@ export function HeaderStrip({
                 title={suggestionTooltip(survey, suggestion)}
               >
                 <SuggestionChip kind={suggestion.kind} />
-                <span className="min-w-0 flex-1 truncate text-xs leading-tight">
-                  {suggestion.deed.title}
-                </span>
-                <span className="shrink-0 text-[11px] font-semibold tabular-nums text-primary">
-                  +{suggestion.deed.xp}
-                </span>
                 {onOpenDeed ? (
                   <a
                     href={deedHash(suggestion.deed.id)}
@@ -833,12 +806,18 @@ export function HeaderStrip({
                       event.preventDefault();
                       onOpenDeed(suggestion.deed.id);
                     }}
-                    className="shrink-0 rounded px-1 text-[9px] uppercase tracking-wide text-muted-foreground underline decoration-dotted underline-offset-2 hover:text-foreground"
-                    title={`Open ${suggestion.deed.title}`}
+                    className="min-w-0 flex-1 truncate text-xs leading-tight underline decoration-dotted underline-offset-2 hover:text-primary"
                   >
-                    open
+                    {suggestion.deed.title}
                   </a>
-                ) : null}
+                ) : (
+                  <span className="min-w-0 flex-1 truncate text-xs leading-tight">
+                    {suggestion.deed.title}
+                  </span>
+                )}
+                <span className="shrink-0 text-[11px] font-semibold tabular-nums text-primary">
+                  +{suggestion.deed.xp}
+                </span>
               </li>
             ))}
           </ul>
@@ -917,16 +896,7 @@ export function DeedFocus({
             <Button size="sm" variant="outline" onClick={onClose}>
               Close
             </Button>
-            {docsLink(deed.docs) ? (
-              <a
-                className="text-[10px] text-muted-foreground underline decoration-dotted underline-offset-2 hover:text-foreground"
-                href={docsLink(deed.docs)!}
-                target="_blank"
-                rel="noreferrer noopener"
-              >
-                documentation →
-              </a>
-            ) : null}
+
           </div>
         </div>
         <Bar percent={deedPercent(deed)} />

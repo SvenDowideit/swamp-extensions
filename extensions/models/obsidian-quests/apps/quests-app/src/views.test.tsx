@@ -164,6 +164,20 @@ describe("every layout renders", () => {
     expect(html).toContain("+120");
   });
 
+  test("every header box and path card can shrink to its column", () => {
+    const html = renderToStaticMarkup(<HeaderStrip survey={survey} />);
+    // Three grid children; without min-w-0 a long truncate string widens the
+    // track and the page scrolls sideways.
+    const cards = html.match(/data-ui="card"/g) ?? [];
+    expect(cards.length).toBe(3);
+    expect((html.match(/min-w-0/g) ?? []).length).toBeGreaterThan(9);
+    expect(html).toContain("overflow-hidden");
+    const panel = renderToStaticMarkup(
+      <PathPanel survey={survey} path={survey.paths[1]} />,
+    );
+    expect(panel).toContain("min-w-0");
+  });
+
   test("the switcher lists every view and marks the current one", () => {
     const html = renderToStaticMarkup(
       <ViewSwitcher

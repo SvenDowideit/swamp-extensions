@@ -238,7 +238,7 @@ export function DeedBox({ deed }: { deed: Deed }) {
   const badge = deedBadge(deed);
   return (
     <div
-      className={`rounded-lg border ${
+      className={`min-w-0 overflow-hidden rounded-lg border ${
         deed.done
           ? "border-border/40 bg-muted/20 opacity-70"
           : "border-border bg-card"
@@ -312,7 +312,7 @@ export function PathPanel({
   const [open, setOpen] = useState(defaultOpen);
   const state = pathState(path);
   return (
-    <Card className={state === "complete" ? "opacity-80" : ""}>
+    <Card className={`min-w-0 overflow-hidden ${state === "complete" ? "opacity-80" : ""}`}>
       <CardHeader className="gap-1 pb-2">
         <button
           type="button"
@@ -387,7 +387,7 @@ export function PathGrid({
     4: "sm:grid-cols-2 lg:grid-cols-4",
   }[columns];
   return (
-    <Card className={state === "complete" ? "opacity-80" : ""}>
+    <Card className={`min-w-0 overflow-hidden ${state === "complete" ? "opacity-80" : ""}`}>
       <CardHeader className="gap-1 pb-2">
         <button
           type="button"
@@ -430,7 +430,7 @@ export function PathGrid({
               ) : null}
             </p>
           ) : null}
-          <div className={`grid gap-2 ${grid}`}>
+          <div className={`grid min-w-0 gap-2 ${grid}`}>
             {orderDeeds(path.deeds).map((deed) => (
               <DeedBox key={deed.id} deed={deed} />
             ))}
@@ -696,11 +696,11 @@ export function HeaderStrip({ survey }: { survey: Survey }) {
   const remaining = survey.totals.deedsTotal - survey.totals.deedsDone;
   const counters = survey.activity.counters;
   return (
-    <section className="grid gap-3 md:grid-cols-3">
-      <Card>
+    <section className="grid min-w-0 gap-3 md:grid-cols-3">
+      <Card className="min-w-0 overflow-hidden">
         <CardHeader className="gap-1.5 pb-2">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
+          <div className="flex min-w-0 items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
               <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
                 Position
               </span>
@@ -722,8 +722,8 @@ export function HeaderStrip({ survey }: { survey: Survey }) {
             </div>
           </div>
           <Bar percent={totalPercent(survey)} />
-          <div className="flex items-baseline justify-between gap-2 text-[11px] text-muted-foreground">
-            <span className="truncate">{milestoneLabel(survey)}</span>
+          <div className="flex min-w-0 items-baseline justify-between gap-2 text-[11px] text-muted-foreground">
+            <span className="min-w-0 truncate">{milestoneLabel(survey)}</span>
             <span className="shrink-0 tabular-nums">
               {survey.totals.nextTierAt === null
                 ? "summit"
@@ -733,10 +733,10 @@ export function HeaderStrip({ survey }: { survey: Survey }) {
         </CardHeader>
       </Card>
 
-      <Card>
+      <Card className="min-w-0 overflow-hidden">
         <CardHeader className="gap-1.5 pb-2">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
+          <div className="flex min-w-0 items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
               <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
                 Deed XP
               </span>
@@ -762,11 +762,11 @@ export function HeaderStrip({ survey }: { survey: Survey }) {
             </div>
           </div>
           <Bar percent={totalPercent(survey)} />
-          <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-[11px] text-muted-foreground">
+          <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 text-[11px] text-muted-foreground">
             <span className="tabular-nums">
               {survey.totals.deedsDone}/{survey.totals.deedsTotal} deeds
             </span>
-            <span className="tabular-nums">
+            <span className="min-w-0 truncate tabular-nums">
               {xpLabel(counters.words)} words · {counters.links} links ·{" "}
               {counters.properties} props
             </span>
@@ -774,19 +774,19 @@ export function HeaderStrip({ survey }: { survey: Survey }) {
         </CardHeader>
       </Card>
 
-      <Card>
+      <Card className="min-w-0 overflow-hidden">
         <CardHeader className="gap-1.5 pb-2">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
+          <div className="flex min-w-0 items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
               <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
                 Next up
               </span>
               {next ? (
                 <>
-                  <CardTitle className="truncate text-sm leading-tight">
+                  <CardTitle className="block max-w-full truncate text-sm leading-tight">
                     {next.title}
                   </CardTitle>
-                  <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
+                  <span className="mt-0.5 block max-w-full truncate text-[11px] text-muted-foreground">
                     {ellipsis(next.knowledge || next.hint, 90)}
                   </span>
                 </>
@@ -809,9 +809,9 @@ export function HeaderStrip({ survey }: { survey: Survey }) {
               ) : null}
             </div>
           </div>
-          <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-[11px] text-muted-foreground">
+          <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 text-[11px] text-muted-foreground">
             <span className="tabular-nums">{remaining} left</span>
-            <span className="tabular-nums">
+            <span className="min-w-0 truncate tabular-nums">
               {xpLabel(survey.noteCount)} notes · {shortStamp(survey.generatedAt)}
             </span>
           </div>

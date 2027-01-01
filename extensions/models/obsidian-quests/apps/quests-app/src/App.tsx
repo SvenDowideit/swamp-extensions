@@ -97,7 +97,7 @@ function PathColumns({
     ? "md:grid-cols-2"
     : "md:grid-cols-2 xl:grid-cols-3";
   return (
-    <div className={`grid gap-3 ${grid}`}>
+    <div className={`grid min-w-0 gap-3 ${grid}`}>
       {survey.paths.map((path) => (
         <PathPanel key={path.tier} survey={survey} path={path} />
       ))}
@@ -207,8 +207,8 @@ export function App() {
   const queue = survey ? focusQueue(survey, 14) : [];
 
   return (
-    <div className="flex h-screen flex-col bg-background">
-      <main className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 pb-6">
+    <div className="flex h-screen min-w-0 flex-col overflow-hidden bg-background">
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto overflow-x-hidden p-4 pb-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-lg font-bold">{app.title}</h1>
@@ -240,7 +240,7 @@ export function App() {
           </p>
 
           {view === "linear" ? (
-            <div className="grid gap-3">
+            <div className="grid min-w-0 gap-3">
               {survey.paths.map((path) => (
                 <PathPanel key={path.tier} survey={survey} path={path} />
               ))}

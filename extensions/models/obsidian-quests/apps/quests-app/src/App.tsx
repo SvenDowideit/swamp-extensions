@@ -21,6 +21,7 @@ import {
 import {
   Bar,
   FocusView,
+  HeaderStrip,
   GraphView,
   KanbanView,
   LadderView,
@@ -81,96 +82,6 @@ function Empty() {
         </pre>
       </CardContent>
     </Card>
-  );
-}
-
-/**
- * The header strip: three compact columns.
- *
- * Position, XP and Next up sit side by side instead of stacking, so the top of
- * the page costs one row rather than four.
- */
-function Header({ survey }: { survey: Survey }) {
-  const next = nextDeed(survey);
-  const remaining = survey.totals.deedsTotal - survey.totals.deedsDone;
-  return (
-    <section className="grid gap-3 md:grid-cols-3">
-      <Card>
-        <CardHeader className="gap-1 pb-2">
-          <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
-            Position
-          </span>
-          <CardTitle className="flex items-baseline gap-1 text-xl font-bold tabular-nums leading-none">
-            {survey.totals.tier}
-            <span className="text-xs font-normal text-muted-foreground">
-              / {survey.totals.tierCount} · {survey.totals.tierTitle}
-            </span>
-          </CardTitle>
-          <Bar percent={totalPercent(survey)} />
-          <span className="text-[11px] text-muted-foreground">
-            {milestoneLabel(survey)}
-          </span>
-        </CardHeader>
-      </Card>
-
-      <Card>
-        <CardHeader className="gap-1 pb-2">
-          <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
-            Deed XP
-          </span>
-          <CardTitle className="flex items-baseline gap-1 text-xl font-bold tabular-nums leading-none">
-            {xpLabel(survey.totals.xp)}
-            <span className="text-xs font-normal text-muted-foreground">
-              / {xpLabel(survey.totals.xpAvailable)}
-            </span>
-          </CardTitle>
-          <Bar percent={totalPercent(survey)} />
-          <span className="flex flex-wrap items-baseline gap-x-2 text-[11px] text-muted-foreground">
-            <span>{survey.totals.deedsDone}/{survey.totals.deedsTotal} deeds</span>
-            <span>
-              activity{" "}
-              <span className="font-semibold text-foreground">
-                {xpLabel(survey.activity.points)}
-              </span>
-              {survey.activity.earnedThisRun > 0
-                ? ` (+${xpLabel(survey.activity.earnedThisRun)})`
-                : ""}
-            </span>
-          </span>
-        </CardHeader>
-      </Card>
-
-      <Card>
-        <CardHeader className="gap-1 pb-2">
-          <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
-            Next up
-          </span>
-          {next ? (
-            <>
-              <CardTitle className="truncate text-sm leading-tight">
-                {next.title}
-                <span className="pl-2 text-[11px] font-normal tabular-nums text-muted-foreground">
-                  +{next.xp} XP
-                </span>
-              </CardTitle>
-              <span className="truncate text-[11px] text-muted-foreground">
-                {ellipsis(next.knowledge || next.hint, 110)}
-              </span>
-            </>
-          ) : (
-            <CardTitle className="text-sm leading-tight">
-              Every deed is done.
-            </CardTitle>
-          )}
-          <span className="text-[11px] text-muted-foreground">
-            {remaining} left · {xpLabel(survey.noteCount)} notes ·{" "}
-            {xpLabel(survey.activity.counters.words)} words ·{" "}
-            {xpLabel(survey.activity.counters.links)} links ·{" "}
-            {shortStamp(survey.generatedAt)}
-          </span>
-        </CardHeader>
-      </Card>
-    </section>
   );
 }
 
@@ -323,7 +234,7 @@ export function App() {
 
       {!survey ? <Empty /> : (
         <>
-          <Header survey={survey} />
+          <HeaderStrip survey={survey} />
           <p className="px-1 font-mono text-[11px] text-muted-foreground">
             {survey.vaultRoot}
           </p>

@@ -4,8 +4,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 // The dashboard serves the UI kit at runtime, so swap it for stubs first.
 mock.module("@swamp-club/ui", () => import("./test-ui-shim.tsx"));
 
-const { PathPanel, PathGrid, TreeView, LadderView, KanbanView, FocusView, GraphView, DeedBox, DeedLine } =
-  await import("./layouts.tsx");
+const {
+  HeaderStrip, PathPanel, PathGrid, TreeView, LadderView, KanbanView,
+  FocusView, GraphView, DeedBox, DeedLine,
+} = await import("./layouts.tsx");
 const { ViewSwitcher } = await import("./switcher.tsx");
 const { focusQueue, VIEWS } = await import("./quests.ts");
 type Survey = import("./quests.ts").Survey;
@@ -143,6 +145,23 @@ describe("every layout renders", () => {
     expect(renderToStaticMarkup(<DeedLine deed={deed({ done: true })} />)).toContain(
       "complete",
     );
+  });
+
+  test("the header shows score on both sides of every box", () => {
+    const html = renderToStaticMarkup(<HeaderStrip survey={survey} />);
+    // Position: the tier on the left, the track tally and the map on the right.
+    expect(html).toContain("Position");
+    expect(html).toContain("0 done · 1 started · 1 left");
+    // One dot per path, each titled with its own state.
+    expect(html.match(/rounded-full bg-/g)).toBeDefined();
+    expect(html).toContain("1. Properties");
+    // Deed XP: the total on the left, activity and the counters on the right.
+    expect(html).toContain("Activity");
+    expect(html).toContain("+10");
+    expect(html).toContain("1,000 words");
+    // Next up: the title on the left, its XP and state on the right.
+    expect(html).toContain("Next up");
+    expect(html).toContain("+120");
   });
 
   test("the switcher lists every view and marks the current one", () => {

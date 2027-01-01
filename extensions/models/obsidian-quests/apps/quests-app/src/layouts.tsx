@@ -15,10 +15,15 @@ import {
   graphLayout,
   kanban,
   ladder,
+  milestoneLabel,
+  nextDeed,
   orderDeeds,
   pathPercent,
   pathState,
   pathThreshold,
+  shortStamp,
+  totalPercent,
+  xpLabel,
   type Deed,
   type QuestPath,
   type Survey,
@@ -629,6 +634,190 @@ export function FocusView({ survey, queue }: { survey: Survey; queue: Deed[] }) 
         </p>
       </CardContent>
     </Card>
+  );
+}
+
+
+/** A 23-cell map of the track: one dot per path, coloured by its state. */
+function TrackMap({ survey }: { survey: Survey }) {
+  return (
+    <div
+      className="flex max-w-24 flex-wrap justify-end gap-1"
+      title={`${survey.totals.tierCount} paths`}
+    >
+      {survey.paths.map((path) => {
+        const state = pathState(path);
+        return (
+          <span
+            key={path.tier}
+            title={`${path.tier}. ${path.title} — ${
+              state === "complete"
+                ? "complete"
+                : state === "in-progress"
+                ? `${path.deedsDone}/${path.deedsTotal}`
+                : "untouched"
+            }`}
+            className={`h-1.5 w-1.5 rounded-full ${
+              state === "complete"
+                ? "bg-primary"
+                : state === "in-progress"
+                ? "bg-primary/40"
+                : "bg-muted-foreground/25"
+            }`}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+/** How many paths are finished, started and untouched. */
+function pathTally(survey: Survey): { done: number; started: number; left: number } {
+  let done = 0;
+  let started = 0;
+  for (const path of survey.paths) {
+    const state = pathState(path);
+    if (state === "complete") done++;
+    else if (state === "in-progress") started++;
+  }
+  return { done, started, left: survey.paths.length - done - started };
+}
+
+/**
+ * The header strip: three compact columns, each with a left and a right side.
+ *
+ * Every box carries a primary number on the left and the secondary evidence on
+ * the right — the track map, the activity breakdown, the counters — so the row
+ * reads as balanced instead of leaving the right half of each box empty.
+ */
+export function HeaderStrip({ survey }: { survey: Survey }) {
+  const next = nextDeed(survey);
+  const tally = pathTally(survey);
+  const remaining = survey.totals.deedsTotal - survey.totals.deedsDone;
+  const counters = survey.activity.counters;
+  return (
+    <section className="grid gap-3 md:grid-cols-3">
+      <Card>
+        <CardHeader className="gap-1.5 pb-2">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                Position
+              </span>
+              <CardTitle className="flex flex-wrap items-baseline gap-1 text-xl font-bold tabular-nums leading-none">
+                {survey.totals.tier}
+                <span className="text-xs font-normal text-muted-foreground">
+                  / {survey.totals.tierCount}
+                </span>
+                <span className="truncate text-xs font-normal text-muted-foreground">
+                  {survey.totals.tierTitle}
+                </span>
+              </CardTitle>
+            </div>
+            <div className="flex shrink-0 flex-col items-end gap-1">
+              <TrackMap survey={survey} />
+              <span className="text-[10px] tabular-nums text-muted-foreground">
+                {tally.done} done · {tally.started} started · {tally.left} left
+              </span>
+            </div>
+          </div>
+          <Bar percent={totalPercent(survey)} />
+          <div className="flex items-baseline justify-between gap-2 text-[11px] text-muted-foreground">
+            <span className="truncate">{milestoneLabel(survey)}</span>
+            <span className="shrink-0 tabular-nums">
+              {survey.totals.nextTierAt === null
+                ? "summit"
+                : `${xpLabel(survey.totals.nextTierAt - survey.totals.xp)} to go`}
+            </span>
+          </div>
+        </CardHeader>
+      </Card>
+
+      <Card>
+        <CardHeader className="gap-1.5 pb-2">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                Deed XP
+              </span>
+              <CardTitle className="flex flex-wrap items-baseline gap-1 text-xl font-bold tabular-nums leading-none">
+                {xpLabel(survey.totals.xp)}
+                <span className="text-xs font-normal text-muted-foreground">
+                  / {xpLabel(survey.totals.xpAvailable)}
+                </span>
+              </CardTitle>
+            </div>
+            <div className="flex shrink-0 flex-col items-end gap-0.5">
+              <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                Activity
+              </span>
+              <span className="text-base font-bold tabular-nums leading-none">
+                {xpLabel(survey.activity.points)}
+                {survey.activity.earnedThisRun > 0 ? (
+                  <span className="pl-1 text-[10px] font-normal text-primary">
+                    +{xpLabel(survey.activity.earnedThisRun)}
+                  </span>
+                ) : null}
+              </span>
+            </div>
+          </div>
+          <Bar percent={totalPercent(survey)} />
+          <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-[11px] text-muted-foreground">
+            <span className="tabular-nums">
+              {survey.totals.deedsDone}/{survey.totals.deedsTotal} deeds
+            </span>
+            <span className="tabular-nums">
+              {xpLabel(counters.words)} words · {counters.links} links ·{" "}
+              {counters.properties} props
+            </span>
+          </div>
+        </CardHeader>
+      </Card>
+
+      <Card>
+        <CardHeader className="gap-1.5 pb-2">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                Next up
+              </span>
+              {next ? (
+                <>
+                  <CardTitle className="truncate text-sm leading-tight">
+                    {next.title}
+                  </CardTitle>
+                  <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
+                    {ellipsis(next.knowledge || next.hint, 90)}
+                  </span>
+                </>
+              ) : (
+                <CardTitle className="text-sm leading-tight">
+                  Every deed is done.
+                </CardTitle>
+              )}
+            </div>
+            <div className="flex shrink-0 flex-col items-end gap-0.5">
+              {next ? (
+                <>
+                  <span className="text-base font-bold tabular-nums leading-none text-primary">
+                    +{next.xp}
+                  </span>
+                  <span className="text-[10px] tabular-nums text-muted-foreground">
+                    {deedBadge(next).state}
+                  </span>
+                </>
+              ) : null}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-[11px] text-muted-foreground">
+            <span className="tabular-nums">{remaining} left</span>
+            <span className="tabular-nums">
+              {xpLabel(survey.noteCount)} notes · {shortStamp(survey.generatedAt)}
+            </span>
+          </div>
+        </CardHeader>
+      </Card>
+    </section>
   );
 }
 

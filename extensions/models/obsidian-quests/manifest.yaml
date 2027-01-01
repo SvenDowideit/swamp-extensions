@@ -1,6 +1,6 @@
 manifestVersion: 1
 name: "@svendowideit/obsidian-quests"
-version: "2027.01.02.2"
+version: "2027.01.03.1"
 description: >
   A quest line for your Obsidian vault: ninety-nine deeds across twenty-three paths that
   each make you use one feature you are not using, scored against the notes you
@@ -37,6 +37,19 @@ description: >
     tags, headings, checkboxes, new property keys — and never go down. Deed XP
     describes the state of your vault; activity points describe what you did to
     it.
+
+    Writing is attributed. Anything between `<!-- swamp:<name>:begin -->` and
+    `<!-- swamp:<name>:end -->` belongs to the extension that wrote it, so an
+    hourly diary job cannot earn writing points, satisfy a writing deed, or make
+    the vault look edited when nobody is at the keyboard. The extension keeps a
+    fingerprint of each note's human text between surveys, so it can say which
+    notes *you* edited rather than which files were saved.
+
+    Each survey also proposes three things to do next, chosen for cost as well as
+    novelty: a settings toggle (about thirty seconds), a feature you have never
+    touched, then the cheapest unfinished deed. The same three are written into
+    the vault note, so the prompt is where the work happens rather than only on a
+    dashboard.
 
     The rule that makes it trustworthy: the vault is the state. There is no
     progress file, no checkbox to tick, no self-reporting. A deed is done when

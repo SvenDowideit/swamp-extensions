@@ -41,6 +41,7 @@ import {
   DEFAULT_EXCLUDE_GLOBS,
   diffStats,
   discoverVaultRoot,
+  humanHash,
   progress,
   satisfies,
   scanVault,
@@ -253,6 +254,17 @@ const SurveySchema = z.object({
       count: z.number(),
       points: z.number(),
     })),
+    /**
+     * Writing, separated from automation: notes whose human text moved since the
+     * previous survey, how many words that was, and how many notes were touched
+     * by a machine alone.
+     */
+    written: z.object({
+      notes: z.number(),
+      words: z.number(),
+      hashes: z.record(z.string(), z.number()),
+    }),
+    machineOnlyNotes: z.number(),
     counters: z.object({
       notes: z.number(),
       words: z.number(),
@@ -263,6 +275,19 @@ const SurveySchema = z.object({
       properties: z.number(),
     }),
   }),
+  /** Three things to do next, chosen by cost and novelty. */
+  suggestions: z.array(z.object({
+    id: z.string(),
+    title: z.string(),
+    kind: z.enum(["quick", "new", "related", "finish"]),
+    cost: z.enum(["quick", "file", "habit"]),
+    reason: z.string(),
+    xp: z.number(),
+    hint: z.string(),
+    docs: z.string(),
+    tier: z.number(),
+    pathTitle: z.string(),
+  })),
   paths: z.array(PathResultSchema),
 });
 
@@ -290,6 +315,11 @@ const ProgressSchema = z.object({
     count: z.number(),
     points: z.number(),
   })),
+  /**
+   * Human-text fingerprints, so the next survey can say which notes a person
+   * actually edited rather than which files were saved.
+   */
+  humanHashes: z.record(z.string(), z.number()),
 });
 
 const CatalogueSchema = z.object({
@@ -478,9 +508,20 @@ export function evaluate(input: {
   const currentPath = paths.find((path) => path.tier === currentTier);
 
   // The activity score is separate from deed XP: it accumulates from vault
-  // events, so a week of writing earns points even if no deed flips.
+  // events, so a week of writing earns points even if no deed flips. Every
+  // counter it reads is already human-only, so an hourly diary job earns nothing.
   // The first run establishes a baseline rather than awarding points for a vault
   // that existed before anyone asked, so it earns nothing.
+  // What the person wrote, as opposed to what last saved the file.
+  const writtenNotes = scan.notes.filter((note) => note.humanChanged === true);
+  const writtenWords = writtenNotes.reduce(
+    (sum, note) => sum + (note.humanWords ?? 0),
+    0,
+  );
+  const hashes: Record<string, number> = {};
+  for (const note of scan.notes) hashes[note.relPath] = humanHash(note);
+  const written = { notes: writtenNotes.length, words: writtenWords, hashes };
+
   const delta = input.previous
     ? diffStats(input.previous.counters, scan.stats)
     : diffStats(null, {
@@ -505,6 +546,8 @@ export function evaluate(input: {
     cumulative: input.previous !== null && input.previous !== undefined,
     lastSurveyAt: input.previous?.lastSurveyAt ?? null,
     breakdown: earned.breakdown,
+    written,
+    machineOnlyNotes: scan.stats.machineOnly,
     counters: {
       notes: scan.stats.notes,
       words: scan.stats.words,
@@ -516,7 +559,7 @@ export function evaluate(input: {
     },
   };
 
-  return {
+  const partial = {
     generatedAt: input.generatedAt,
     vaultRoot: scan.root,
     vaultRootSource: input.vaultRootSource,
@@ -541,6 +584,9 @@ export function evaluate(input: {
     activity,
     paths,
   };
+  // Suggestions are computed from the finished result, so they describe exactly
+  // the numbers the rest of the payload reports.
+  return { ...partial, suggestions: suggestions(partial) };
 }
 
 /** Evaluate one deed through the shared check registry. */
@@ -653,6 +699,163 @@ async function readNoteContent(
 }
 
 // ---------------------------------------------------------------------------
+// Suggestions (pure)
+// ---------------------------------------------------------------------------
+
+/** How much of a session a deed asks for. */
+export type DeedCost = "quick" | "file" | "habit";
+
+/**
+ * Classify a deed by what it costs to do.
+ *
+ * A settings toggle is thirty seconds in Obsidian's Settings; a file you place
+ * is a couple of minutes; a writing habit is a week. A quest that only ever
+ * suggests the third kind has no first-minute reward, which is why nobody
+ * finishes it.
+ */
+export function deedCost(deed: { check: string }): DeedCost {
+  if (
+    deed.check === "config.value" || deed.check === "config.file" ||
+    deed.check === "core.enabled" || deed.check === "plugin.enabled"
+  ) return "quick";
+  if (deed.check === "file.glob" || deed.check === "file.extension") {
+    return "file";
+  }
+  return "habit";
+}
+
+/** One recommendation, ready to render anywhere. */
+export type Suggestion = {
+  id: string;
+  title: string;
+  kind: "quick" | "new" | "related" | "finish";
+  cost: DeedCost;
+  reason: string;
+  xp: number;
+  hint: string;
+  docs: string;
+  tier: number;
+  pathTitle: string;
+};
+
+/**
+ * Three suggestions, in the order a session should meet them:
+ * a quick win, something never touched, then the cheapest finish.
+ *
+ * Rule of three: three choices is a decision, ten is a menu. Each kind is
+ * skipped when it has nothing to offer, and the set is topped up by XP.
+ */
+export function suggestions(
+  survey: Pick<SurveyResult, "paths" | "totals">,
+  limit = 3,
+): Suggestion[] {
+  const all = survey.paths.flatMap((path) =>
+    path.deeds.map((deed) => ({ deed, path }))
+  );
+  const done = all.filter((entry) => entry.deed.done);
+  const doneTokens = new Set(
+    done.flatMap((entry) =>
+      entry.deed.teaches.map((token) => token.toLowerCase())
+    ),
+  );
+  const tokenCounts = new Map<string, number>();
+  for (const { deed } of all) {
+    for (const token of deed.teaches) {
+      const key = token.toLowerCase();
+      tokenCounts.set(key, (tokenCounts.get(key) ?? 0) + 1);
+    }
+  }
+  const shared = (deed: DeedResult) =>
+    deed.teaches.map((token) => token.toLowerCase()).filter((token) =>
+      doneTokens.has(token) && (tokenCounts.get(token) ?? 0) <= 4
+    );
+
+  const open = all.filter((entry) => !entry.deed.done);
+  const picked: Suggestion[] = [];
+  const taken = new Set<string>();
+  const offer = (
+    entry: { deed: DeedResult; path: SurveyResult["paths"][number] },
+    kind: Suggestion["kind"],
+    reason: string,
+  ): boolean => {
+    if (taken.has(entry.deed.id) || picked.length >= limit) return false;
+    taken.add(entry.deed.id);
+    picked.push({
+      id: entry.deed.id,
+      title: entry.deed.title,
+      kind,
+      cost: deedCost(entry.deed),
+      reason,
+      xp: entry.deed.xp,
+      hint: entry.deed.hint,
+      docs: entry.deed.docs,
+      tier: entry.path.tier,
+      pathTitle: entry.path.title,
+    });
+    return true;
+  };
+  const first = (
+    entries: Array<{ deed: DeedResult; path: SurveyResult["paths"][number] }>,
+    kind: Suggestion["kind"],
+    reason: (deed: DeedResult) => string,
+  ) => {
+    for (const entry of entries) {
+      if (offer(entry, kind, reason(entry.deed))) return;
+    }
+  };
+
+  // 1. Thirty seconds: a settings toggle you have not flipped.
+  first(
+    open
+      .filter((entry) => deedCost(entry.deed) === "quick")
+      .sort((a, b) => b.deed.xp - a.deed.xp || a.deed.tier - b.deed.tier),
+    "quick",
+    (deed) => `one visit to Settings: ${deed.hint}`,
+  );
+
+  // 2. A feature you have never touched.
+  first(
+    open
+      .filter((entry) =>
+        shared(entry.deed).length === 0 && deedCost(entry.deed) !== "quick"
+      )
+      .sort((a, b) => b.deed.xp - a.deed.xp || a.deed.tier - b.deed.tier),
+    "new",
+    (deed) => `you have not used ${deed.teaches[0] ?? deed.check} yet`,
+  );
+
+  // 3. A trick next to something you already finished.
+  first(
+    open
+      .filter((entry) => shared(entry.deed).length > 0)
+      .sort((a, b) =>
+        shared(b.deed).length - shared(a.deed).length ||
+        b.deed.progress - a.deed.progress
+      ),
+    "related",
+    (deed) => `near ${shared(deed)[0]}`,
+  );
+
+  // 4. The cheapest finish, then the biggest win.
+  first(
+    open
+      .filter((entry) => entry.deed.progress > 0)
+      .sort((a, b) => b.deed.progress - a.deed.progress),
+    "finish",
+    (deed) =>
+      deed.percent
+        ? `${Math.round(deed.count * 10) / 10}% of ${deed.threshold}% already`
+        : `${deed.count} of ${deed.threshold} already`,
+  );
+  first(
+    [...open].sort((a, b) => b.deed.xp - a.deed.xp),
+    "new",
+    () => "the biggest win left",
+  );
+  return picked;
+}
+
+// ---------------------------------------------------------------------------
 // Rendering (pure)
 // ---------------------------------------------------------------------------
 
@@ -675,7 +878,34 @@ export function renderLog(survey: SurveyResult): string {
   lines.push(
     `${totals.deedsDone} of ${totals.deedsTotal} deeds · ${survey.noteCount} notes surveyed`,
   );
+  // Separate the person from the automation, out loud.
+  const wroteToday = survey.activity.written;
   lines.push("");
+  lines.push(
+    wroteToday.notes > 0
+      ? `You edited **${wroteToday.notes}** note${
+        wroteToday.notes === 1 ? "" : "s"
+      } since the last survey.`
+      : `You have not edited a note since the last survey. ${survey.activity.machineOnlyNotes} notes changed because an extension rewrote them.`,
+  );
+  lines.push("");
+  if (survey.suggestions.length) {
+    lines.push("");
+    lines.push("**Your turn** — three things, quickest first:");
+    lines.push("");
+    for (const suggestion of survey.suggestions) {
+      const cost = suggestion.cost === "quick"
+        ? "30 seconds"
+        : suggestion.cost === "file"
+        ? "a file"
+        : "a habit";
+      lines.push(
+        `- [ ] [${suggestion.title}](${suggestion.docs}) — ${suggestion.kind}, ${cost}, +${suggestion.xp} XP`,
+      );
+      lines.push(`      ${suggestion.hint}`);
+    }
+  }
+
   lines.push(
     `**Activity ${survey.activity.points} points**` +
       (survey.activity.earnedThisRun > 0
@@ -791,7 +1021,7 @@ export function stripManagedSection(
 export const LEDGER_NAME = "ledger";
 
 /** Bump when the ledger shape changes; an older ledger becomes a baseline. */
-export const LEDGER_SCHEMA_VERSION = 2;
+export const LEDGER_SCHEMA_VERSION = 3;
 
 /** Read the previous ledger, if this model has one. */
 async function readLedger(
@@ -844,6 +1074,7 @@ async function persistLedger(
     counters: survey.activity.counters,
     earnedThisRun: survey.activity.earnedThisRun,
     breakdown: survey.activity.breakdown,
+    humanHashes: survey.activity.written.hashes,
   });
 }
 
@@ -857,6 +1088,7 @@ async function surveyFor(
   const resolved = await resolveRoot(args, context.globalArgs);
   const ledger = await readLedger(context, resolved.root);
   const scan = await scanVault(resolved.root, {
+    previousHashes: ledger?.humanHashes,
     maxNotes: args.maxNotes,
     maxFileBytes: args.maxFileBytes,
     excludeDirs: args.excludeDirs,

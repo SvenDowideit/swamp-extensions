@@ -25,7 +25,6 @@ import {
   shortStamp,
   deedHash,
   suggestionTooltip,
-  suggestions,
   totalPercent,
   xpLabel,
   type Deed,
@@ -758,7 +757,7 @@ export function HeaderStrip({
   survey: Survey;
   onOpenDeed?: (id: string) => void;
 }) {
-  const picked = suggestions(survey);
+  const picked = survey.suggestions;
   const tally = pathTally(survey);
   const remaining = survey.totals.deedsTotal - survey.totals.deedsDone;
   const counters = survey.activity.counters;
@@ -833,9 +832,19 @@ export function HeaderStrip({
             <span className="tabular-nums">
               {survey.totals.deedsDone}/{survey.totals.deedsTotal} deeds
             </span>
-            <span className="min-w-0 truncate tabular-nums">
-              {xpLabel(counters.words)} words · {counters.links} links ·{" "}
-              {counters.properties} props
+            {/* Authorship, not activity: an hourly diary job must not look like
+                the person writing. */}
+            <span
+              className={`min-w-0 truncate tabular-nums ${
+                survey.activity.written.notes === 0 ? "text-muted-foreground" : ""
+              }`}
+              title={survey.activity.written.notes === 0
+                ? `${survey.activity.machineOnlyNotes} notes changed because an extension rewrote them`
+                : `${xpLabel(survey.activity.written.words)} words you wrote since the last survey`}
+            >
+              {survey.activity.written.notes === 0
+                ? `no edits by you · ${survey.activity.machineOnlyNotes} by extensions`
+                : `${survey.activity.written.notes} notes by you · ${xpLabel(survey.activity.written.words)} words`}
             </span>
           </div>
         </CardHeader>
@@ -854,29 +863,29 @@ export function HeaderStrip({
             ) : null}
             {picked.map((suggestion) => (
               <li
-                key={suggestion.deed.id}
+                key={suggestion.id}
                 className="group flex min-w-0 items-baseline gap-1.5 py-0.5"
-                title={suggestionTooltip(survey, suggestion)}
+                title={suggestionTooltip(suggestion)}
               >
                 <SuggestionChip kind={suggestion.kind} />
                 {onOpenDeed ? (
                   <a
-                    href={deedHash(suggestion.deed.id)}
+                    href={deedHash(suggestion.id)}
                     onClick={(event) => {
                       event.preventDefault();
-                      onOpenDeed(suggestion.deed.id);
+                      onOpenDeed(suggestion.id);
                     }}
                     className="min-w-0 flex-1 truncate text-xs leading-tight underline decoration-dotted underline-offset-2 hover:text-primary"
                   >
-                    {suggestion.deed.title}
+                    {suggestion.title}
                   </a>
                 ) : (
                   <span className="min-w-0 flex-1 truncate text-xs leading-tight">
-                    {suggestion.deed.title}
+                    {suggestion.title}
                   </span>
                 )}
                 <span className="shrink-0 text-[11px] font-semibold tabular-nums text-primary">
-                  +{suggestion.deed.xp}
+                  +{suggestion.xp}
                 </span>
               </li>
             ))}

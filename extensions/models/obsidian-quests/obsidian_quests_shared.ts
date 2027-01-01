@@ -48,6 +48,8 @@ export const CHECK_IDS = [
   "body.wordcount",
   "file.extension",
   "frontmatter.keys",
+  "note.written",
+  "note.machineOnly",
   "config.value",
   "config.file",
   "core.enabled",
@@ -155,6 +157,14 @@ export type Note = {
   mtimeMs: number;
   /** Size in bytes. */
   size: number;
+  /** Words outside any managed region: what a person wrote. */
+  humanWords?: number;
+  /**
+   * True when this note's human text differs from the previous survey's
+   * fingerprint. Only set when the scan was given one; `undefined` means
+   * "unknown", not "unchanged".
+   */
+  humanChanged?: boolean;
 };
 
 /** The whole vault as the checks see it. */
@@ -218,6 +228,11 @@ export const CONFIG_ALLOWLIST = [
 /** Vault-wide counters. */
 export type VaultStats = {
   notes: number;
+  /** Notes with human text left after managed regions are removed. */
+  humanNotes: number;
+  /** Notes whose entire body is machine-written (a diary page, for example). */
+  machineOnly: number;
+  /** Words a person wrote, across the vault. */
   words: number;
   links: number;
   unresolvedLinks: number;
@@ -515,6 +530,49 @@ export function matchesAnyGlob(path: string, patterns: string[]): boolean {
 }
 
 /**
+ * A region a swamp extension owns, between its markers.
+ *
+ * The diary extension rewrites `<!-- swamp:diary:begin -->…<!-- swamp:diary:end -->`
+ * every hour. Anything inside belongs to the machine, so it must not count as
+ * the person writing, or a vault's score moves while nobody is at the keyboard.
+ */
+export const MANAGED_REGION_RE =
+  /<!--\s*swamp:([A-Za-z0-9_-]+):begin\s*-->[\s\S]*?<!--\s*swamp:\1:end\s*-->/g;
+
+/** The text of a note a person can actually edit: managed regions removed. */
+export function humanText(note: Note | string): string {
+  const text = typeof note === "string" ? note : note.body;
+  return text.replace(MANAGED_REGION_RE, "").trim();
+}
+
+/** Words a person wrote in a note, ignoring whatever automation wrote. */
+export function humanWords(note: Note): number {
+  return countWords(humanText(note));
+}
+
+/** True when the note is machine output only: no human text is left. */
+export function isMachineOnly(note: Note): boolean {
+  return humanText(note).length === 0 && note.body.length > 0;
+}
+
+/**
+ * A cheap, stable fingerprint of a note's human text.
+ *
+ * Whitespace is normalised first, so re-wrapping a paragraph is not "writing"
+ * while a single changed word is. FNV-1a: 32 bits is plenty for "did this
+ * change", and a whole vault's hashes fit in one small ledger.
+ */
+export function humanHash(note: Note): number {
+  const text = humanText(note).replace(/\s+/g, " ");
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash;
+}
+
+/**
  * Count words the way a person would: runs of non-space characters, plus one
  * per CJK character.
  *
@@ -621,12 +679,20 @@ export function computeStats(
   let checkboxes = 0;
   let embeds = 0;
   const properties = new Set<string>();
+  let humanNotes = 0;
+  let machineOnly = 0;
   for (const note of notes) {
-    words += countWords(note.body);
+    // Everything is measured on the human text: a diary entry the machine
+    // rewrote must not look like the person writing.
+    const authored = humanText(note);
+    const authoredWords = countWords(authored);
+    if (authoredWords > 0) humanNotes++;
+    else if (note.body.length > 0) machineOnly++;
+    words += authoredWords;
     links += noteLinks(note).length;
     tags += noteTags(note).length;
-    headings += countHeadings(note.body);
-    checkboxes += (note.body.match(/^\s*[-*] \[[ xX]\]/gm) ?? []).length;
+    headings += countHeadings(authored);
+    checkboxes += (authored.match(/^\s*[-*] \[[ xX]\]/gm) ?? []).length;
     if (hasEmbed(note.text)) embeds++;
     for (const key of Object.keys(note.frontmatter)) {
       properties.add(key.toLowerCase());
@@ -649,6 +715,8 @@ export function computeStats(
   }
   return {
     notes: notes.length,
+    humanNotes,
+    machineOnly,
     words,
     links,
     unresolvedLinks: unresolved,
@@ -857,6 +925,14 @@ export type ScanOptions = {
   excludeGlobs?: string[];
   /** Only these globs, when given. */
   includeGlobs?: string[];
+  /**
+   * Human-text fingerprints from the previous survey, keyed by path.
+   *
+   * With these, a scan can say which notes a person actually edited, which no
+   * modification time can: an hourly diary run rewrites a file whether or not
+   * anyone touched it.
+   */
+  previousHashes?: Record<string, number>;
 };
 
 /**
@@ -953,14 +1029,20 @@ export async function scanVault(
         continue;
       }
       const split = splitFrontmatter(text);
-      notes.push({
+      const normalised = text.replace(/\r\n/g, "\n");
+      const note: Note = {
         relPath: rel,
         frontmatter: split.frontmatter,
         body: split.body,
-        text: text.replace(/\r\n/g, "\n"),
+        text: normalised,
         mtimeMs: stat.mtime ? stat.mtime.getTime() : 0,
         size: stat.size,
-      });
+      };
+      note.humanWords = humanWords(note);
+      if (options.previousHashes) {
+        note.humanChanged = options.previousHashes[rel] !== humanHash(note);
+      }
+      notes.push(note);
     }
   };
 
@@ -1018,6 +1100,8 @@ export function diffStats(
 ): VaultDelta {
   const before = prev ?? {
     notes: 0,
+    humanNotes: 0,
+    machineOnly: 0,
     words: 0,
     links: 0,
     tags: 0,
@@ -1461,6 +1545,27 @@ export const CHECKS: Record<CheckId, CheckFn> = {
       }
     }
     return { count: keys.size, evidence: cap([...keys].sort()) };
+  },
+
+  "note.written": (scan) => {
+    // Notes whose human text changed since the previous survey. This is the only
+    // honest answer to "did you write": modification times belong to whatever
+    // last saved the file, and an hourly diary job saves it for you.
+    const hits = scan.notes
+      .filter((note) =>
+        note.humanChanged === true && (note.humanWords ?? 0) > 0
+      )
+      .map((note) => note.relPath);
+    return { count: hits.length, evidence: cap(hits) };
+  },
+
+  "note.machineOnly": (scan) => {
+    const hits = scan.notes
+      .filter((note) =>
+        (note.body?.length ?? 0) > 0 && (note.humanWords ?? 0) === 0
+      )
+      .map((note) => note.relPath);
+    return { count: hits.length, evidence: cap(hits), total: hits.length };
   },
 
   "config.value": (scan, deed) => {

@@ -168,6 +168,41 @@ opens a plugin's own data file, which is where plugin credentials live, and it
 never writes to `.obsidian`. A vault with no `.obsidian` still scores everything
 that depends on notes; the settings deeds simply stay untouched.
 
+### Writing, and who did it
+
+Anything between `<!-- swamp:<name>:begin -->` and `<!-- swamp:<name>:end -->` is
+owned by the extension that wrote it. That matters because a vault is full of
+machine writing: `@svendowideit/diary` rewrites `daily/<date>.md` hourly, so a
+modification time says nothing about whether a person was involved.
+
+So the scan strips every managed region before it counts anything — words, links,
+tags, headings, checkboxes — and the ledger keeps a fingerprint (FNV-1a over the
+normalised human text) per note between surveys. That is what makes two things
+possible:
+
+- `note.written` counts notes whose **human** text changed since the previous
+  survey. An hourly diary run changes a fingerprint of nothing.
+- `note.machineOnly` counts notes with no human text left — the pages automation
+  owns outright.
+
+The note says it plainly: *"You have not edited a note since the last survey. 12
+notes changed because an extension rewrote them."*
+
+### What to do next
+
+`survey` proposes three deeds and writes the same three into the note:
+
+| Kind | Chosen for |
+|---|---|
+| `quick` | a settings toggle — about thirty seconds, so a session can always succeed |
+| `new` | a feature whose `teaches` overlap with your finished deeds is empty |
+| `related` | a deed next to something you finished |
+| `finish` | the deed nearest its threshold |
+
+Cost is derived from the check: `config.*`/`core.enabled`/`plugin.enabled` are
+`quick`, `file.*` are `file`, everything else is a `habit`. A quest that only ever
+suggests habits has no first-minute reward, which is why the quick one goes first.
+
 ### The two scores
 
 | | Deed XP | Activity points |
@@ -198,9 +233,9 @@ the number only ever grows.
 
 **Resources**
 
-- `quests` — `generatedAt`, `vaultRoot`, `vaultRootSource`, `catalogueSource`, `deedsPath`, `noteCount`, `fileCount`, `skipped`, `truncated`, `excludedReports`, `totals` (`xp`, `xpAvailable`, `tier`, `tierTitle`, `tierCount`, `nextTier`, `nextTierAt`, `deedsDone`, `deedsTotal`), and `paths[]` each with its `deeds[]`, where every deed carries `id`, `tier`, `title`, `teaches`, `hint`, `check`, `done`, `count`, `threshold`, `comparator`, `progress`, `xp` and `evidence[]`.
+- `quests` — `generatedAt`, `vaultRoot`, `vaultRootSource`, `catalogueSource`, `deedsPath`, `noteCount`, `fileCount`, `skipped`, `truncated`, `excludedReports`, `suggestions`, `activity.written`, `activity.machineOnlyNotes`, `totals` (`xp`, `xpAvailable`, `tier`, `tierTitle`, `tierCount`, `nextTier`, `nextTierAt`, `deedsDone`, `deedsTotal`), and `paths[]` each with its `deeds[]`, where every deed carries `id`, `tier`, `title`, `teaches`, `hint`, `check`, `done`, `count`, `threshold`, `comparator`, `progress`, `xp` and `evidence[]`.
 - `deeds` — the catalogue without a vault: `source`, `xpAvailable`, `tierCount`, `deeds[]`.
-- `progress` — the ledger carried between runs: `updatedAt`, `activityPoints`, `lastSurveyAt`, `counters`, `earnedThisRun`, `breakdown`.
+- `progress` — the ledger carried between runs: `schemaVersion`, `vaultRoot`, `updatedAt`, `activityPoints`, `lastSurveyAt`, `counters`, `earnedThisRun`, `breakdown`, and `humanHashes` (the per-note fingerprints that make authorship detectable).
 - `log` — `generatedAt`, `file`, `vaultModel`, `changed`, `dryRun`, `reason`, `xp`, `tier`, `deedsDone`.
 
 ### Workflows
@@ -261,6 +296,8 @@ A deed names one `check`; the remaining fields are that check's parameters. This
 | `body.wordcount` | `min`, `threshold` | notes of at least `min` words |
 | `file.extension` | `extensions`, `threshold` | files by extension (`png,pdf,…`) |
 | `frontmatter.keys` | `threshold` | distinct property keys in the vault |
+| `note.written` | `threshold` | notes whose human text changed since the previous survey |
+| `note.machineOnly` | `threshold` | notes written entirely by an extension |
 | `config.value` | `file`, `path`, `value` | an allowlisted `.obsidian` setting, optionally equal to a value |
 | `config.file` | `path` | files under `.obsidian` matching a glob (snippets, themes, bookmarks) |
 | `core.enabled` | `key` | a core plugin enabled by id |
@@ -291,7 +328,7 @@ Every deed also takes `comparator` (`>=` default, `>`, `<=`, `<`, `==`), which i
 
 ```sh
 cd extensions/models/obsidian-quests
-deno task test     # 72 tests, fixture vaults in temp dirs, no swamp runtime
+deno task test     # 79 tests, fixture vaults in temp dirs, no swamp runtime
 # in a pulled copy, where deno.json is stripped from the archive:
 ~/.swamp/deno/deno test -A obsidian_quests_test.ts obsidian_quests_shared_test.ts
 deno task check    # type-check the three modules

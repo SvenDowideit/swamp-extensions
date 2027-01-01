@@ -71,6 +71,8 @@ const survey = {
     cumulative: true,
     lastSurveyAt: "2026-12-31T00:00:00.000Z",
     breakdown: [{ reason: "notes added", count: 1, points: 10 }],
+    written: { notes: 1, words: 120 },
+    machineOnlyNotes: 3,
     counters: {
       notes: 441,
       words: 1000,
@@ -81,6 +83,32 @@ const survey = {
       properties: 6,
     },
   },
+  suggestions: [
+    {
+      id: "d2",
+      title: "Give ten notes a type",
+      kind: "new" as const,
+      cost: "habit" as const,
+      reason: "you have not used templates yet",
+      xp: 120,
+      hint: "Add a type property.",
+      docs: "https://obsidian.md/help/properties",
+      tier: 2,
+      pathTitle: "Structure",
+    },
+    {
+      id: "d3",
+      title: "Reach 150 wikilinks",
+      kind: "finish" as const,
+      cost: "habit" as const,
+      reason: "3 of 10 already",
+      xp: 150,
+      hint: "Link as you write.",
+      docs: "https://obsidian.md/help/links",
+      tier: 2,
+      pathTitle: "Structure",
+    },
+  ],
   paths: [
     {
       tier: 1,
@@ -158,12 +186,13 @@ describe("every layout renders", () => {
     // Deed XP: the total on the left, activity and the counters on the right.
     expect(html).toContain("Activity");
     expect(html).toContain("+10");
-    expect(html).toContain("1,000 words");
-    // Next up: up to three suggestions, each with why it is being made.
+    // authorship, not activity: what the person wrote, not what a job rewrote
+    expect(html).toContain("1 notes by you · 120 words");
+    // Next up: the suggestions the behaviour sent, with why each is made.
     expect(html).toContain("Next up");
     expect(html).toContain("new");
     expect(html).toContain("Give ten notes a type");
-    expect((html.match(/\+\d+/g) ?? []).length).toBeGreaterThan(0);
+    expect(html).toContain("Reach 150 wikilinks");
   });
 
   test("every header box and path card can shrink to its column", () => {
@@ -186,10 +215,11 @@ describe("every layout renders", () => {
       <HeaderStrip survey={survey} onOpenDeed={(id) => opened.push(id)} />,
     );
     // The deed title itself is the deep link: no separate "open" affordance.
-    expect((html.match(/href="#deed=/g) ?? []).length).toBeGreaterThan(0);
+    expect(html).toContain('href="#deed=d2"');
     expect(html).not.toContain(">open<");
-    // The tooltip is multi-line and names the path, the progress and the docs.
-    expect(html).toContain("Path 2: Structure — 0/2 done");
+    // The tooltip is multi-line and names the path, the cost and the docs.
+    expect(html).toContain("Path 2: Structure");
+    expect(html).toContain("Cost:");
     expect(html).toContain("Docs: obsidian.md");
   });
 

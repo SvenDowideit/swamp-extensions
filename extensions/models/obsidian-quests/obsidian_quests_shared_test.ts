@@ -11,6 +11,7 @@ import {
   assert,
   assertEquals,
   assertFalse,
+  assertStringIncludes,
   assertThrows,
 } from "jsr:@std/assert@1";
 import { join } from "jsr:@std/path@1.1.6";
@@ -29,6 +30,10 @@ import {
   frontmatterTags,
   globToRegExp,
   hasEmbed,
+  humanHash,
+  humanText,
+  humanWords,
+  isMachineOnly,
   matchesAnyGlob,
   type Note,
   noteTags,
@@ -530,6 +535,8 @@ Deno.test("frontmatter.keys counts the distinct vocabulary", () => {
 Deno.test("activity points weight the delta and never go negative", () => {
   const empty = {
     notes: 0,
+    humanNotes: 0,
+    machineOnly: 0,
     words: 0,
     links: 0,
     tags: 0,
@@ -633,4 +640,88 @@ Deno.test("progress is monotonic and capped", () => {
     }, 20),
     0.5,
   );
+});
+
+Deno.test("machine-written regions are not the person writing", () => {
+  const diary = [
+    "# 2027-01-01",
+    "",
+    "<!-- swamp:diary:begin -->",
+    "**Morning** — a long line the diary extension wrote, with numbers 1 2 3.",
+    "<!-- swamp:diary:end -->",
+    "",
+    "I actually typed this sentence.",
+  ].join("\n");
+  const note: Note = {
+    relPath: "daily/2027-01-01.md",
+    frontmatter: {},
+    body: diary,
+    text: diary,
+    mtimeMs: Date.now(),
+    size: diary.length,
+  };
+  const authored = humanText(note);
+  assertFalse(authored.includes("the diary extension wrote"));
+  assertStringIncludes(authored, "I actually typed this sentence.");
+  // "# 2027-01-01" is two tokens, then the typed sentence is five more.
+  assertEquals(humanWords(note), 7);
+});
+
+Deno.test("a diary page written only by the machine has no human words", () => {
+  const machine =
+    "<!-- swamp:diary:begin -->\nActivity: 42km\n<!-- swamp:diary:end -->";
+  const note: Note = {
+    relPath: "daily/2027-01-02.md",
+    frontmatter: {},
+    body: machine,
+    text: machine,
+    mtimeMs: Date.now(),
+    size: machine.length,
+  };
+  assertEquals(humanWords(note), 0);
+  assert(isMachineOnly(note));
+});
+
+Deno.test("the fingerprint ignores re-wrapping but not a changed word", () => {
+  const base: Note = {
+    relPath: "a.md",
+    frontmatter: {},
+    body: "one two three",
+    text: "",
+    mtimeMs: 0,
+    size: 0,
+  };
+  const rewrapped: Note = { ...base, body: "one two\nthree" };
+  const edited: Note = { ...base, body: "one two four" };
+  assertEquals(humanHash(base), humanHash(rewrapped));
+  assert(humanHash(base) !== humanHash(edited));
+});
+
+Deno.test("a scan marks only the notes whose human text moved", async () => {
+  await withVault({
+    "mine.md": "I wrote this",
+    "machine.md": "<!-- swamp:diary:begin -->\n42km\n<!-- swamp:diary:end -->",
+  }, async (root) => {
+    const first = await scanVault(root);
+    const hashes: Record<string, number> = {};
+    for (const note of first.notes) hashes[note.relPath] = humanHash(note);
+
+    await Deno.writeTextFile(
+      `${root}/machine.md`,
+      "<!-- swamp:diary:begin -->\n43km, an hour later\n<!-- swamp:diary:end -->",
+    );
+    await Deno.writeTextFile(`${root}/mine.md`, "I wrote this and more");
+
+    const second = await scanVault(root, { previousHashes: hashes });
+    const changed = second.notes.filter((note) => note.humanChanged).map((n) =>
+      n.relPath
+    );
+    assertEquals(changed, ["mine.md"]);
+    // The machine-owned note still counts as machine-only after its rewrite.
+    assertEquals(
+      CHECKS["note.machineOnly"](second, deed({ check: "note.machineOnly" }))
+        .count,
+      1,
+    );
+  });
 });

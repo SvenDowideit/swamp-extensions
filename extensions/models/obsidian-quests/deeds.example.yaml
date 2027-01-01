@@ -7,7 +7,7 @@
 # plus the check's own parameters (key, value, pattern, days, min,
 # extensions, threshold, comparator, percent).
 #
-# Checks: body.checkbox, body.code, body.footnote, body.heading, body.math, body.regex, body.table, body.wordcount, config.file, config.value, core.enabled, file.extension, file.glob, frontmatter.key, frontmatter.keys, link.blockref, link.count, link.embed, link.orphan, link.unresolved, note.outlinks, note.touchedSince, plugin.count, plugin.enabled, tag.distinct, tag.nested
+# Checks: body.checkbox, body.code, body.footnote, body.heading, body.math, body.regex, body.table, body.wordcount, config.file, config.value, core.enabled, file.extension, file.glob, frontmatter.key, frontmatter.keys, link.blockref, link.count, link.embed, link.orphan, link.unresolved, note.outlinks, note.touchedSince, note.written, plugin.count, plugin.enabled, tag.distinct, tag.nested
 #
 # A deed is a flat mapping: no nesting. `teaches` is an inline list.
 
@@ -227,13 +227,12 @@
 - id: hygiene-recent
   tier: 4
   xp: 150
-  title: 'Touch ten notes this week'
+  title: 'Edit ten notes between surveys'
   teaches: [editing habit, maintenance]
-  knowledge: 'A vault decays by neglect, not by size. Ten edits a week keeps the index, the backlinks and your memory of it warm.'
+  knowledge: 'A vault decays by neglect, not by size. Ten edits keeps the index, the backlinks and your memory of it warm — and the app can tell your edits from an extension''s, because it compares the text outside the regions an extension owns.'
   docs: 'https://obsidian.md/help/plugins/file-recovery'
-  hint: 'Open, fix a typo, add a link — anything that saves the file counts.'
-  check: note.touchedSince
-  days: 7
+  hint: 'Open, fix a typo, add a link. An edit by you counts; a diary rewrite does not.'
+  check: note.written
   threshold: 10
 
 - id: rhythm-daily-note
@@ -275,13 +274,12 @@
 - id: rhythm-this-week
   tier: 5
   xp: 150
-  title: 'Edit five notes in three days'
+  title: 'Edit five notes between surveys'
   teaches: [short-cycle editing]
-  knowledge: 'Short cycles beat long ones: editing a note three days after writing it is when you still remember why it mattered.'
+  knowledge: 'Short cycles beat long ones: editing a note soon after writing it is when you still remember why it mattered. This is measured against your own writing, so a daily diary job cannot earn it for you.'
   docs: 'https://obsidian.md/help/plugins/file-recovery'
-  hint: 'Revisit notes you wrote this week and tighten them.'
-  check: note.touchedSince
-  days: 3
+  hint: 'Revisit notes and tighten them before the next survey.'
+  check: note.written
   threshold: 5
 
 - id: link-total
@@ -672,13 +670,12 @@
 - id: capture-today
   tier: 14
   xp: 150
-  title: 'Capture three notes in a day'
+  title: 'Write in three notes'
   teaches: [capture habit, daily writing]
-  knowledge: 'Capture beats organisation. A note you wrote badly today can be fixed; a thought you did not write down is gone.'
+  knowledge: 'Three notes is small enough to do in a sitting and large enough to be a habit. The app counts what you typed, not what was saved.'
   docs: 'https://obsidian.md/help/create-note'
-  hint: 'Three notes whose modification time is within a day.'
-  check: note.touchedSince
-  days: 1
+  hint: 'Three notes whose human text changed since the previous survey.'
+  check: note.written
   threshold: 3
 
 - id: capture-audio

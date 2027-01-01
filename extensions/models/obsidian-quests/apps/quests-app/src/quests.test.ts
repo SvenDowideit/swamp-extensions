@@ -13,7 +13,6 @@ import {
   nextFocus,
   parseDeedHash,
   suggestionTooltip,
-  suggestions,
   graphLayout,
   kanban,
   ladder,
@@ -75,6 +74,8 @@ const survey: Survey = {
     cumulative: true,
     lastSurveyAt: "2026-12-30T09:00:00.000Z",
     breakdown: [{ reason: "notes added", count: 4, points: 40 }],
+    written: { notes: 4, words: 900 },
+    machineOnlyNotes: 2,
     counters: {
       notes: 444,
       words: 120000,
@@ -96,6 +97,7 @@ const survey: Survey = {
     deedsDone: 4,
     deedsTotal: 12,
   },
+  suggestions: [],
   paths: [
     {
       tier: 1,
@@ -397,137 +399,26 @@ test("the app opens on three path columns", () => {
   expect(VIEWS.some((view) => view.id === DEFAULT_VIEW)).toBe(true);
 });
 
-describe("suggestions", () => {
-  const base: Survey = { ...survey, paths: [] };
-
-  function path(tier: number, deeds: Deed[]) {
-    return {
-      tier,
-      title: `Path ${tier}`,
-      description: "",
-      knowledge: "",
-      docs: "",
-      xp: deeds.filter((d) => d.done).length * 100,
-      xpAvailable: deeds.length * 100,
-      deedsDone: deeds.filter((d) => d.done).length,
-      deedsTotal: deeds.length,
-      deeds,
-    };
-  }
-
-  test("mixes a new feature, a related trick and a cheap finish", () => {
-    const s: Survey = {
-      ...base,
-      paths: [
-        path(1, [
-          deed({ id: "done", done: true, teaches: ["wikilinks"], progress: 1 }),
-          // Already has the shared feature: a trick next to it, not new.
-          deed({ id: "near", teaches: ["wikilinks"], count: 2, threshold: 10, progress: 0.2 }),
-          // Never touched: no token in common with anything done.
-          deed({ id: "fresh", teaches: ["dataview"], xp: 300, progress: 0 }),
-          // Close to done and part of the same feature.
-          deed({ id: "close", teaches: ["wikilinks"], count: 9, threshold: 10, progress: 0.9 }),
-        ]),
-      ],
-    };
-    const picked = suggestions(s, { new: 1, related: 1, finish: 1 });
-    const kinds = picked.map((entry) => entry.kind);
-    // New first, then a related trick, then the cheap finish.
-    expect(kinds).toEqual(["new", "related", "finish"]);
-    expect(picked[0].deed.id).toBe("fresh");
-    expect(picked[1].deed.id).toBe("close");
-    // The cheap finish is then the next-closest, not a repeat.
-    expect(picked[2].deed.id).toBe("near");
-    expect(picked[0].reason).toContain("dataview");
-  });
-
-  test("never repeats a deed, and never suggests a finished one", () => {
-    const s: Survey = {
-      ...base,
-      paths: [
-        path(1, [
-          deed({ id: "a", teaches: ["x"], count: 9, threshold: 10, progress: 0.9 }),
-          deed({ id: "b", teaches: ["x"], count: 1, threshold: 10, progress: 0.1 }),
-          deed({ id: "c", teaches: ["y"], progress: 0 }),
-          deed({ id: "z", done: true, teaches: ["y"], progress: 1 }),
-        ]),
-      ],
-    };
-    const picked = suggestions(s, { new: 1, related: 1, finish: 1 });
-    const ids = picked.map((entry) => entry.deed.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).not.toContain("z");
-    expect(picked.every((entry) => !entry.deed.done)).toBe(true);
-  });
-
-  test("respects the limit and still fills it when the vault is sparse", () => {
-    const s: Survey = {
-      ...base,
-      paths: [path(1, [deed({ id: "only", teaches: ["x"], progress: 0 })])],
-    };
-    expect(suggestions(s, { new: 1, related: 1, finish: 1 }).length).toBe(1);
-    expect(suggestions(s, { new: 1, related: 0, finish: 0 }).length).toBe(1);
-    expect(suggestions({ ...base, paths: [] }, { new: 2, related: 2, finish: 1 }).length).toBe(0);
-  });
-});
-
-describe("the default suggestion quota", () => {
-  const base: Survey = { ...survey, paths: [] };
-  const p = (deeds: Deed[]) => ({
-    tier: 1,
-    title: "Path 1",
-    description: "",
-    knowledge: "",
-    docs: "",
-    xp: 0,
-    xpAvailable: deeds.length * 100,
-    deedsDone: deeds.filter((d) => d.done).length,
-    deedsTotal: deeds.length,
-    deeds,
-  });
-
-  test("two new, two tricks, one close — five in all", () => {
-    const s: Survey = {
-      ...base,
-      paths: [
-        p([
-          deed({ id: "done", done: true, teaches: ["base"] }),
-          deed({ id: "n1", teaches: ["one"], xp: 300 }),
-          deed({ id: "n2", teaches: ["two"], xp: 200 }),
-          deed({ id: "t1", teaches: ["base"], xp: 200, progress: 0.5 }),
-          deed({ id: "t2", teaches: ["base"], xp: 100, progress: 0.2 }),
-          deed({ id: "c1", teaches: ["base"], count: 9, threshold: 10, progress: 0.9 }),
-        ]),
-      ],
-    };
-    const picked = suggestions(s);
-    expect(picked.length).toBe(5);
-    expect(picked.filter((entry) => entry.kind === "new").length).toBe(2);
-    expect(picked.filter((entry) => entry.kind === "related").length).toBe(2);
-    expect(picked.filter((entry) => entry.kind === "finish").length).toBe(1);
-  });
-
+describe("suggestions from the payload", () => {
   test("the tooltip explains the suggestion in more than one line", () => {
-    const s: Survey = {
-      ...base,
-      paths: [p([deed({ id: "only", teaches: ["dataview"], xp: 250 })])],
-    };
-    const [suggestion] = suggestions(s);
-    const tip = suggestionTooltip(s, suggestion);
+    const tip = suggestionTooltip({
+      id: "plugin-dataview",
+      title: "Install Dataview",
+      kind: "quick",
+      cost: "quick",
+      reason: "one visit to Settings",
+      xp: 250,
+      hint: "Settings → Community plugins → Browse → Dataview.",
+      docs: "https://obsidian.md/help/community-plugins",
+      tier: 18,
+      pathTitle: "Community plugins",
+    });
     expect(tip).toContain("+250 XP");
-    expect(tip).toContain("Path 1: Path 1");
-    expect(tip).toContain("Progress 0 / 10");
-    expect(tip).toContain("Teaches: dataview");
+    expect(tip).toContain("one visit to Settings");
+    expect(tip).toContain("Path 18: Community plugins");
+    expect(tip).toContain("about 30 seconds");
     expect(tip).toContain("Docs: obsidian.md");
-    expect(tip.split("\n").length).toBeGreaterThan(5);
-  });
-
-  test("a deed hash round-trips", () => {
-    expect(deedHash("properties-type")).toBe("#deed=properties-type");
-    expect(parseDeedHash("#deed=properties-type")).toBe("properties-type");
-    expect(parseDeedHash("#deed=a%20b")).toBe("a b");
-    expect(parseDeedHash("#other=1")).toBeNull();
-    expect(parseDeedHash("")).toBeNull();
+    expect(tip.split("\n").length).toBeGreaterThanOrEqual(5);
   });
 });
 

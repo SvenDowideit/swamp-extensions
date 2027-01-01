@@ -23,6 +23,8 @@ const survey = {
     cumulative: false,
     lastSurveyAt: null,
     breakdown: [],
+    written: { notes: 0, words: 0 },
+    machineOnlyNotes: 0,
     counters: {
       notes: 444,
       words: 0,
@@ -44,6 +46,7 @@ const survey = {
     deedsDone: 4,
     deedsTotal: 12,
   },
+  suggestions: [],
   paths: [],
 } satisfies Survey;
 

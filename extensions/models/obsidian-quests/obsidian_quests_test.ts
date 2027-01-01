@@ -19,6 +19,7 @@ import { join } from "jsr:@std/path@1.1.6";
 
 import {
   BEGIN_MARKER,
+  deedCost,
   END_MARKER,
   evaluate,
   extension,
@@ -861,4 +862,46 @@ Deno.test("the extension attaches to the vault type with four resources", () => 
     "quests",
   ]);
   assertEquals(extension.methods.length, 4);
+});
+
+Deno.test("deeds are classified by what they cost", () => {
+  // A settings toggle, a file you place, and a habit are different asks.
+  assertEquals(deedCost({ check: "core.enabled" }), "quick");
+  assertEquals(deedCost({ check: "plugin.enabled" }), "quick");
+  assertEquals(deedCost({ check: "config.file" }), "quick");
+  assertEquals(deedCost({ check: "file.glob" }), "file");
+  assertEquals(deedCost({ check: "note.written" }), "habit");
+});
+
+Deno.test("suggestions lead with a quick win, then novelty, then the cheapest finish", () => {
+  const result = survey([
+    note("a.md", "", { type: "item" }),
+    note("b.md", "[[a]] #tag"),
+  ]);
+  const picked = result.suggestions;
+  assert(picked.length > 0, "something to suggest");
+  assert(picked.length <= 3, "the rule of three");
+  // The first is always the cheapest thing available, if any exists.
+  assertEquals(picked[0].cost, "quick");
+  // Every suggestion is a real, unfinished deed with a reason and a docs page.
+  for (const suggestion of picked) {
+    assert(suggestion.reason.length > 0, `${suggestion.id}: reason`);
+    assert(suggestion.docs.startsWith("http"), `${suggestion.id}: docs`);
+    assert(suggestion.xp > 0, `${suggestion.id}: xp`);
+  }
+  // No duplicates.
+  assertEquals(new Set(picked.map((s) => s.id)).size, picked.length);
+});
+
+Deno.test("a vault whose notes are all machine-written suggests habits, not a diary", () => {
+  const machine = note(
+    "daily/2027-01-01.md",
+    "<!-- swamp:diary:begin -->\n42km on the bike, 3 laps\n<!-- swamp:diary:end -->",
+  );
+  const result = survey([machine]);
+  // No human words at all, and the report says so.
+  assertEquals(result.activity.counters.words, 0);
+  assertEquals(result.activity.machineOnlyNotes, 1);
+  assertEquals(result.activity.written.notes, 0);
+  assertStringIncludes(renderLog(result), "have not edited a note");
 });

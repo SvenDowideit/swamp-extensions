@@ -20,7 +20,6 @@ import {
 } from "./switcher.tsx";
 import {
   Bar,
-  DeedFocus,
   FocusView,
   HeaderStrip,
   GraphView,
@@ -92,9 +91,11 @@ function Empty() {
 function PathColumns({
   survey,
   columns,
+  focusId,
 }: {
   survey: Survey;
   columns: 2 | 3;
+  focusId?: string | null;
 }) {
   const grid = columns === 2
     ? "md:grid-cols-2"
@@ -102,7 +103,12 @@ function PathColumns({
   return (
     <div className={`grid min-w-0 gap-3 ${grid}`}>
       {survey.paths.map((path) => (
-        <PathPanel key={path.tier} survey={survey} path={path} />
+        <PathPanel
+          key={path.tier}
+          survey={survey}
+          path={path}
+          focusId={focusId}
+        />
       ))}
     </div>
   );
@@ -112,9 +118,11 @@ function PathColumns({
 function DeedColumns({
   survey,
   columns,
+  focusId,
 }: {
   survey: Survey;
   columns: 2 | 3 | 4;
+  focusId?: string | null;
 }) {
   return (
     <div className="grid gap-3">
@@ -124,6 +132,7 @@ function DeedColumns({
           survey={survey}
           path={path}
           columns={columns}
+          focusId={focusId}
         />
       ))}
     </div>
@@ -161,19 +170,6 @@ export function App() {
       // a sandboxed frame may refuse history writes; the panel still opens
     }
   };
-  const closeDeed = () => {
-    setFocusedDeed(null);
-    try {
-      globalThis.history?.replaceState(
-        null,
-        "",
-        globalThis.location.pathname + globalThis.location.search,
-      );
-    } catch {
-      // ignore
-    }
-  };
-
   useEffect(() => {
     const onHash = () => setFocusedDeed(parseDeedHash(globalThis.location.hash));
     globalThis.addEventListener("hashchange", onHash);
@@ -270,13 +266,6 @@ export function App() {
       {!survey ? <Empty /> : (
         <>
           <HeaderStrip survey={survey} onOpenDeed={openDeed} />
-          {focusedDeed ? (
-            <DeedFocus
-              survey={survey}
-              id={focusedDeed}
-              onClose={closeDeed}
-            />
-          ) : null}
           <p className="px-1 font-mono text-[11px] text-muted-foreground">
             {survey.vaultRoot}
           </p>
@@ -284,20 +273,41 @@ export function App() {
           {view === "linear" ? (
             <div className="grid min-w-0 gap-3">
               {survey.paths.map((path) => (
-                <PathPanel key={path.tier} survey={survey} path={path} />
+                <PathPanel
+                  key={path.tier}
+                  survey={survey}
+                  path={path}
+                  focusId={focusedDeed}
+                />
               ))}
             </div>
           ) : null}
-          {view === "paths-2" ? <PathColumns survey={survey} columns={2} /> : null}
-          {view === "paths-3" ? <PathColumns survey={survey} columns={3} /> : null}
-          {view === "deeds-2" ? <DeedColumns survey={survey} columns={2} /> : null}
-          {view === "deeds-3" ? <DeedColumns survey={survey} columns={3} /> : null}
-          {view === "deeds-4" ? <DeedColumns survey={survey} columns={4} /> : null}
-          {view === "tree" ? <TreeView survey={survey} /> : null}
+          {view === "paths-2" ? (
+            <PathColumns survey={survey} columns={2} focusId={focusedDeed} />
+          ) : null}
+          {view === "paths-3" ? (
+            <PathColumns survey={survey} columns={3} focusId={focusedDeed} />
+          ) : null}
+          {view === "deeds-2" ? (
+            <DeedColumns survey={survey} columns={2} focusId={focusedDeed} />
+          ) : null}
+          {view === "deeds-3" ? (
+            <DeedColumns survey={survey} columns={3} focusId={focusedDeed} />
+          ) : null}
+          {view === "deeds-4" ? (
+            <DeedColumns survey={survey} columns={4} focusId={focusedDeed} />
+          ) : null}
+          {view === "tree" ? (
+            <TreeView survey={survey} focusId={focusedDeed} />
+          ) : null}
           {view === "graph" ? <GraphView survey={survey} /> : null}
           {view === "ladder" ? <LadderView survey={survey} /> : null}
-          {view === "kanban" ? <KanbanView survey={survey} /> : null}
-          {view === "focus" ? <FocusView survey={survey} queue={queue} /> : null}
+          {view === "kanban" ? (
+            <KanbanView survey={survey} focusId={focusedDeed} />
+          ) : null}
+          {view === "focus" ? (
+            <FocusView survey={survey} queue={queue} focusId={focusedDeed} />
+          ) : null}
 
           <p className="px-1 text-[11px] text-muted-foreground">
             A deed is done when the notes say it is: there is no progress file and

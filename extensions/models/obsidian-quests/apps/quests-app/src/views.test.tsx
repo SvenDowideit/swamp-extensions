@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 mock.module("@swamp-club/ui", () => import("./test-ui-shim.tsx"));
 
 const {
-  DeedFocus, HeaderStrip, PathPanel, PathGrid, TreeView, LadderView, KanbanView,
+  HeaderStrip, PathPanel, PathGrid, TreeView, LadderView, KanbanView,
   FocusView, GraphView, DeedBox, DeedLine,
 } = await import("./layouts.tsx");
 const { ViewSwitcher } = await import("./switcher.tsx");
@@ -195,26 +195,48 @@ describe("every layout renders", () => {
 
   test("documentation is attached to the feature chip, not its own line", () => {
     const html = renderToStaticMarkup(
-      <DeedFocus survey={survey} id="d1" onClose={() => {}} />,
+      <PathPanel survey={survey} path={survey.paths[0]} focusId="d1" />,
     );
-    expect(html).toContain('href="https://obsidian.md/help/properties"');
     expect(html).toContain("Documentation for frontmatter");
     expect(html).not.toContain("Documentation →");
+    // the chip itself carries the href
+    expect(html).toContain('href="https://obsidian.md/help/properties"');
   });
 
-  test("opening a deed shows it with its path context, and a way back", () => {
-    const html = renderToStaticMarkup(
-      <DeedFocus survey={survey} id="d1" onClose={() => {}} />,
+  test("a focused deed opens in place, inside its own path", () => {
+    const closed = renderToStaticMarkup(
+      <PathPanel survey={survey} path={survey.paths[1]} defaultOpen={false} />,
     );
-    expect(html).toContain("Give ten notes a type");
-    expect(html).toContain("Path 1 · Properties · 1/2");
-    expect(html).toContain("About Properties:");
-    expect(html).toContain("Close");
-    // A missing id is a message, not a crash.
-    const missing = renderToStaticMarkup(
-      <DeedFocus survey={survey} id="nope" onClose={() => {}} />,
+    // collapsed: no deed rows at all
+    expect(closed).not.toContain("Evidence");
+
+    const focused = renderToStaticMarkup(
+      <PathPanel
+        survey={survey}
+        path={survey.paths[1]}
+        defaultOpen={false}
+        focusId="d2"
+      />,
     );
-    expect(missing).toContain("Deed not found");
+    // The path opens because the deed lives in it, the deed opens itself, and
+    // the row carries the id the app scrolls to. No separate panel is rendered.
+    expect(focused).toContain('id="deed-d2"');
+    // the row is open (aria-expanded) and highlighted, and its detail is there
+    expect(focused).toContain('aria-expanded="true"');
+    expect(focused).toContain("bg-primary/5");
+    expect(focused).toContain("A property is a YAML key");
+    expect(focused).toContain(">hide<");
+  });
+
+  test("a focused deed opens in the box grid and the kanban too", () => {
+    const grid = renderToStaticMarkup(
+      <PathGrid survey={survey} path={survey.paths[1]} columns={2} focusId="d2" />,
+    );
+    expect(grid).toContain('id="deed-d2"');
+    const kanban = renderToStaticMarkup(
+      <KanbanView survey={survey} focusId="d2" />,
+    );
+    expect(kanban).toContain('id="deed-d2"');
   });
 
   test("the switcher lists every view and marks the current one", () => {

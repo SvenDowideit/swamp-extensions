@@ -1776,3 +1776,69 @@ tests:
           systemctl --user stop caddy-nsretry 2>/dev/null || true
           swamp model delete e2e-nsretry --yes --force || true
         expect: { exitCode: 0 }
+
+  - name: forwards-a-held-login-to-the-upstream
+    confirms: >
+      ensureDnsProxy/addRoute take requestHeaders (header_up) and the
+      authUser/authPassword shorthand, and the route that reaches the LIVE Caddy
+      config carries them as reverse_proxy headers.request.set. That is how the
+      proxy holds a login the browser never sees (The Last Shelf's app password,
+      for one). A route declared without headers gets no headers object, and a
+      half-configured login is refused instead of silently sending nothing.
+    cannot: >
+      must not drop the headers between the model and the applied config, must
+      not apply a login with only one of authUser/authPassword, and must not add
+      a headers object to a route that declared none.
+    documents: README.md#examples
+    steps:
+      - name: declare-a-route-that-holds-a-login
+        run: >
+          swamp model method run e2e-caddy ensureDnsProxy
+          --input hostname=auth.example.com --input upstream=127.0.0.1:8080
+          --input authUser=appuser --input authPassword=e2e-app-password
+        expect:
+          exitCode: 0
+          outputNotContains: ["panic"]
+      - name: live-config-carries-the-basic-header
+        run: |
+          curl -s http://localhost:2019/config/ | jq -c \
+            '[.. | objects | select(.handler=="reverse_proxy") | .headers.request.set.Authorization]'
+        expect:
+          stdoutContains: ["Basic ", "["]
+      - name: half-a-login-is-refused
+        run: >
+          swamp model method run e2e-caddy ensureDnsProxy
+          --input hostname=half.example.com --input upstream=127.0.0.1:8080
+          --input authUser=appuser
+        continueOnFailure: true
+        expect:
+          exitCode: 1
+          outputContains: ["go together"]
+      - name: a-route-declared-without-headers-gets-none
+        run: >
+          swamp model method run e2e-caddy ensureDnsProxy
+          --input hostname=plain.example.com --input upstream=127.0.0.1:8081
+        expect:
+          exitCode: 0
+          outputNotContains: ["panic"]
+      - name: exactly-one-route-carries-headers
+        run: |
+          curl -s http://localhost:2019/config/ | jq -r \
+            '[.. | objects | select(.handler=="reverse_proxy") | select(.headers != null)] | length'
+        expect:
+          stdoutContains: ["1"]
+          stdoutNotContains: ["2"]
+      - name: audit-the-models
+        # The documented read-only audit: every caddy model grouped by the Caddy
+        # it manages, with desired-vs-actual drift.
+        run: swamp model method run e2e-caddy audit --json
+        expect:
+          exitCode: 0
+          stdoutNotContains: ["panic"]
+      - name: cleanup
+        run: |
+          swamp model method run e2e-caddy removeProxyService --input serviceName=auth 2>/dev/null || true
+          swamp model method run e2e-caddy addRoute --input hostname=x.example.com --input kind=proxy --input upstream=127.0.0.1:8081 --input requestHeaders='{"X-Probe":"1"}' 2>/dev/null || true
+          swamp model delete x.example.com --yes --force 2>/dev/null || true
+        continueOnFailure: true
+        expect: { exitCode: 0 }

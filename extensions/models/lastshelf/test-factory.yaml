@@ -1,0 +1,341 @@
+# Acceptance tests for @svendowideit/lastshelf — the app + qBittorrent stack,
+# the login the reverse proxy holds, and the data partition it must respect.
+#
+# One privileged harness runs everything:
+#   - a Docker engine *inside* the harness (`docker-rootful` grant), never the
+#     dev host's daemon, so the compose project the model drives is sandboxed
+#   - Caddy is installed and run as a systemd user service on :80 with
+#     autoHttps=off (no ACME, no DNS provider), so a route can be proved live
+#     with `curl -H 'Host: …'` and no certificate authority
+#
+# The tests are one ordered narrative: install on a blank host, prove a second
+# run changes nothing, prove the proxy supplies the app's login (the app answers
+# 200 to a request that carries no credentials, which can only happen if Caddy
+# added the header), prove qBittorrent's door opens the same way, then tear the
+# stack down and prove the data directory is what gets deleted.
+#
+# Run it on a systemd host:
+#   swamp model @svendowideit/test-factory method run test tf \
+#     --input manifest=extensions/models/lastshelf/manifest.yaml \
+#     --input scenario=ubuntu-systemd-standalone
+#
+# Network access: the swamp release download, https://caddyserver.com (Caddy),
+# and the two container images (git.thelastshelf.org, lscr.io).
+
+networks: {}
+
+harness: {}
+
+# `resolve` reads the @svendowideit/caddy model, so register the local working
+# copy: the harness copies it in and the model type resolves.
+extensions:
+  caddy: extensions/models/caddy
+
+# A Docker engine inside the harness (the privileged systemd scenario provides
+# the namespace dockerd needs). The dev host's daemon is never used.
+grants:
+  - guest: harness
+    profile: docker-rootful
+
+# Boundary negative control: the app's own UI must never leave loopback, so the
+# only door is Caddy inside the sandbox. Paired with the positive test
+# `proxy-holds-the-login` below.
+isolation:
+  - name: app-ui-stays-on-loopback
+    confirms: >
+      The stack publishes the app's web UI on 127.0.0.1 only, and the harness
+      container publishes no port to the dev host, so nothing but the proxy can
+      reach the app.
+    cannot: >
+      must not bind the app's UI on 0.0.0.0 inside the sandbox, and must not
+      publish a sandbox port to the host.
+    documents: README.md#what-it-does
+    absentOnHost: []
+    noPublishedPorts: ["harness"]
+
+tests:
+  - name: installs-from-nothing
+    confirms: >
+      On a host with no stack, `install` creates the data directories, renders
+      docker-compose.yml and a 0600 .env, generates the app password into the
+      vault, starts both services, and leaves the app answering on loopback with
+      that password.
+    cannot: >
+      must not leave either service down, must not write .env world-readable,
+      must not place the app's state outside dataRoot, and must not print the
+      generated password.
+    documents: README.md#examples
+    steps:
+      - name: docker-is-available-in-the-harness
+        run: docker version --format '{{.Server.Version}}'
+        expect:
+          stdoutContains: ["."]
+      - name: prepare-the-nested-docker-engine
+        # Nested dockerd cannot use overlayfs on this host's filesystem (the
+        # mount fails with EINVAL), so the sandbox engine runs the vfs driver:
+        # slower, but it works anywhere and keeps the pull small. A real host
+        # keeps its default driver — this is a property of the sandbox, not of
+        # the extension.
+        run: |
+          set -e
+          if ! docker info --format '{{.Driver}}' 2>/dev/null | grep -qx 'vfs'; then
+            pkill -x dockerd 2>/dev/null || true
+            sleep 2
+            mkdir -p /etc/docker
+            printf '{"storage-driver":"vfs"}\n' > /etc/docker/daemon.json
+            rm -rf /var/lib/docker
+            (setsid dockerd </dev/null >/var/log/dockerd.log 2>&1 &)
+            i=0
+            while ! docker info >/dev/null 2>&1 && [ "${i}" -lt 60 ]; do
+              i=$((i+1)); sleep 1
+            done
+          fi
+          docker info --format '{{.Driver}}'
+        expect:
+          stdoutContains: ["vfs"]
+        timeoutSeconds: 300
+      - name: ensure-the-compose-plugin
+        # The model drives a compose project, so the plugin is a hard dependency
+        # (and a separate package on every distro). Install it the way a real
+        # host does, then prove it answers.
+        run: |
+          if ! docker compose version >/dev/null 2>&1; then
+            apt-get update -qq >/dev/null 2>&1 || true
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+              docker-compose-v2 >/dev/null 2>&1 \
+              || DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+                 docker-compose-plugin >/dev/null 2>&1 || true
+          fi
+          docker compose version
+        expect:
+          stdoutContains: ["Compose version"]
+        timeoutSeconds: 600
+      - name: create-model
+        run: |
+          swamp model create @svendowideit/lastshelf lastshelf \
+            --global-arg dataRoot=/srv/lastshelf \
+            --global-arg vaultName=e2e-vault
+        expect:
+          exitCode: 0
+          outputNotContains: ["panic"]
+      - name: install
+        run: swamp model method run lastshelf install --json
+        expect:
+          exitCode: 0
+          stdoutContains: ['"composeApplied": true', '"reachable": true']
+          stdoutNotContains: ["panic"]
+        timeoutSeconds: 900
+      - name: data-layout-and-permissions
+        run: |
+          set -e
+          test -d /srv/lastshelf/data
+          test -d /srv/lastshelf/downloads
+          test -d /srv/lastshelf/qbittorrent
+          stat -c %a /srv/lastshelf/.env
+        expect:
+          stdoutContains: ["600"]
+      - name: app-ui-is-published-on-loopback-only
+        # The app's own door is loopback: there is no 0.0.0.0 binding for it, so
+        # the only way in is the proxy (proved by proxy-holds-the-login).
+        run: |
+          set -e
+          docker compose -f /srv/lastshelf/docker-compose.yml \
+            ps --format '{{.Ports}}' | tr ',' '\n' | grep 8765
+        expect:
+          stdoutContains: ["127.0.0.1:"]
+          stdoutNotContains: ["0.0.0.0:"]
+      - name: both-services-running
+        run: |
+          docker compose -f /srv/lastshelf/docker-compose.yml \
+            ps --format '{{.Service}} {{.State}}'
+        expect:
+          stdoutContains: ["lastshelf running", "qbittorrent running"]
+      - name: app-answers-on-loopback-with-the-vaulted-password
+        run: |
+          set -e
+          pw=$(swamp vault read-secret e2e-vault LASTSHELF_PASSWORD --json \
+            | jq -r .value)
+          port=$(swamp data query 'modelName == "lastshelf" && name == "install"' \
+            --select content --json | jq -r '.results[0].appPort')
+          curl -s -u "lastshelf:${pw}" -o /dev/null -w '%{http_code}' \
+            "http://127.0.0.1:${port}/"
+        expect:
+          stdoutContains: ["200"]
+          stdoutNotContains: ["401"]
+
+  - name: second-run-restarts-nothing
+    confirms: >
+      `install` is install-or-update: on an unchanged host it rewrites no file,
+      recreates no container, and reports the stack as it found it.
+    cannot: >
+      must not recreate either container, must not rewrite .env or
+      docker-compose.yml, and must not generate a second password.
+    documents: README.md#what-it-does
+    steps:
+      - name: install-again
+        run: swamp model method run lastshelf install --json
+        expect:
+          exitCode: 0
+          stdoutContains: [
+            '"composeApplied": false',
+            '"filesWritten": []',
+            '"passwordSource": "vault"',
+          ]
+          stdoutNotContains: ["panic"]
+        timeoutSeconds: 900
+
+  - name: change-a-setting-and-converge
+    confirms: >
+      The documented way to change behaviour is a global argument on the one
+      model plus a re-run: `model edit` changes the torrent peer port, and the
+      next `install` rewrites the compose file, recreates the app container and
+      publishes the new port — still answering afterwards. The app's password
+      stays readable with the documented `vault read-secret` command.
+    cannot: >
+      must not ignore the edited argument, must not lose the stack, and must not
+      change the generated password when a setting changes.
+    documents: README.md#configuration
+    steps:
+      - name: edit-the-peer-port
+        # `model edit` takes the definition on stdin (there is no --global-arg
+        # flag), which is why the docs show this pipeline.
+        run: |
+          swamp model get lastshelf --json \
+            | jq --arg v '16891' \
+                '{name, version, tags, globalArguments}
+                 | .globalArguments.peerPort = $v' \
+            | swamp model edit lastshelf --json
+        expect:
+          exitCode: 0
+          outputNotContains: ["panic"]
+      - name: install-converges
+        run: swamp model method run lastshelf install --json
+        expect:
+          exitCode: 0
+          stdoutContains: [
+            '"composeApplied": true',
+            '"passwordSource": "vault"',
+          ]
+        timeoutSeconds: 900
+      - name: new-peer-port-is-published
+        run: |
+          docker compose -f /srv/lastshelf/docker-compose.yml \
+            ps --format '{{.Ports}}'
+        expect:
+          stdoutContains: ["16891"]
+      - name: password-is-still-the-vaulted-one
+        run: swamp vault read-secret e2e-vault LASTSHELF_PASSWORD --json
+        expect:
+          exitCode: 0
+          stdoutMatches: ["\"value\": \"[A-Za-z0-9]{24}\""]
+          stdoutNotContains: ["panic"]
+
+  - name: proxy-holds-the-login
+    confirms: >
+      With a Caddy route in place, a request that carries no credentials at all
+      gets the app through the proxy: Caddy supplies the app's Basic login, so
+      the browser is never asked for it. qBittorrent's own door opens the same
+      way because install seeded its config to trust the local proxy.
+    cannot: >
+      must not answer 401 to an unauthenticated request (that would mean the
+      proxy added no header), must not serve qBittorrent's login page from its
+      API endpoint, and must not leave the workflow reporting success without a
+      route.
+    documents: README.md#what-it-does
+    steps:
+      - name: create-caddy-model
+        run: |
+          swamp model create @svendowideit/caddy caddy \
+            --global-arg autoHttps=off \
+            --global-arg 'listenAddrs:json=[":80"]' \
+            --global-arg baseDomain=example.com \
+            --global-arg autoRouteTls=false \
+            --global-arg autoRouteDns=false \
+            --global-arg 'dnsRecords:json=[{"name":"e2e.example.com","type":"A","value":["192.0.2.10"]}]'
+        expect:
+          exitCode: 0
+          outputNotContains: ["panic"]
+      - name: install-caddy
+        run: >
+          swamp model method run caddy installCaddy
+          --input setCapabilities=false --input configureStatusPage=false
+        expect:
+          exitCode: 0
+          outputNotContains: ["panic"]
+        timeoutSeconds: 600
+      - name: start-caddy
+        run: |
+          swamp model method run caddy createService
+          swamp model method run caddy startService
+        expect:
+          exitCode: 0
+          outputNotContains: ["is not active", "panic"]
+      - name: run-the-install-workflow
+        run: swamp workflow run @svendowideit/lastshelf-install --json
+        expect:
+          exitCode: 0
+          stdoutContains: ['"status": "succeeded"']
+          stdoutNotContains: ["panic"]
+        timeoutSeconds: 1200
+      - name: app-answers-through-caddy-with-no-credentials
+        run: |
+          curl -s -o /dev/null -w '%{http_code}' \
+            -H 'Host: lastshelf.e2e.example.com' http://127.0.0.1/
+        expect:
+          stdoutContains: ["200"]
+          stdoutNotContains: ["401"]
+      - name: qbittorrent-api-answers-through-caddy-with-no-credentials
+        run: |
+          curl -s -H 'Host: qtorrent.e2e.example.com' \
+            http://127.0.0.1/api/v2/app/version
+        expect:
+          stdoutMatches: ["^v[0-9]"]
+          stdoutNotContains: ["Forbidden", "Unauthorized"]
+
+  - name: operates-and-tears-down
+    confirms: >
+      `status`, `logs` and `guidance` read the running stack back,
+      `stop` stops it without touching data, and `remove --input purgeData=true`
+      deletes the containers and the whole dataRoot.
+    cannot: >
+      must not leave a container running after `stop --input remove=true`, must
+      not delete the library on a plain `stop`, and must leave no dataRoot after
+      a purge.
+    documents: README.md#examples
+    steps:
+      - name: status
+        run: swamp model method run lastshelf status --input measureDisk=true --json
+        expect:
+          exitCode: 0
+          stdoutContains: ['"running": true', '"reachable": true']
+      - name: logs
+        run: swamp model method run lastshelf logs --input service=lastshelf --input lines=20
+        expect:
+          exitCode: 0
+          outputNotContains: ["panic"]
+      - name: guidance
+        run: swamp model method run lastshelf guidance --json
+        expect:
+          exitCode: 0
+          stdoutContains: ["lastshelf.e2e.example.com", "qtorrent.e2e.example.com"]
+      - name: resolve
+        run: swamp model method run lastshelf resolve --json
+        expect:
+          exitCode: 0
+          stdoutContains: ['"caddyModel": "caddy"']
+      - name: stop-keeps-the-library
+        run: |
+          swamp model method run lastshelf stop --input remove=true
+          test -d /srv/lastshelf/downloads
+        expect:
+          exitCode: 0
+      - name: containers-are-gone-after-stop
+        run: docker ps --format '{{.Names}}' | grep lastshelf || true
+        expect:
+          stdoutNotContains: ["lastshelf-lastshelf-lastshelf-1"]
+      - name: remove-purges-the-data-root
+        run: |
+          swamp model method run lastshelf remove --input purgeData=true
+          test ! -e /srv/lastshelf
+        expect:
+          exitCode: 0

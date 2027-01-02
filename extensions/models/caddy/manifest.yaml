@@ -1,6 +1,6 @@
 manifestVersion: 1
 name: "@svendowideit/caddy"
-version: "2026.11.27.1"
+version: "2027.01.01.1"
 description: >
   Caddy reverse-proxy and service management for a Linux host with systemd.
 
@@ -43,6 +43,12 @@ description: >
     config if the merged config is rejected. Invalid model contributions are
     validated, rejected by name, logged, and excluded from the merge; valid
     peers still apply.
+
+    A route can also carry headers to its upstream (`requestHeaders`, plus the
+    `authUser`/`authPassword` shorthand for an HTTP Basic login): that is how a
+    proxy holds a credential the browser never sees, so an app that insists on
+    a login — The Last Shelf's LASTSHELF_PASSWORD, for one — opens straight from
+    the hostname.
 
   INSTALL
 
@@ -102,6 +108,20 @@ description: >
       swamp model method run my-caddy addRoute \
         --input hostname=foo.example.com --input kind=proxy \
         --input upstream=127.0.0.1:8080
+
+      # A route that carries a header upstream — the way a proxy holds a login
+      # the browser cannot supply. authUser/authPassword build the HTTP Basic
+      # header; requestHeaders adds any other (header_up). Applies to
+      # ensureDnsProxy and addRoute. Keep the credential in a vault and pass it
+      # as an expression, as a workflow step does:
+      #
+      #   inputs:
+      #     hostname: books.example.com
+      #     upstream: 127.0.0.1:8766
+      #     authUser: appuser
+      #     authPassword: ${{ vault.get("my-vault", "APP_PASSWORD") }}
+      #
+      # (`swamp vault put my-vault APP_PASSWORD` stores it once.)
 
       # The same call for a static directory. No caddy command or config edit
       # is needed, and none should ever be used.

@@ -76,6 +76,7 @@ import {
   privilegedBindError,
   processStateText,
   providerConfigFromEnvKeys,
+  proxyRequestHeaders,
   reconcileProxyServices,
   removeRouteFromConfig,
   removeStatusPageRoute,
@@ -571,6 +572,87 @@ Deno.test("buildProxyHandle returns a plain proxy when rootPath is empty", () =>
   const handle = buildProxyHandle({ dial: "127.0.0.1:9090", https: false });
   assertEquals(handle.length, 1);
   assertEquals(handle[0].handler, "reverse_proxy");
+});
+
+Deno.test("buildProxyHandle forwards request headers upstream (header_up)", () => {
+  const handle = buildProxyHandle(
+    { dial: "127.0.0.1:9090", https: false },
+    "",
+    { Authorization: "Basic abc123", "X-Proxy": "yes" },
+  );
+  assertEquals(handle.length, 1);
+  const proxy = handle[0] as Record<string, unknown>;
+  assertEquals(proxy.handler, "reverse_proxy");
+  assertEquals(proxy.headers, {
+    request: {
+      set: { Authorization: ["Basic abc123"], "X-Proxy": ["yes"] },
+    },
+  });
+});
+
+Deno.test("buildProxyHandle omits the headers object when there are none", () => {
+  const plain = buildProxyHandle({ dial: "127.0.0.1:9090", https: false });
+  assertEquals(plain[0].headers, undefined);
+  const blank = buildProxyHandle({ dial: "127.0.0.1:9090", https: false }, "", {
+    "": "ignored",
+    "X-Empty": "",
+  });
+  assertEquals(blank[0].headers, undefined);
+});
+
+Deno.test("buildProxyHandle keeps request headers inside a rootPath subroute", () => {
+  const handle = buildProxyHandle(
+    { dial: "127.0.0.1:9090", https: false },
+    "/dashboard",
+    { Authorization: "Basic abc123" },
+  );
+  const sub = handle[0].routes as Array<Record<string, unknown>>;
+  const proxy = (sub[1].handle as Array<Record<string, unknown>>)[0];
+  assertEquals(proxy.headers, {
+    request: { set: { Authorization: ["Basic abc123"] } },
+  });
+});
+
+Deno.test("proxyRequestHeaders turns authUser/authPassword into a Basic header", () => {
+  assertEquals(
+    proxyRequestHeaders({ authUser: "lastshelf", authPassword: "pw" }),
+    {
+      Authorization: `Basic ${btoa("lastshelf:pw")}`,
+    },
+  );
+  assertEquals(proxyRequestHeaders({}), {});
+  // Half a login looks configured and fails every request: refuse it.
+  let threw = false;
+  try {
+    proxyRequestHeaders({ authUser: "lastshelf" });
+  } catch (err) {
+    threw = true;
+    assertStringIncludes(String(err), "go together");
+  }
+  assertEquals(threw, true);
+});
+
+Deno.test("proxyRequestHeaders merges literal headers and lets Basic win", () => {
+  const headers = proxyRequestHeaders({
+    requestHeaders: { "X-Proxy": "1", Authorization: "Basic stale" },
+    authUser: "u",
+    authPassword: "p",
+  });
+  assertEquals(headers["X-Proxy"], "1");
+  assertEquals(headers.Authorization, `Basic ${btoa("u:p")}`);
+});
+
+Deno.test("buildRoute passes request headers through", () => {
+  const route = buildRoute(
+    "app.example.com",
+    { dial: "127.0.0.1:8080", https: false },
+    "",
+    { Authorization: "Basic abc123" },
+  );
+  const handle = route.handle as Array<Record<string, unknown>>;
+  assertEquals(handle[0].headers, {
+    request: { set: { Authorization: ["Basic abc123"] } },
+  });
 });
 
 Deno.test("addRouteToConfig adds a route and detects conflicts", () => {

@@ -234,6 +234,31 @@ swamp model method run my-caddy ensureDnsProxy \
   --input hostname=foo.example.com --input upstream=127.0.0.1:8080
 ```
 
+A route can carry headers to its upstream — `reverse_proxy`'s `header_up`. That
+is how the proxy holds a login the browser cannot supply: give it
+`authUser`/`authPassword` and Caddy sends `Authorization: Basic …` on every
+forwarded request, so the app opens without a prompt. `requestHeaders` does the
+same for any other header. The header is part of the route in this model's
+desired state, so a reconcile keeps it.
+
+```sh
+# The app insists on a login; the browser never sees it. The credential stays
+# in the vault and is passed as an expression, exactly as a workflow step does:
+#
+#   inputs:
+#     hostname: books.example.com
+#     upstream: 127.0.0.1:8766
+#     authUser: appuser
+#     authPassword: ${{ vault.get("my-vault", "APP_PASSWORD") }}
+#
+# (store it once with `swamp vault put my-vault APP_PASSWORD`).
+
+# Any other header, on the same route kind.
+swamp model method run my-caddy ensureDnsProxy \
+  --input hostname=api.example.com --input upstream=127.0.0.1:9000 \
+  --input 'requestHeaders:json={"X-Forwarded-Proto":"https"}'
+```
+
 Compiling in extra Caddy modules (the teapot handler, one of several packages):
 
 ```sh

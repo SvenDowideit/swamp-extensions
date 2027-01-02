@@ -432,6 +432,16 @@ const AddRouteArgsSchema = z.object({
   rootPath: z.string().default("").describe(
     "For kind=proxy: rewrite only '/' to this sub-path (e.g. /dashboard)",
   ),
+  requestHeaders: z.record(z.string(), z.string()).default({}).describe(
+    "For kind=proxy: headers Caddy adds to every upstream request (header_up)",
+  ),
+  authUser: z.string().default("").describe(
+    "For kind=proxy: HTTP Basic user Caddy sends to the upstream, so the " +
+      "browser is never asked for it",
+  ),
+  authPassword: z.string().default("").meta({ sensitive: true }).describe(
+    "For kind=proxy: the Basic password paired with authUser",
+  ),
 });
 
 const AddDnsRecordArgsSchema = z.object({
@@ -720,6 +730,22 @@ const EnsureDnsProxyArgsSchema = z.object({
     "Serve an app that lives under this sub-path (e.g. '/dashboard') at the " +
       "hostname root: only the exact path '/' is rewritten to it; every other " +
       "path passes through unchanged. Empty proxies the root as-is.",
+  ),
+  requestHeaders: z.record(z.string(), z.string()).default({}).describe(
+    "Headers Caddy adds to every request it sends to the upstream " +
+      "(reverse_proxy header_up). Use it when an app insists on a header its " +
+      "own browser-facing door cannot supply, e.g. a login the proxy holds",
+  ),
+  authUser: z.string().default("").describe(
+    "Shorthand for an HTTP Basic Authorization header: the user name. Set with " +
+      "authPassword and Caddy sends `Authorization: Basic <base64(user:pass)>` " +
+      "to the upstream, so the browser is not asked for it",
+  ),
+  authPassword: z.string().default("").meta({ sensitive: true }).describe(
+    "Basic-auth password sent to the upstream, paired with authUser. A " +
+      "proxy-held credential: it is stored in this model's desired state so " +
+      "reconciles keep it, so it must be one the app can be told to accept, " +
+      "not a secret a person reuses",
   ),
 });
 
@@ -1072,6 +1098,8 @@ const DesiredRouteSchema = z.object({
       "while every other path (assets, API) passes through unchanged. Empty " +
       "proxies the host root as-is.",
   ),
+  /** Headers added to every request forwarded upstream (`header_up`). */
+  requestHeaders: z.record(z.string(), z.string()).default({}),
 });
 
 const DesiredTlsSchema = z.object({
@@ -2175,6 +2203,12 @@ export interface DesiredRoute {
    * through. Empty proxies the host root as-is.
    */
   rootPath?: string;
+  /**
+   * Headers Caddy adds to every request it forwards to the upstream
+   * (`reverse_proxy` `header_up`). This is how a proxy holds a login the
+   * browser cannot supply: `{ Authorization: "Basic ..." }`.
+   */
+  requestHeaders?: Record<string, string>;
 }
 
 /** One model's desired TLS automation. */
@@ -3086,7 +3120,11 @@ export function buildReconciledConfig(
       built.push({
         "@id": id,
         match: [{ host: [r.hostname] }],
-        handle: buildProxyHandle(upstream, r.rootPath ?? ""),
+        handle: buildProxyHandle(
+          upstream,
+          r.rootPath ?? "",
+          r.requestHeaders ?? {},
+        ),
         terminal: true,
       });
     }
@@ -3313,12 +3351,23 @@ export function diffRoutes(
 export function buildProxyHandle(
   upstream: { dial: string; https: boolean },
   rootPath = "",
+  requestHeaders: Record<string, string> = {},
 ): Record<string, unknown>[] {
   const proxyHandler: Record<string, unknown> = {
     handler: "reverse_proxy",
     upstreams: [{ dial: upstream.dial }],
   };
   if (upstream.https) proxyHandler.transport = { protocol: "http", tls: {} };
+  // `header_up Name Value` in Caddyfile terms. Set (not add) so a header the
+  // browser sent cannot reach an upstream that is meant to see ours instead.
+  const setHeaders: Record<string, string[]> = {};
+  for (const [name, value] of Object.entries(requestHeaders ?? {})) {
+    if (!name.trim() || !value) continue;
+    setHeaders[name.trim()] = [value];
+  }
+  if (Object.keys(setHeaders).length > 0) {
+    proxyHandler.headers = { request: { set: setHeaders } };
+  }
   if (!rootPath) return [proxyHandler];
   return [{
     handler: "subroute",
@@ -3332,15 +3381,49 @@ export function buildProxyHandle(
   }];
 }
 
+/**
+ * The headers Caddy forwards upstream for a proxy route: the caller's
+ * `requestHeaders`, plus the `Authorization` header implied by
+ * `authUser`/`authPassword`. A proxy-held login keeps an app that insists on
+ * HTTP Basic usable from a browser that never sees the credentials.
+ */
+export function proxyRequestHeaders(args: {
+  requestHeaders?: Record<string, string>;
+  authUser?: string;
+  authPassword?: string;
+}): Record<string, string> {
+  const headers: Record<string, string> = {};
+  for (const [name, value] of Object.entries(args.requestHeaders ?? {})) {
+    if (name.trim() && value) headers[name.trim()] = value;
+  }
+  const user = (args.authUser ?? "").trim();
+  const password = args.authPassword ?? "";
+  if (Boolean(user) !== Boolean(password)) {
+    throw new Error(
+      "authUser and authPassword go together: set both to have Caddy send a " +
+        "Basic credential upstream, or neither. A login with only one half " +
+        "would look configured and fail every request",
+    );
+  }
+  if (user && password) {
+    const bytes = new TextEncoder().encode(`${user}:${password}`);
+    let binary = "";
+    for (const byte of bytes) binary += String.fromCharCode(byte);
+    headers.Authorization = `Basic ${btoa(binary)}`;
+  }
+  return headers;
+}
+
 /** Build a Caddy reverse-proxy route for a hostname + upstream. */
 export function buildRoute(
   hostname: string,
   upstream: { dial: string; https: boolean },
   rootPath = "",
+  requestHeaders: Record<string, string> = {},
 ): CaddyRoute {
   return {
     match: [{ host: [hostname] }],
-    handle: buildProxyHandle(upstream, rootPath),
+    handle: buildProxyHandle(upstream, rootPath, requestHeaders),
     terminal: true,
   };
 }
@@ -6319,7 +6402,7 @@ type CheckContext = {
 /** Model definition for the Caddy reverse-proxy and service manager. */
 export const model = {
   type: "@svendowideit/caddy",
-  version: "2026.11.27.1",
+  version: "2027.01.01.1",
   reports: ["@svendowideit/caddy-status"],
   globalArguments: GlobalArgsSchema,
   checks: {
@@ -6910,6 +6993,19 @@ export const model = {
         "model's globalArguments, because applyDnsRecords applies only what " +
         "is already declared there. Adds a dnsHost resource. Schema is " +
         "additive — existing models upgrade with no changes.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2027.01.01.1",
+      description:
+        "Proxy routes can carry request headers: ensureDnsProxy/addRoute take " +
+        "requestHeaders (rendered as reverse_proxy header_up) and the " +
+        "authUser/authPassword shorthand that builds an HTTP Basic header " +
+        "Caddy sends upstream. That lets the proxy hold a login an app insists " +
+        "on (e.g. The Last Shelf's LASTSHELF_PASSWORD) so the browser is never " +
+        "asked for it. Purely additive: routes without headers render exactly " +
+        "as before, and the header is stored in this model's desired state so " +
+        "a reconcile keeps it.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],
@@ -8890,6 +8986,7 @@ export const model = {
         const g = context.globalArgs;
         const upstream = parseUpstream(args.upstream);
 
+        const requestHeaders = proxyRequestHeaders(args);
         const own = await loadOwnDesired(context, g);
         upsertRoute(own, {
           hostname: args.hostname,
@@ -8898,6 +8995,7 @@ export const model = {
           root: "",
           browse: false,
           rootPath: args.rootPath,
+          requestHeaders,
         });
         const { summary } = await saveAndReconcile(context, g, own);
 
@@ -9090,6 +9188,9 @@ export const model = {
             hostname: args.hostname,
             upstream: args.upstream,
             rootPath: args.rootPath,
+            requestHeaders: args.requestHeaders,
+            authUser: args.authUser,
+            authPassword: args.authPassword,
           }, context);
         }
         if (!args.root) {

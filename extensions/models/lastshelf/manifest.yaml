@@ -1,0 +1,143 @@
+manifestVersion: 1
+name: "@svendowideit/lastshelf"
+version: "2027.01.01.5"
+description: >
+  The Last Shelf — the app that downloads books and keeps them alive with the
+  disk you lend — installed, kept current, and served on two hostnames by Caddy.
+
+  WHAT IT DOES
+
+    Installs The Last Shelf (https://thelastshelf.org) and the qBittorrent it
+    downloads through as one compose project whose app state, book library and
+    qBittorrent config all live on the data partition you name, then hands both
+    web UIs to @svendowideit/caddy to serve on TLS. Prefer it over `curl`-ing the
+    vendor's two files and editing `.env`: this is one command that is also the
+    upgrade path, it picks its own loopback ports (so a host where 8765 is taken
+    needs no input at all), it generates the app password into a vault instead of
+    asking you to invent one, and it never writes a Caddyfile — it asks the caddy
+    model for `lastshelf.<host>.<domain>` and `qtorrent.<host>.<domain>`, which
+    get their TLS subjects and A records derived from the routes. The app
+    insists on an HTTP Basic login and qBittorrent's WebUI on its own: both are
+    handled for you, the app's by Caddy sending the credential upstream and
+    qBittorrent's by trusting the local proxy, so opening either hostname opens
+    the app.
+
+  INSTALL
+
+      swamp extension pull @svendowideit/lastshelf
+
+  DEPENDENCIES
+
+    Docker (or Podman) with the compose v2 plugin, on the host the workflow
+    runs on, and `@svendowideit/caddy` for the TLS routes — pulled as a
+    dependency; without a caddy model the app still installs and runs on
+    loopback, and `guidance` says how to add one.
+
+    Nothing else is needed up front: the app password is generated on first
+    install and stored in the `lastshelf` vault, created on demand. Only if you
+    want to pre-seed it yourself does the vault matter:
+
+      swamp vault put lastshelf QBIT_PASSWORD
+      swamp vault put lastshelf LASTSHELF_SERVER_KEY
+
+  RUN
+
+      # Install on a fresh host, or update an existing one: pull the images,
+      # recreate only what changed, re-declare both routes, and verify both web
+      # UIs answer. Safe to run any time, and the same command forever.
+      swamp workflow run @svendowideit/lastshelf-install
+
+      # Read it back: both services, whether both UIs answer locally, and how
+      # much of the data partition the library now holds.
+      swamp model method run lastshelf status --input measureDisk=true
+
+      # The app's own logs, when the first catalog download looks stuck.
+      swamp model method run lastshelf logs --input service=lastshelf --input lines=200
+
+      # Only if you want the app's own credentials (the proxy already carries
+      # them, so nothing asks you for them in a browser).
+      swamp vault read-secret lastshelf LASTSHELF_PASSWORD
+
+      # Stop the stack without losing anything on the data partition, or delete
+      # the containers and the whole library when you are done with it.
+      swamp model method run lastshelf stop
+      swamp model method run lastshelf remove --input purgeData=true
+
+  CONFIGURE
+
+    Every setting is a global argument on the one model; the workflow takes no
+    configuration. `swamp model edit` reads a definition on stdin (it has no
+    --global-arg flag), so changing one value and keeping the rest is:
+
+      swamp model get lastshelf --json \
+        | jq '.globalArguments.dataRoot = "/data/lastshelf"' \
+        | swamp model edit lastshelf --json
+      swamp workflow run @svendowideit/lastshelf-install
+
+      dataRoot          Host dir holding app data, downloads and qBittorrent
+                        config                         (default /data/lastshelf)
+      bindAddress       Loopback address both UIs are published on
+                                                          (default 127.0.0.1)
+      appPort           Loopback port for the app UI; 0 picks a free port on
+                        first install and reuses it            (default 0)
+      qbitPort          Same for qBittorrent's WebUI           (default 0)
+      peerPort          Host port for torrent peers, TCP+UDP on every
+                        interface; 0 closes it              (default 6891)
+      qbitPeerPort      Same for qBittorrent's peers           (default 6881)
+      runtime           docker | podman                      (default docker)
+      image             The Last Shelf image      (default .../lastshelf:latest)
+      qbitImage         qBittorrent image   (default lscr.io/linuxserver/qbittorrent:latest)
+      projectName       Compose project; empty derives it from the model name
+      lastShelfUser     Web UI user, LASTSHELF_USER        (default lastshelf)
+      qbitUser          qBittorrent WebUI user, QBIT_USER      (default admin)
+      puid / pgid       Owner of dataRoot, and of both containers (default 1000)
+      catalogServer     LASTSHELF_SERVER  (default https://catalog.thelastshelf.org)
+      vaultName         Vault for the generated password  (default lastshelf)
+      caddyModelName    The caddy model that owns this host; empty auto-selects
+                        the single Caddy the repo defines, however many additive
+                        peer models it is split across                (default "")
+      appHostname       Override lastshelf.<host>.<domain>            (empty)
+      qbitHostname      Override qtorrent.<host>.<domain>             (empty)
+      restartPolicy     Container restart policy        (default unless-stopped)
+      healthTimeoutMs   How long install waits for the UI  (default 180000)
+      extraEnv          Extra app env vars, merged over the generated ones
+
+  WHAT IT INSTALLS
+
+    Under `dataRoot`: a generated `docker-compose.yml` and `.env` (mode 0600)
+    that this model owns, plus `data/`, `downloads/` and `qbittorrent/` — bind
+    mounted to `/data`, `/downloads` (shared by both services) and `/config`.
+    Two containers: `lastshelf` (web UI 8765, peer port 6891) and `qbittorrent`
+    (WebUI 8080, peer port 6881), both web UIs published on `bindAddress` only.
+    On the host: the vault named by `vaultName` when it did not exist, a
+    first-run `qbittorrent/qBittorrent.conf` that trusts the local proxy and
+    pins the peer port, and two Caddy routes for the derived hostnames. Nothing else — no systemd unit, no
+    Caddy config, no DNS record written by this extension.
+
+repository: https://github.com/svendowideit/swamp-extensions
+
+license: MIT
+
+paths:
+  base: manifest
+
+models:
+  - lastshelf.ts
+
+workflows:
+  - lastshelf-install.yaml
+
+dependencies:
+  - "@svendowideit/caddy"
+
+additionalFiles:
+  - README.md
+  - LICENSE.txt
+  - lastshelf_test.ts
+  - test-factory.yaml
+
+platforms:
+  - linux-x86_64
+  - linux-aarch64
+  - darwin-x86_64
+  - darwin-aarch64

@@ -1,0 +1,222 @@
+id: 802cb14d-eb77-4dd3-8ff9-f02281f71816
+name: '@svendowideit/lastshelf-install'
+description: |
+  Install or update The Last Shelf on this host, and serve it with Caddy.
+
+      swamp workflow run @svendowideit/lastshelf-install
+
+  That is the whole interface. The workflow creates the `lastshelf` model on
+  first run (with the defaults below), installs on a host that has nothing, and
+  updates on every later run: it pulls the images, recreates the containers only
+  when something actually changed, and re-declares the same two routes.
+
+  Steps, and why each one is where it is:
+
+    resolve  — finds the @svendowideit/caddy model that owns this machine and
+               derives lastshelf.<host>.<domain> and qtorrent.<host>.<domain>
+               from it. The domain is never an input: it is the A record the
+               caddy model already declares for this host (e.g. xeon.fi.gy).
+    install  — picks free loopback ports on first run and reuses the ones
+               recorded in the generated compose file after that (a host where
+               8765/8080 are taken needs no input), generates LASTSHELF_PASSWORD
+               into the vault on first install, renders docker-compose.yml and
+               .env, pulls, starts, and waits for both web UIs. All app state and
+               the book library live under dataRoot, on the data partition.
+    proxy-app / proxy-qbit
+             — two @svendowideit/caddy ensureDnsProxy calls, one per web UI. The
+               caddy model derives each hostname's TLS subject and A record from
+               the route, so nothing here writes DNS or a certificate.
+    dns      — @svendowideit/caddy applyDnsRecords writes the implied A records
+               to the provider. Allowed to fail: a host without a DNS provider
+               still gets a working install (Caddy falls back to HTTP-01).
+    status   — reads the stack back from the runtime.
+    serving  — asserts both services are running and both UIs answer, so a
+               crash-looping container is a failed run, not a success.
+    guidance — prints both URLs, the command that reveals the generated
+               password, and the exact `swamp model edit` that changes any knob.
+
+  The Caddy steps are allowed to fail, so a host with no caddy model still ends
+  with a running app on loopback; `guidance` then says what to do about it. To
+  change any setting, edit the model and re-run this workflow:
+
+      swamp model edit lastshelf --global-arg dataRoot=/data/lastshelf
+      swamp workflow run @svendowideit/lastshelf-install
+tags:
+  domain: books
+inputs:
+  properties:
+    modelName:
+      type: string
+      default: lastshelf
+      description: >-
+        The @svendowideit/lastshelf model instance to install. The workflow uses
+        that model's own global arguments; create it once with
+        `swamp model create` (or let this workflow do it with the defaults) and
+        pass a name only when you have more than one instance.
+  required: []
+jobs:
+  - name: install
+    description: Resolve the host, install or update the stack, serve it, verify it.
+    steps:
+      - name: resolve
+        description: >-
+          Find the caddy model that owns this host and derive both hostnames
+          from its baseDomain and the host's own A record. Allowed to fail: with
+          no caddy model the app is still installed on loopback.
+        task:
+          type: model_method
+          modelType: '@svendowideit/lastshelf'
+          modelName: ${{ inputs.modelName }}
+          methodName: resolve
+        dependsOn: []
+        weight: 0
+        allowFailure: true
+
+      - name: install
+        description: >-
+          Install or update: reuse or pick the loopback ports, generate the
+          password into the vault on first run, render docker-compose.yml and
+          .env, pull, start or recreate both services, and wait for both UIs.
+        task:
+          type: model_method
+          modelType: '@svendowideit/lastshelf'
+          modelName: ${{ inputs.modelName }}
+          methodName: install
+        dependsOn:
+          - step: resolve
+            condition:
+              type: completed
+        weight: 0
+        allowFailure: false
+
+      - name: proxy-app
+        description: >-
+          Declare the reverse proxy for the app's web UI on its derived hostname
+          through @svendowideit/caddy, which also makes that hostname a TLS
+          subject and an A record. The app refuses to run without a password, so
+          Caddy is given that login and sends it upstream (authUser /
+          authPassword → a Basic header the browser never sees): opening the
+          hostname just opens the app, with nothing to type.
+        task:
+          type: model_method
+          modelType: '@svendowideit/caddy'
+          modelName: ${{ data.latest(inputs.modelName, "topology").?attributes.?caddyModel.orValue("") }}
+          methodName: ensureDnsProxy
+          inputs:
+            hostname: ${{ data.latest(inputs.modelName, "topology").?attributes.?appHostname.orValue("") }}
+            upstream: ${{ data.latest(inputs.modelName, "install").attributes.appUpstream }}
+            authUser: ${{ data.latest(inputs.modelName, "install").attributes.lastShelfUser }}
+            authPassword: ${{ vault.get(data.latest(inputs.modelName, "install").attributes.vaultName, "LASTSHELF_PASSWORD") }}
+        dependsOn:
+          - step: install
+            condition:
+              type: succeeded
+        weight: 0
+        allowFailure: true
+        guard: ${{ data.latest(inputs.modelName, "topology").?attributes.?caddyModel.orValue("") == "" }}
+
+      - name: proxy-qbit
+        description: >-
+          Declare the reverse proxy for qBittorrent's WebUI, which the stack
+          publishes on loopback for exactly this purpose, on its own hostname.
+        task:
+          type: model_method
+          modelType: '@svendowideit/caddy'
+          modelName: ${{ data.latest(inputs.modelName, "topology").?attributes.?caddyModel.orValue("") }}
+          methodName: ensureDnsProxy
+          inputs:
+            hostname: ${{ data.latest(inputs.modelName, "topology").?attributes.?qbitHostname.orValue("") }}
+            upstream: ${{ data.latest(inputs.modelName, "install").attributes.qbitUpstream }}
+        dependsOn:
+          - step: install
+            condition:
+              type: succeeded
+        weight: 0
+        allowFailure: true
+        guard: ${{ data.latest(inputs.modelName, "topology").?attributes.?caddyModel.orValue("") == "" }}
+
+      - name: dns
+        description: >-
+          Write the A records the two routes implied to the configured DNS
+          provider. Allowed to fail: without a provider Caddy still issues
+          certificates over HTTP-01, so a missing provider is not a failed
+          install.
+        task:
+          type: model_method
+          modelType: '@svendowideit/caddy'
+          modelName: ${{ data.latest(inputs.modelName, "topology").?attributes.?caddyModel.orValue("") }}
+          methodName: applyDnsRecords
+          inputs: {}
+        dependsOn:
+          - step: proxy-app
+            condition:
+              type: succeeded
+          - step: proxy-qbit
+            condition:
+              type: succeeded
+        weight: 0
+        allowFailure: true
+        guard: ${{ data.latest(inputs.modelName, "topology").?attributes.?caddyModel.orValue("") == "" }}
+
+      - name: status
+        description: >-
+          Read the stack back: both services' state, whether both UIs answer,
+          and the loopback ports actually published.
+        task:
+          type: model_method
+          modelType: '@svendowideit/lastshelf'
+          modelName: ${{ inputs.modelName }}
+          methodName: status
+          inputs:
+            measureDisk: false
+        dependsOn:
+          - step: install
+            condition:
+              type: succeeded
+        weight: 0
+        allowFailure: false
+
+      - name: serving
+        description: >-
+          Assert both containers are running and both web UIs answer, so a stack
+          that `docker compose up` reported as started but that crash-loops is a
+          failed run.
+        task:
+          type: assert
+          expr: >-
+            data.latest(inputs.modelName, "status").attributes.running == true &&
+            data.latest(inputs.modelName, "status").attributes.reachable == true &&
+            data.latest(inputs.modelName, "status").attributes.qbitReachable == true
+          message: >-
+            The Last Shelf is not serving: running=${{ data.latest(inputs.modelName, "status").attributes.running }},
+            app=${{ data.latest(inputs.modelName, "status").attributes.statusCode }}
+            at ${{ data.latest(inputs.modelName, "status").attributes.localAppUrl }},
+            qbittorrent=${{ data.latest(inputs.modelName, "status").attributes.localQbitUrl }}.
+            Inspect it with `swamp model method run ${{ inputs.modelName }} logs`.
+          severity: high
+        dependsOn:
+          - step: status
+            condition:
+              type: succeeded
+        weight: 0
+        allowFailure: false
+
+      - name: guidance
+        description: >-
+          Print both URLs, the command that reveals the generated password, the
+          Caddy facts, and the exact command that changes any setting. Always
+          runs, so even a partial install ends with the next step spelled out.
+        task:
+          type: model_method
+          modelType: '@svendowideit/lastshelf'
+          modelName: ${{ inputs.modelName }}
+          methodName: guidance
+        dependsOn:
+          - step: install
+            condition:
+              type: completed
+        weight: 0
+        allowFailure: true
+    dependsOn: []
+    weight: 0
+version: 1

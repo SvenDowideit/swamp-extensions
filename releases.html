@@ -67,7 +67,7 @@ footer .ver{color:var(--acc)}
 </style>
 </head><body>
 <header class="top"><h1>SWAMP PULSE</h1><nav class="pages"><a href="index.html">Summary</a><a href="leaderboard.html">Leaderboard</a><a href="extensions.html">Extensions</a><a href="changes.html">Changes</a><a href="releases.html" class="active">Releases</a><a href="issues.html">Issues</a></nav></header>
-<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20270101-152942-0-sha-a4af1987"><span class="tier A">A</span>swamp serve local up runs on a shared datastore (swamp-club#</a><a href="#release-swamp-club-swamp-v20270101-011655-0-sha-f7544ff1"><span class="tier A">A</span>swamp serve local up says when its host stops and when it st</a><a href="#release-swamp-club-swamp-v20270101-005626-0-sha-4021a3a7"><span class="tier A">A</span>swamp serve local keeps a repo served in the background on t</a><a href="#release-swamp-club-swamp-v20270101-112127-0-sha-d2fb2ca2"><span class="tier C">C</span>the factory guide has a person approve the plan, and covers </a><a href="#release-swamp-club-swamp-v20270101-005003-0-sha-37f14906"><span class="tier C">C</span>a nested swamp that a method does not wait for needs its key</a></aside><div>
+<main><div class="layout"><aside class="toc"><h3>ON THIS PAGE</h3><a href="#release-swamp-club-swamp-v20270101-152942-0-sha-a4af1987"><span class="tier A">A</span>swamp serve local up runs on a shared datastore (swamp-club#</a><a href="#release-swamp-club-swamp-v20270101-011655-0-sha-f7544ff1"><span class="tier A">A</span>swamp serve local up says when its host stops and when it st</a><a href="#release-swamp-club-swamp-v20270101-005626-0-sha-4021a3a7"><span class="tier A">A</span>swamp serve local keeps a repo served in the background on t</a><a href="#release-swamp-club-swamp-v20270102-020553-0-sha-b1131b30"><span class="tier C">C</span>swamp 20270102.020553.0-sha.b1131b30</a><a href="#release-swamp-club-swamp-v20270102-015753-0-sha-cbc4572f"><span class="tier C">C</span>swamp 20270102.015753.0-sha.cbc4572f</a><a href="#release-swamp-club-swamp-v20270101-112127-0-sha-d2fb2ca2"><span class="tier C">C</span>the factory guide has a person approve the plan, and covers </a><a href="#release-swamp-club-swamp-v20270101-005003-0-sha-37f14906"><span class="tier C">C</span>a nested swamp that a method does not wait for needs its key</a></aside><div>
 
 <article class="item" id="release-swamp-club-swamp-v20270101-152942-0-sha-a4af1987">
 <h2><span class="tier A">A</span>swamp serve local up runs on a shared datastore (swamp-club#6704) (#4749)</h2>
@@ -143,6 +143,57 @@ footer .ver{color:var(--acc)}
 <div class="docs"><span class="meta">Docs changed:</span> <a href="https://github.com/swamp-club/swamp/blob/main/design/README.md" rel="noopener">design/README.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-via-host.md" rel="noopener">design/surfaces/serve-via-host.md</a>, <a href="https://github.com/swamp-club/swamp/blob/main/design/surfaces/serve-workspaces.md" rel="noopener">design/surfaces/serve-workspaces.md</a></div>
 <div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20270101.005626.0-sha.4021a3a7" rel="noopener">release v20270101.005626.0-sha.4021a3a7</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/4021a3a7aef770d4f9fda7e18c2828ba3a0cedcf" rel="noopener">4021a3a7</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4745" rel="noopener">#4745</a>𝗔 <a href="https://swamp-club.com/lab/6489" rel="noopener">lab#6489</a></div>
 </article>
+<article class="item" id="release-swamp-club-swamp-v20270102-020553-0-sha-b1131b30">
+<h2><span class="tier C">C</span>swamp 20270102.020553.0-sha.b1131b30</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2027-01-02T02:10:57Z">2027-01-02T02:10:57Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>fix(repo): repo upgrade leaves .swamp.yaml untouched when neither the version nor a setting changes (swamp-club#6738) (#4751)</li>
+</ul>
+<h4 class="body-h">Summary</h4>
+<p>Fixes swamp-club#6738.</p>
+<p><code>swamp repo upgrade</code> stamped a new <code>upgradedAt</code> and rewrote <code>.swamp.yaml</code> on every run, so a scheduled upgrade always left a one-line git diff even when nothing had changed.</p>
+<ul>
+<li>The upgraded settings are now compared with the file on disk, ignoring <code>upgradedAt</code>, and the file is written only when they differ. The comparison uses the raw file, so migrating a legacy <code>tool:</code> key and stripping leftover runtime-state keys still count as changes.</li>
+<li><code>changedFiles</code> lists <code>.swamp.yaml</code> only when it was written.</li>
+<li>After an upgrade that changes nothing, <code>upgradedAt</code> in the <code>--json</code> output is the time the file records, or <code>initializedAt</code> if the repo was never upgraded. It is still always present.</li>
+<li><code>design/surfaces/agent-interface.md</code> describes the new rule.</li>
+</ul>
+<p><code>swamp repo init --force</code> is unchanged and still stamps the time.</p>
+<h4 class="body-h">Test Plan</h4>
+<ul>
+<li>New unit tests: a repeat upgrade, an upgrade straight after init and a hand-formatted file all stay byte-identical (these failed before the fix). A change of version, tools or gitignore setting, and each legacy key cleanup, still writes and stamps the file.</li>
+<li>Reproduced the issue on the released binary, then ran the compiled branch build in the same repo: the version change wrote the file once, and <code>git status</code> stayed clean after repeat upgrades.</li>
+<li><code>verify-build</code>, `verify-</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20270102.020553.0-sha.b1131b30" rel="noopener">release v20270102.020553.0-sha.b1131b30</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/b1131b30" rel="noopener">b1131b30</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4751" rel="noopener">#4751</a>𝗔 <a href="https://swamp-club.com/lab/6738" rel="noopener">lab#6738</a></div>
+</article>
+<article class="item" id="release-swamp-club-swamp-v20270102-015753-0-sha-cbc4572f">
+<h2><span class="tier C">C</span>swamp 20270102.015753.0-sha.cbc4572f</h2>
+<p class="lede">Change (untyped) · swamp-club/swamp</p>
+<div class="meta"><span><time datetime="2027-01-02T02:02:53Z">2027-01-02T02:02:53Z</time></span></div>
+<div class="body"><h4 class="body-h">What&#39;s Changed</h4>
+<ul>
+<li>feat(cli): swamp workflow create --from saves a workflow that a method drafted (swamp-club#6735) (#4750)</li>
+</ul>
+<p><code>swamp workflow create &lt;name&gt; --from &lt;behavior&gt;.&lt;method&gt;</code> saves a workflow that a method drafted. It runs the method, shows the draft, and saves it in one step after a yes. Nothing is saved before that.</p>
+<p>```bash</p>
+<p>swamp workflow create low-disk --from my-agent.draft</p>
+<p>```</p>
+<p>Creating a workflow, with or without <code>--from</code>, now never replaces an existing file.</p>
+<h4 class="body-h">What it does</h4>
+<ul>
+<li><strong>Only read-only methods.</strong> The method&#39;s type must declare it as <code>read</code> or <code>list</code>. A kind guessed from the method&#39;s name doesn&#39;t count. Otherwise it isn&#39;t run.</li>
+<li><strong>One draft from start to end.</strong> The draft is loaded as a workflow once, with the command&#39;s name and a new id. That one form is shown, digested, sent to serve, checked and saved. A draft with a key that loading would drop is refused, and so is one over 256 KiB.</li>
+<li><strong>A review that the method can&#39;t change.</strong> It shows what runs, the whole workflow and the method&#39;s own warnings. Right above the question it shows what swamp found: schedules and signals, vault and environment reads, and targets chosen only at run time. Characters that hide or reorder text are shown escaped.</li>
+<li><strong>For scripts.</strong> <code>--json</code> never asks: it prints the draft and its digest. <code>--digest</code> runs the method again and saves only if the draft is the same. With no terminal, it shows the draft and the command that saves it, and exits with 1.</li>
+<li><strong>Through serve.</strong> A new</li>
+</ul></div>
+
+<div class="refs">𝗗 <a href="https://github.com/swamp-club/swamp/releases/tag/v20270102.015753.0-sha.cbc4572f" rel="noopener">release v20270102.015753.0-sha.cbc4572f</a>𝗖𝗟 <a href="https://github.com/swamp-club/swamp/commit/cbc4572f" rel="noopener">cbc4572f</a>𝗣 <a href="https://github.com/swamp-club/swamp/pull/4750" rel="noopener">#4750</a>𝗔 <a href="https://swamp-club.com/lab/6735" rel="noopener">lab#6735</a></div>
+</article>
 <article class="item" id="release-swamp-club-swamp-v20270101-112127-0-sha-d2fb2ca2">
 <h2><span class="tier C">C</span>the factory guide has a person approve the plan, and covers the parts it left out (swamp-club#6724) (#4748)</h2>
 <p class="lede">`docs` change · swamp-club/swamp</p>
@@ -199,13 +250,13 @@ footer .ver{color:var(--acc)}
 </article>
 
 <section class="tail"><h2>Final thoughts</h2>
-<p>5 items across 1 source(s) in this window:
+<p>7 items across 1 source(s) in this window:
 0 critical, 3 notable, 0 routine,
-2 minor.</p>
-<ul><li><strong>feat</strong> — 2</li><li><strong>docs</strong> — 2</li><li><strong>fix</strong> — 1</li></ul></section>
+4 minor.</p>
+<ul><li><strong>feat</strong> — 2</li><li><strong>changes</strong> — 2</li><li><strong>docs</strong> — 2</li><li><strong>fix</strong> — 1</li></ul></section>
 </div></div></main>
 <footer>
-  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2027-01-02T02:11:05.067Z">2027-01-02T02:11:05.067Z</time></div>
+  <div>Generated by <a href="https://swamp-club.com/extensions/@svendowideit/swamp-pulse" rel="noopener"><code>@svendowideit/swamp-pulse</code></a> <span class="ver">v2026.09.18.15</span> · last run <time datetime="2027-01-02T03:05:16.857Z">2027-01-02T03:05:16.857Z</time></div>
   <div>Detail pages follow the interactive release-notes tour format popularised by the
   <a href="https://victoriametrics.com/blog/go-1-27/" rel="noopener">VictoriaMetrics Go 1.27 tour</a>
   and <a href="https://antonz.org/" rel="noopener">Anton Zhiyanov</a>.</div>
